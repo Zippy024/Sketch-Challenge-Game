@@ -27,7 +27,13 @@ func art(parent: Node,image: Texture2D,rect: Rect2) -> TextureRect:
 func face(parent: Node,kind: String,rect: Rect2) -> PanelContainer:
 	var n=PanelContainer.new();n.add_theme_stylebox_override("panel",Look.skin(kind,roundi(rect.size.x),roundi(rect.size.y)));put(parent,n,rect);return n
 func caption(parent: Node,value: String,rect: Rect2,font_size: int=16,white: bool=false) -> Label:
-	var n=UI.inline_label(value,font_size,true);n.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;n.add_theme_color_override("font_color",Color.WHITE if white else UI.INK);put(parent,n,rect);return n
+	var n=UI.inline_label(value,font_size,true);n.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;n.add_theme_color_override("font_color",Color.WHITE if white else UI.INK);put(parent,n,rect)
+	# Bundled multilingual fallback metrics can make a Label taller than its
+	# requested slot. Keep the actual line box centered after text/font changes.
+	if not parent is Container:
+		var align_caption=func():n.position=(rect.get_center()-n.size*.5).round()
+		n.resized.connect(align_caption);align_caption.call()
+	return n
 func action(parent: Node,value: String,rect: Rect2,callback: Callable,kind: String="button",font_size: int=15) -> Button:
 	var n=UI.button(value,callback,false,0,font_size);n.custom_minimum_size=Vector2.ZERO;put(parent,n,rect);n.alignment=HORIZONTAL_ALIGNMENT_CENTER;n.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER;Look.style_button(n,kind);return n
 func _ready() -> void:

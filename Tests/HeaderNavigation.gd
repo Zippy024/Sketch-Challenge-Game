@@ -43,6 +43,13 @@ func run() -> void:
 			assert(panel.size.x<=640 and panel.size.y<=460)
 			for item in ["StageCardImage","StageCardTitle","StageCardCaption","StageCardStart","StagePickerReturn","StagePickerMainMenu"]:
 				assert(panel.get_global_rect().encloses(popup.find_child(item,true,false).get_global_rect()), item+" extends outside compact popup")
+			for button_name in ["StageCardStart","StagePickerReturn","StagePickerMainMenu"]:
+				var button=popup.find_child(button_name,true,false)
+				var group=button.get_node_or_null("CenteredButtonContent")
+				if group:
+					var caption=group.get_node("ActionCaption")
+					assert(caption.get_minimum_size().x+26<button.size.x, button_name+" translated caption does not fit")
+					assert(absf(group.get_global_rect().get_center().x-button.get_global_rect().get_center().x)<1)
 			assert(game.find_child("LevelSelectionScreen",true,false)==null)
 			if stage==2:
 				game.answer_input.grab_focus();await process_frame;await process_frame
