@@ -51,7 +51,7 @@ static func command_icon(kind: String) -> Texture2D:
 
 static func ribbon_texture(kind: String,w: int,h: int) -> Texture2D:
 	if kind=="header":
-		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1912 96"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#61e1fb"/><stop offset="1" stop-color="#00afe9"/></linearGradient></defs><rect x="2" y="8" width="1908" height="84" rx="20" fill="url(#bg)" stroke="#12b6df" stroke-width="1.4"/><path d="M252 25V77M1507 25V77" stroke="#b5f3ff" stroke-width="1.4"/></svg>'%[w,h])
+		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1912 96" preserveAspectRatio="none"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#61e1fb"/><stop offset="1" stop-color="#00afe9"/></linearGradient></defs><rect x="2" y="8" width="1908" height="84" rx="20" fill="url(#bg)" stroke="#12b6df" stroke-width="1.4"/><path d="M252 25V77M1507 25V77" stroke="#b5f3ff" stroke-width="1.4"/></svg>'%[w,h])
 	if kind=="track":
 		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 733 37" preserveAspectRatio="none"><path d="M32 18.5H701" stroke="#087fc4" stroke-width="12" stroke-linecap="round"/><path d="M32 17H701" stroke="#70e5ff" stroke-width="6" stroke-linecap="round"/><path d="M32 15H701" stroke="white" stroke-width="1.5" opacity=".8"/></svg>'%[w,h])
 	var mapped={"header":"bar","command":"blue","locale":"button","label":"blue","active":"blue","done":"done","available":"button","locked":"locked"}
