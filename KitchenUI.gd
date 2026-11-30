@@ -25,11 +25,11 @@ static func text(value: String) -> String:
 static func _font_file(path: String) -> FontFile:
 	if not _font_files.has(path):
 		var file := load(path).duplicate() as FontFile
-		# Rasterize above the logical size so fractional canvas scaling retains
-		# clean curves and Myanmar marks on both standard and Retina displays.
-		file.oversampling=2.0
+		# Follow the viewport's actual pixel scale, including browser DPR.
+		# A fixed 2x atlas was stretched again on high-DPI/fractional viewports.
+		file.oversampling=0.0
 		file.antialiasing=TextServer.FONT_ANTIALIASING_GRAY
-		file.hinting=TextServer.HINTING_LIGHT
+		file.hinting=TextServer.HINTING_NORMAL
 		file.subpixel_positioning=TextServer.SUBPIXEL_POSITIONING_ONE_QUARTER
 		_font_files[path]=file
 	return _font_files[path]

@@ -1,11 +1,12 @@
 extends Control
 signal finished
 const UI = preload("res://KitchenUI.gd")
+const Look=preload("res://StagePickerStyle.gd")
 const Aqua = preload("res://AquaStyle.gd")
 var _caption: Label
 var _logo: TextureRect
 var _footer: Panel
-var _line: LoadingLine
+var _progress: ProgressBar
 var _elapsed: float = 0.0
 func _ready() -> void:
 	name = "KitchenLoadingScreen"
@@ -31,45 +32,37 @@ func _ready() -> void:
 	_logo = UI.logo(0,0)
 	add_child(_logo)
 	_footer=Panel.new()
-	_footer.add_theme_stylebox_override("panel",Aqua.surface(false,false,58))
 	add_child(_footer)
-	_caption = UI.label("",24,true,UI.INK)
+	_caption = UI.label("",20,true,UI.INK)
 	_caption.name = "LoadingCaption"
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_caption.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_footer.add_child(_caption)
-	_caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_caption.offset_top=-3
-	_caption.offset_bottom=-3
 	_caption.text="Loading... 0%"
-	_line=LoadingLine.new()
-	_line.name="LoadingSideRules"
-	_footer.add_child(_line)
-	_line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_progress=ProgressBar.new();_progress.name="LoadingProgressBar";_progress.show_percentage=false;_progress.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var track=UI.box(Color("62bde6"),Color.TRANSPARENT,4,0);track.shadow_size=0;_progress.add_theme_stylebox_override("background",track)
+	var fill=UI.box(Color("007fed"),Color.TRANSPARENT,4,0);fill.shadow_size=0;_progress.add_theme_stylebox_override("fill",fill)
+	_footer.add_child(_progress)
 	resized.connect(_fit)
 	_fit()
 func _fit() -> void:
 	_logo.size = Vector2(minf(size.x*0.39,480),size.y*0.28)
 	_logo.position = Vector2((size.x-_logo.size.x)/2,size.y*0.018)
-	_footer.size=Vector2(minf(size.x*.5,310),58)
-	_footer.position=Vector2((size.x-_footer.size.x)/2,size.y-maxf(12,size.y*.053)-_footer.size.y)
+	_footer.size=Vector2(minf(size.x*.7,450),86)
+	_footer.position=Vector2((size.x-_footer.size.x)/2,size.y-maxf(12,size.y*.035)-_footer.size.y)
+
+	_footer.add_theme_stylebox_override("panel",Look.skin("loading",roundi(_footer.size.x),86))
+	_caption.size=Vector2(_footer.size.x-36,40);_caption.position=Vector2(18,roundf(27-_caption.size.y*.5))
+	_progress.position=Vector2(28,56);_progress.size=Vector2(_footer.size.x-56,8)
 
 func _process(delta: float) -> void:
 	_elapsed += delta
 	_logo.position.y=size.y*0.018+sin(_elapsed*1.3)*3.0
 	var fraction := minf(_elapsed/2.1,1.0)
 	_caption.text="Loading... %d%%"%roundi(fraction*100)
+	_progress.value=fraction*100
 	if fraction>=1:
 		set_process(false)
 		finished.emit()
 		queue_free()
 
-class LoadingLine extends Control:
-	func _ready() -> void:mouse_filter=Control.MOUSE_FILTER_IGNORE
-	func _draw() -> void:
-		var length:=minf(120,get_viewport_rect().size.x*.1)
-		var y:=size.y*.5-3
-		for left in [true,false]:
-			var start:=-14.0-length if left else size.x+14
-			draw_line(Vector2(start,y),Vector2(start+length,y),Color("fff2b0"),5,true)
-			draw_line(Vector2(start,y),Vector2(start+length,y),Color("f2c43b"),3,true)
