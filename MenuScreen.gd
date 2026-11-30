@@ -155,7 +155,7 @@ func _welcome_button(title: String, icon_key: String, rect: Rect2, primary: bool
 	button.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
 	button.add_theme_font_override("font",UI.font(true))
 	button.add_theme_font_size_override("font_size",22 if primary else 18)
-	var ink:=Color.WHITE if primary else Color("103274")
+	var ink:=Color.WHITE if primary else Color("061a4f")
 	for key in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
 		button.add_theme_color_override(key,ink)
 	for key in ["icon_normal_color","icon_hover_color","icon_pressed_color"]:
@@ -166,11 +166,11 @@ func _welcome_button(title: String, icon_key: String, rect: Rect2, primary: bool
 	button.add_theme_constant_override("h_separation",18)
 	for state in ["normal","hover","pressed","disabled"]:
 		var active: bool=primary and str(state)!="disabled"
-		var fill: Color=Color("0078e7") if active else Color("f8fcff")
-		if state=="hover":fill=Color("009bea") if primary else Color("d9f5ff")
-		if state=="pressed":fill=Color("0067c4") if primary else Color("c8efff")
+		var fill: Color=Color("008fe8") if active else Color("f8fcff")
+		if state=="hover":fill=Color("00b8ef") if primary else Color("d9f5ff")
+		if state=="pressed":fill=Color("007fcf") if primary else Color("c8efff")
 		if state=="disabled":fill=Color("e7f0f4")
-		var outline: Color=Color("77ecff") if active else Color("86bfff")
+		var outline: Color=Color("77ecff") if active else Color("78cde9")
 		var style:=UI.box(fill,outline,38,10)
 		style.set_border_width_all(2)
 		style.shadow_color=Color(0.02,0.2,0.55,0.20)
@@ -189,7 +189,7 @@ func _welcome_bottom_action(name: String, title: String, icon_name: String, rect
 	for state in ["normal","hover","pressed"]:
 		var surface:=button.get_theme_stylebox(state) as StyleBoxFlat
 		surface.bg_color=Color("f9fdff") if state=="normal" else Color("e0f7ff")
-		surface.border_color=Color("9dd4ff")
+		surface.border_color=Color("9bdff2")
 	return button
 
 func _build_home() -> void:

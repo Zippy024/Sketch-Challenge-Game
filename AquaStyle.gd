@@ -16,8 +16,8 @@ static func _svg(key: String, source: String) -> Texture2D:
 static func surface(primary: bool = false, card: bool = false, button_height: int = 80, gold: bool = false) -> StyleBoxTexture:
 	var key := ("primary" if primary else ("card" if card else "pearl"))+str(button_height)+str(gold)
 	var top := "#00bfff" if primary else "#ffffff"
-	var middle := "#009fd6" if primary else "#e1f4ff"
-	var bottom := "#006fa8" if primary else "#b1e3fa"
+	var middle := "#00aeef" if primary else "#eafaff"
+	var bottom := "#0089e8" if primary else "#d0f2ff"
 	var height := 160 if card else maxi(38,button_height)
 	var edge := "#efbd43" if gold else "#60c7ee"
 	var radius := 30 if card else (height-8)/2

@@ -2,13 +2,13 @@ extends RefCounted
 const Gloss=preload("res://GlossSurfaces.gd")
 const Progress = preload("res://GameProgress.gd")
 const INK := Color("061a4f")
-const MUTED := Color("335b85")
-const TEAL := Color("087fff")
+const MUTED := Color("315678")
+const TEAL := Color("008fe8")
 const PANEL := Color("ffffff")
-const SPEECH := Color("eff9fe")
-const INPUT := Color("f5f8ff")
+const SPEECH := Color("eaf9ff")
+const INPUT := Color("f4fcff")
 const CANVAS := Color("fbfdff")
-const EDGE := Color("6595c4")
+const EDGE := Color("68cae8")
 const SUCCESS := Color("2da36b")
 const FAILURE := Color("cd4c5e")
 const FEEDBACK_TINT := 0.055
@@ -25,7 +25,12 @@ static func text(value: String) -> String:
 static func _font_file(path: String) -> FontFile:
 	if not _font_files.has(path):
 		var file := load(path).duplicate() as FontFile
-		file.oversampling=0.0 # Let Godot match the viewport/device pixel scale.
+		# Rasterize above the logical size so fractional canvas scaling retains
+		# clean curves and Myanmar marks on both standard and Retina displays.
+		file.oversampling=2.0
+		file.antialiasing=TextServer.FONT_ANTIALIASING_GRAY
+		file.hinting=TextServer.HINTING_LIGHT
+		file.subpixel_positioning=TextServer.SUBPIXEL_POSITIONING_ONE_QUARTER
 		_font_files[path]=file
 	return _font_files[path]
 
@@ -38,6 +43,9 @@ static func font(bold: bool = false, language: String = "") -> FontVariation:
 		f.fallbacks = [_font_file("res://Font/NotoSansCJKjp-Regular.otf"),_font_file("res://Font/NotoSansMyanmar.ttf")]
 		f.variation_opentype = {2003265652:700.0 if bold else 500.0}
 		f.variation_embolden = 0.0
+		# Latin glyph ink sits below the center of Noto JP's CJK line box.
+		# Shift the baseline without trimming line height or clipping accents.
+		f.baseline_offset = -0.05 if lang == "en" else 0.0
 		_fonts[key] = f
 	return _fonts[key]
 
