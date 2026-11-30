@@ -16,6 +16,7 @@ static var _fonts: Dictionary = {}
 static var _font_files: Dictionary = {}
 static var _pill_textures: Dictionary = {}
 static var _backdrop_texture: Texture2D
+static var _brand_texture: Texture2D
 
 static func text(value: String) -> String:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -156,9 +157,21 @@ static func background(parent: Control, workspace: bool=false) -> void:
 	parent.add_child(wash)
 	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+static func brand_logo() -> Texture2D:
+	if _brand_texture==null:
+		var source=preload("res://LoadingAssets/KitchenLogo.webp")
+		var pixels=source.get_image()
+		if pixels.is_compressed():pixels.decompress()
+		# Header-sized logos need prefiltered levels rather than sampling a few
+		# pixels from the full-size mark. Build once and share across all screens.
+		pixels.generate_mipmaps()
+		_brand_texture=ImageTexture.create_from_image(pixels)
+	return _brand_texture
+
 static func logo(width: int = 150, height: int = 54) -> TextureRect:
 	var mark := TextureRect.new()
-	mark.texture = preload("res://LoadingAssets/KitchenLogo.webp")
+	mark.texture = brand_logo()
+	mark.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mark.custom_minimum_size = Vector2(width,height)
 	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

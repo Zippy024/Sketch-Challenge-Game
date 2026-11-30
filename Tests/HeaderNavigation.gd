@@ -29,6 +29,10 @@ func run() -> void:
 			assert(h.find_child("ReachNode01",true,false).size.x<60)
 			assert(h.get_global_rect().encloses(retry.get_global_rect()) and h.get_global_rect().encloses(stages.get_global_rect()))
 			if stage==1:
+				var customer=game.find_child("Stage1CustomerCard",true,false)
+				var drawing=game.find_child("Stage1DrawingCard",true,false)
+				assert(absf(h.design.get_global_rect().position.x-customer.global_position.x)<2)
+				assert(absf(h.design.get_global_rect().end.x-drawing.get_global_rect().end.x)<2)
 				game.canvas.lines.append(PackedVector2Array([Vector2.ZERO,Vector2(100,0)]));game._save_session()
 			if stage==2:game.answer_input.text="saved PS draft";game._save_session()
 			if stage==4:game.open_picker(0);game.preview_selection(3);game.use_selection()

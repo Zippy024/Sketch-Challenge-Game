@@ -96,7 +96,7 @@ func _build() -> void:
 
 func _add_logo(rect: Rect2) -> void:
 	_logo=TextureRect.new()
-	_logo.texture=preload("res://LoadingAssets/KitchenLogo.webp")
+	_logo.texture=UI.brand_logo()
 	_logo.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	_logo.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_logo.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -107,7 +107,7 @@ func _add_logo(rect: Rect2) -> void:
 	var motion := ShaderMaterial.new()
 	motion.shader = preload("res://MenuAssets/LogoFloat.gdshader")
 	_logo.material = motion
-	_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 func _top_controls() -> void:
 	var language := UI.language_switcher(func(lang: String):
