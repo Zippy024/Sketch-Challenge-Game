@@ -207,7 +207,7 @@ func _run() -> void:
 
 		assert(active_header.get_global_rect().encloses(reach.get_global_rect()))
 		assert(absf(reach.global_position.x-game.find_child("Stage1CustomerCard",true,false).global_position.x)<2)
-			assert(is_equal_approx(reach.global_position.y,active_header.global_position.y))
+		assert(is_equal_approx(reach.global_position.y,active_header.global_position.y))
 		assert(active_header.find_child("StageRibbon",true,false)==null)
 		assert(active_header.find_child("CurrentStageLabel",true,false).text=="01")
 		assert(reach.find_child("ReachNode01",true,false).get_global_rect().encloses(reach.find_child("CurrentStageLabel",true,false).get_global_rect()))
@@ -240,7 +240,7 @@ func _run() -> void:
 		var drawing_card=game.find_child("Stage1DrawingCard",true,false)
 		assert(game.find_child("Stage1Header",true,false).size.y<=90)
 		assert(game.find_child("Stage1Logo",true,false).texture is ImageTexture)
-			assert(game.find_child("Stage1Logo",true,false).texture.get_size()==preload("res://LoadingAssets/KitchenLogo.webp").get_size())
+		assert(game.find_child("Stage1Logo",true,false).texture.get_size()==preload("res://LoadingAssets/KitchenLogo.webp").get_size())
 		var header_logo=game.find_child("Stage1Logo",true,false)
 		assert(header_logo.size.x>50 and header_logo.size.y>20)
 		assert(active_header.get_global_rect().encloses(header_logo.get_global_rect()))

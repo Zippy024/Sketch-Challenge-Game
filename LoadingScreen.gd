@@ -65,4 +65,3 @@ func _process(delta: float) -> void:
 		set_process(false)
 		finished.emit()
 		queue_free()
-
