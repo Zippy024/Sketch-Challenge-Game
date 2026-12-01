@@ -6,13 +6,13 @@ static func texture(kind: String,w: int,h: int) -> Texture2D:
 	w=maxi(w,24);h=maxi(h,24)
 	var key="%s/%d/%d"%[kind,w,h]
 	if _cache.has(key):return _cache[key]
-	var top="#f3fcff";var bottom="#d0f2ff";var edge="#69c9ed"
+	var top="#e5f8ff";var bottom="#afdff8";var edge="#69c9ed"
 	if kind=="blue":top="#03d1f7";bottom="#0089e8";edge="#00baff"
 	elif kind=="heading":top="#20d9f9";bottom="#0089e8";edge="#00baff"
 	elif kind=="green":top="#42f382";bottom="#00b94f";edge="#19c76a"
 	elif kind=="done":top="#e5ffd4";bottom="#88dc60";edge="#64ca38"
 	elif kind=="locked":top="#c8e2f1";bottom="#9bc1d8";edge="#95bfd9"
-	elif kind=="card":top="#f4fcff";bottom="#def4ff"
+	elif kind in ["card","outer","home","loading"]:top="#c9efff";bottom="#b7e5fa"
 	elif kind=="photo":top="#fafcff";bottom="#edf7ff";edge="#badcf0"
 	elif kind=="title":top="#e4f5ff";bottom="#c2edff";edge="#d8f2ff"
 	var round=kind in ["blue","green","done","locked","button","heading","title","bar"]
@@ -21,9 +21,12 @@ static func texture(kind: String,w: int,h: int) -> Texture2D:
 	var defs='<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="%s"/><stop offset=".48" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient><linearGradient id="s" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'%[top,middle,bottom]
 	var body='<rect x="3" y="6" width="%d" height="%d" rx="%s" fill="#1c7eb6" opacity=".23"/><rect x="2" y="2" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="%s" stroke-width="1.4"/><rect x="4" y="4" width="%d" height="%d" rx="%s" fill="none" stroke="#fff" stroke-width="1.3" opacity=".95"/>'%[w-6,h-9,str(radius),w-4,h-7,str(radius),edge,w-8,h-11,str(maxf(3,radius-2))]
 	if round:
-		body+='<rect x="6" y="4" width="%d" height="%s" rx="%s" fill="url(#s)" opacity=".45"/>'%[w-12,str(maxf(6,h*.43)),str(maxf(3,radius-4))]
+		body+='<rect x="6" y="4" width="%d" height="%s" rx="%s" fill="url(#s)" opacity=".18"/>'%[w-12,str(maxf(6,h*.43)),str(maxf(3,radius-4))]
 	if kind in ["outer","bar"]:
-		body+='<path d="M5 65Q38 50 58 5H106Q76 47 5 93Z" fill="#79ddf4" opacity=".45"/><path d="M%d %dQ%d %d %d %dH%dZ" fill="#59d3ee" opacity=".24"/>'%[w-5,h-74,w-47,h-55,w-73,h-6,w-123]
+		body+='<path d="M5 65Q38 50 58 5H106Q76 47 5 93Z" fill="#79ddf4" opacity=".18"/><path d="M%d %dQ%d %d %d %dH%dZ" fill="#59d3ee" opacity=".24"/>'%[w-5,h-74,w-47,h-55,w-73,h-6,w-123]
+	if kind in ["outer","home","loading"]:
+		# Cyan frame with a pale blue reading surface; keep text native.
+		body='<rect x="2" y="4" width="%d" height="%d" rx="%s" fill="#075789" opacity=".18"/><rect x="1" y="1" width="%d" height="%d" rx="%s" fill="#08b8eb" stroke="#008fc7" stroke-width="1.5"/><rect x="5" y="5" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="#c7f7ff" stroke-width="1"/>'%[w-4,h-6,str(radius),w-2,h-5,str(radius),w-10,h-13,str(maxf(3,radius-4))]
 	if _cache.size()>120:_cache.clear()
 	var result=UI.Gloss.vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+body+'</svg>')
 	_cache[key]=result;return result
@@ -39,6 +42,8 @@ static func symbol(kind: String) -> Texture2D:
 	return UI.Gloss.vector('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'+body+'</svg>')
 static func style_button(b: Button,kind: String) -> void:
 	UI.Gloss.disable_button(b)
+	var metrics=UI.font(true).duplicate();metrics.spacing_top=-6;metrics.spacing_bottom=-6
+	b.add_theme_font_override("font",metrics)
 	for state in ["normal","hover","pressed","disabled"]:
 		var s=skin("locked" if state=="disabled" else kind,roundi(b.size.x),roundi(b.size.y))
 		if state=="hover":s.modulate_color=Color(1.04,1.04,1.04)
@@ -56,6 +61,6 @@ static func center_content(b: Button,icon: Texture2D,color: Color) -> void:
 	# Center the group on the visible button face above its 3px shadow.
 	row.offset_top=-1.5;row.offset_bottom=-1.5
 	row.get_node("ActionIcon").texture=icon;row.get_node("ActionIcon").modulate=color
-	var label=row.get_node("ActionCaption");label.text=b.text;label.add_theme_color_override("font_color",color)
+	var label=row.get_node("ActionCaption");label.add_theme_font_size_override("font_size",b.get_theme_font_size("font_size"));label.text=b.text;label.add_theme_color_override("font_color",color)
 	b.icon=null
 	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_disabled_color","font_outline_color","font_shadow_color"]:b.add_theme_color_override(state,Color.TRANSPARENT)

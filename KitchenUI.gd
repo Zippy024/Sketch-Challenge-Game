@@ -16,6 +16,7 @@ static var _fonts: Dictionary = {}
 static var _font_files: Dictionary = {}
 static var _pill_textures: Dictionary = {}
 static var _backdrop_texture: Texture2D
+static var _brand_texture: Texture2D
 
 static func text(value: String) -> String:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -25,11 +26,11 @@ static func text(value: String) -> String:
 static func _font_file(path: String) -> FontFile:
 	if not _font_files.has(path):
 		var file := load(path).duplicate() as FontFile
-		# Rasterize above the logical size so fractional canvas scaling retains
-		# clean curves and Myanmar marks on both standard and Retina displays.
-		file.oversampling=2.0
+		# Follow the viewport's actual pixel scale, including browser DPR.
+		# A fixed 2x atlas was stretched again on high-DPI/fractional viewports.
+		file.oversampling=0.0
 		file.antialiasing=TextServer.FONT_ANTIALIASING_GRAY
-		file.hinting=TextServer.HINTING_LIGHT
+		file.hinting=TextServer.HINTING_NORMAL
 		file.subpixel_positioning=TextServer.SUBPIXEL_POSITIONING_ONE_QUARTER
 		_font_files[path]=file
 	return _font_files[path]
@@ -156,9 +157,21 @@ static func background(parent: Control, workspace: bool=false) -> void:
 	parent.add_child(wash)
 	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+static func brand_logo() -> Texture2D:
+	if _brand_texture==null:
+		var source=preload("res://LoadingAssets/KitchenLogo.webp")
+		var pixels=source.get_image()
+		if pixels.is_compressed():pixels.decompress()
+		# Header-sized logos need prefiltered levels rather than sampling a few
+		# pixels from the full-size mark. Build once and share across all screens.
+		pixels.generate_mipmaps()
+		_brand_texture=ImageTexture.create_from_image(pixels)
+	return _brand_texture
+
 static func logo(width: int = 150, height: int = 54) -> TextureRect:
 	var mark := TextureRect.new()
-	mark.texture = preload("res://LoadingAssets/KitchenLogo.webp")
+	mark.texture = brand_logo()
+	mark.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mark.custom_minimum_size = Vector2(width,height)
 	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

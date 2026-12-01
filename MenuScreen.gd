@@ -5,6 +5,7 @@ const Progress = preload("res://GameProgress.gd")
 const UI = preload("res://KitchenUI.gd")
 const Rating = preload("res://StageRating.gd")
 const Decor = preload("res://MenuAssets/MissionDecor.gd")
+const Look=preload("res://StagePickerStyle.gd")
 const Aqua = preload("res://AquaStyle.gd")
 var levels: bool = false
 var paused_game: bool = false
@@ -73,6 +74,7 @@ func _build() -> void:
 		theme=UI.make_theme()
 		var art:=TextureRect.new()
 		art.name="RealKitchenIntroBackground"
+		var grade=ShaderMaterial.new();grade.shader=preload("res://UIAssets/loading-blue.gdshader");art.material=grade
 		art.texture=Aqua.artwork("res://UIAssets/AquaHome.png",preload("res://UIAssets/RealKitchenIntro.webp"))
 		art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -81,7 +83,7 @@ func _build() -> void:
 		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var glaze:=ColorRect.new()
 		glaze.name="DeepSkyArtworkWash"
-		glaze.color=Color(0,0.749,1,.10)
+		glaze.color=Color(0,0.65,1,.18)
 		glaze.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		add_child(glaze)
 		glaze.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -94,7 +96,7 @@ func _build() -> void:
 
 func _add_logo(rect: Rect2) -> void:
 	_logo=TextureRect.new()
-	_logo.texture=preload("res://LoadingAssets/KitchenLogo.webp")
+	_logo.texture=UI.brand_logo()
 	_logo.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	_logo.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_logo.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -105,7 +107,7 @@ func _add_logo(rect: Rect2) -> void:
 	var motion := ShaderMaterial.new()
 	motion.shader = preload("res://MenuAssets/LogoFloat.gdshader")
 	_logo.material = motion
-	_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 func _top_controls() -> void:
 	var language := UI.language_switcher(func(lang: String):
@@ -144,130 +146,37 @@ func _welcome_shape(name: String, rect: Rect2, svg: String) -> void:
 	_put(_design,artwork,rect)
 
 func _welcome_button(title: String, icon_key: String, rect: Rect2, primary: bool, callback: Callable) -> Button:
-	# Build a native button without the global glossy style binder: the welcome
-	# layout owns these blue and white button styles.
-	var button:=Button.new()
-	button.name=title.replace(" ","")
-	button.text=title
-	button.icon=UI.icon(icon_key)
-	button.icon_alignment=HORIZONTAL_ALIGNMENT_LEFT
-	button.alignment=HORIZONTAL_ALIGNMENT_CENTER
-	button.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
-	button.add_theme_font_override("font",UI.font(true))
-	button.add_theme_font_size_override("font_size",22 if primary else 18)
-	var ink:=Color.WHITE if primary else Color("061a4f")
-	for key in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
-		button.add_theme_color_override(key,ink)
-	for key in ["icon_normal_color","icon_hover_color","icon_pressed_color"]:
-		button.add_theme_color_override(key,ink)
-	button.add_theme_color_override("font_disabled_color",Color("809cb1"))
-	button.add_theme_color_override("icon_disabled_color",Color("809cb1"))
-	button.add_theme_constant_override("icon_max_width",26)
-	button.add_theme_constant_override("h_separation",18)
-	for state in ["normal","hover","pressed","disabled"]:
-		var active: bool=primary and str(state)!="disabled"
-		var fill: Color=Color("008fe8") if active else Color("f8fcff")
-		if state=="hover":fill=Color("00b8ef") if primary else Color("d9f5ff")
-		if state=="pressed":fill=Color("007fcf") if primary else Color("c8efff")
-		if state=="disabled":fill=Color("e7f0f4")
-		var outline: Color=Color("77ecff") if active else Color("78cde9")
-		var style:=UI.box(fill,outline,38,10)
-		style.set_border_width_all(2)
-		style.shadow_color=Color(0.02,0.2,0.55,0.20)
-		style.shadow_size=6 if state=="disabled" else 9
-		style.shadow_offset=Vector2(0,5)
-		button.add_theme_stylebox_override(state,style)
-	button.add_theme_stylebox_override("focus",UI.box(Color.TRANSPARENT,Color("f8ca39"),38,0))
-	button.pressed.connect(callback)
-	_put(_design,button,rect)
+	var button=UI.button(title,callback,primary,0,22 if primary else 18)
+	button.name=title.replace(" ","");button.custom_minimum_size=Vector2.ZERO
+	_put(_design,button,rect);Look.style_button(button,"blue" if primary else "button")
+	Look.center_content(button,UI.icon(icon_key,20),Color.WHITE if primary else UI.INK)
 	return button
 
 func _welcome_bottom_action(name: String, title: String, icon_name: String, rect: Rect2, action: String) -> Button:
-	var button:=_welcome_button(title,icon_name,rect,false,func():action_requested.emit(action))
-	button.name=name
-	button.add_theme_font_size_override("font_size",18)
-	for state in ["normal","hover","pressed"]:
-		var surface:=button.get_theme_stylebox(state) as StyleBoxFlat
-		surface.bg_color=Color("f9fdff") if state=="normal" else Color("e0f7ff")
-		surface.border_color=Color("9bdff2")
+	var button=_welcome_button(title,icon_name,rect,false,func():action_requested.emit(action))
+	button.name=name;button.add_theme_font_size_override("font_size",14)
+	Look.center_content(button,UI.icon(icon_name,18),UI.INK)
 	return button
 
 func _build_home() -> void:
-	# Bright interactive WYM welcome design: photo on the left and the playable
-	# controls on the right. The reference illustration is NOT used as a flat UI.
-	var hero:=Panel.new()
-	hero.name="HomeHeroPanel"
-	hero.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var shell:=UI.box(Color(0.945,0.984,1.0,0.985),Color("b2f5ff"),49,0)
-	shell.set_border_width_all(4)
-	shell.shadow_color=Color(0.005,0.28,0.53,0.30)
-	shell.shadow_size=20
-	shell.shadow_offset=Vector2(0,10)
-	hero.add_theme_stylebox_override("panel",shell)
-	_put(_design,hero,Rect2(219,111,1002,548))
-
-	# Real kitchen photo is masked to a sweeping right edge, as in the reference.
-	var photo:=TextureRect.new()
-	photo.name="WelcomeKitchenPhoto"
-	photo.texture=Aqua.artwork("res://UIAssets/RealKitchenIntro.webp",preload("res://MenuAssets/GlassKitchenHomeClear.png"))
-	photo.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	photo.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	photo.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var mask:=ShaderMaterial.new()
-	mask.shader=preload("res://MenuAssets/welcome-photo-mask.gdshader")
-	photo.material=mask
-	_put(_design,photo,Rect2(232,125,419,522))
-	_welcome_shape("WelcomePhotoGoldArc",Rect2(232,125,419,522),'<svg xmlns="http://www.w3.org/2000/svg" width="419" height="522" viewBox="0 0 419 522"><path d="M281 0C466 153 466 369 281 522" stroke="#f9ca22" stroke-width="11" fill="none"/><path d="M278 0C463 153 463 369 278 522" stroke="#e9faff" stroke-width="3" opacity=".9" fill="none"/></svg>')
-	# Subtle cyan ribbons are behind the text, not in the hit targets.
-	_welcome_shape("WelcomeBlueWaves",Rect2(616,576,599,78),'<svg xmlns="http://www.w3.org/2000/svg" width="599" height="78" viewBox="0 0 599 78"><path d="M0 56Q110 12 221 43T443 31Q541 13 599 29V78H0Z" fill="#2ed5fa" opacity=".31"/><path d="M0 68Q109 39 222 62T447 43Q539 22 599 46V78H0Z" fill="#02b8ef" opacity=".53"/><path d="M0 76Q114 56 240 67T455 57Q542 45 599 49V78H0Z" fill="#09a9e7" opacity=".42"/></svg>')
-	_welcome_shape("WelcomeSparkles",Rect2(973,201,64,54),'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="54"><path d="M12 37l-4-17 8-2 4 18M37 20l7-15 7 5-8 15M45 39l16-8 3 8-17 7" stroke="#f6b910" stroke-width="5" fill="none" stroke-linecap="round"/></svg>')
-
-	var welcome:=_level_label(_design,"Welcome!",Rect2(674,212,500,68),48,Color("09266a"),true,true)
-	welcome.name="HomeWelcomeTitle"
-	welcome.text=_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！")
-	_level_label(_design,_welcome_copy("Design and decorate your dream kitchen.","သင့်စိတ်ကူးထဲက မီးဖိုချောင်ကို ဒီဇိုင်းဆွဲပါ။","理想のキッチンをデザインしましょう。"),Rect2(679,282,496,38),18,Color("385783"),true)
-
-	var start:=_welcome_button("Start Game","play",Rect2(699,344,418,64),true,func():action_requested.emit("new_game"))
-	start.name="StartGame"
-	start.text=_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始")
-	start.tooltip_text=UI.text("Start Game")
-	var continue_button:=_welcome_button("Continue Game","layers",Rect2(714,432,388,58),false,func():action_requested.emit("continue"))
-	continue_button.name="ContinueGame"
-	continue_button.text=_welcome_copy("Continue Game","ဆက်ကစားမည်","続きから")
-	continue_button.disabled=not paused_game and not Progress.has_session()
-	continue_button.tooltip_text=UI.text("Resume your saved game") if not continue_button.disabled else UI.text("Start a game first")
-
-	# A single, connected score pill shows best stars and last played stage.
-	var progress:=preload("res://HomeProgress.gd").new()
-	_put(_design,progress,Rect2(678,520,456,82))
-	_add_logo(Rect2(556,15,348,176))
-
-	# Bottom nav matches the screenshot; all three are working controls.
-	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(250,699,267,58),"levels")
-	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(586,699,267,58),"guide")
-	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(921,699,267,58),"progress")
-	# Retain the existing navigation controls and their testable identities.
-	var back:=_back_button("Language","language")
-	back.name="BackToLanguage"
-	_put(_design,back,Rect2(20,19,154,41))
-	var language_row:=UI.language_switcher(func(lang: String):
-		Progress.set_language(lang)
-		_build()
-	,15)
-	_put(_design,language_row,Rect2(1219,26,170,43))
-	var settings:=UI.button("",func():action_requested.emit("settings"),false,43,16)
-	settings.name="Settings"
-	settings.icon=UI.icon("gear")
-	settings.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	settings.alignment=HORIZONTAL_ALIGNMENT_CENTER
-	settings.add_theme_color_override("icon_normal_color",UI.INK)
-	settings.add_theme_color_override("icon_hover_color",UI.TEAL)
-	settings.add_theme_constant_override("icon_max_width",24)
-	settings.tooltip_text=UI.text("Settings")
-	_put(_design,settings,Rect2(1393,26,43,43))
+	var hero=Panel.new();hero.name="HomeHeroPanel";hero.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	hero.add_theme_stylebox_override("panel",Look.skin("home",580,610));_put(_design,hero,Rect2(430,96,580,610))
+	_add_logo(Rect2(563,106,314,110))
+	var welcome=_level_label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(470,222,500,60),34 if Progress.get_language()=="mm" else 38,UI.INK,true,true);welcome.name="HomeWelcomeTitle"
+	_level_label(_design,_welcome_copy("Design and decorate your dream kitchen.","သင့်စိတ်ကူးထဲက မီးဖိုချောင်ကို ဒီဇိုင်းဆွဲပါ။","理想のキッチンをデザインしましょう。"),Rect2(460,286,520,32),14 if Progress.get_language()=="mm" else 17,UI.MUTED,true)
+	var start=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(502,340,436,58),true,func():action_requested.emit("new_game"));start.name="StartGame";start.tooltip_text=UI.text("Start Game")
+	var resume=_welcome_button(_welcome_copy("Continue Game","ဆက်ကစားမည်","続きから"),"layers",Rect2(502,412,436,54),false,func():action_requested.emit("continue"));resume.name="ContinueGame"
+	resume.disabled=not paused_game and not Progress.has_session();resume.tooltip_text=UI.text("Resume your saved game") if not resume.disabled else UI.text("Start a game first")
+	Look.center_content(resume,UI.icon("layers",20),UI.MUTED if resume.disabled else UI.INK)
+	var progress=preload("res://HomeProgress.gd").new();_put(_design,progress,Rect2(502,486,436,66))
+	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(460,602,168,48),"levels")
+	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(636,602,168,48),"guide")
+	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(812,602,168,48),"progress")
+	var back=_back_button("Language","language");back.name="BackToLanguage";_put(_design,back,Rect2(20,19,154,41))
+	var language_row=UI.language_switcher(func(lang: String):Progress.set_language(lang);_build(),15);_put(_design,language_row,Rect2(1219,26,170,43))
+	var settings=UI.button("",func():action_requested.emit("settings"),false,43,16);settings.name="Settings";settings.icon=UI.icon("gear");settings.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER;settings.alignment=HORIZONTAL_ALIGNMENT_CENTER;settings.add_theme_constant_override("icon_max_width",24);settings.tooltip_text=UI.text("Settings");_put(_design,settings,Rect2(1393,26,43,43))
 	if paused_game:
-		var resume:=_welcome_button("Back to Game","home",Rect2(1160,764,246,40),false,func():action_requested.emit("back"))
-		resume.name="ResumeGame"
+		var back_to_game=_welcome_button(UI.text("Back to Game"),"undo",Rect2(597,754,246,40),false,func():action_requested.emit("back"));back_to_game.name="ResumeGame"
 
 func _build_levels() -> void:
 	_add_logo(Rect2(62,3,250,106))
@@ -549,4 +458,4 @@ func _fit() -> void:
 	if not is_instance_valid(_design):return
 	var factor := minf(size.x/1440.0,size.y/810.0)
 	_design.scale=Vector2.ONE*factor
-	_design.position=(size-Vector2(1440,810)*factor)*0.5
+	_design.position=((size-Vector2(1440,810)*factor)*0.5).round()

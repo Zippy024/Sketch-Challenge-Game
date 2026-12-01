@@ -53,11 +53,12 @@ func _run() -> void:
 		assert(loading_caption!=null and loading_caption.text.begins_with("Loading... ") and loading_caption.text.ends_with("%"))
 		var loader=menu.find_child("KitchenLoadingScreen",true,false)
 		assert(loader.get_global_rect().encloses(loading_caption.get_global_rect()))
-		assert(loader.find_child("LoadingSideRules",true,false)!=null)
+		assert(loader.find_child("LoadingProgressBar",true,false)!=null)
 		var footer=loading_caption.get_parent()
-		# The SVG's visible white face is 3px above its shadow-inclusive center.
-		var face_center: Vector2=footer.get_global_rect().get_center()-Vector2(0,3)
-		assert(loading_caption.get_global_rect().get_center().distance_to(face_center)<1)
+		var progress_bar=loader.find_child("LoadingProgressBar",true,false)
+		assert(footer.get_global_rect().encloses(progress_bar.get_global_rect()))
+		assert(footer.get_global_rect().encloses(loading_caption.get_global_rect()))
+		assert(loading_caption.get_global_rect().end.y<=progress_bar.global_position.y+1)
 
 		assert(loader.find_child("OriginalLoadingKitchen",true,false).texture.resource_path in ["res://LoadingAssets/TealKitchen.webp","res://LoadingAssets/AquaBuilder.png"])
 		await create_timer(2.2).timeout
@@ -77,7 +78,8 @@ func _run() -> void:
 			assert(hero.get_global_rect().encloses(home.find_child(control,true,false).get_global_rect()))
 		for control in ["SelectLevel","HowToPlay","HomeProgressButton"]:
 			assert(home.get_global_rect().encloses(home.find_child(control,true,false).get_global_rect()))
-		assert(home.find_child("WelcomeKitchenPhoto",true,false)!=null)
+		assert(home.find_child("WelcomeKitchenPhoto",true,false)==null)
+		assert(home.find_child("RealKitchenIntroBackground",true,false)!=null)
 		assert(home.find_child("HomeProgressCombinedPill",true,false)!=null)
 		assert(home.find_child("GameGuide",true,false)==null)
 		assert(home.find_child("HomeWelcomeTitle",true,false).text=={"en":"Welcome!","mm":"ကြိုဆိုပါတယ်!","jp":"ようこそ！"}[language])
@@ -204,7 +206,8 @@ func _run() -> void:
 		assert(active_header.find_child("ReachNode01",true,false).size.x<60)
 
 		assert(active_header.get_global_rect().encloses(reach.get_global_rect()))
-		assert(reach.global_position.is_equal_approx(active_header.global_position))
+		assert(absf(reach.global_position.x-game.find_child("Stage1CustomerCard",true,false).global_position.x)<2)
+		assert(is_equal_approx(reach.global_position.y,active_header.global_position.y))
 		assert(active_header.find_child("StageRibbon",true,false)==null)
 		assert(active_header.find_child("CurrentStageLabel",true,false).text=="01")
 		assert(reach.find_child("ReachNode01",true,false).get_global_rect().encloses(reach.find_child("CurrentStageLabel",true,false).get_global_rect()))
@@ -236,7 +239,8 @@ func _run() -> void:
 		var customer_card=game.find_child("Stage1CustomerCard",true,false)
 		var drawing_card=game.find_child("Stage1DrawingCard",true,false)
 		assert(game.find_child("Stage1Header",true,false).size.y<=90)
-		assert(game.find_child("Stage1Logo",true,false).texture.resource_path=="res://LoadingAssets/KitchenLogo.webp")
+		assert(game.find_child("Stage1Logo",true,false).texture is ImageTexture)
+		assert(game.find_child("Stage1Logo",true,false).texture.get_size()==preload("res://LoadingAssets/KitchenLogo.webp").get_size())
 		var header_logo=game.find_child("Stage1Logo",true,false)
 		assert(header_logo.size.x>50 and header_logo.size.y>20)
 		assert(active_header.get_global_rect().encloses(header_logo.get_global_rect()))
