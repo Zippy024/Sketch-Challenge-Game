@@ -32,7 +32,7 @@ func _ready() -> void:
  for i in range(3):_picker.add_icon_item(Header.flag(LANGUAGES[i]),["日本語","မြန်မာ","English"][i],i)
  _picker.select(LANGUAGES.find(_selected));_picker.item_selected.connect(func(index):_choose(LANGUAGES[index]));put(panel,_picker,Rect2(30,140,440,58))
  var menu=_picker.get_popup();UI.style_language_popup(menu);menu.add_theme_font_override("font",UI.font(false,"en"));menu.add_theme_font_size_override("font_size",17);menu.add_theme_stylebox_override("panel",Look.skin("button",440,150,16));menu.add_theme_constant_override("v_separation",12)
- _continue=UI.button("",_confirm,true,0,22);_continue.text="Continue   →";_continue.name="LanguageContinue";_continue.custom_minimum_size=Vector2.ZERO;put(panel,_continue,Rect2(30,230,440,60));Look.style_button(_continue,"blue");Look.center_content(_continue,UI.icon("redo",20),Color.WHITE)
+ _continue=UI.button("",_confirm,true,0,22);_continue.text="Continue";_continue.name="LanguageContinue";_continue.custom_minimum_size=Vector2.ZERO;put(panel,_continue,Rect2(30,230,440,60));Look.style_button(_continue,"blue");Look.center_content(_continue,UI.icon("redo",20),Color.WHITE)
  resized.connect(_fit);_fit()
 func _fit() -> void:
  var factor=minf(size.x/1440.0,size.y/810.0);_layout.scale=Vector2.ONE*factor;_layout.position=((size-Vector2(1440,810)*factor)*.5).round()

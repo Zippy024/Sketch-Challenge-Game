@@ -56,6 +56,7 @@ static func style_button(b: Button,kind: String) -> void:
 static func center_content(b: Button,icon: Texture2D,color: Color) -> void:
  Center.center_content(b,icon,color)
  b.add_theme_color_override("font_hover_pressed_color",Color.TRANSPARENT)
+ b.get_node("CenteredButtonContent/ActionCaption").visible=not b.text.is_empty()
 static func label(parent: Node,value: String,r: Rect2,font_size: int=20,bold: bool=true,color: Color=UI.INK,center: bool=true) -> Label:
  var n=UI.inline_label(value,font_size,bold);n.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER if center else HORIZONTAL_ALIGNMENT_LEFT;n.add_theme_color_override("font_color",color);parent.add_child(n);n.position=r.position;n.size=r.size
  var align_line=func():n.position.y=roundf(r.get_center().y-n.size.y*.5)

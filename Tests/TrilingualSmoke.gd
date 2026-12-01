@@ -65,7 +65,7 @@ func _run() -> void:
 		await create_timer(2.2).timeout
 		var picker=menu.find_child("LanguageSelectionScreen",true,false)
 		assert(picker!=null)
-		assert(picker.find_child("LanguageContinue",true,false).text=="Continue   →")
+		assert(picker.find_child("LanguageContinue",true,false).text=="Continue")
 		var choice=picker.find_child("LanguageDropdown",true,false)
 		assert(choice is OptionButton and choice.item_count==3)
 		var language_index=["jp","mm","en"].find(language)
@@ -98,7 +98,7 @@ func _run() -> void:
 		await _wait()
 		picker=menu.find_child("LanguageSelectionScreen",true,false)
 		assert(picker!=null)
-		assert(picker.find_child("LanguageContinue",true,false).text=="Continue   →")
+		assert(picker.find_child("LanguageContinue",true,false).text=="Continue")
 		picker.find_child("LanguageContinue",true,false).pressed.emit()
 		await _wait()
 		menu.call("_show_levels")
