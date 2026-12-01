@@ -1,80 +1,43 @@
 extends Control
 signal language_chosen(language: String)
-const Progress = preload("res://GameProgress.gd")
-const UI = preload("res://KitchenUI.gd")
+const Progress=preload("res://GameProgress.gd")
+const UI=preload("res://KitchenUI.gd")
+const Look=preload("res://CrystalAquaStyle.gd")
+const Header=preload("res://ModernHeader.gd")
 var _layout: Control
 var _selected: String
-var _choices: Array[Button] = []
+var _picker: OptionButton
 var _continue: Button
-var _confirmed: bool = false
+var _confirmed: bool=false
+const LANGUAGES=["jp","mm","en"]
+func put(parent: Node,n: Control,r: Rect2):
+ parent.add_child(n);n.position=r.position;n.size=r.size
 func _ready() -> void:
-	name = "LanguageSelectionScreen"
-	set_meta("locale_ignore",true)
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	UI.background(self)
-	_selected = Progress.get_language()
-	_layout = Control.new()
-	_layout.size = Vector2(1440,810)
-	add_child(_layout)
-	var mark := UI.logo(470,180)
-	_layout.add_child(mark)
-	mark.position = Vector2(485,5)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",UI.box(Color(0.77,0.92,1,0.92),Color.WHITE,28,30))
-	_layout.add_child(panel)
-	panel.position = Vector2(280,235)
-	panel.size = Vector2(880,440)
-	var stack := VBoxContainer.new()
-	stack.alignment = BoxContainer.ALIGNMENT_CENTER
-	stack.add_theme_constant_override("separation",14)
-	panel.add_child(stack)
-	var heading := UI.label("",36,true)
-	heading.text = "Choose your language"
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stack.add_child(heading)
-	var subtitle := UI.label("",18,false,UI.MUTED)
-	subtitle.text = "You can change this later in Settings."
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stack.add_child(subtitle)
-	var options := HBoxContainer.new()
-	options.add_theme_constant_override("separation",12)
-	stack.add_child(options)
-	for entry in [["jp","日本語"],["mm","မြန်မာ"],["en","English"]]:
-		var choice := UI.button("",_choose.bind(entry[0]),false,250,24)
-		choice.name = "LanguageOption"+entry[0]
-		choice.custom_minimum_size.y = 92
-		choice.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		choice.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		choice.set_meta("language",entry[0])
-		choice.set_meta("caption",entry[1])
-		options.add_child(choice)
-		_choices.append(choice)
-	_continue = UI.button("",_confirm,true,430,24)
-	_continue.text = "Continue   →"
-	_continue.name = "LanguageContinue"
-	_continue.custom_minimum_size.y = 64
-	_continue.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	stack.add_child(_continue)
-	_choose(_selected)
-	resized.connect(_fit)
-	_fit()
+ name="LanguageSelectionScreen";set_meta("locale_ignore",true);theme=UI.make_theme();set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ var photo=TextureRect.new();photo.texture=preload("res://UIAssets/AquaHome.png");photo.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;photo.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED;photo.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ var grade=ShaderMaterial.new();grade.shader=preload("res://UIAssets/loading-blue.gdshader");photo.material=grade;add_child(photo);photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ var wash=ColorRect.new();wash.color=Color(0,.62,1,.14);wash.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(wash);wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ _selected=Progress.get_language();_layout=Control.new();_layout.size=Vector2(1440,810);add_child(_layout)
+ var logo=UI.logo(380,150);put(_layout,logo,Rect2(530,28,380,150))
+ var panel=Panel.new();panel.name="LanguageCard";panel.add_theme_stylebox_override("panel",Look.skin("card",500,326));put(_layout,panel,Rect2(470,274,500,326))
+ var heading=Panel.new();heading.add_theme_stylebox_override("panel",Look.skin("blue",472,54));put(panel,heading,Rect2(14,12,472,54))
+ var heading_label=Look.label(heading,"Choose your language",Rect2(8,0,456,48),25,true,Color.WHITE);heading_label.text="Choose your language"
+ Look.label(panel,"Change this later in Settings.",Rect2(28,88,444,30),15,false,UI.MUTED)
+ _picker=OptionButton.new();_picker.name="LanguageDropdown";_picker.alignment=HORIZONTAL_ALIGNMENT_LEFT;_picker.add_theme_font_override("font",UI.font(true,"en"));_picker.add_theme_font_size_override("font_size",17)
+ for state in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:_picker.add_theme_color_override(state,UI.INK)
+ for state in ["icon_normal_color","icon_hover_color","icon_pressed_color","icon_hover_pressed_color","icon_focus_color"]:_picker.add_theme_color_override(state,Color.WHITE)
+ _picker.add_theme_constant_override("icon_max_width",28);_picker.add_theme_constant_override("h_separation",12);_picker.add_theme_constant_override("modulate_arrow",1)
+ for state in ["normal","hover","pressed","disabled"]:
+  var skin=Look.skin("button",440,58,20);skin.content_margin_left=18;skin.content_margin_right=18;skin.content_margin_top=2;skin.content_margin_bottom=5;_picker.add_theme_stylebox_override(state,skin)
+ for i in range(3):_picker.add_icon_item(Header.flag(LANGUAGES[i]),["日本語","မြန်မာ","English"][i],i)
+ _picker.select(LANGUAGES.find(_selected));_picker.item_selected.connect(func(index):_choose(LANGUAGES[index]));put(panel,_picker,Rect2(30,140,440,58))
+ var menu=_picker.get_popup();UI.style_language_popup(menu);menu.add_theme_font_override("font",UI.font(false,"en"));menu.add_theme_font_size_override("font_size",17);menu.add_theme_stylebox_override("panel",Look.skin("button",440,150,16));menu.add_theme_constant_override("v_separation",12)
+ _continue=UI.button("",_confirm,true,0,22);_continue.text="Continue";_continue.name="LanguageContinue";_continue.custom_minimum_size=Vector2.ZERO;put(panel,_continue,Rect2(30,230,440,60));Look.style_button(_continue,"blue");Look.center_content(_continue,UI.icon("redo",20),Color.WHITE)
+ resized.connect(_fit);_fit()
 func _fit() -> void:
-	var factor := minf(size.x/1440.0,size.y/810.0)
-	_layout.scale = Vector2.ONE*factor
-	_layout.position = (size-Vector2(1440,810)*factor)/2
+ var factor=minf(size.x/1440.0,size.y/810.0);_layout.scale=Vector2.ONE*factor;_layout.position=((size-Vector2(1440,810)*factor)*.5).round()
 func _choose(language: String) -> void:
-	_selected = language
-	for choice in _choices:
-		var selected: bool = choice.get_meta("language") == language
-		choice.text = ("✓   " if selected else "○   ")+str(choice.get_meta("caption"))
-		UI.style_button(choice,false,24)
-		choice.add_theme_font_override("font",UI.font(selected))
-		var style := UI.box(Color("92dfff") if selected else Color(0.88,0.96,1,0.94),Color.WHITE,20,8)
-		style.content_margin_left = 30
-		choice.add_theme_stylebox_override("normal",style)
+ _selected=language;_picker.select(LANGUAGES.find(language))
 func _confirm() -> void:
-	if _confirmed: return
-	_confirmed = true
-	_continue.disabled = true
-	language_chosen.emit(_selected)
-	queue_free()
+ if _confirmed:return
+ _confirmed=true;_continue.disabled=true;language_chosen.emit(_selected);queue_free()
