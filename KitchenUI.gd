@@ -2,13 +2,13 @@ extends RefCounted
 const Gloss=preload("res://GlossSurfaces.gd")
 const Progress = preload("res://GameProgress.gd")
 const INK := Color("061a4f")
-const MUTED := Color("315678")
-const TEAL := Color("008fe8")
+const MUTED := Color("245b70")
+const TEAL := Color("008fae")
 const PANEL := Color("ffffff")
 const SPEECH := Color("eaf9ff")
 const INPUT := Color("f4fcff")
 const CANVAS := Color("fbfdff")
-const EDGE := Color("68cae8")
+const EDGE := Color("62dbe4")
 const SUCCESS := Color("2da36b")
 const FAILURE := Color("cd4c5e")
 const FEEDBACK_TINT := 0.055
@@ -267,12 +267,12 @@ static func card_stack(parent: Control, expand: bool = false) -> VBoxContainer:
 
 static func inset_text(control: Control,pixels: int=12) -> void:
 	var padding=StyleBoxEmpty.new();padding.content_margin_left=pixels;control.add_theme_stylebox_override("normal",padding)
-	var accent=control.get_node_or_null("HeadingAccent")
-	if accent:accent.offset_left=pixels
 
 static func decorate_heading(control: Control) -> void:
 	if control.has_meta("heading_decoration"):return
 	control.set_meta("heading_decoration",true)
+	inset_text(control)
+	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:control.add_theme_color_override(state,Color.WHITE)
 	var decoration:=TextureRect.new()
 	decoration.name="HeadingAccent"
 	decoration.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
@@ -292,14 +292,14 @@ static func reference_heading(control: Control) -> void:
 	control.custom_minimum_size.y=38
 	control.add_theme_font_override("font",font(true))
 	control.add_theme_font_size_override("font_size",22)
-	control.add_theme_color_override("font_color",INK)
+	control.add_theme_color_override("font_color",Color.WHITE)
 	if control is Button:
 		Gloss.disable_button(control)
 		control.text=text("Reference Plan")
 		control.icon=null
 		control.alignment=HORIZONTAL_ALIGNMENT_LEFT
 		for state in ["normal","hover","pressed","disabled"]:
-			var style=box(Color("eef8fe") if state in ["hover","pressed"] else Color.TRANSPARENT,Color.TRANSPARENT,6,0)
+			var style=box(Color(1,1,1,.08) if state in ["hover","pressed"] else Color.TRANSPARENT,Color.TRANSPARENT,6,0);style.content_margin_left=12
 			style.shadow_size=0
 			control.add_theme_stylebox_override(state,style)
 	elif control is Label:
@@ -337,7 +337,7 @@ static func customer(parent: Control) -> Dictionary:
 	var header_row:=HBoxContainer.new()
 	header_row.add_theme_constant_override("separation",7)
 	tag.add_child(header_row)
-	var request_title:=label("Customer Request",17,true)
+	var request_title:=label("Customer Request",17,true,Color.WHITE)
 	request_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_row.add_child(request_title)
 	var header_spacer:=Control.new()

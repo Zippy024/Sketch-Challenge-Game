@@ -10,19 +10,19 @@ static func vector(source: String) -> Texture2D:
 static func surface(kind: String,width: int,height: int) -> Texture2D:
 	var w=clampi(width,24,2048);var h=clampi(height,24,1024);var key="%s/%d/%d"%[kind,w,h]
 	if _surfaces.has(key):return _surfaces[key]
-	var top="#f0fcff";var bottom="#c9effb";var edge="#64c8e8";var radius=18.0;var shadow=.24
+	var top="#e6fcff";var bottom="#b7edf3";var edge="#47d3df";var radius=18.0;var shadow=.24
 	if kind=="header":top="#51dfff";bottom="#00ace9";edge="#13a7d6";radius=(h-5)*.5;shadow=.25
-	elif kind=="speech":top="#f4fcff";bottom="#d0f2ff";edge="#6bcdea";radius=14
-	elif kind=="tab":top="#ffffff";bottom="#def6ff";edge="#65c8e8";radius=9;shadow=.08
+	elif kind=="speech":top="#f5feff";bottom="#d9f9fb";edge="#66dce6";radius=14
+	elif kind=="tab":top="#12a7c4";bottom="#00758e";edge="#c7fbff";radius=9;shadow=.08
 	elif kind=="name":top="#ffffff";bottom="#c7efff";edge="#65c8e8";radius=9;shadow=.18
-	elif kind=="danger":top="#fff3f5";bottom="#ffdee5";edge="#d7798d";radius=9
-	elif kind=="button":top="#ffffff";bottom="#def5ff";edge="#72c9e5";radius=9;shadow=.14
+	elif kind=="danger":top="#fff6fa";bottom="#ffd8e7";edge="#e3749a";radius=9
+	elif kind=="button":top="#ffffff";bottom="#c9f2f7";edge="#39cadd";radius=9;shadow=.14
 	elif kind=="start":top="#22ce88";bottom="#0aa970";edge="#087c54";radius=16;shadow=.16
-	elif kind=="primary":top="#03d1f7";bottom="#0089e8";edge="#0089ce";radius=9;shadow=.16
+	elif kind=="primary":top="#10e1e9";bottom="#008bc5";edge="#20dce7";radius=9;shadow=.16
 	elif kind=="round":top="#ffffff";bottom="#e3f7ff";edge="#6ac4e4";radius=(h-5)*.5;shadow=.20
 	elif kind=="locked":top="#d7eaf3";bottom="#a2c4da";edge="#80aac6";radius=8;shadow=.16
 	elif kind=="navy":top="#254d77";bottom="#102f55";edge="#7a9fc3";radius=7;shadow=.04
-	elif kind=="reference":top="#f8fdff";bottom="#dff6ff";edge="#64c8e8";radius=16
+	elif kind=="reference":top="#ffffff";bottom="#e2faff";edge="#61d7e2";radius=16
 	if kind in ["button","danger","primary","start","round","locked","navy"]:radius=(h-5)*.5
 	var defs='<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient><radialGradient id="light" cx=".32" cy=".22" r=".8"><stop stop-color="#ffffff" stop-opacity=".78"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>'%[top,bottom]
 	var body='<rect x="1" y="4" width="%d" height="%d" rx="%s" fill="#11375c" opacity="%s"/><rect x="1" y="1" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="%s" stroke-width="1.4"/>'%[w-2,h-5,str(radius),str(shadow),w-2,h-5,str(radius),edge]
@@ -35,15 +35,21 @@ static func surface(kind: String,width: int,height: int) -> Texture2D:
 	elif kind=="header":
 		var scale=float(w)/1070.0
 		body+='<path d="M%s 11V%dM%s 11V%d" stroke="#6f9ecb" stroke-width="1.2"/><path d="M%s %sH%s" stroke="#7faad0" stroke-width="2"/><path d="M%s %sH%s" stroke="#edf9ff" stroke-width="1"/>'%[str(roundf(151*scale)),h-14,str(roundf(718*scale)),h-14,str(roundf(193*scale)),str(roundf(25*scale)),str(roundf(643*scale)),str(roundf(193*scale)),str(roundf(24*scale)),str(roundf(643*scale))]
-	if kind=="heading":
-		body='<rect x="0" y="%d" width="66" height="3" rx="1.5" fill="#169cff"/><rect x="70" y="%d" width="14" height="3" rx="1.5" fill="#77d5ff"/><circle cx="90" cy="%s" r="1.5" fill="#ffc958"/>'%[h-4,h-4,str(h-2.5)]
+	if kind in ["heading","tab"]:
+		var head_defs='<defs><linearGradient id="head" x2="0" y2="1"><stop stop-color="#16aac8"/><stop offset=".5" stop-color="#008caa"/><stop offset="1" stop-color="#006e8b"/></linearGradient></defs>'
+		defs+=head_defs
+		body='<path d="M2 %dV14L14 2H%dL%d 9H%dL%d 19V%dZ" fill="url(#head)" stroke="#c7fbff" stroke-width="1.2"/>'%[h-3,w-66,w-52,w-16,w-2,h-3]
+		for i in range(3):
+			var x=w-52+i*13
+			body+='<path d="M%d %sH%dL%d %sH%dZ" fill="#15e0eb" opacity=".9"/>'%[x,str(h*.39),x+8,x-1,str(h*.71),x-9]
 	elif kind=="name":
 		body+='<path d="M10 %sL14 %sL10 %sL6 %sZ" fill="#259bff" opacity=".75"/>'%[str(h*.5-4),str(h*.5),str(h*.5+4),str(h*.5)]
 	if kind in ["panel","frame","reference"]:
-		body+='<path d="M20 8H72" stroke="#54c6ff" stroke-width="3" stroke-linecap="round"/><path d="M%d 8H%dL%d 18" fill="none" stroke="#66c5f4" stroke-width="2" opacity=".7"/><path d="M%d 8L%d 12L%d 8L%d 4Z" fill="#ffc958"/>'%[w-60,w-29,w-19,w-74,w-70,w-66,w-70]
+		# Luminous aqua perimeter and white inset edge, as in the workspace reference.
+		body='<rect x="2" y="5" width="%d" height="%d" rx="20" fill="#007e9b" opacity=".2"/><rect x="2" y="2" width="%d" height="%d" rx="20" fill="url(#g)" stroke="#4de4ec" stroke-width="3"/><rect x="5" y="5" width="%d" height="%d" rx="17" fill="none" stroke="#efffff" stroke-width="1.6"/>'%[w-4,h-7,w-4,h-7,w-10,h-13]
 	if kind=="header":
 		body+='<path d="M20 %sQ70 %s 142 7" fill="none" stroke="#ffffff" stroke-width="3" opacity=".75"/><path d="M22 %sQ90 %s 154 9" fill="none" stroke="#48b7ef" stroke-width="1" opacity=".5"/>'%[str(h-10),str(h-4),str(h-9),str(h-7)]
-	if kind in ["frame","header","panel","reference"]:body+='<rect x="3" y="3" width="%d" height="%d" rx="%s" fill="none" stroke="#efffff" stroke-width="1"/>'%[w-6,h-9,str(radius-2)]
+	if kind=="header":body+='<rect x="3" y="3" width="%d" height="%d" rx="%s" fill="none" stroke="#efffff" stroke-width="1"/>'%[w-6,h-9,str(radius-2)]
 	if _surfaces.size()>24:_surfaces.clear()
 	var texture=vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+body+'</svg>')
 	_surfaces[key]=texture
