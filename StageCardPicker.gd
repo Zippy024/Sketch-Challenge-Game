@@ -8,6 +8,7 @@ const Rating=preload("res://StageRating.gd")
 const Decor=preload("res://MenuAssets/MissionDecor.gd")
 const Look=preload("res://CrystalAquaStyle.gd")
 const Symbols=preload("res://StagePickerStyle.gd")
+const Nav=preload("res://StageNavigationStyle.gd")
 const PANEL_SIZE=Vector2(520,386)
 var selected_stage: int=1
 var _panel: PanelContainer
@@ -41,33 +42,40 @@ func _ready() -> void:
 	var shade=ColorRect.new();shade.color=Color(.025,.13,.26,.43);add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_panel=face(self,"outer",Rect2(Vector2.ZERO,PANEL_SIZE));_panel.name="StagePickerPanel";_panel.resized.connect(_center)
 	var design=Control.new();design.mouse_filter=Control.MOUSE_FILTER_IGNORE;_panel.add_child(design)
-	var heading=face(design,"heading",Rect2(12,10,496,52));caption(heading,"Select a Level",Rect2(8,0,480,46),25,true)
-	var card=PanelContainer.new();card.name="StagePreviewCard";card.add_theme_stylebox_override("panel",StyleBoxEmpty.new());put(design,card,Rect2(18,70,484,196))
+	var heading=face(design,"heading",Rect2(12,10,496,46));caption(heading,"Select a Level",Rect2(8,0,480,40),23,true)
+	var card=PanelContainer.new();card.name="StagePreviewCard";card.add_theme_stylebox_override("panel",StyleBoxEmpty.new());put(design,card,Rect2(18,64,484,146))
 	var content=Control.new();content.mouse_filter=Control.MOUSE_FILTER_IGNORE;card.add_child(content)
-	face(content,"blue",Rect2(44,14,66,66))
-	_number=caption(content,"",Rect2(44,14,66,62),24,true);_number.name="StageCardNumber"
+	var number_face=Panel.new();number_face.add_theme_stylebox_override("panel",Nav.skin("active",82,82));put(content,number_face,Rect2(44,10,82,82))
+	_number=caption(content,"",Rect2(44,10,82,78),32,true);_number.name="StageCardNumber"
 	var number_font=UI.font(true,"en").duplicate();number_font.spacing_top=-10;number_font.spacing_bottom=-10;_number.add_theme_font_override("font",number_font)
-	_title=caption(content,"",Rect2(132,6,348,28),15);_title.name="StageCardTitle";_title.add_theme_color_override("font_color",UI.MUTED);_title.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
-	_caption=caption(content,"",Rect2(132,36,348,44),29);_caption.name="StageCardCaption";_caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT;_caption.clip_text=true
-	_stars=Decor.new();_stars.name="StageCardStars";put(content,_stars,Rect2(197,78,90,24))
-	_status=caption(content,"",Rect2(12,108,460,26),15);_status.name="StageCardStatus";_status.add_theme_color_override("font_color",Color("23754e"))
-	_start=action(content,"Start",Rect2(8,146,468,50),_start_selected,"green",21 if P.get_language()=="mm" else 25);_start.name="StageCardStart"
-	face(design,"bar",Rect2(18,276,484,44))
-	var rail=ColorRect.new();rail.color=Color("6acdf0");rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(design,rail,Rect2(40,297,440,3))
+	_title=caption(content,"",Rect2(146,8,332,28),16);_title.name="StageCardTitle";_title.add_theme_color_override("font_color",UI.MUTED);_title.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+	_caption=caption(content,"",Rect2(146,40,332,44),29);_caption.name="StageCardCaption";_caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT;_caption.clip_text=true
+	_stars=Decor.new();_stars.name="StageCardStars";put(content,_stars,Rect2(197,96,90,24))
+	_status=caption(content,"",Rect2(12,124,460,26),14);_status.name="StageCardStatus";_status.add_theme_color_override("font_color",Color("23754e"))
+	_start=action(design,"Start",Rect2(152,220,216,42),_start_selected,"green",18 if P.get_language()=="mm" else 21);_start.name="StageCardStart"
+	face(design,"bar",Rect2(12,272,496,64))
+	var rail=ColorRect.new();rail.color=Color("6acdf0");rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(design,rail,Rect2(40,300,440,4))
 	for i in range(1,11):
-		var b=action(design,"%02d"%i,Rect2(24+(i-1)*(440.0/9.0),282,32,32),_select.bind(i));b.name="StagePopupChoice%02d"%i;b.set_meta("stage",i);_choices.append(b)
-		_checks.append(art(design,Symbols.symbol("check"),Rect2(0,0,12,12)));_checks[-1].name="StagePopupCheck%02d"%i
-	_crown=art(design,Symbols.symbol("crown"),Rect2(0,0,22,20));_crown.name="SelectedStageCrown"
-	var back=action(design,"Return to Game",Rect2(18,332,231,40),func():resume_requested.emit(),"button",13 if P.get_language()=="mm" else 14);back.name="StagePickerReturn";Look.center_content(back,UI.icon("undo",16),UI.INK)
-	var home=action(design,"Main Menu",Rect2(271,332,231,40),func():main_menu_requested.emit(),"button",13 if P.get_language()=="mm" else 14);home.name="StagePickerMainMenu";Look.center_content(home,UI.icon("home",16),UI.INK)
+		var b=action(design,"%02d"%i,Rect2(19+(i-1)*(440.0/9.0),281,42,42),_select.bind(i));b.name="StagePopupChoice%02d"%i;b.set_meta("stage",i);_choices.append(b)
+		var number=UI.inline_label("%02d"%i,18,true);number.name="StageChoiceNumber";number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;number.add_theme_font_override("font",UI.font(true,"en"));put(b,number,Rect2(0,0,42,38))
+		var lock=art(b,Nav.lock_icon(),Rect2(14,25,14,15));lock.name="StageChoiceLock"
+		_checks.append(art(design,Symbols.symbol("check"),Rect2(0,0,14,14)));_checks[-1].name="StagePopupCheck%02d"%i
+	_crown=art(design,Symbols.symbol("crown"),Rect2(0,0,22,18));_crown.name="SelectedStageCrown"
+	var back=action(design,"Return to Game",Rect2(18,342,231,34),func():resume_requested.emit(),"button",13 if P.get_language()=="mm" else 14);back.name="StagePickerReturn";Look.center_content(back,UI.icon("undo",16),UI.INK)
+	var home=action(design,"Main Menu",Rect2(271,342,231,34),func():main_menu_requested.emit(),"button",13 if P.get_language()=="mm" else 14);home.name="StagePickerMainMenu";Look.center_content(home,UI.icon("home",16),UI.INK)
 	resized.connect(_fit);_select(selected_stage);_fit.call_deferred()
 
 func _process(_delta: float) -> void:
 	if not get_tree().paused:return
 	var focus=get_viewport().gui_get_focus_owner()
 	if focus==null or not is_ancestor_of(focus):
-		var target=_start if not _start.disabled else find_child("StagePickerReturn",true,false)
-		target.grab_focus()
+		_focus_selected()
+
+func _focus_selected() -> void:
+	# A scene change can remove the popup before its deferred focus runs.
+	if not is_inside_tree() or is_queued_for_deletion():return
+	var target=_start if not _start.disabled else find_child("StagePickerReturn",true,false)
+	if is_instance_valid(target) and target.is_inside_tree() and not target.is_queued_for_deletion():target.grab_focus()
 
 func _center() -> void:
 	_panel.position=((size-_panel.size*_panel.scale)*.5).round()
@@ -83,23 +91,26 @@ func _select(stage: int) -> void:
 	_number.text="%02d"%stage;_title.text=UI.text("Stage %02d")%stage
 	_caption.text=UI.text(["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1]) if stage<=3 else (preload("res://Stage4Assets/ProductCatalog.gd").text("Kitchen parts") if stage==4 else UI.text("Coming soon"))
 	var caption_size=23 if P.get_language()=="mm" else (25 if P.get_language()=="jp" else 29)
-	while caption_size>13 and UI.font(true).get_string_size(_caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x>348:caption_size-=1
+	while caption_size>13 and UI.font(true).get_string_size(_caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x>332:caption_size-=1
 	_caption.add_theme_font_size_override("font_size",caption_size)
 	_stars.visible=stage<=3;_stars.earned=int(Rating.best(stage).get("stars",0));_stars.set_meta("stars",_stars.earned);_stars.queue_redraw()
 	_status.text=UI.text("Completed") if P.is_completed(stage) else (UI.text("Ready") if available else UI.text("Coming soon"))
 	_start.disabled=not available;_start.text=UI.text("Start") if available else UI.text("Coming soon");_start_skin()
 	for b in _choices:
 		var n=int(b.get_meta("stage"));var locked=not P.is_level_unlocked(n);var active=n==stage;var done=P.is_completed(n)
-		var side=38 if active else 32
-		b.position=Vector2(40+(n-1)*(440.0/9.0)-side*.5,298-side*.5);b.size=Vector2.ONE*side
-		b.add_theme_font_size_override("font_size",16 if active else 14);b.add_theme_font_override("font",UI.font(true,"en"))
-		b.text="" if locked else "%02d"%n;b.icon=UI.icon("lock",15) if locked else null;b.add_theme_constant_override("icon_max_width",15)
-		Look.style_button(b,"blue" if active else ("locked" if locked else ("done" if done else "button")))
-		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:b.add_theme_color_override(state,Color.WHITE if active else UI.INK)
+		var side=48 if active else 42
+		b.position=Vector2(40+(n-1)*(440.0/9.0)-side*.5,302-side*.5);b.size=Vector2.ONE*side
+		b.text="%02d"%n;b.icon=null
+		Nav.style_button(b,"active" if active else ("locked" if locked else ("done" if done else "available")))
+		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:b.add_theme_color_override(state,Color.TRANSPARENT)
+		var number=b.get_node("StageChoiceNumber");number.add_theme_font_size_override("font_size",20 if active else (15 if locked else 18));number.add_theme_color_override("font_color",Color.WHITE if active or locked else UI.INK)
+		var number_font=UI.font(true,"en").duplicate();number_font.spacing_top=-7;number_font.spacing_bottom=-7;number.add_theme_font_override("font",number_font)
+		number.size=Vector2(side,number.get_minimum_size().y);number.position=Vector2(0,roundf((side-4-number.size.y)*.5-(8 if locked else 0)))
+		var lock=b.get_node("StageChoiceLock");lock.visible=locked;lock.position=Vector2((side-13)*.5,side*.56);lock.size=Vector2(13,14)
 		b.set_meta("completed",done)
-		var check=_checks[n-1];check.visible=done and not active;check.position=b.position+Vector2(21,21)
+		var check=_checks[n-1];check.visible=done and not active;check.position=b.position+Vector2(side-14,side-14)
 	_crown.visible=available;_crown.position=Vector2(40+(stage-1)*(440.0/9.0)-11,260)
-	var target=_start if available else find_child("StagePickerReturn",true,false);target.grab_focus.call_deferred();_fit.call_deferred()
+	_focus_selected.call_deferred();_fit.call_deferred()
 func _start_skin() -> void:
 	Look.style_button(_start,"green")
 	Look.center_content(_start,UI.icon("play",20),Color("526c83") if _start.disabled else Color.WHITE)

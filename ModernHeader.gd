@@ -1,6 +1,7 @@
 extends Control
 const UI=preload("res://KitchenUI.gd")
 const Look=preload("res://StagePickerStyle.gd")
+const Nav=preload("res://StageNavigationStyle.gd")
 const P=preload("res://GameProgress.gd")
 const Rating=preload("res://StageRating.gd")
 const REFERENCE_SIZE=Vector2(1912,96)
@@ -51,10 +52,11 @@ static func command_icon(kind: String) -> Texture2D:
 
 static func ribbon_texture(kind: String,w: int,h: int) -> Texture2D:
 	if kind=="header":
-		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1912 96" preserveAspectRatio="none"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#61e1fb"/><stop offset="1" stop-color="#00afe9"/></linearGradient></defs><rect x="2" y="8" width="1908" height="84" rx="20" fill="url(#bg)" stroke="#12b6df" stroke-width="1.4"/><path d="M252 25V77M1507 25V77" stroke="#b5f3ff" stroke-width="1.4"/></svg>'%[w,h])
+		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1912 96" preserveAspectRatio="none"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#65dfea"/><stop offset="1" stop-color="#00b4d4"/></linearGradient></defs><rect x="2" y="8" width="1908" height="84" rx="20" fill="url(#bg)" stroke="#12b6df" stroke-width="1.4"/><path d="M252 25V77M1507 25V77" stroke="#b5f3ff" stroke-width="1.4"/></svg>'%[w,h])
 	if kind=="track":
 		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 733 37" preserveAspectRatio="none"><path d="M32 18.5H701" stroke="#087fc4" stroke-width="12" stroke-linecap="round"/><path d="M32 17H701" stroke="#70e5ff" stroke-width="6" stroke-linecap="round"/><path d="M32 15H701" stroke="white" stroke-width="1.5" opacity=".8"/></svg>'%[w,h])
 	var mapped={"header":"bar","command":"blue","locale":"button","label":"blue","active":"blue","done":"done","available":"button","locked":"locked"}
+	if kind in ["active","done","available","locked"]:return Nav.skin(kind,w,h).texture
 	return Look.texture(mapped.get(kind,"button"),w,h)
 
 static func ribbon_skin(kind: String,w: int,h: int) -> StyleBoxTexture:
@@ -86,12 +88,12 @@ func _fit() -> void:
 			var kind="active" if child.get_meta("current") else ("locked" if child.get_meta("locked") else ("done" if child.get_meta("completed") else "available"))
 			child.add_theme_stylebox_override("panel",ribbon_skin(kind,roundi(child.size.x),roundi(child.size.y)))
 			var caption=child.get_child(0)
-			var number_size=maxi(14,roundi((30 if child.get_meta("current") else 28)*factor))
+			var number_size=maxi(14,roundi((32 if child.get_meta("current") else (25 if child.get_meta("locked") else 30))*factor))
 			var number_font=UI.font(false,"en").duplicate()
 			number_font.variation_opentype={2003265652:750.0 if child.get_meta("current") else 700.0}
 			number_font.spacing_top=-roundi(number_size*.45);number_font.spacing_bottom=-roundi(number_size*.45)
 			caption.add_theme_font_override("font",number_font);caption.add_theme_font_size_override("font_size",number_size)
-			caption.size=Vector2(child.size.x,caption.get_minimum_size().y);caption.position=Vector2(0,roundf((child.size.y-caption.size.y)*.5))
+			caption.size=Vector2(child.size.x,caption.get_minimum_size().y);caption.position=Vector2(0,roundf((child.size.y-caption.size.y)*.5-(12*factor if child.get_meta("locked") else 0)))
 			var marker=child.get_node_or_null("ActiveStageMark")
 			if marker:marker.visible=false
 			for icon in child.find_children("*","TextureRect",true,false):
@@ -141,17 +143,16 @@ func _refresh() -> void:
 		var point=Panel.new();point.name="ReachNode%02d"%i
 		point.set_meta("stage",i);point.set_meta("current",active);point.set_meta("completed",done);point.set_meta("locked",locked)
 		point.tooltip_text=UI.text("Stage %d")%i;point.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND;point.focus_mode=Control.FOCUS_ALL
-		var side=72 if active else 64
+		var side=80 if active else 72
 		point.position=Vector2(450+(i-1)*110-side*.5,50-side*.5);point.size=Vector2.ONE*side;point.set_meta("header_base_rect",Rect2(point.position,point.size))
 		point.gui_input.connect(_stage_pressed.bind(i));design.add_child(point);_stage_nodes.append(point)
-		var caption=UI.inline_label("" if locked else "%02d"%i,11,true);caption.name="CurrentStageLabel" if active else "ReachStageLabel";caption.set_meta("locale_ignore",true);caption.clip_text=true;caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.add_theme_color_override("font_color",Color.WHITE if active else UI.INK);point.add_child(caption)
+		var caption=UI.inline_label("%02d"%i,11,true);caption.name="CurrentStageLabel" if active else "ReachStageLabel";caption.set_meta("locale_ignore",true);caption.clip_text=true;caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.add_theme_color_override("font_color",Color.WHITE if active or locked else UI.INK);point.add_child(caption)
 		point.mouse_entered.connect(func():point.self_modulate=Color(1.06,1.06,1.06,1))
 		point.mouse_exited.connect(func():point.self_modulate=Color.WHITE)
 		if active:
-			_node_art(point,"CurrentStageCrown",Look.symbol("crown"),Rect2(22,-12,28,23))
-			_node_art(point,"CurrentStagePlay",Look.symbol("play"),Rect2(25,57,24,24))
-		elif done:_node_art(point,"CompletedStageCheck",Look.symbol("check"),Rect2(45,45,20,20))
-		if locked:_node_art(point,"LockedStageCorner",UI.icon("lock",20),Rect2(20,20,24,24))
+			_node_art(point,"CurrentStageCrown",Look.symbol("crown"),Rect2(26,-8,28,23))
+		elif done:_node_art(point,"CompletedStageCheck",Look.symbol("check"),Rect2(50,50,20,20))
+		if locked:_node_art(point,"LockedStageCorner",Nav.lock_icon(),Rect2(27,43,18,20))
 
 	var status=design.get_node_or_null("GameLanguageStatus")
 	if status:
