@@ -154,19 +154,22 @@ func _welcome_bottom_action(name: String, title: String, icon_name: String, rect
 	return button
 
 func _build_home() -> void:
-	var hero=Panel.new();hero.name="HomeHeroPanel";hero.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	hero.add_theme_stylebox_override("panel",Look.skin("home",660,650,34));_put(_design,hero,Rect2(390,92,660,650))
-	_add_logo(Rect2(542,108,356,144))
-	var welcome=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(418,276,604,60),30 if Progress.get_language()=="mm" else 34);welcome.name="HomeWelcomeTitle"
-	Look.label(_design,_welcome_copy("Design and decorate your dream kitchen.","သင့်စိတ်ကူးထဲက မီးဖိုချောင်ကို ဒီဇိုင်းဆွဲပါ။","理想のキッチンをデザインしましょう。"),Rect2(418,344,604,32),15 if Progress.get_language()=="mm" else 18,false,UI.MUTED)
-	var start=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(456,414,528,68),true,func():action_requested.emit("new_game"));start.name="StartGame";start.tooltip_text=UI.text("Start Game")
-	var resume=_welcome_button(_welcome_copy("Continue Game","ဆက်ကစားမည်","続きから"),"layers",Rect2(456,502,528,60),false,func():action_requested.emit("continue"));resume.name="ContinueGame"
+	# Open composition: the kitchen remains visible between the logo and actions.
+	_welcome_shape("HomeAtmosphere",Rect2(0,0,1440,810),'<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810"><defs><radialGradient id="a"><stop stop-color="#7de6f2" stop-opacity=".94"/><stop offset=".6" stop-color="#4bd6e8" stop-opacity=".68"/><stop offset="1" stop-color="#30c8e2" stop-opacity="0"/></radialGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#11cde3" stop-opacity=".62"/><stop offset="1" stop-color="#008fc3" stop-opacity=".92"/></linearGradient></defs><ellipse cx="720" cy="361" rx="470" ry="350" fill="url(#a)"/><path d="M0 690Q300 638 590 674T1440 657V810H0Z" fill="url(#b)"/><path d="M0 690Q300 638 590 674T1440 657" fill="none" stroke="#b7f8ff" stroke-width="2" opacity=".7"/></svg>')
+	var hero=Control.new();hero.name="HomeHeroPanel";hero.mouse_filter=Control.MOUSE_FILTER_IGNORE;_put(_design,hero,Rect2(400,238,640,400))
+	_add_logo(Rect2(500,54,440,174))
+	var welcome=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(420,256,600,62),34 if Progress.get_language()=="mm" else 40);welcome.name="HomeWelcomeTitle"
+	Look.label(_design,_welcome_copy("Design and decorate your dream kitchen.","သင့်စိတ်ကူးထဲက မီးဖိုချောင်ကို ဒီဇိုင်းဆွဲပါ။","理想のキッチンをデザインしましょう。"),Rect2(420,324,600,38),16 if Progress.get_language()=="mm" else 18,false,UI.MUTED)
+	var start=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(540,396,360,60),true,func():action_requested.emit("new_game"));start.name="StartGame";start.tooltip_text=UI.text("Start Game")
+	var resume=_welcome_button(_welcome_copy("Continue Game","ဆက်ကစားမည်","続きから"),"layers",Rect2(540,474,360,54),false,func():action_requested.emit("continue"));resume.name="ContinueGame"
 	resume.disabled=not paused_game and not Progress.has_session();resume.tooltip_text=UI.text("Resume your saved game") if not resume.disabled else UI.text("Start a game first")
 	Look.center_content(resume,UI.icon("layers",20),UI.MUTED if resume.disabled else UI.INK)
-	var progress=preload("res://HomeProgress.gd").new();_put(_design,progress,Rect2(456,584,528,64))
-	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(420,662,192,44),"levels")
-	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(624,662,192,44),"guide")
-	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(828,662,192,44),"progress")
+	var progress_surface=Panel.new();progress_surface.name="HomeProgressSurface";progress_surface.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	progress_surface.add_theme_stylebox_override("panel",UI.box(Color(.54,.87,.96,.9),Color(.41,.8,.91,.65),18,0));_put(_design,progress_surface,Rect2(490,554,460,68))
+	var progress=preload("res://HomeProgress.gd").new();_put(_design,progress,Rect2(490,556,460,64))
+	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(348,700,232,48),"levels")
+	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(604,700,232,48),"guide")
+	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(860,700,232,48),"progress")
 	var back=_welcome_button(UI.text("Language"),"globe",Rect2(32,26,144,42),false,func():action_requested.emit("language"));back.name="BackToLanguage";back.icon=UI.icon("globe");back.add_theme_font_size_override("font_size",15);Look.center_content(back,UI.icon("globe",18),UI.INK)
 	var settings=_welcome_button("","gear",Rect2(1364,26,44,42),false,func():action_requested.emit("settings"));settings.name="Settings";settings.tooltip_text=UI.text("Settings")
 	if paused_game:
