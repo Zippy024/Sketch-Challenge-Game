@@ -13,6 +13,7 @@ var selected_stage: int = 1
 var _design: Control
 var _logo: TextureRect
 var _level_fonts: Dictionary = {}
+static var _dream_skins: Dictionary={}
 
 func _ready() -> void:
 	name = "LevelSelectionScreen" if levels else "KitchenHomeScreen"
@@ -130,11 +131,12 @@ func _welcome_copy(english: String, myanmar: String, japanese: String) -> String
 
 func _welcome_shape(name: String, rect: Rect2, svg: String) -> void:
 	var image := Image.new()
-	if image.load_svg_from_buffer(svg.to_utf8_buffer()) != OK:
+	if image.load_svg_from_buffer(svg.to_utf8_buffer(),3.0) != OK:
 		return
 	var artwork := TextureRect.new()
 	artwork.name=name
 	artwork.texture=ImageTexture.create_from_image(image)
+	artwork.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	artwork.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	artwork.stretch_mode=TextureRect.STRETCH_SCALE
 	artwork.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -142,6 +144,54 @@ func _welcome_shape(name: String, rect: Rect2, svg: String) -> void:
 
 # Reference-matched native button skins. Text and actions remain live Godot controls.
 func _dream_skin(w: int,h: int,primary: bool,state: String) -> StyleBoxTexture:
+	var key: String="%d/%d/%s/%s"%[w,h,str(primary),state]
+	if _dream_skins.has(key):return _dream_skins[key].duplicate()
+	var top: String="#ffffff"
+	var mid: String="#eafaff"
+	var bottom: String="#bcebf7"
+	var edge: String="#27b6d6"
+	if primary:
+		top="#14d3f0";mid="#008dbd";bottom="#03478e";edge="#f2ffff"
+	if state=="hover":
+		top="#ffffff" if not primary else "#49e5fa"
+		bottom="#b3ecfa" if not primary else "#0765b1"
+	elif state=="pressed":
+		top="#dcf6fd" if not primary else "#08abd5"
+		bottom="#addbe9" if not primary else "#043b78"
+	elif state=="disabled":
+		top="#f6fbfd";mid="#e8f5fa";bottom="#d4e9f0";edge="#b1d8e5"
+	var fw: int=w-8
+	var fh: int=h-10
+	var rr: float=fh*.5
+	# Godot's SVG rasterizer reliably supports numeric gradient endpoints.
+	# Rasterize at 3x rather than relying on WebGL DPITexture paint servers.
+	var defs: String='<defs><linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset=".42" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient><linearGradient id="wave" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#00b6de"/><stop offset=".54" stop-color="#04e1ef"/><stop offset="1" stop-color="#009cd4"/></linearGradient><clipPath id="round"><rect x="4" y="2" width="%d" height="%d" rx="%s"/></clipPath></defs>'%[top,mid,bottom,fw,fh,str(rr)]
+	var body: String=""
+	# Several low-opacity shadows give the edge a soft lifted appearance.
+	for i in range(4,0,-1):
+		body+='<rect x="%d" y="%d" width="%d" height="%d" rx="%s" fill="#09577b" opacity="%s"/>'%[4-i,3+i,w-8+2*i,fh+1,str(rr+i),str(.035 if i>1 else .10)]
+	body+='<rect x="4" y="2" width="%d" height="%d" rx="%s" fill="url(#face)"/>'%[fw,fh,str(rr)]
+	if primary and state!="disabled":
+		body+='<g clip-path="url(#round)"><path d="M0 %s C%s %s %s %s %s %s S%s %s %s %s V%d H0Z" fill="url(#wave)"/><path d="M0 %s Q%s %s %s %s T%d %s V%d H0Z" fill="#56f4ff" opacity=".30"/></g>'%[str(h*.56),str(w*.18),str(h*.73),str(w*.34),str(h*.92),str(w*.53),str(h*.94),str(w*.86),str(h*.82),str(w),str(h*.56),h,str(h*.86),str(w*.26),str(h*.99),str(w*.53),str(h*.92),w,str(h*.86),h]
+		body+='<rect x="6" y="4" width="%d" height="%d" rx="%s" fill="none" stroke="#58ecff" stroke-width="1.6"/>'%[fw-4,fh-4,str(rr-2)]
+	body+='<rect x="4" y="2" width="%d" height="%d" rx="%s" fill="none" stroke="%s" stroke-width="%s"/>'%[fw,fh,str(rr),edge,"2.3" if primary else "1.5"]
+	if not primary:
+		body+='<path d="M%s 5 H%s" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/>'%[str(4+rr),str(w-4-rr)]
+	var source: String='<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">'%[w,h,w,h]+defs+body+'</svg>'
+	var pixels:=Image.new()
+	var skin: StyleBoxTexture
+	if pixels.load_svg_from_buffer(source.to_utf8_buffer(),3.0)==OK:
+		var middle_pixel:=pixels.get_pixel(pixels.get_width()/2,pixels.get_height()/2)
+		if middle_pixel.a>.95 and middle_pixel.b>.35 and middle_pixel.g>.15:
+			skin=StyleBoxTexture.new()
+			skin.texture=ImageTexture.create_from_image(pixels)
+			skin.set_content_margin_all(0)
+	if skin==null:skin=_dream_skin_fallback(w,h,primary,state)
+	if _dream_skins.size()>60:_dream_skins.clear()
+	_dream_skins[key]=skin
+	return skin.duplicate()
+
+func _dream_skin_fallback(w: int,h: int,primary: bool,state: String) -> StyleBoxTexture:
 	# Use a CPU-rasterized RGBA texture. Avoid DPITexture/SVG paint-server
 	# differences between the native renderer and the browser WebGL renderer.
 	var top:=Color("f3fdff")
@@ -224,18 +274,18 @@ func _build_home() -> void:
 	hero.name="HomeHeroPanel"
 	hero.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	_put(_design,hero,Rect2(374,62,692,694))
-	_welcome_shape("DreamGlassPanel",Rect2(365,54,710,714),'<svg xmlns="http://www.w3.org/2000/svg" width="710" height="714" viewBox="0 0 710 714"><defs><linearGradient id="panel" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#f1ffff" stop-opacity=".97"/><stop offset=".48" stop-color="#d9f7fd" stop-opacity=".98"/><stop offset="1" stop-color="#a0e4f3" stop-opacity=".98"/></linearGradient><linearGradient id="wave" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#00cbe5"/><stop offset=".5" stop-color="#0085bd"/><stop offset="1" stop-color="#00d9ec"/></linearGradient><clipPath id="card"><path d="M11 93Q11 16 85 16H98L130 0H617Q697 0 697 80V636Q697 693 643 693H69Q11 693 11 635Z"/></clipPath></defs><path d="M11 107Q11 28 85 28H98L130 12H617Q697 12 697 92V648Q697 705 643 705H69Q11 705 11 647Z" fill="#005779" opacity=".25"/><path d="M11 93Q11 16 85 16H98L130 0H617Q697 0 697 80V636Q697 693 643 693H69Q11 693 11 635Z" fill="url(#panel)" stroke="#faffff" stroke-width="3"/><g clip-path="url(#card)"><path d="M0 27H96L128 0H171L130 31H0Z" fill="#08a8d2"/><path d="M27 33H125L159 8H627" stroke="#ffffff" stroke-width="3" fill="none" opacity=".94"/><path d="M375 350Q580 325 710 175V325Q560 432 375 438Z" fill="#ffffff" opacity=".16"/><path d="M12 643C151 595 242 687 382 660C512 634 576 612 696 623V636Q696 692 642 692H69Q12 692 12 635Z" fill="#39d2e9" opacity=".63"/><path d="M19 666C142 604 237 701 376 681C513 663 599 615 696 628V636Q696 692 642 692H69Q33 692 19 666Z" fill="url(#wave)" stroke="#c8ffff" stroke-width="2"/></g><path d="M18 95Q18 23 86 23H97M18 631Q18 687 70 687H642Q690 687 690 636" fill="none" stroke="#a4edff" stroke-width="2" opacity=".8"/></svg>')
+	_welcome_shape("DreamGlassPanel",Rect2(365,54,710,714),'<svg xmlns="http://www.w3.org/2000/svg" width="710" height="714" viewBox="0 0 710 714"><defs><linearGradient id="glass" x1="0" y1="0" x2="0.82" y2="1"><stop stop-color="#f4ffff"/><stop offset=".48" stop-color="#dff8fd"/><stop offset="1" stop-color="#afe9f6"/></linearGradient><linearGradient id="tab" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#56e5f4"/><stop offset=".52" stop-color="#00b0df"/><stop offset="1" stop-color="#0480bc"/></linearGradient><linearGradient id="wave" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#00add8"/><stop offset=".48" stop-color="#00cce5"/><stop offset="1" stop-color="#0099cd"/></linearGradient><linearGradient id="wave2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#23e4ef"/><stop offset="1" stop-color="#008cc6"/></linearGradient><clipPath id="card"><path d="M14 98 C14 53 36 23 83 23 H99 L133 8 H615 C665 8 695 39 695 87 V628 C695 674 674 693 629 693 H81 C35 693 14 672 14 628 Z"/></clipPath></defs><path d="M89 24 L122 5 Q129 1 139 1 H613 Q652 1 674 28" stroke="#b6f9ff" stroke-width="2" fill="none"/><path d="M14 98 C14 53 36 23 83 23 H99 L133 8 H615 C665 8 695 39 695 87 V628 C695 674 674 693 629 693 H81 C35 693 14 672 14 628Z" transform="translate(0 10)" fill="#17658a" opacity=".12" stroke="#17658a" stroke-width="12" stroke-opacity=".12"/><path d="M14 98 C14 53 36 23 83 23 H99 L133 8 H615 C665 8 695 39 695 87 V628 C695 674 674 693 629 693 H81 C35 693 14 672 14 628Z" fill="url(#glass)"/><g clip-path="url(#card)"><path d="M-40 163 C118 53 332 25 697 25 V87 C449 70 162 139 -40 219Z" fill="#ffffff" opacity=".22"/><path d="M423 447 Q621 391 710 249 V376 Q600 488 417 531Z" fill="#ffffff" opacity=".18"/><path d="M8 657 C126 590 246 650 366 666 C487 682 574 625 700 627 V714 H8Z" fill="#43d5eb" opacity=".60"/><path d="M8 680 C132 602 226 664 354 682 C480 699 580 629 700 629 V714 H8Z" fill="url(#wave)" stroke="#b2faff" stroke-width="1.8"/><path d="M16 688 C127 632 203 674 331 695 C459 712 576 672 699 654 V714 H16Z" fill="url(#wave2)" opacity=".73"/></g><path d="M14 98 C14 53 36 23 83 23 H99 L133 8 H615 C665 8 695 39 695 87 V628 C695 674 674 693 629 693 H81 C35 693 14 672 14 628Z" fill="none" stroke="#f4ffff" stroke-width="3"/><path d="M22 98 C22 56 42 31 82 31 H99 M22 628 C22 668 41 685 82 685 H628 C669 685 687 667 687 628" fill="none" stroke="#9eeaff" stroke-width="1.5" opacity=".85"/><path d="M54 25 H94 L126 5 Q132 1 141 1 H179 L145 28 Q141 32 134 32 H54Z" fill="url(#tab)" stroke="#eaffff" stroke-width="1.8"/><path d="M178 2 H613 Q648 2 670 18" fill="none" stroke="#95eeff" stroke-width="1.6"/></svg>')
 	_welcome_shape("DreamLogoAccents",Rect2(410,159,620,32),'<svg xmlns="http://www.w3.org/2000/svg" width="620" height="32"><g fill="#22bdda"><path d="M0 29L24 2H51L27 29Z"/><path d="M34 29L58 2H82L58 29Z" opacity=".7"/><path d="M67 29L91 2H108L84 29Z" opacity=".4"/><path d="M512 29L536 2H553L529 29Z" opacity=".4"/><path d="M539 29L563 2H587L563 29Z" opacity=".7"/><path d="M571 29L595 2H620L596 29Z"/></g></svg>')
-	_add_logo(Rect2(511,78,418,157))
-	_welcome_shape("DreamWelcomeSparks",Rect2(532,251,376,45),'<svg xmlns="http://www.w3.org/2000/svg" width="376" height="45"><g fill="none" stroke="#06afda" stroke-width="4.5" stroke-linecap="round"><path d="M12 2L24 11M3 22L20 22M12 42L24 34M364 2L352 11M373 22L356 22M364 42L352 34"/></g></svg>')
-	var welcome:=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(562,240,316,63),42 if Progress.get_language()=="mm" else 51,true,Color("071f59"))
+	_add_logo(Rect2(510,82,420,151))
+	_welcome_shape("DreamWelcomeSparks",Rect2(526,250,388,45),'<svg xmlns="http://www.w3.org/2000/svg" width="376" height="45"><g fill="none" stroke="#06afda" stroke-width="4.5" stroke-linecap="round"><path d="M12 2L24 11M3 22L20 22M12 42L24 34M364 2L352 11M373 22L356 22M364 42L352 34"/></g></svg>')
+	var welcome:=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(552,239,336,66),41 if Progress.get_language()=="mm" else 51,true,Color("071f59"))
 	welcome.name="HomeWelcomeTitle"
 	Look.label(_design,_welcome_copy("Design and decorate your dream kitchen.","သင့်စိတ်ကူးထဲက မီးဖိုချောင်ကို ဒီဇိုင်းဆွဲပါ။","理想のキッチンをデザインしましょう。"),Rect2(407,305,626,36),19 if Progress.get_language()=="mm" else 22,true,Color("31566e"))
 	_welcome_shape("DreamCookwareDivider",Rect2(497,345,446,33),'<svg xmlns="http://www.w3.org/2000/svg" width="446" height="33"><g fill="none" stroke="#008ab9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 16h181m82 0h181" opacity=".65"/><circle cx="182" cy="16" r="2" fill="#008ab9"/><circle cx="264" cy="16" r="2" fill="#008ab9"/><path d="M208 14h30l-3 15h-24zM205 14h36l-2-5h-32zM219 9V6a4 4 0 0 1 8 0v3M216 18v6"/></g></svg>')
-	var start:=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(454,387,532,75),true,func():action_requested.emit("new_game"))
+	var start:=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(452,385,536,77),true,func():action_requested.emit("new_game"))
 	start.name="StartGame"
 	start.tooltip_text=UI.text("Start Game")
-	var resume:=_welcome_button(_welcome_copy("Continue Game","ဆက်ကစားမည်","続きから"),"layers",Rect2(454,474,532,65),false,func():action_requested.emit("continue"))
+	var resume:=_welcome_button(_welcome_copy("Continue Game","ဆက်ကစားမည်","続きから"),"layers",Rect2(452,474,536,67),false,func():action_requested.emit("continue"))
 	resume.name="ContinueGame"
 	resume.disabled=not paused_game and not Progress.has_session()
 	resume.tooltip_text=UI.text("Resume your saved game") if not resume.disabled else UI.text("Start a game first")
@@ -250,10 +300,10 @@ func _build_home() -> void:
 	_put(_design,progress_surface,Rect2(435,558,570,54))
 	var progress:=preload("res://HomeProgress.gd").new()
 	_put(_design,progress,Rect2(435,558,570,54))
-	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(405,629,195,52),"levels")
-	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(620,629,200,52),"guide")
-	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(840,629,195,52),"progress")
-	var back:=_welcome_button(UI.text("Language"),"globe",Rect2(22,19,166,52),false,func():action_requested.emit("language"))
+	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(405,629,195,54),"levels")
+	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(620,629,200,54),"guide")
+	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(840,629,195,54),"progress")
+	var back:=_welcome_button(UI.text("Language"),"globe",Rect2(22,19,166,54),false,func():action_requested.emit("language"))
 	back.name="BackToLanguage"
 	back.add_theme_font_size_override("font_size",17)
 	Look.center_content(back,UI.icon("globe",27),Color("0b376d"))
