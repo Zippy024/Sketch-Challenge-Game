@@ -9,12 +9,12 @@ var _divider: ColorRect
 func _ready() -> void:
  name="HomeStageProgress";mouse_filter=Control.MOUSE_FILTER_IGNORE
  _pill=Panel.new();_pill.name="HomeProgressCombinedPill";_pill.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(_pill)
- _divider=ColorRect.new();_divider.name="HomeProgressDivider";_divider.color=Color("39a7c6");_divider.mouse_filter=Control.MOUSE_FILTER_IGNORE;_pill.add_child(_divider)
+ _divider=ColorRect.new();_divider.name="HomeProgressDivider";_divider.color=Color("79bacc");_divider.mouse_filter=Control.MOUSE_FILTER_IGNORE;_pill.add_child(_divider)
  var total=0
  for stage in range(1,4):total+=int(Rating.best(stage).get("stars",0))
  for i in range(2):
   var tile=Control.new();tile.name="HomeBestStars" if i==0 else "HomeLastPlayed";tile.mouse_filter=Control.MOUSE_FILTER_IGNORE;_pill.add_child(tile);_groups.append(tile)
-  var icon=TextureRect.new();icon.name="ProgressIcon";icon.texture=UI.icon("star" if i==0 else "plan",24);icon.modulate=Color("f4b71b") if i==0 else UI.TEAL;icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.mouse_filter=Control.MOUSE_FILTER_IGNORE;tile.add_child(icon)
+  var icon=TextureRect.new();icon.name="ProgressIcon";icon.texture=UI.icon("star" if i==0 else "plan",96);icon.modulate=Color("f4b71b") if i==0 else UI.TEAL;icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.mouse_filter=Control.MOUSE_FILTER_IGNORE;tile.add_child(icon)
   var caption=UI.inline_label("",20 if i==0 else 12,true);caption.name="ProgressCaption";caption.add_theme_color_override("font_color",Color("0b285e"));caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;tile.add_child(caption)
   if i==0:caption.text="%d / 9 Stars"%total;tile.set_meta("stars",total)
   else:

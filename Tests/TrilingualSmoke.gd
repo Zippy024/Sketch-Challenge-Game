@@ -77,9 +77,10 @@ func _run() -> void:
 		var hero=home.find_child("HomeHeroPanel",true,false)
 		assert(hero.size.x<home.size.x*0.75 and hero.size.y<home.size.y*0.90)
 		assert(home.find_child("DreamGlassPanel",true,false)!=null)
-		assert(home.find_child("DreamGlassPanel",true,false).texture.get_width()>=2346)
-		assert(home.find_child("DreamLogoAccents",true,false).texture.get_width()>=1860)
-		assert(home.find_child("DreamCookwareDivider",true,false)!=null)
+		assert(home.find_child("DreamGlassPanel",true,false).texture.get_width()>=2040)
+		assert(home.find_child("DreamLogoAccents",true,false).texture.get_width()>=192)
+		assert(home.find_child("DreamLogoSparkle",true,false)!=null)
+		assert(home.find_child("DreamCookwareDivider",true,false)==null)
 		for control in ["StartGame","ContinueGame"]:
 			assert(hero.get_global_rect().encloses(home.find_child(control,true,false).get_global_rect()))
 		for control in ["SelectLevel","HowToPlay","HomeProgressButton"]:
@@ -114,7 +115,8 @@ func _run() -> void:
 		var language_icon=language_row.get_node("ActionIcon")
 		var language_label=language_row.get_node("ActionCaption")
 		assert(language_icon.texture.get_width()>=96)
-		assert(absf((language_icon.get_global_rect().position.x+language_label.get_global_rect().end.x)*.5-language_back.get_global_rect().get_center().x)<3)
+		var language_chevron=language_row.get_node("LanguageChevron")
+		assert(absf((language_icon.get_global_rect().position.x+language_chevron.get_global_rect().end.x)*.5-language_back.get_global_rect().get_center().x)<3)
 		assert(language_label.get_global_rect().position.x-language_icon.get_global_rect().end.x<14)
 		assert(absf(hero.get_global_rect().get_center().x-home.get_global_rect().get_center().x)<2)
 		assert(home.find_child("HomeLastPlayed",true,false).get_meta("stage")==0)
