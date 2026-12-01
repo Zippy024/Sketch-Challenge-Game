@@ -21,7 +21,7 @@ func _ready() -> void:
  resized.connect(_fit);_fit()
 func _fit():
  if not is_instance_valid(_pill):return
- _pill.size=size;_pill.add_theme_stylebox_override("panel",Look.skin("card",maxi(24,roundi(size.x)),maxi(24,roundi(size.y))))
+ _pill.size=size;_pill.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
  for i in range(_groups.size()):
   var tile=_groups[i];tile.position=Vector2(i*size.x*.5,0);tile.size=Vector2(size.x*.5,size.y)
   var icon=tile.get_node("ProgressIcon");icon.position=Vector2(16,(size.y-24)*.5);icon.size=Vector2(24,24)

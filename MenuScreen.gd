@@ -5,7 +5,7 @@ const Progress = preload("res://GameProgress.gd")
 const UI = preload("res://KitchenUI.gd")
 const Rating = preload("res://StageRating.gd")
 const Decor = preload("res://MenuAssets/MissionDecor.gd")
-const Look=preload("res://StagePickerStyle.gd")
+const Look=preload("res://CrystalAquaStyle.gd")
 const Aqua = preload("res://AquaStyle.gd")
 var levels: bool = false
 var paused_game: bool = false
@@ -83,7 +83,7 @@ func _build() -> void:
 		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var glaze:=ColorRect.new()
 		glaze.name="DeepSkyArtworkWash"
-		glaze.color=Color(0,0.65,1,.18)
+		glaze.color=Color(0,0.62,1,.13)
 		glaze.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		add_child(glaze)
 		glaze.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -102,12 +102,7 @@ func _add_logo(rect: Rect2) -> void:
 	_logo.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	_put(_design,_logo,rect)
 	_logo.name="MenuLogo"
-	if OS.has_feature("web") and bool(JavaScriptBridge.eval("window.matchMedia('(prefers-reduced-motion: reduce)').matches",true)):
-		return
-	var motion := ShaderMaterial.new()
-	motion.shader = preload("res://MenuAssets/LogoFloat.gdshader")
-	_logo.material = motion
-	_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_logo.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 func _top_controls() -> void:
 	var language := UI.language_switcher(func(lang: String):
@@ -146,8 +141,8 @@ func _welcome_shape(name: String, rect: Rect2, svg: String) -> void:
 	_put(_design,artwork,rect)
 
 func _welcome_button(title: String, icon_key: String, rect: Rect2, primary: bool, callback: Callable) -> Button:
-	var button=UI.button(title,callback,primary,0,22 if primary else 18)
-	button.name=title.replace(" ","");button.custom_minimum_size=Vector2.ZERO
+	var button=UI.button(title,callback,primary,0,(22 if Progress.get_language()=="mm" else 26) if primary else (18 if Progress.get_language()=="mm" else 21))
+	button.name=title.replace(" ","") if not title.is_empty() else "IconButton";button.custom_minimum_size=Vector2.ZERO
 	_put(_design,button,rect);Look.style_button(button,"blue" if primary else "button")
 	Look.center_content(button,UI.icon(icon_key,20),Color.WHITE if primary else UI.INK)
 	return button
@@ -160,23 +155,22 @@ func _welcome_bottom_action(name: String, title: String, icon_name: String, rect
 
 func _build_home() -> void:
 	var hero=Panel.new();hero.name="HomeHeroPanel";hero.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	hero.add_theme_stylebox_override("panel",Look.skin("home",580,610));_put(_design,hero,Rect2(430,96,580,610))
-	_add_logo(Rect2(563,106,314,110))
-	var welcome=_level_label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(470,222,500,60),34 if Progress.get_language()=="mm" else 38,UI.INK,true,true);welcome.name="HomeWelcomeTitle"
-	_level_label(_design,_welcome_copy("Design and decorate your dream kitchen.","သင့်စိတ်ကူးထဲက မီးဖိုချောင်ကို ဒီဇိုင်းဆွဲပါ။","理想のキッチンをデザインしましょう。"),Rect2(460,286,520,32),14 if Progress.get_language()=="mm" else 17,UI.MUTED,true)
-	var start=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(502,340,436,58),true,func():action_requested.emit("new_game"));start.name="StartGame";start.tooltip_text=UI.text("Start Game")
-	var resume=_welcome_button(_welcome_copy("Continue Game","ဆက်ကစားမည်","続きから"),"layers",Rect2(502,412,436,54),false,func():action_requested.emit("continue"));resume.name="ContinueGame"
+	hero.add_theme_stylebox_override("panel",Look.skin("home",660,650,34));_put(_design,hero,Rect2(390,92,660,650))
+	_add_logo(Rect2(542,108,356,144))
+	var welcome=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(418,276,604,60),30 if Progress.get_language()=="mm" else 34);welcome.name="HomeWelcomeTitle"
+	Look.label(_design,_welcome_copy("Design and decorate your dream kitchen.","သင့်စိတ်ကူးထဲက မီးဖိုချောင်ကို ဒီဇိုင်းဆွဲပါ။","理想のキッチンをデザインしましょう。"),Rect2(418,344,604,32),15 if Progress.get_language()=="mm" else 18,false,UI.MUTED)
+	var start=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(456,414,528,68),true,func():action_requested.emit("new_game"));start.name="StartGame";start.tooltip_text=UI.text("Start Game")
+	var resume=_welcome_button(_welcome_copy("Continue Game","ဆက်ကစားမည်","続きから"),"layers",Rect2(456,502,528,60),false,func():action_requested.emit("continue"));resume.name="ContinueGame"
 	resume.disabled=not paused_game and not Progress.has_session();resume.tooltip_text=UI.text("Resume your saved game") if not resume.disabled else UI.text("Start a game first")
 	Look.center_content(resume,UI.icon("layers",20),UI.MUTED if resume.disabled else UI.INK)
-	var progress=preload("res://HomeProgress.gd").new();_put(_design,progress,Rect2(502,486,436,66))
-	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(460,602,168,48),"levels")
-	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(636,602,168,48),"guide")
-	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(812,602,168,48),"progress")
-	var back=_back_button("Language","language");back.name="BackToLanguage";_put(_design,back,Rect2(20,19,154,41))
-	var language_row=UI.language_switcher(func(lang: String):Progress.set_language(lang);_build(),15);_put(_design,language_row,Rect2(1219,26,170,43))
-	var settings=UI.button("",func():action_requested.emit("settings"),false,43,16);settings.name="Settings";settings.icon=UI.icon("gear");settings.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER;settings.alignment=HORIZONTAL_ALIGNMENT_CENTER;settings.add_theme_constant_override("icon_max_width",24);settings.tooltip_text=UI.text("Settings");_put(_design,settings,Rect2(1393,26,43,43))
+	var progress=preload("res://HomeProgress.gd").new();_put(_design,progress,Rect2(456,584,528,64))
+	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(420,662,192,44),"levels")
+	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(624,662,192,44),"guide")
+	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(828,662,192,44),"progress")
+	var back=_welcome_button(UI.text("Language"),"globe",Rect2(32,26,144,42),false,func():action_requested.emit("language"));back.name="BackToLanguage";back.icon=UI.icon("globe");back.add_theme_font_size_override("font_size",15);Look.center_content(back,UI.icon("globe",18),UI.INK)
+	var settings=_welcome_button("","gear",Rect2(1364,26,44,42),false,func():action_requested.emit("settings"));settings.name="Settings";settings.tooltip_text=UI.text("Settings")
 	if paused_game:
-		var back_to_game=_welcome_button(UI.text("Back to Game"),"undo",Rect2(597,754,246,40),false,func():action_requested.emit("back"));back_to_game.name="ResumeGame"
+		var back_to_game=_welcome_button(UI.text("Back to Game"),"undo",Rect2(597,754,246,40),false,func():action_requested.emit("back"));back_to_game.name="ResumeGame";back_to_game.add_theme_font_size_override("font_size",16);Look.center_content(back_to_game,UI.icon("undo",18),UI.INK)
 
 func _build_levels() -> void:
 	_add_logo(Rect2(62,3,250,106))
