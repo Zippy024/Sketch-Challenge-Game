@@ -142,26 +142,50 @@ func _welcome_shape(name: String, rect: Rect2, svg: String) -> void:
 
 # Reference-matched native button skins. Text and actions remain live Godot controls.
 func _dream_skin(w: int,h: int,primary: bool,state: String) -> StyleBoxTexture:
-	var top: String="#eafcff"
-	var bottom: String="#c9f2fa"
-	var edge: String="#00a9ce"
+	# Use a CPU-rasterized RGBA texture. Avoid DPITexture/SVG paint-server
+	# differences between the native renderer and the browser WebGL renderer.
+	var top:=Color("f3fdff")
+	var middle:=Color("e4f8ff")
+	var bottom:=Color("bcecf7")
+	var edge:=Color("00afd4")
 	if primary:
-		top="#0ad8ef";bottom="#004d9e";edge="#e9ffff"
+		top=Color("00c9e9");middle=Color("007cae");bottom=Color("004991");edge=Color("e9ffff")
 	if state=="hover":
-		top="#6deeff" if primary else "#ffffff"
-		bottom="#0068be" if primary else "#a5e9fa"
+		top=top.lightened(.12);middle=middle.lightened(.10);bottom=bottom.lightened(.08)
 	elif state=="pressed":
-		top="#00a8d1" if primary else "#d2f6ff"
-		bottom="#003e80" if primary else "#b6e5f3"
+		top=top.darkened(.10);middle=middle.darkened(.10);bottom=bottom.darkened(.10)
 	elif state=="disabled":
-		top="#eff9fc";bottom="#d6ecf2";edge="#b6dce5"
-	var radius: float=(h-9)*0.5
-	var defs: String='<defs><linearGradient id="g" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="%s"/><stop offset=".38" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient><clipPath id="c"><rect x="3" y="2" width="%d" height="%d" rx="%s"/></clipPath></defs>'%[top,("#0088bf" if primary and state!="disabled" else top),bottom,w-6,h-9,str(radius)]
-	var face: String='<rect x="4" y="6" width="%d" height="%d" rx="%s" fill="#14638e" opacity=".23"/><rect x="3" y="2" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="%s" stroke-width="%d"/>'%[w-8,h-8,str(radius),w-6,h-9,str(radius),edge,2 if primary else 1]
-	if primary and state!="disabled":
-		face+='<g clip-path="url(#c)"><path d="M0 %dQ%d %d %d %dT%d %dV%dH0Z" fill="#00cbe9" opacity=".72"/><path d="M0 %dQ%d %d %d %dT%d %dV%dH0Z" fill="#0cf1f9" opacity=".40"/></g><rect x="5" y="4" width="%d" height="%d" rx="%s" fill="none" stroke="#71eaff" stroke-width="2"/>'%[roundi(h*.52),roundi(w*.30),roundi(h*.98),roundi(w*.57),roundi(h*.77),w,roundi(h*.48),h,roundi(h*.86),roundi(w*.45),roundi(h*.65),roundi(w*.69),roundi(h*.85),w,roundi(h*.69),h,w-10,h-13,str(maxf(2,radius-2))]
+		top=Color("f2fcff");middle=Color("e2f3f8");bottom=Color("d6e9ef");edge=Color("add6e1")
+	var pixels:=Image.create(w*2,h*2,false,Image.FORMAT_RGBA8)
+	var radius: float=(h-9)*.5
+	var center:=Vector2(w*.5,2+radius)
+	var half_width: float=w*.5-3.0-radius
+	for iy in range(pixels.get_height()):
+		var y: float=(iy+.5)*.5
+		for ix in range(pixels.get_width()):
+			var x: float=(ix+.5)*.5
+			var q:=Vector2(maxf(absf(x-center.x)-half_width,0.0),y-center.y)
+			var d: float=q.length()-radius
+			var shadow_q:=Vector2(q.x,q.y-4.0)
+			var shadow_d: float=shadow_q.length()-radius
+			var color:=Color(0.01,.25,.43,.25*clampf(1.0-shadow_d/3.0,0.0,1.0))
+			if d<.6:
+				var t: float=clampf((y-2.0)/(h-9.0),0.0,1.0)
+				var fill: Color=top.lerp(middle,t/.42) if t<.42 else middle.lerp(bottom,(t-.42)/.58)
+				# Cyan waves follow the rounded lower edge of the blue Start button.
+				if primary and state!="disabled":
+					var u: float=x/w
+					var wave: float=.62+.27*sin(u*PI)
+					if t>wave:fill=fill.lerp(Color("04cce8"),.93)
+					if t>wave+.15:fill=fill.lerp(Color("23e6ef"),.56)
+				if d>-1.8:fill=edge
+				elif primary and d>-3.1:fill=fill.lerp(Color("91f6ff"),.74)
+				elif not primary and t<.14:fill=fill.lightened(.15)
+				fill.a=clampf(.6-d,0.0,1.0)
+				color=color.blend(fill)
+			pixels.set_pixel(ix,iy,color)
 	var skin:=StyleBoxTexture.new()
-	skin.texture=UI.Gloss.vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+face+'</svg>')
+	skin.texture=ImageTexture.create_from_image(pixels)
 	skin.set_content_margin_all(0)
 	return skin
 
@@ -200,9 +224,9 @@ func _build_home() -> void:
 	hero.name="HomeHeroPanel"
 	hero.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	_put(_design,hero,Rect2(374,62,692,694))
-	_welcome_shape("DreamGlassPanel",Rect2(365,54,710,714),'<svg xmlns="http://www.w3.org/2000/svg" width="710" height="714" viewBox="0 0 710 714"><defs><linearGradient id="panel" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#f1ffff" stop-opacity=".97"/><stop offset=".48" stop-color="#d9f7fd" stop-opacity=".98"/><stop offset="1" stop-color="#a0e4f3" stop-opacity=".98"/></linearGradient><linearGradient id="wave" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#00cbe5"/><stop offset=".5" stop-color="#0085bd"/><stop offset="1" stop-color="#00d9ec"/></linearGradient><clipPath id="card"><path d="M11 93Q11 16 85 16H98L130 0H617Q697 0 697 80V636Q697 693 643 693H69Q11 693 11 635Z"/></clipPath></defs><path d="M11 107Q11 28 85 28H98L130 12H617Q697 12 697 92V648Q697 705 643 705H69Q11 705 11 647Z" fill="#005779" opacity=".25"/><path d="M11 93Q11 16 85 16H98L130 0H617Q697 0 697 80V636Q697 693 643 693H69Q11 693 11 635Z" fill="url(#panel)" stroke="#faffff" stroke-width="3"/><g clip-path="url(#card)"><path d="M0 27H96L128 0H171L130 31H0Z" fill="#08a8d2"/><path d="M27 33H125L159 8H627" stroke="#ffffff" stroke-width="3" fill="none" opacity=".94"/><path d="M375 350Q580 325 710 175V325Q560 432 375 438Z" fill="#ffffff" opacity=".16"/><path d="M0 654C130 595 244 692 387 663C515 636 582 613 710 622V714H0Z" fill="#39d2e9" opacity=".63"/><path d="M0 678C126 602 236 705 376 688C515 670 600 620 710 629V714H0Z" fill="url(#wave)" stroke="#c8ffff" stroke-width="2"/><path d="M0 698Q156 654 270 696T710 679V714H0Z" fill="#1ad7ee" opacity=".45"/></g><path d="M18 95Q18 23 86 23H97M18 631Q18 687 70 687H642Q690 687 690 636" fill="none" stroke="#a4edff" stroke-width="2" opacity=".8"/></svg>')
+	_welcome_shape("DreamGlassPanel",Rect2(365,54,710,714),'<svg xmlns="http://www.w3.org/2000/svg" width="710" height="714" viewBox="0 0 710 714"><defs><linearGradient id="panel" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#f1ffff" stop-opacity=".97"/><stop offset=".48" stop-color="#d9f7fd" stop-opacity=".98"/><stop offset="1" stop-color="#a0e4f3" stop-opacity=".98"/></linearGradient><linearGradient id="wave" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#00cbe5"/><stop offset=".5" stop-color="#0085bd"/><stop offset="1" stop-color="#00d9ec"/></linearGradient><clipPath id="card"><path d="M11 93Q11 16 85 16H98L130 0H617Q697 0 697 80V636Q697 693 643 693H69Q11 693 11 635Z"/></clipPath></defs><path d="M11 107Q11 28 85 28H98L130 12H617Q697 12 697 92V648Q697 705 643 705H69Q11 705 11 647Z" fill="#005779" opacity=".25"/><path d="M11 93Q11 16 85 16H98L130 0H617Q697 0 697 80V636Q697 693 643 693H69Q11 693 11 635Z" fill="url(#panel)" stroke="#faffff" stroke-width="3"/><g clip-path="url(#card)"><path d="M0 27H96L128 0H171L130 31H0Z" fill="#08a8d2"/><path d="M27 33H125L159 8H627" stroke="#ffffff" stroke-width="3" fill="none" opacity=".94"/><path d="M375 350Q580 325 710 175V325Q560 432 375 438Z" fill="#ffffff" opacity=".16"/><path d="M12 643C151 595 242 687 382 660C512 634 576 612 696 623V636Q696 692 642 692H69Q12 692 12 635Z" fill="#39d2e9" opacity=".63"/><path d="M19 666C142 604 237 701 376 681C513 663 599 615 696 628V636Q696 692 642 692H69Q33 692 19 666Z" fill="url(#wave)" stroke="#c8ffff" stroke-width="2"/></g><path d="M18 95Q18 23 86 23H97M18 631Q18 687 70 687H642Q690 687 690 636" fill="none" stroke="#a4edff" stroke-width="2" opacity=".8"/></svg>')
 	_welcome_shape("DreamLogoAccents",Rect2(410,159,620,32),'<svg xmlns="http://www.w3.org/2000/svg" width="620" height="32"><g fill="#22bdda"><path d="M0 29L24 2H51L27 29Z"/><path d="M34 29L58 2H82L58 29Z" opacity=".7"/><path d="M67 29L91 2H108L84 29Z" opacity=".4"/><path d="M512 29L536 2H553L529 29Z" opacity=".4"/><path d="M539 29L563 2H587L563 29Z" opacity=".7"/><path d="M571 29L595 2H620L596 29Z"/></g></svg>')
-	_add_logo(Rect2(520,91,400,143))
+	_add_logo(Rect2(511,78,418,157))
 	_welcome_shape("DreamWelcomeSparks",Rect2(532,251,376,45),'<svg xmlns="http://www.w3.org/2000/svg" width="376" height="45"><g fill="none" stroke="#06afda" stroke-width="4.5" stroke-linecap="round"><path d="M12 2L24 11M3 22L20 22M12 42L24 34M364 2L352 11M373 22L356 22M364 42L352 34"/></g></svg>')
 	var welcome:=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(562,240,316,63),42 if Progress.get_language()=="mm" else 51,true,Color("071f59"))
 	welcome.name="HomeWelcomeTitle"
@@ -234,7 +258,7 @@ func _build_home() -> void:
 	back.add_theme_font_size_override("font_size",17)
 	Look.center_content(back,UI.icon("globe",27),Color("0b376d"))
 	back.get_node("CenteredButtonContent/ActionIcon").custom_minimum_size=Vector2(25,25)
-	var settings:=_welcome_button("","gear",Rect2(1353,19,63,52),false,func():action_requested.emit("settings"))
+	var settings:=_welcome_button("","gear",Rect2(1372,19,52,52),false,func():action_requested.emit("settings"))
 	settings.name="Settings"
 	settings.tooltip_text=UI.text("Settings")
 	if paused_game:
