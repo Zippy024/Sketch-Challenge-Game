@@ -69,8 +69,13 @@ func _process(_delta: float) -> void:
 	if not get_tree().paused:return
 	var focus=get_viewport().gui_get_focus_owner()
 	if focus==null or not is_ancestor_of(focus):
-		var target=_start if not _start.disabled else find_child("StagePickerReturn",true,false)
-		target.grab_focus()
+		_focus_selected()
+
+func _focus_selected() -> void:
+	# A scene change can remove the popup before its deferred focus runs.
+	if not is_inside_tree() or is_queued_for_deletion():return
+	var target=_start if not _start.disabled else find_child("StagePickerReturn",true,false)
+	if is_instance_valid(target) and target.is_inside_tree() and not target.is_queued_for_deletion():target.grab_focus()
 
 func _center() -> void:
 	_panel.position=((size-_panel.size*_panel.scale)*.5).round()
@@ -105,7 +110,7 @@ func _select(stage: int) -> void:
 		b.set_meta("completed",done)
 		var check=_checks[n-1];check.visible=done and not active;check.position=b.position+Vector2(side-14,side-14)
 	_crown.visible=available;_crown.position=Vector2(40+(stage-1)*(440.0/9.0)-11,260)
-	var target=_start if available else find_child("StagePickerReturn",true,false);target.grab_focus.call_deferred();_fit.call_deferred()
+	_focus_selected.call_deferred();_fit.call_deferred()
 func _start_skin() -> void:
 	Look.style_button(_start,"green")
 	Look.center_content(_start,UI.icon("play",20),Color("526c83") if _start.disabled else Color.WHITE)
