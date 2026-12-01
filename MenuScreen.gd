@@ -74,7 +74,7 @@ func _build() -> void:
 		theme=UI.make_theme()
 		var art:=TextureRect.new()
 		art.name="RealKitchenIntroBackground"
-		var grade=ShaderMaterial.new();grade.shader=preload("res://UIAssets/loading-blue.gdshader");art.material=grade
+		# Keep the existing clean kitchen painting; the new card supplies the cyan.
 		art.texture=Aqua.artwork("res://UIAssets/AquaHome.png",preload("res://UIAssets/RealKitchenIntro.webp"))
 		art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -83,7 +83,7 @@ func _build() -> void:
 		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var glaze:=ColorRect.new()
 		glaze.name="DeepSkyArtworkWash"
-		glaze.color=Color(0,0.62,1,.13)
+		glaze.color=Color(0,0.62,1,.035)
 		glaze.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		add_child(glaze)
 		glaze.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -140,40 +140,108 @@ func _welcome_shape(name: String, rect: Rect2, svg: String) -> void:
 	artwork.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	_put(_design,artwork,rect)
 
+# Reference-matched native button skins. Text and actions remain live Godot controls.
+func _dream_skin(w: int,h: int,primary: bool,state: String) -> StyleBoxTexture:
+	var top: String="#eafcff"
+	var bottom: String="#c9f2fa"
+	var edge: String="#00a9ce"
+	if primary:
+		top="#0ad8ef";bottom="#004d9e";edge="#e9ffff"
+	if state=="hover":
+		top="#6deeff" if primary else "#ffffff"
+		bottom="#0068be" if primary else "#a5e9fa"
+	elif state=="pressed":
+		top="#00a8d1" if primary else "#d2f6ff"
+		bottom="#003e80" if primary else "#b6e5f3"
+	elif state=="disabled":
+		top="#eff9fc";bottom="#d6ecf2";edge="#b6dce5"
+	var radius: float=(h-9)*0.5
+	var defs: String='<defs><linearGradient id="g" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="%s"/><stop offset=".38" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient><clipPath id="c"><rect x="3" y="2" width="%d" height="%d" rx="%s"/></clipPath></defs>'%[top,("#0088bf" if primary and state!="disabled" else top),bottom,w-6,h-9,str(radius)]
+	var face: String='<rect x="4" y="6" width="%d" height="%d" rx="%s" fill="#14638e" opacity=".23"/><rect x="3" y="2" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="%s" stroke-width="%d"/>'%[w-8,h-8,str(radius),w-6,h-9,str(radius),edge,2 if primary else 1]
+	if primary and state!="disabled":
+		face+='<g clip-path="url(#c)"><path d="M0 %dQ%d %d %d %dT%d %dV%dH0Z" fill="#00cbe9" opacity=".72"/><path d="M0 %dQ%d %d %d %dT%d %dV%dH0Z" fill="#0cf1f9" opacity=".40"/></g><rect x="5" y="4" width="%d" height="%d" rx="%s" fill="none" stroke="#71eaff" stroke-width="2"/>'%[roundi(h*.52),roundi(w*.30),roundi(h*.98),roundi(w*.57),roundi(h*.77),w,roundi(h*.48),h,roundi(h*.86),roundi(w*.45),roundi(h*.65),roundi(w*.69),roundi(h*.85),w,roundi(h*.69),h,w-10,h-13,str(maxf(2,radius-2))]
+	var skin:=StyleBoxTexture.new()
+	skin.texture=UI.Gloss.vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+face+'</svg>')
+	skin.set_content_margin_all(0)
+	return skin
+
 func _welcome_button(title: String, icon_key: String, rect: Rect2, primary: bool, callback: Callable) -> Button:
-	var button=UI.button(title,callback,primary,0,(22 if Progress.get_language()=="mm" else 26) if primary else (18 if Progress.get_language()=="mm" else 21))
-	button.name=title.replace(" ","") if not title.is_empty() else "IconButton";button.custom_minimum_size=Vector2.ZERO
-	_put(_design,button,rect);Look.style_button(button,"blue" if primary else "button")
-	Look.center_content(button,UI.icon(icon_key,20),Color.WHITE if primary else UI.INK)
+	var button:=Button.new()
+	button.name=title.replace(" ","") if not title.is_empty() else "IconButton"
+	button.text=title
+	button.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+	button.add_theme_font_override("font",UI.font(true))
+	button.add_theme_font_size_override("font_size",(27 if primary else 25) if Progress.get_language()!="mm" else (23 if primary else 20))
+	button.pressed.connect(callback)
+	_put(_design,button,rect)
+	for state in ["normal","hover","pressed","disabled"]:
+		button.add_theme_stylebox_override(state,_dream_skin(roundi(rect.size.x),roundi(rect.size.y),primary,state))
+	var focus:=UI.box(Color.TRANSPARENT,Color("0879ae"),roundi(rect.size.y*.45),0)
+	focus.shadow_size=0
+	focus.set_border_width_all(2)
+	button.add_theme_stylebox_override("focus",focus)
+	Look.center_content(button,UI.icon(icon_key,32),Color.WHITE if primary else Color("0a285e"))
+	var glyph:=button.get_node("CenteredButtonContent/ActionIcon") as TextureRect
+	glyph.custom_minimum_size=Vector2.ONE*(30 if primary else 28)
 	return button
 
 func _welcome_bottom_action(name: String, title: String, icon_name: String, rect: Rect2, action: String) -> Button:
-	var button=_welcome_button(title,icon_name,rect,false,func():action_requested.emit(action))
-	button.name=name;button.add_theme_font_size_override("font_size",14)
-	Look.center_content(button,UI.icon(icon_name,18),UI.INK)
+	var button:=_welcome_button(title,icon_name,rect,false,func():action_requested.emit(action))
+	button.name=name
+	button.add_theme_font_size_override("font_size",17 if Progress.get_language()!="mm" else 15)
+	Look.center_content(button,UI.icon(icon_name,28),Color("0b376d"))
+	button.get_node("CenteredButtonContent/ActionIcon").custom_minimum_size=Vector2(25,25)
 	return button
 
 func _build_home() -> void:
-	# Open composition: the kitchen remains visible between the logo and actions.
-	_welcome_shape("HomeAtmosphere",Rect2(0,0,1440,810),'<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810"><defs><radialGradient id="a"><stop stop-color="#7de6f2" stop-opacity=".94"/><stop offset=".6" stop-color="#4bd6e8" stop-opacity=".68"/><stop offset="1" stop-color="#30c8e2" stop-opacity="0"/></radialGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#11cde3" stop-opacity=".62"/><stop offset="1" stop-color="#008fc3" stop-opacity=".92"/></linearGradient></defs><ellipse cx="720" cy="361" rx="470" ry="350" fill="url(#a)"/><path d="M0 690Q300 638 590 674T1440 657V810H0Z" fill="url(#b)"/><path d="M0 690Q300 638 590 674T1440 657" fill="none" stroke="#b7f8ff" stroke-width="2" opacity=".7"/></svg>')
-	var hero=Control.new();hero.name="HomeHeroPanel";hero.mouse_filter=Control.MOUSE_FILTER_IGNORE;_put(_design,hero,Rect2(400,238,640,400))
-	_add_logo(Rect2(500,54,440,174))
-	var welcome=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(420,256,600,62),34 if Progress.get_language()=="mm" else 40);welcome.name="HomeWelcomeTitle"
-	Look.label(_design,_welcome_copy("Design and decorate your dream kitchen.","သင့်စိတ်ကူးထဲက မီးဖိုချောင်ကို ဒီဇိုင်းဆွဲပါ။","理想のキッチンをデザインしましょう。"),Rect2(420,324,600,38),16 if Progress.get_language()=="mm" else 18,false,UI.MUTED)
-	var start=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(540,396,360,60),true,func():action_requested.emit("new_game"));start.name="StartGame";start.tooltip_text=UI.text("Start Game")
-	var resume=_welcome_button(_welcome_copy("Continue Game","ဆက်ကစားမည်","続きから"),"layers",Rect2(540,474,360,54),false,func():action_requested.emit("continue"));resume.name="ContinueGame"
-	resume.disabled=not paused_game and not Progress.has_session();resume.tooltip_text=UI.text("Resume your saved game") if not resume.disabled else UI.text("Start a game first")
-	Look.center_content(resume,UI.icon("layers",20),UI.MUTED if resume.disabled else UI.INK)
-	var progress_surface=Panel.new();progress_surface.name="HomeProgressSurface";progress_surface.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	progress_surface.add_theme_stylebox_override("panel",UI.box(Color(.54,.87,.96,.9),Color(.41,.8,.91,.65),18,0));_put(_design,progress_surface,Rect2(490,554,460,68))
-	var progress=preload("res://HomeProgress.gd").new();_put(_design,progress,Rect2(490,556,460,64))
-	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(348,700,232,48),"levels")
-	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(604,700,232,48),"guide")
-	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(860,700,232,48),"progress")
-	var back=_welcome_button(UI.text("Language"),"globe",Rect2(32,26,144,42),false,func():action_requested.emit("language"));back.name="BackToLanguage";back.icon=UI.icon("globe");back.add_theme_font_size_override("font_size",15);Look.center_content(back,UI.icon("globe",18),UI.INK)
-	var settings=_welcome_button("","gear",Rect2(1364,26,44,42),false,func():action_requested.emit("settings"));settings.name="Settings";settings.tooltip_text=UI.text("Settings")
+	# The supplied reference is a single tall, centered aqua-glass card.
+	# Decorative surfaces are separate artwork; no text, button or progress is baked in.
+	var hero:=Control.new()
+	hero.name="HomeHeroPanel"
+	hero.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	_put(_design,hero,Rect2(374,62,692,694))
+	_welcome_shape("DreamGlassPanel",Rect2(365,54,710,714),'<svg xmlns="http://www.w3.org/2000/svg" width="710" height="714" viewBox="0 0 710 714"><defs><linearGradient id="panel" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#f1ffff" stop-opacity=".97"/><stop offset=".48" stop-color="#d9f7fd" stop-opacity=".98"/><stop offset="1" stop-color="#a0e4f3" stop-opacity=".98"/></linearGradient><linearGradient id="wave" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#00cbe5"/><stop offset=".5" stop-color="#0085bd"/><stop offset="1" stop-color="#00d9ec"/></linearGradient><clipPath id="card"><path d="M11 93Q11 16 85 16H98L130 0H617Q697 0 697 80V636Q697 693 643 693H69Q11 693 11 635Z"/></clipPath></defs><path d="M11 107Q11 28 85 28H98L130 12H617Q697 12 697 92V648Q697 705 643 705H69Q11 705 11 647Z" fill="#005779" opacity=".25"/><path d="M11 93Q11 16 85 16H98L130 0H617Q697 0 697 80V636Q697 693 643 693H69Q11 693 11 635Z" fill="url(#panel)" stroke="#faffff" stroke-width="3"/><g clip-path="url(#card)"><path d="M0 27H96L128 0H171L130 31H0Z" fill="#08a8d2"/><path d="M27 33H125L159 8H627" stroke="#ffffff" stroke-width="3" fill="none" opacity=".94"/><path d="M375 350Q580 325 710 175V325Q560 432 375 438Z" fill="#ffffff" opacity=".16"/><path d="M0 654C130 595 244 692 387 663C515 636 582 613 710 622V714H0Z" fill="#39d2e9" opacity=".63"/><path d="M0 678C126 602 236 705 376 688C515 670 600 620 710 629V714H0Z" fill="url(#wave)" stroke="#c8ffff" stroke-width="2"/><path d="M0 698Q156 654 270 696T710 679V714H0Z" fill="#1ad7ee" opacity=".45"/></g><path d="M18 95Q18 23 86 23H97M18 631Q18 687 70 687H642Q690 687 690 636" fill="none" stroke="#a4edff" stroke-width="2" opacity=".8"/></svg>')
+	_welcome_shape("DreamLogoAccents",Rect2(410,159,620,32),'<svg xmlns="http://www.w3.org/2000/svg" width="620" height="32"><g fill="#22bdda"><path d="M0 29L24 2H51L27 29Z"/><path d="M34 29L58 2H82L58 29Z" opacity=".7"/><path d="M67 29L91 2H108L84 29Z" opacity=".4"/><path d="M512 29L536 2H553L529 29Z" opacity=".4"/><path d="M539 29L563 2H587L563 29Z" opacity=".7"/><path d="M571 29L595 2H620L596 29Z"/></g></svg>')
+	_add_logo(Rect2(520,91,400,143))
+	_welcome_shape("DreamWelcomeSparks",Rect2(532,251,376,45),'<svg xmlns="http://www.w3.org/2000/svg" width="376" height="45"><g fill="none" stroke="#06afda" stroke-width="4.5" stroke-linecap="round"><path d="M12 2L24 11M3 22L20 22M12 42L24 34M364 2L352 11M373 22L356 22M364 42L352 34"/></g></svg>')
+	var welcome:=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(562,240,316,63),42 if Progress.get_language()=="mm" else 51,true,Color("071f59"))
+	welcome.name="HomeWelcomeTitle"
+	Look.label(_design,_welcome_copy("Design and decorate your dream kitchen.","သင့်စိတ်ကူးထဲက မီးဖိုချောင်ကို ဒီဇိုင်းဆွဲပါ။","理想のキッチンをデザインしましょう。"),Rect2(407,305,626,36),19 if Progress.get_language()=="mm" else 22,true,Color("31566e"))
+	_welcome_shape("DreamCookwareDivider",Rect2(497,345,446,33),'<svg xmlns="http://www.w3.org/2000/svg" width="446" height="33"><g fill="none" stroke="#008ab9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 16h181m82 0h181" opacity=".65"/><circle cx="182" cy="16" r="2" fill="#008ab9"/><circle cx="264" cy="16" r="2" fill="#008ab9"/><path d="M208 14h30l-3 15h-24zM205 14h36l-2-5h-32zM219 9V6a4 4 0 0 1 8 0v3M216 18v6"/></g></svg>')
+	var start:=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(454,387,532,75),true,func():action_requested.emit("new_game"))
+	start.name="StartGame"
+	start.tooltip_text=UI.text("Start Game")
+	var resume:=_welcome_button(_welcome_copy("Continue Game","ဆက်ကစားမည်","続きから"),"layers",Rect2(454,474,532,65),false,func():action_requested.emit("continue"))
+	resume.name="ContinueGame"
+	resume.disabled=not paused_game and not Progress.has_session()
+	resume.tooltip_text=UI.text("Resume your saved game") if not resume.disabled else UI.text("Start a game first")
+	Look.center_content(resume,UI.icon("layers",32),UI.MUTED if resume.disabled else Color("0a285e"))
+	var progress_surface:=Panel.new()
+	progress_surface.name="HomeProgressSurface"
+	progress_surface.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var score_skin:=UI.box(Color("c9eff8"),Color("e8fcff"),28,0)
+	score_skin.set_border_width_all(2)
+	score_skin.shadow_size=1
+	progress_surface.add_theme_stylebox_override("panel",score_skin)
+	_put(_design,progress_surface,Rect2(435,558,570,54))
+	var progress:=preload("res://HomeProgress.gd").new()
+	_put(_design,progress,Rect2(435,558,570,54))
+	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(405,629,195,52),"levels")
+	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(620,629,200,52),"guide")
+	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(840,629,195,52),"progress")
+	var back:=_welcome_button(UI.text("Language"),"globe",Rect2(22,19,166,52),false,func():action_requested.emit("language"))
+	back.name="BackToLanguage"
+	back.add_theme_font_size_override("font_size",17)
+	Look.center_content(back,UI.icon("globe",27),Color("0b376d"))
+	back.get_node("CenteredButtonContent/ActionIcon").custom_minimum_size=Vector2(25,25)
+	var settings:=_welcome_button("","gear",Rect2(1353,19,63,52),false,func():action_requested.emit("settings"))
+	settings.name="Settings"
+	settings.tooltip_text=UI.text("Settings")
 	if paused_game:
-		var back_to_game=_welcome_button(UI.text("Back to Game"),"undo",Rect2(597,754,246,40),false,func():action_requested.emit("back"));back_to_game.name="ResumeGame";back_to_game.add_theme_font_size_override("font_size",16);Look.center_content(back_to_game,UI.icon("undo",18),UI.INK)
+		var back_to_game:=_welcome_button(UI.text("Back to Game"),"undo",Rect2(597,762,246,42),false,func():action_requested.emit("back"))
+		back_to_game.name="ResumeGame"
+		back_to_game.add_theme_font_size_override("font_size",16)
+		Look.center_content(back_to_game,UI.icon("undo",18),UI.INK)
 
 func _build_levels() -> void:
 	_add_logo(Rect2(62,3,250,106))
