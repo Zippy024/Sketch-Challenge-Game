@@ -15,13 +15,16 @@ static func surface(fill: Color, border: Color, radius: int = 8) -> StyleBoxFlat
 	style.set_content_margin_all(0)
 	return style
 
-static func button(control: Button, primary: bool, height: float) -> void:
+static func button(control: Button, primary: bool, height: float, warning: bool = false) -> void:
 	var radius := roundi(height * 0.5)
 	var fills := [Color("f1f8ff"), Color("e0efff"), Color("cce4ff"), Color("e3edf6")]
 	var border := EDGE
 	if primary:
 		fills = [BLUE, Color("116ac9"), Color("06478f"), Color("e3edf6")]
 		border = Color("064a9b")
+	elif warning:
+		fills = [Color("fff0f3"), Color("ffe5eb"), Color("ffd8e0"), Color("edf1f7")]
+		border = Color("d28b99")
 	var states := ["normal", "hover", "pressed", "disabled"]
 	for i in range(states.size()):
 		control.add_theme_stylebox_override(states[i], surface(fills[i], border if i < 3 else Color("a2b8d0"), radius))

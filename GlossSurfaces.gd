@@ -2,9 +2,10 @@ extends RefCounted
 # Shared, size-aware vector surfaces. Text remains native Godot controls.
 static var _surfaces: Dictionary={}
 
-static func vector(source: String) -> Texture2D:
+static func vector(source: String, sample_scale: float = 1.0) -> Texture2D:
 	var texture=DPITexture.create_from_string(source,1.0)
 	texture.set_size_override(Vector2i(texture.get_size()))
+	texture.base_scale=sample_scale
 	return texture
 
 static func surface(kind: String,width: int,height: int) -> Texture2D:
@@ -41,13 +42,11 @@ static func surface(kind: String,width: int,height: int) -> Texture2D:
 		body='<rect x="0" y="%d" width="66" height="3" rx="1.5" fill="#169cff"/><rect x="70" y="%d" width="14" height="3" rx="1.5" fill="#77d5ff"/><circle cx="90" cy="%s" r="1.5" fill="#ffc958"/>'%[h-4,h-4,str(h-2.5)]
 	elif kind=="name":
 		body+='<path d="M10 %sL14 %sL10 %sL6 %sZ" fill="#259bff" opacity=".75"/>'%[str(h*.5-4),str(h*.5),str(h*.5+4),str(h*.5)]
-	if kind in ["panel","frame","reference"]:
-		body+='<path d="M20 8H72" stroke="#54c6ff" stroke-width="3" stroke-linecap="round"/><path d="M%d 8H%dL%d 18" fill="none" stroke="#66c5f4" stroke-width="2" opacity=".7"/><path d="M%d 8L%d 12L%d 8L%d 4Z" fill="#ffc958"/>'%[w-60,w-29,w-19,w-74,w-70,w-66,w-70]
 	if kind=="header":
 		body+='<path d="M20 %sQ70 %s 142 7" fill="none" stroke="#ffffff" stroke-width="3" opacity=".75"/><path d="M22 %sQ90 %s 154 9" fill="none" stroke="#48b7ef" stroke-width="1" opacity=".5"/>'%[str(h-10),str(h-4),str(h-9),str(h-7)]
 	if kind in ["frame","header","panel","reference"]:body+='<rect x="3" y="3" width="%d" height="%d" rx="%s" fill="none" stroke="#efffff" stroke-width="1"/>'%[w-6,h-9,str(radius-2)]
 	if _surfaces.size()>24:_surfaces.clear()
-	var texture=vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+body+'</svg>')
+	var texture=vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+body+'</svg>',2.0 if kind in ["tab","caption"] else 1.0)
 	_surfaces[key]=texture
 	return texture
 

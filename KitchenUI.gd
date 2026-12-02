@@ -522,6 +522,7 @@ static func icon(kind: String,logical_size: int=32) -> Texture2D:
 		"help":'<circle cx="12" cy="12" r="10"/><path d="M9 8a3 3 0 1 1 4 3c-1 1-1 2-1 3M12 17v1"/>',
 		"gear":'<path d="M9.5 2h5l.6 3 1.4.8 2.9-1 2.5 4.3-2.3 2v1.8l2.3 2-2.5 4.3-2.9-1-1.4.8-.6 3h-5l-.6-3-1.4-.8-2.9 1L1.6 15l2.3-2v-1.8l-2.3-2 2.5-4.3 2.9 1 1.4-.8z"/><circle cx="12" cy="12" r="3.4"/>',
 		"plan":'<path d="M3 3h18v18H3zM7 3v7h6v11M13 10h8M3 15h4"/>',
+		"pencil":'<path d="M4 20l4.2-1 11-11-3.2-3.2-11 11L4 20zM13.8 7l3.2 3.2M5 16l3 3"/>',
 		"chat":'<path d="M3 3h18v14H9l-6 5zM7 8h1m4 0h1m4 0h1"/>',
 		"cube":'<path d="M12 2l10 6v10l-10 6-10-6V8zM2 8l10 6 10-6M12 14v10"/>',
 		"undo":'<path d="M9 4L3 10l6 6M3 10h11a6 6 0 0 1 0 12"/>',

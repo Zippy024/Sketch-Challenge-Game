@@ -415,12 +415,12 @@ func _modern_button_style(button: Button, kind: String = "secondary") -> void:
 
 func _compact_button_style(button: Button, warning: bool = false, primary: bool = false) -> void:
 	UI.style_button(button,primary,16,warning)
+	UI.Gloss.disable_button(button)
+	preload("res://WelcomeStyle.gd").button(button,primary,button.custom_minimum_size.y,warning)
 	for state in ["normal","hover","pressed","disabled"]:
-		var style=button.get_theme_stylebox(state).duplicate()
-		style.content_margin_left=8
-		style.content_margin_right=8
-		button.add_theme_stylebox_override(state,style)
-	UI.Gloss.bind_button(button,primary,warning)
+		var style:=button.get_theme_stylebox(state)
+		style.content_margin_left=10
+		style.content_margin_right=10
 
 
 func _button(value: String, action: Callable, min_w: float = 80.0) -> Button:
@@ -797,7 +797,7 @@ func _build_ui() -> void:
 
 	var drawing_heading := _label("Layout Drawing Area", 21, "061a4f")
 	_stage1_bold(drawing_heading)
-	UI.decorate_heading(drawing_heading)
+	UI.decorate_heading(drawing_heading,"pencil")
 	UI.inset_text(drawing_heading)
 	drawing_heading.name = "Stage1DrawingHeading"
 	right.add_child(drawing_heading)
@@ -829,9 +829,9 @@ func _build_ui() -> void:
 		button.clip_text = false
 		button.add_theme_font_size_override("font_size", 14)
 		_compact_button_style(button, warning)
-		var kind: String = {"Undo":"undo","Redo":"redo","Delete Last":"layers","Delete":"trash","Zoom In":"zoom","Zoom Out":"zoomout"}[label_text]
+		var kind: String = {"Undo":"undo","Redo":"redo","Delete Last":"trash","Delete":"trash","Zoom In":"zoom","Zoom Out":"zoomout"}[label_text]
 		button.icon = UI.icon(kind)
-		button.add_theme_color_override("icon_normal_color",UI.TEAL)
+		button.add_theme_color_override("icon_normal_color",Color("b32741") if warning else Color("0959ac"))
 		button.add_theme_color_override("icon_hover_color",UI.INK)
 		button.add_theme_constant_override("icon_max_width",20)
 		tools_row.add_child(button)
@@ -1147,7 +1147,7 @@ func _sync_stage1_retry_text() -> void:
 	else:
 		caption={"en":"Retry","jp":"やり直す","mm":"ပြန်စမည်"}.get(current_lang,"Retry")
 	again_button.tooltip_text=caption
-	again_button.text="" if again_button.get_meta("icon_only",false) else caption
+	# The compact header keeps its Retry label while the tooltip reflects the attempt.
 
 func _on_again_pressed() -> void:
 	# Full fresh attempt: clear drawing, reset score and replay the question.

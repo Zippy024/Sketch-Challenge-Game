@@ -2,6 +2,7 @@ extends Control
 const UI=preload("res://KitchenUI.gd")
 const Look=preload("res://StagePickerStyle.gd")
 const Nav=preload("res://StageNavigationStyle.gd")
+const Welcome=preload("res://WelcomeStyle.gd")
 const P=preload("res://GameProgress.gd")
 const Rating=preload("res://StageRating.gd")
 const REFERENCE_SIZE=Vector2(1912,96)
@@ -20,7 +21,7 @@ var _popup: Control
 var _paused_audio: Array[AudioStreamPlayer]=[]
 
 static func svg(source: String) -> Texture2D:
-	return UI.Gloss.vector(source)
+	return UI.Gloss.vector(source,2.0)
 
 static func flag(language: String) -> Texture2D:
 	var body='<rect width="30" height="20" fill="white"/><circle cx="15" cy="10" r="5.5" fill="#d92840"/>'
@@ -53,7 +54,7 @@ static func command_icon(kind: String) -> Texture2D:
 
 static func ribbon_texture(kind: String,w: int,h: int) -> Texture2D:
 	if kind=="header":
-		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1912 96" preserveAspectRatio="none"><rect x="2" y="12" width="1908" height="75" rx="19" fill="#f1f9ff" stroke="#328ed0" stroke-width="2"/><path d="M3 66V33Q3 5 36 5H273Q304 5 320 27Q327 38 347 38H357Q376 38 386 66L391 78H36Q3 78 3 66Z" fill="#168bda"/><path d="M12 66V34Q12 13 37 13H273Q297 13 311 32" fill="none" stroke="#f5fcff" stroke-width="2"/><path d="M380 80H1890" stroke="#268ed1" stroke-width="2"/></svg>'%[w,h])
+		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1912 96" preserveAspectRatio="none"><rect x="2" y="12" width="1908" height="75" rx="19" fill="#f1f9ff" stroke="#67a8d9" stroke-width="1.6"/><path d="M3 67V33Q3 5 36 5H247Q278 5 292 27Q299 38 318 38H326Q344 38 353 65L359 87H36Q3 78 3 66Z" fill="#168bda"/><path d="M12 66V34Q12 13 37 13H246Q269 13 283 32" fill="none" stroke="#f5fcff" stroke-width="2"/></svg>'%[w,h])
 	if kind=="track":
 		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M1 6H99" stroke="#71b8ec" stroke-width="1.2" stroke-linecap="round"/></svg>'%[w,h])
 	if kind in ["active","done","available","locked"]:
@@ -115,21 +116,26 @@ func _fit() -> void:
 				var star=child.get_node("RibbonLevelStar");star.size=Vector2.ONE*22*factor;star.position=Vector2(8*factor,11*factor)
 		elif child.has_meta("header_command"):
 			var button := child as Button
-			button.add_theme_font_size_override("font_size",maxi(10,roundi(19*factor)))
-			button.add_theme_constant_override("icon_max_width",roundi(23*factor))
-			for state in ["normal","hover","pressed","disabled"]:
-				button.add_theme_stylebox_override(state,ribbon_skin("command",roundi(child.size.x),roundi(child.size.y)))
-			button.get_theme_stylebox("hover").modulate_color=Color(0.91,0.98,1,1)
-			button.get_theme_stylebox("pressed").modulate_color=Color(0.79,0.91,1,1)
-			for state in ["icon_normal_color","icon_hover_color","icon_pressed_color","icon_focus_color"]:
-				button.add_theme_color_override(state,Color("0959ac"))
+			button.add_theme_font_size_override("font_size",maxi(10,roundi(21*factor)))
+			Welcome.button(button,false,button.size.y)
+			Look.center_content(button,button.get_meta("command_icon"),Color("0959ac"))
+			var row:=button.get_node("CenteredButtonContent") as HBoxContainer
+			row.offset_top=0
+			row.offset_bottom=0
+			row.add_theme_constant_override("separation",roundi(7*factor))
+			var icon:=row.get_node("ActionIcon") as TextureRect
+			icon.custom_minimum_size=Vector2.ONE*roundi(23*factor)
+			var caption:=row.get_node("ActionCaption") as Label
+			caption.add_theme_color_override("font_color",UI.INK)
+			caption.clip_text=true
+			caption.custom_minimum_size.x=minf(button.size.x-icon.custom_minimum_size.x-14*factor,ceilf(UI.font(true).get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,button.get_theme_font_size("font_size")).x))
 
 		elif child.name=="GameLanguageStatus":
-			child.add_theme_stylebox_override("panel",ribbon_skin("locale",roundi(child.size.x),roundi(child.size.y)))
+			child.add_theme_stylebox_override("panel",Welcome.surface(Color("f1f8ff"),Welcome.EDGE,roundi(child.size.y*0.5)))
 			var label=child.find_child("LanguageCaption",true,false)
 			label.add_theme_font_size_override("font_size",maxi(10,roundi(22*factor)))
 			var slot=label.get_parent();slot.custom_minimum_size=Vector2(label.get_minimum_size().x,0)
-			label.size=Vector2(slot.custom_minimum_size.x,label.get_minimum_size().y);label.position=Vector2(0,roundf((child.size.y-12*factor-label.size.y)*.5))
+			label.size=Vector2(slot.custom_minimum_size.x,label.get_minimum_size().y);label.position=Vector2(0,roundf((child.size.y-label.size.y)*.5))
 			child.find_child("LanguageFlag",true,false).custom_minimum_size=Vector2(32,22)*factor
 			child.get_child(0).add_theme_constant_override("separation",roundi(10*factor))
 	var height=roundf(REFERENCE_SIZE.y*factor)
@@ -151,7 +157,7 @@ func _refresh() -> void:
 		point.set_meta("stage",i);point.set_meta("current",active);point.set_meta("completed",done);point.set_meta("locked",locked)
 		point.tooltip_text=UI.text("Stage %d")%i;point.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND;point.focus_mode=Control.FOCUS_ALL
 		var tab_size:=Vector2(77,62)
-		point.position=Vector2(505+(i-1)*80,50)-tab_size*0.5;point.size=tab_size;point.set_meta("header_base_rect",Rect2(point.position,point.size))
+		point.position=Vector2(505+(i-1)*84,50)-tab_size*0.5;point.size=tab_size;point.set_meta("header_base_rect",Rect2(point.position,point.size))
 		point.gui_input.connect(_stage_pressed.bind(i));design.add_child(point);_stage_nodes.append(point)
 		var caption=UI.inline_label("%02d"%i,11,true);caption.name="CurrentStageLabel" if active else "ReachStageLabel";caption.set_meta("locale_ignore",true);caption.clip_text=true;caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.add_theme_color_override("font_color",Color.WHITE if locked or active else Color("08235a"));point.add_child(caption)
 		point.mouse_entered.connect(func():point.self_modulate=Color(1.06,1.06,1.06,1))
@@ -170,14 +176,14 @@ func _node_art(parent: Control,title: String,texture: Texture2D,rect: Rect2) -> 
 	var icon=TextureRect.new();icon.name=title;icon.texture=texture;icon.set_meta("decoration_rect",rect);icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.mouse_filter=Control.MOUSE_FILTER_IGNORE;parent.add_child(icon)
 
 func _build_controls() -> void:
-	var rail=TextureRect.new();rail.name="StageRibbonTrack";rail.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;rail.set_meta("ribbon_surface","track");rail.position=Vector2(500,46);rail.size=Vector2(730,12);rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;design.add_child(rail);design.move_child(rail,1)
+	var rail=TextureRect.new();rail.name="StageRibbonTrack";rail.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;rail.set_meta("ribbon_surface","track");rail.position=Vector2(500,46);rail.size=Vector2(766,12);rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;design.add_child(rail);design.move_child(rail,1)
 	var badge=TextureRect.new();badge.name="RibbonLevelBadge";badge.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;badge.set_meta("ribbon_surface","label");badge.position=Vector2(368,26);badge.size=Vector2(102,46);badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;design.add_child(badge)
 	var star=TextureRect.new();star.name="RibbonLevelStar";star.texture=Look.symbol("layers");star.modulate=Color.WHITE;star.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;star.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge.add_child(star)
 	var level=UI.inline_label("LEVEL",20,true);level.name="RibbonLevelLabel";level.set_meta("locale_ignore",true);level.clip_text=true;level.add_theme_color_override("font_color",Color.WHITE);badge.add_child(level)
-	var mark=UI.logo(0,0);mark.name="Stage1Logo" if stage==1 else "GameLogo";mark.position=Vector2(20,0);mark.size=Vector2(310,91);mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT;design.add_child(mark)
-	_add_command("Stage%dRetry"%stage,"Retry","retry",retry_action,Rect2(1270,24,154,52))
-	_add_command("Stage1MenuButton" if stage==1 else "GameMenuButton","Menu","stage",menu_action,Rect2(1440,24,154,52))
-	var status=PanelContainer.new();status.name="GameLanguageStatus";status.set_meta("locale_ignore",true);status.set_meta("language",P.get_language());status.mouse_filter=Control.MOUSE_FILTER_IGNORE;status.position=Vector2(1610,24);status.size=Vector2(270,52);design.add_child(status)
+	var mark=UI.logo(0,0);mark.name="Stage1Logo" if stage==1 else "GameLogo";mark.position=Vector2(20,0);mark.size=Vector2(310,91);mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;design.add_child(mark)
+	_add_command("Stage%dRetry"%stage,"Retry","retry",retry_action,Rect2(1335,24,154,52))
+	_add_command("Stage1MenuButton" if stage==1 else "GameMenuButton","Menu","stage",menu_action,Rect2(1510,24,154,52))
+	var status=PanelContainer.new();status.name="GameLanguageStatus";status.set_meta("locale_ignore",true);status.set_meta("language",P.get_language());status.mouse_filter=Control.MOUSE_FILTER_IGNORE;status.position=Vector2(1690,24);status.size=Vector2(190,52);design.add_child(status)
 	var row=HBoxContainer.new();row.alignment=BoxContainer.ALIGNMENT_CENTER;row.mouse_filter=Control.MOUSE_FILTER_IGNORE;status.add_child(row)
 	var emblem=TextureRect.new();emblem.name="LanguageFlag";emblem.texture=flag(P.get_language());emblem.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;emblem.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;emblem.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(emblem)
 	var caption=UI.inline_label("",12,true);caption.name="LanguageCaption";caption.text={"jp":"Japan","mm":"Myanmar","en":"English"}[P.get_language()];caption.add_theme_font_override("font",UI.font(true,"en"));caption.set_meta("locale_ignore",true);var slot=Control.new();slot.name="LanguageTextSlot";slot.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(slot);slot.add_child(caption)
@@ -185,11 +191,10 @@ func _build_controls() -> void:
 func _add_command(control_name: String,label: String,glyph: String,action: Callable,rect: Rect2) -> void:
 	var button:=UI.button(label,action,false,0,14)
 	button.name=control_name
-	button.icon=command_icon(glyph)
+	button.set_meta("command_icon",command_icon(glyph))
 	button.tooltip_text=UI.text(label)
 	button.custom_minimum_size=Vector2.ZERO
 	button.clip_text=true
-	button.expand_icon=true
 	button.set_meta("header_command",true)
 	button.set_meta("header_base_rect",rect)
 	UI.Gloss.disable_button(button)
