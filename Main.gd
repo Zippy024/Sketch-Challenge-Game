@@ -670,7 +670,7 @@ func _build_ui() -> void:
 	var request_heading_row := HBoxContainer.new()
 	request_heading_row.add_theme_constant_override("separation",7)
 	request_header.add_child(request_heading_row)
-	var request_heading := _label("Customer Request", 17, "061a4f")
+	var request_heading := _label("Customer Request", 17, "ffffff")
 	_stage1_bold(request_heading)
 	request_heading.autowrap_mode = TextServer.AUTOWRAP_OFF
 	request_heading_row.add_child(request_heading)
