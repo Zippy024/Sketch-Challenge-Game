@@ -1,0 +1,30 @@
+extends RefCounted
+
+const INK := Color("08235a")
+const BLUE := Color("0759b8")
+const EDGE := Color("6297cd")
+
+static func surface(fill: Color, border: Color, radius: int = 8) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(radius)
+	style.corner_detail = 12
+	style.anti_aliasing_size = 1.0
+	style.set_content_margin_all(0)
+	return style
+
+static func button(control: Button, primary: bool, radius: int = 8) -> void:
+	var fills := [Color("f1f8ff"), Color("e0efff"), Color("cce4ff"), Color("e3edf6")]
+	var border := EDGE
+	if primary:
+		fills = [BLUE, Color("116ac9"), Color("06478f"), Color("e3edf6")]
+		border = Color("064a9b")
+	var states := ["normal", "hover", "pressed", "disabled"]
+	for i in range(states.size()):
+		control.add_theme_stylebox_override(states[i], surface(fills[i], border if i < 3 else Color("a2b8d0"), radius))
+	var focus := surface(Color.TRANSPARENT, Color("2a7de0"), radius)
+	focus.draw_center = false
+	focus.set_expand_margin_all(3)
+	control.add_theme_stylebox_override("focus", focus)

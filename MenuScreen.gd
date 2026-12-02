@@ -12,8 +12,8 @@ var selected_stage: int = 1
 var _design: Control
 var _logo: TextureRect
 var _level_fonts: Dictionary = {}
-static var _dream_skins: Dictionary={}
-const WELCOME_SCALE := 0.90
+const Welcome = preload("res://WelcomeStyle.gd")
+const WELCOME_SCALE := 0.85
 const WELCOME_LANGUAGE_SIZE := Vector2(152, 39)
 const WELCOME_SETTINGS_SIZE := Vector2(48, 48)
 
@@ -144,111 +144,6 @@ func _welcome_texture(image: Image) -> ImageTexture:
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
 
-# Reference-matched native button skins. Text and actions remain live Godot controls.
-func _dream_skin(w: int,h: int,primary: bool,state: String) -> StyleBoxTexture:
-	var key: String="%d/%d/%s/%s"%[w,h,str(primary),state]
-	if _dream_skins.has(key):return _dream_skins[key].duplicate()
-	var top: String="#ffffff"
-	var mid: String="#e4f4ff"
-	var bottom: String="#b8def9"
-	var edge: String="#0b55b6"
-	if primary:
-		top="#008bf4";mid="#0068e1";bottom="#0343b5";edge="#f4faff"
-	if state=="hover":
-		top="#ffffff" if not primary else "#329ffa"
-		bottom="#c0e6ff" if not primary else "#1458c5"
-	elif state=="pressed":
-		top="#d7edff" if not primary else "#0670df"
-		bottom="#a9ceef" if not primary else "#043b78"
-	elif state=="disabled":
-		top="#f6fbfd";mid="#e8f5fa";bottom="#d4e9f0";edge="#b1d8e5"
-	if w==h:
-		var circle:=Image.new()
-		var c: float=w*.5
-		var radius: float=c-5.0
-		var circle_svg: String='<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset=".55" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs><circle cx="%s" cy="%s" r="%s" fill="#085879" opacity=".19"/><circle cx="%s" cy="%s" r="%s" fill="url(#g)" stroke="#83b9f2" stroke-width="2"/><circle cx="%s" cy="%s" r="%s" fill="none" stroke="#ffffff" stroke-width="1.2"/></svg>'%[w,h,w,h,top,mid,bottom,str(c),str(c+2),str(radius+1),str(c),str(c-2),str(radius),str(c),str(c-2),str(radius-2)]
-		if circle.load_svg_from_buffer(circle_svg.to_utf8_buffer(),3.0)==OK:
-			var sample:=circle.get_pixel(circle.get_width()/2,circle.get_height()/2)
-			if sample.a>.95 and sample.b>.35 and sample.g>.15:
-				var round_skin:=StyleBoxTexture.new()
-				round_skin.texture=_welcome_texture(circle)
-				round_skin.set_content_margin_all(0)
-				_dream_skins[key]=round_skin
-				return round_skin.duplicate()
-		return _dream_skin_fallback(w,h,primary,state)
-	var fw: int=w-8
-	var fh: int=h-10
-	var rr: float=fh*.5
-	# Godot's SVG rasterizer reliably supports numeric gradient endpoints.
-	# Rasterize at 3x rather than relying on WebGL DPITexture paint servers.
-	var defs: String='<defs><linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset=".42" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient><linearGradient id="wave" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#00b6de"/><stop offset=".54" stop-color="#04e1ef"/><stop offset="1" stop-color="#009cd4"/></linearGradient><clipPath id="round"><rect x="4" y="2" width="%d" height="%d" rx="%s"/></clipPath></defs>'%[top,mid,bottom,fw,fh,str(rr)]
-	var body: String=""
-	# Several low-opacity shadows give the edge a soft lifted appearance.
-	for i in range(4,0,-1):
-		body+='<rect x="%d" y="%d" width="%d" height="%d" rx="%s" fill="#09577b" opacity="%s"/>'%[4-i,3+i,w-8+2*i,fh+1,str(rr+i),str(.035 if i>1 else .10)]
-	body+='<rect x="4" y="2" width="%d" height="%d" rx="%s" fill="url(#face)"/>'%[fw,fh,str(rr)]
-	if primary and state!="disabled":
-		body+='<rect x="6" y="4" width="%d" height="%d" rx="%s" fill="none" stroke="#a6d9ff" stroke-width="3"/>'%[fw-4,fh-4,str(rr-2)]
-		body+='<rect x="6" y="4" width="%d" height="%d" rx="%s" fill="none" stroke="#e8f6ff" stroke-width="1.6"/>'%[fw-4,fh-4,str(rr-2)]
-	body+='<rect x="4" y="2" width="%d" height="%d" rx="%s" fill="none" stroke="%s" stroke-width="%s"/>'%[fw,fh,str(rr),edge,"2.3" if primary else "1.5"]
-	if not primary:
-		body+='<path d="M%s 5 H%s" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/>'%[str(4+rr),str(w-4-rr)]
-	var source: String='<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">'%[w,h,w,h]+defs+body+'</svg>'
-	var pixels:=Image.new()
-	var skin: StyleBoxTexture
-	if pixels.load_svg_from_buffer(source.to_utf8_buffer(),3.0)==OK:
-		var middle_pixel:=pixels.get_pixel(pixels.get_width()/2,pixels.get_height()/2)
-		if middle_pixel.a>.95 and middle_pixel.b>.35 and middle_pixel.g>.15:
-			skin=StyleBoxTexture.new()
-			skin.texture=_welcome_texture(pixels)
-			skin.set_content_margin_all(0)
-	if skin==null:skin=_dream_skin_fallback(w,h,primary,state)
-	if _dream_skins.size()>60:_dream_skins.clear()
-	_dream_skins[key]=skin
-	return skin.duplicate()
-
-func _dream_skin_fallback(w: int,h: int,primary: bool,state: String) -> StyleBoxTexture:
-	# Use a CPU-rasterized RGBA texture. Avoid DPITexture/SVG paint-server
-	# differences between the native renderer and the browser WebGL renderer.
-	var top:=Color("f5faff")
-	var middle:=Color("e7f4ff")
-	var bottom:=Color("b8def9")
-	var edge:=Color("0b55b6")
-	if primary:
-		top=Color("008bf4");middle=Color("0068e1");bottom=Color("0343b5");edge=Color("f4faff")
-	if state=="hover":
-		top=top.lightened(.12);middle=middle.lightened(.10);bottom=bottom.lightened(.08)
-	elif state=="pressed":
-		top=top.darkened(.10);middle=middle.darkened(.10);bottom=bottom.darkened(.10)
-	elif state=="disabled":
-		top=Color("f2fcff");middle=Color("e2f3f8");bottom=Color("d6e9ef");edge=Color("add6e1")
-	var pixels:=Image.create(w*2,h*2,false,Image.FORMAT_RGBA8)
-	var radius: float=(h-9)*.5
-	var center:=Vector2(w*.5,2+radius)
-	var half_width: float=w*.5-3.0-radius
-	for iy in range(pixels.get_height()):
-		var y: float=(iy+.5)*.5
-		for ix in range(pixels.get_width()):
-			var x: float=(ix+.5)*.5
-			var q:=Vector2(maxf(absf(x-center.x)-half_width,0.0),y-center.y)
-			var d: float=q.length()-radius
-			var shadow_q:=Vector2(q.x,q.y-4.0)
-			var shadow_d: float=shadow_q.length()-radius
-			var color:=Color(0.01,.25,.43,.25*clampf(1.0-shadow_d/3.0,0.0,1.0))
-			if d<.6:
-				var t: float=clampf((y-2.0)/(h-9.0),0.0,1.0)
-				var fill: Color=top.lerp(middle,t/.42) if t<.42 else middle.lerp(bottom,(t-.42)/.58)
-				if d>-1.8:fill=edge
-				elif primary and d>-3.1:fill=fill.lerp(Color("b4ddff"),.74)
-				elif not primary and t<.14:fill=fill.lightened(.15)
-				fill.a=clampf(.6-d,0.0,1.0)
-				color=color.blend(fill)
-			pixels.set_pixel(ix,iy,color)
-	var skin:=StyleBoxTexture.new()
-	skin.texture=_welcome_texture(pixels)
-	skin.set_content_margin_all(0)
-	return skin
-
 func _welcome_content(button: Button, kind: String, ink: Color, icon_size: int, gap: int=8) -> void:
 	Look.center_content(button,_welcome_texture(UI.icon(kind,96).get_image()),ink)
 	var row:=button.get_node("CenteredButtonContent") as HBoxContainer
@@ -286,12 +181,7 @@ func _welcome_button(title: String, icon_key: String, rect: Rect2, primary: bool
 	button.add_theme_font_size_override("font_size",(39 if primary else 31) if Progress.get_language()!="mm" else (29 if primary else 24))
 	button.pressed.connect(callback)
 	_put(_design,button,rect)
-	for state in ["normal","hover","pressed","disabled"]:
-		button.add_theme_stylebox_override(state,_dream_skin(roundi(rect.size.x),roundi(rect.size.y),primary,state))
-	var focus:=UI.box(Color.TRANSPARENT,Color("0879ae"),roundi(rect.size.y*.45),0)
-	focus.shadow_size=0
-	focus.set_border_width_all(2)
-	button.add_theme_stylebox_override("focus",focus)
+	Welcome.button(button,primary,10 if primary else 8)
 	_welcome_content(button,icon_key,Color.WHITE if primary else Color("08235a"),34 if primary else 30,10)
 	return button
 

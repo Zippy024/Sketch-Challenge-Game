@@ -90,20 +90,16 @@ func _run() -> void:
 		assert(home.find_child("GameGuide",true,false)==null)
 		assert(home.find_child("HomeWelcomeTitle",true,false).text=={"en":"Welcome!","mm":"ကြိုဆိုပါတယ်!","jp":"ようこそ！"}[language])
 		assert(home.find_child("StartGame",true,false)!=null)
-		# Validate actual pixels rather than just the existence of a skin.
 		for control in ["StartGame","ContinueGame","SelectLevel","HowToPlay","HomeProgressButton","BackToLanguage","Settings"]:
 			var home_button=home.find_child(control,true,false)
 			for state in ["normal","hover","pressed","disabled"]:
-				var button_skin=home_button.get_theme_stylebox(state) as StyleBoxTexture
-				assert(button_skin!=null and button_skin.texture is ImageTexture)
-				var button_pixels=button_skin.texture.get_image()
-				var middle_pixel=button_pixels.get_pixel(button_pixels.get_width()/2,button_pixels.get_height()/2)
-				assert(middle_pixel.a>.95 and middle_pixel.b>.35 and middle_pixel.g>.15)
-				assert(button_pixels.get_pixel(0,0).a<.05)
+				var button_skin=home_button.get_theme_stylebox(state) as StyleBoxFlat
+				assert(button_skin!=null and button_skin.bg_color.a==1.0)
+				assert(button_skin.border_width_top==2 and button_skin.corner_radius_top_left<=10)
 
 		assert(home.find_child("ContinueGame",true,false).disabled)
 		var settings=home.find_child("Settings",true,false)
-		assert(settings.size.x==settings.size.y and settings.size.x<=72)
+		assert(settings.size==Vector2(48,48))
 		var gear_icon=settings.get_node("CenteredButtonContent/ActionIcon")
 		assert(gear_icon.texture.get_width()>=96)
 		assert(absf(gear_icon.get_global_rect().get_center().x-settings.get_global_rect().get_center().x)<2)
