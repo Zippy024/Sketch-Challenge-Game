@@ -266,44 +266,59 @@ static func card_stack(parent: Control, expand: bool = false) -> VBoxContainer:
 	return stack
 
 static func inset_text(control: Control,pixels: int=12) -> void:
+	if control.has_meta("heading_decoration"):return
 	var padding=StyleBoxEmpty.new();padding.content_margin_left=pixels;control.add_theme_stylebox_override("normal",padding)
-	var accent=control.get_node_or_null("HeadingAccent")
-	if accent:accent.offset_left=pixels
 
-static func decorate_heading(control: Control) -> void:
+static func decorate_heading(control: Control, glyph: String = "planqa") -> void:
 	if control.has_meta("heading_decoration"):return
 	control.set_meta("heading_decoration",true)
+	var padding:=StyleBoxEmpty.new()
+	padding.content_margin_left=34
+	control.add_theme_stylebox_override("normal",padding)
+	control.add_theme_color_override("font_color",Color.WHITE)
+
 	var decoration:=TextureRect.new()
 	decoration.name="HeadingAccent"
 	decoration.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	decoration.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	decoration.show_behind_parent=true
 	control.add_child(decoration)
-	decoration.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var mark:=TextureRect.new()
+	mark.texture=icon(glyph,96)
+	mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	decoration.add_child(mark)
 	var refresh=func():
-		if is_instance_valid(control) and is_instance_valid(decoration):
-			decoration.texture=Gloss.surface("heading",maxi(100,roundi(control.size.x)),maxi(24,roundi(control.size.y)))
+		var typeface:=control.get_theme_font("font")
+		var text_width:=typeface.get_string_size(control.text,HORIZONTAL_ALIGNMENT_LEFT,-1,control.get_theme_font_size("font_size")).x
+		decoration.size=Vector2(minf(control.size.x,ceilf(text_width)+65),control.size.y)
+		if decoration.size.x>1 and decoration.size.y>1:
+			decoration.texture=Gloss.surface("caption",roundi(decoration.size.x),roundi(decoration.size.y))
+		mark.size=Vector2(18,18)
+		mark.position=Vector2(10,(control.size.y-mark.size.y)*0.5)
 	control.resized.connect(refresh)
+	if control is Label:control.minimum_size_changed.connect(refresh)
 	refresh.call_deferred()
 
 static func reference_heading(control: Control) -> void:
-	decorate_heading(control)
 	control.name="ReferencePlanHeading"
 	control.custom_minimum_size.y=38
 	control.add_theme_font_override("font",font(true))
-	control.add_theme_font_size_override("font_size",22)
-	control.add_theme_color_override("font_color",INK)
+	control.add_theme_font_size_override("font_size",20)
 	if control is Button:
 		Gloss.disable_button(control)
 		control.text=text("Reference Plan")
 		control.icon=null
 		control.alignment=HORIZONTAL_ALIGNMENT_LEFT
-		for state in ["normal","hover","pressed","disabled"]:
-			var style=box(Color("eef8fe") if state in ["hover","pressed"] else Color.TRANSPARENT,Color.TRANSPARENT,6,0)
-			style.shadow_size=0
-			control.add_theme_stylebox_override(state,style)
+		for property in ["font_hover_color","font_pressed_color","font_focus_color","font_disabled_color"]:
+			control.add_theme_color_override(property,Color.WHITE)
 	elif control is Label:
 		control.autowrap_mode=TextServer.AUTOWRAP_OFF
+	decorate_heading(control,"plan")
+	if control is Button:
+		for state in ["hover","pressed","disabled"]:
+			control.add_theme_stylebox_override(state,control.get_theme_stylebox("normal"))
 
 static func customer(parent: Control) -> Dictionary:
 	var stack := card_stack(parent)
@@ -337,7 +352,13 @@ static func customer(parent: Control) -> Dictionary:
 	var header_row:=HBoxContainer.new()
 	header_row.add_theme_constant_override("separation",7)
 	tag.add_child(header_row)
-	var request_title:=label("Customer Request",17,true)
+	var speech_icon:=TextureRect.new()
+	speech_icon.texture=icon("chat",96)
+	speech_icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	speech_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	speech_icon.custom_minimum_size=Vector2(17,17)
+	header_row.add_child(speech_icon)
+	var request_title:=label("Customer Request",17,true,Color.WHITE)
 	request_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_row.add_child(request_title)
 	var header_spacer:=Control.new()

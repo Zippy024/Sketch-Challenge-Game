@@ -321,13 +321,6 @@ func _build_ui() -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation",10)
 	right.add_child(header)
-	var mark := TextureRect.new()
-	mark.texture=UI.icon("planqa")
-	mark.modulate=UI.TEAL
-	mark.custom_minimum_size=Vector2(30,32)
-	mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	header.add_child(mark)
 	answer_title=UI.label("Plan Q&A",24,true)
 	UI.decorate_heading(answer_title)
 	UI.inset_text(answer_title)

@@ -242,7 +242,7 @@ func _run() -> void:
 		for heading in active_header.find_children("*","Label",true,false):assert(heading.text!=manager.text("LDK Boundary Drawing"))
 		var active_point=reach.find_child("ReachNode01",true,false)
 		var small_point=reach.find_child("ReachNode04",true,false)
-		assert(active_point.size.x>small_point.size.x)
+		assert(active_point.size.is_equal_approx(small_point.size))
 		for n in range(2,11):
 			var inactive_point=reach.find_child("ReachNode%02d"%n,true,false)
 			assert(absf(inactive_point.size.x-small_point.size.x)<=3)
@@ -336,7 +336,7 @@ func _run() -> void:
 		var wrong_tint=game.get("dialog_bubble").get_meta("tint_strength")
 		assert(wrong_tint>0.0 and wrong_tint<0.1)
 		assert(game.get("dialog_bubble").get_theme_stylebox("panel").bg_color.r>game.get("dialog_bubble").get_theme_stylebox("panel").bg_color.g)
-		assert(game.get("again_button_row").visible)
+		assert(game.get("again_button").visible)
 		for control_name in ["Stage1DrawingToolbar","Stage1CheckAnswer"]:
 			var control=game.find_child(control_name,true,false)
 			assert(drawing_card.get_global_rect().encloses(control.get_global_rect()))
@@ -428,7 +428,7 @@ func _run() -> void:
 		var locked_point=qa_reach.find_child("ReachNode04",true,false)
 		assert(finished_point.get_meta("completed"))
 		assert(absf(finished_point.size.x-locked_point.size.x)<=3)
-		assert(qa_reach.find_child("ReachNode02",true,false).size.x>finished_point.size.x)
+		assert(qa_reach.find_child("ReachNode02",true,false).size.is_equal_approx(finished_point.size))
 		game.get("submit_button").pressed.emit()
 		await _wait()
 		assert(not game.get("progress_description").text.is_empty())

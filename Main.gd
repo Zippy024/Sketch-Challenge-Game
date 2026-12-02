@@ -185,7 +185,6 @@ var feedback_divider: ColorRect
 var feedback_label: Label
 var start_button_row: HBoxContainer
 var start_button: Button
-var again_button_row: HBoxContainer
 var again_button: Button
 var stage_transition_running: bool = false
 var _completion_voice_finished: bool = false
@@ -666,7 +665,13 @@ func _build_ui() -> void:
 	var request_heading_row := HBoxContainer.new()
 	request_heading_row.add_theme_constant_override("separation",7)
 	request_header.add_child(request_heading_row)
-	var request_heading := _label("Customer Request", 17, "061a4f")
+	var request_icon := TextureRect.new()
+	request_icon.texture=UI.icon("chat",96)
+	request_icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	request_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	request_icon.custom_minimum_size=Vector2(17,17)
+	request_heading_row.add_child(request_icon)
+	var request_heading := _label("Customer Request", 17, "ffffff")
 	_stage1_bold(request_heading)
 	request_heading.autowrap_mode = TextServer.AUTOWRAP_OFF
 	request_heading_row.add_child(request_heading)
@@ -727,7 +732,6 @@ func _build_ui() -> void:
 	meter.audio_player=voice_player
 	meter_row.add_child(meter)
 
-	again_button_row = hud.find_child("HeaderRetryGroup",true,false)
 	again_button = hud.find_child("Stage1Retry",true,false)
 
 	# Reference Plan
@@ -791,7 +795,7 @@ func _build_ui() -> void:
 	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right_panel.add_child(right)
 
-	var drawing_heading := _label("Layout Drawing Area", 25, "061a4f")
+	var drawing_heading := _label("Layout Drawing Area", 21, "061a4f")
 	_stage1_bold(drawing_heading)
 	UI.decorate_heading(drawing_heading)
 	UI.inset_text(drawing_heading)
@@ -941,7 +945,7 @@ func _switch_language(lang: String) -> void:
 		feedback_divider.visible = true
 		feedback_label.visible = true
 		feedback_label.text = DIALOGUE_TEXTS[current_lang]["wrong"]
-		again_button_row.visible = true
+		again_button.visible = true
 		_sync_stage1_retry_text()
 		_play_voice("wrong")
 	else:
@@ -1131,7 +1135,7 @@ func _reset_feedback_ui() -> void:
 	feedback_divider.visible = false
 	feedback_label.visible = false
 	feedback_label.text = ""
-	again_button_row.visible = true
+	again_button.visible = true
 	_sync_stage1_retry_text()
 	UI.set_customer_feedback(dialog_bubble,"neutral")
 
@@ -1161,7 +1165,7 @@ func _confirm() -> void:
 	if not conversation_finished or not is_drawing_started:
 		return
 	ok_button.disabled = true
-	again_button_row.visible = true
+	again_button.visible = true
 
 	var is_correct: bool = canvas.analyze_reference()
 
@@ -1190,7 +1194,7 @@ func _confirm() -> void:
 		_set_status("Red highlighted parts on the drawing are incorrect. Click 'Try Again'.", true)
 		feedback_label.text = DIALOGUE_TEXTS[current_lang]["wrong"]
 		_play_voice("wrong")
-		again_button_row.visible = true
+		again_button.visible = true
 		_sync_stage1_retry_text()
 		await _scroll_dialog_to_bottom()
 	ok_button.disabled = last_eval_state=="correct"

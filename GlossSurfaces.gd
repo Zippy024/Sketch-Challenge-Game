@@ -13,7 +13,7 @@ static func surface(kind: String,width: int,height: int) -> Texture2D:
 	var top="#f5fbff";var bottom="#d9edff";var edge="#73b3f2";var radius=18.0;var shadow=.24
 	if kind=="header":top="#51dfff";bottom="#00ace9";edge="#13a7d6";radius=(h-5)*.5;shadow=.25
 	elif kind=="speech":top="#f5fbff";bottom="#e3f2ff";edge="#80b9ef";radius=14
-	elif kind=="tab":top="#ffffff";bottom="#e5f3ff";edge="#80b9ef";radius=9;shadow=.08
+	elif kind in ["tab","caption"]:top="#188bd8";bottom="#0861ad";edge="#459ee0";radius=9;shadow=.08
 	elif kind=="name":top="#ffffff";bottom="#daedff";edge="#80b9ef";radius=9;shadow=.18
 	elif kind=="danger":top="#fff3f5";bottom="#ffdee5";edge="#d7798d";radius=9
 	elif kind=="button":top="#ffffff";bottom="#e4f2ff";edge="#79b5ee";radius=9;shadow=.14
@@ -28,6 +28,8 @@ static func surface(kind: String,width: int,height: int) -> Texture2D:
 	var body='<rect x="1" y="4" width="%d" height="%d" rx="%s" fill="#11375c" opacity="%s"/><rect x="1" y="1" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="%s" stroke-width="1.4"/>'%[w-2,h-5,str(radius),str(shadow),w-2,h-5,str(radius),edge]
 	if kind=="speech":
 		body='<path d="M17 2H%dQ%d 2 %d 15V%dQ%d %d %d %dH17Q5 %d 5 %dV%dL1 %sL5 %dV15Q5 2 17 2Z" fill="url(#g)" stroke="%s" stroke-width="1"/>'%[w-15,w-2,w-2,h-16,w-2,h-5,w-15,h-5,h-5,h-16,roundi(h*.5)+6,str(h*.5),roundi(h*.5)-6,edge]
+	elif kind=="caption":
+		body='<path d="M12 1H%dQ%d 1 %d 7L%d %dQ%d %d %d %dH12Q2 %d 2 %dV11Q2 1 12 1Z" fill="url(#g)"/>'%[w-9,w-1,w-3,w-13,h-9,w-17,h-3,w-24,h-3,h-3,h-13]
 	elif kind=="folded_tab":
 		body='<path d="M2 %dV9Q2 2 10 2H%dL%d 8H%dQ%d 8 %d 15V%dZ" fill="url(#g)" stroke="%s" stroke-width=".8"/>'%[h-4,w-24,w-17,w-10,w-2,w-2,h-4,edge]
 	elif kind=="preview":
