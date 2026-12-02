@@ -907,7 +907,7 @@ func _style_request_text() -> void:
 	dialogue_font.spacing_bottom=dialogue_font.spacing_top
 	request_label.add_theme_font_override("normal_font",dialogue_font)
 	request_label.add_theme_font_size_override("normal_font_size",14 if current_lang=="mm" else 16)
-	request_label.add_theme_constant_override("line_separation",1)
+	request_label.add_theme_constant_override("line_separation",6)
 
 func _update_lang_buttons_style() -> void:
 	if is_instance_valid(request_label):
