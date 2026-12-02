@@ -13,6 +13,9 @@ var _design: Control
 var _logo: TextureRect
 var _level_fonts: Dictionary = {}
 static var _dream_skins: Dictionary={}
+const WELCOME_SCALE := 0.90
+const WELCOME_LANGUAGE_SIZE := Vector2(152, 39)
+const WELCOME_SETTINGS_SIZE := Vector2(48, 48)
 
 func _ready() -> void:
 	name = "LevelSelectionScreen" if levels else "KitchenHomeScreen"
@@ -75,6 +78,7 @@ func _build() -> void:
 		var art:=TextureRect.new()
 		art.name="RealKitchenIntroBackground"
 		art.texture=preload("res://MenuAssets/BlueWelcomeKitchen.webp")
+		art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		art.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -127,12 +131,18 @@ func _welcome_shape(name: String, rect: Rect2, svg: String) -> void:
 		return
 	var artwork := TextureRect.new()
 	artwork.name=name
-	artwork.texture=ImageTexture.create_from_image(image)
-	artwork.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	artwork.texture=_welcome_texture(image)
+	artwork.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	artwork.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	artwork.stretch_mode=TextureRect.STRETCH_SCALE
 	artwork.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	_put(_design,artwork,rect)
+
+# Filter the supersampled curves at the scale at which they are drawn.
+func _welcome_texture(image: Image) -> ImageTexture:
+	image.fix_alpha_edges()
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
 
 # Reference-matched native button skins. Text and actions remain live Godot controls.
 func _dream_skin(w: int,h: int,primary: bool,state: String) -> StyleBoxTexture:
@@ -161,7 +171,7 @@ func _dream_skin(w: int,h: int,primary: bool,state: String) -> StyleBoxTexture:
 			var sample:=circle.get_pixel(circle.get_width()/2,circle.get_height()/2)
 			if sample.a>.95 and sample.b>.35 and sample.g>.15:
 				var round_skin:=StyleBoxTexture.new()
-				round_skin.texture=ImageTexture.create_from_image(circle)
+				round_skin.texture=_welcome_texture(circle)
 				round_skin.set_content_margin_all(0)
 				_dream_skins[key]=round_skin
 				return round_skin.duplicate()
@@ -190,7 +200,7 @@ func _dream_skin(w: int,h: int,primary: bool,state: String) -> StyleBoxTexture:
 		var middle_pixel:=pixels.get_pixel(pixels.get_width()/2,pixels.get_height()/2)
 		if middle_pixel.a>.95 and middle_pixel.b>.35 and middle_pixel.g>.15:
 			skin=StyleBoxTexture.new()
-			skin.texture=ImageTexture.create_from_image(pixels)
+			skin.texture=_welcome_texture(pixels)
 			skin.set_content_margin_all(0)
 	if skin==null:skin=_dream_skin_fallback(w,h,primary,state)
 	if _dream_skins.size()>60:_dream_skins.clear()
@@ -235,12 +245,12 @@ func _dream_skin_fallback(w: int,h: int,primary: bool,state: String) -> StyleBox
 				color=color.blend(fill)
 			pixels.set_pixel(ix,iy,color)
 	var skin:=StyleBoxTexture.new()
-	skin.texture=ImageTexture.create_from_image(pixels)
+	skin.texture=_welcome_texture(pixels)
 	skin.set_content_margin_all(0)
 	return skin
 
 func _welcome_content(button: Button, kind: String, ink: Color, icon_size: int, gap: int=8) -> void:
-	Look.center_content(button,UI.icon(kind,96),ink)
+	Look.center_content(button,_welcome_texture(UI.icon(kind,96).get_image()),ink)
 	var row:=button.get_node("CenteredButtonContent") as HBoxContainer
 	row.alignment=BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation",gap)
@@ -250,7 +260,7 @@ func _welcome_content(button: Button, kind: String, ink: Color, icon_size: int, 
 	icon.custom_minimum_size=Vector2.ONE*icon_size
 	icon.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
 	icon.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-	icon.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	icon.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var caption:=row.get_node("ActionCaption") as Label
 	var metrics:=UI.font(true).duplicate() as FontVariation
 	metrics.spacing_glyph=0
@@ -270,6 +280,7 @@ func _welcome_button(title: String, icon_key: String, rect: Rect2, primary: bool
 	var button:=Button.new()
 	button.name=title.replace(" ","") if not title.is_empty() else "IconButton"
 	button.text=title
+	button.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	button.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
 	button.add_theme_font_override("font",UI.font(true))
 	button.add_theme_font_size_override("font_size",(39 if primary else 31) if Progress.get_language()!="mm" else (29 if primary else 24))
@@ -311,7 +322,7 @@ func _build_home() -> void:
 	    <path d="M0 0H684V108C562 27 358 201 0 141Z" fill="url(#header)"/>
 	    <path d="M0 141C358 201 562 27 684 108" fill="none" stroke="#88cafd" stroke-width="7"/>
 	    <path d="M0 138C358 198 562 24 684 105" fill="none" stroke="#e7f7ff" stroke-width="3"/>
-	    <path d="M60 650C236 584 391 690 643 611" fill="none" stroke="#1993f2" stroke-width="2.5"/>
+	    <path d="M60 650C236 584 391 690 643 611" fill="none" stroke="#147acc" stroke-width="3"/>
 	  </g>
 	  <use href="#outline" fill="none" stroke="#f7fcff" stroke-width="5"/>
 	  <path d="M10 89C10 44 51 10 110 10H480C520 10 508 61 550 61H614C650 61 674 81 674 110V595Q674 647 618 647H66Q10 647 10 595Z" fill="none" stroke="#b3e0ff" stroke-width="2"/>
@@ -341,25 +352,25 @@ func _build_home() -> void:
 	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(417,630,198,49),"levels")
 	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(626,630,190,49),"guide")
 	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(839,630,184,49),"progress")
-	var back:=_welcome_button(UI.text("Language"),"globe",Rect2(27,24,208,57),false,func():action_requested.emit("language"))
+	var back:=_welcome_button(UI.text("Language"),"globe",Rect2(Vector2.ZERO,WELCOME_LANGUAGE_SIZE),false,func():action_requested.emit("language"))
 	back.name="BackToLanguage"
-	back.add_theme_font_size_override("font_size",20 if Progress.get_language()!="mm" else 16)
-	_welcome_content(back,"globe",Color("08235a"),25,9)
+	back.add_theme_font_size_override("font_size",15 if Progress.get_language()!="mm" else 13)
+	_welcome_content(back,"globe",Color("08235a"),19,6)
 	var language_row:=back.get_node("CenteredButtonContent") as HBoxContainer
 	var arrow:=TextureRect.new()
 	arrow.name="LanguageChevron"
-	arrow.texture=UI.icon("chevron_down",96)
+	arrow.texture=_welcome_texture(UI.icon("chevron_down",96).get_image())
 	arrow.modulate=Color("08235a")
 	arrow.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	arrow.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	arrow.custom_minimum_size=Vector2(15,15)
+	arrow.custom_minimum_size=Vector2(11,11)
 	arrow.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	arrow.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	language_row.add_child(arrow)
-	var settings:=_welcome_button("","gear",Rect2(1346,20,68,68),false,func():action_requested.emit("settings"))
+	var settings:=_welcome_button("","gear",Rect2(Vector2.ZERO,WELCOME_SETTINGS_SIZE),false,func():action_requested.emit("settings"))
 	settings.name="Settings"
 	settings.tooltip_text=UI.text("Settings")
-	_welcome_content(settings,"gear",Color("08235a"),30,0)
+	_welcome_content(settings,"gear",Color("08235a"),23,0)
 	if paused_game:
 		var back_to_game:=_welcome_button(UI.text("Back to Game"),"undo",Rect2(597,762,246,42),false,func():action_requested.emit("back"))
 		back_to_game.name="ResumeGame"
@@ -645,12 +656,17 @@ func _card(stage: int, rect: Rect2) -> void:
 func _fit() -> void:
 	if not is_instance_valid(_design):return
 	var factor := minf(size.x/1440.0,size.y/810.0)
-	_design.scale=Vector2.ONE*factor
-	_design.position=((size-Vector2(1440,810)*factor)*0.5).round()
+	var design_scale := factor if levels else factor * WELCOME_SCALE
+	_design.scale=Vector2.ONE*design_scale
+	_design.position=((size-Vector2(1440,810)*design_scale)*0.5).round()
 	if not levels and factor>0.0:
 		# Corner buttons follow the actual viewport, not the centered card.
 		var language_button:=_design.get_node_or_null("BackToLanguage") as Button
 		var settings_button:=_design.get_node_or_null("Settings") as Button
-		var inset:=_design.position/factor
-		if language_button:language_button.position=Vector2(27-inset.x,24-inset.y)
-		if settings_button:settings_button.position=Vector2(1440-26-settings_button.size.x+inset.x,20-inset.y)
+		if language_button:
+			language_button.scale=Vector2.ONE/WELCOME_SCALE
+			language_button.position=(Vector2(27,24)*factor-_design.position)/design_scale
+		if settings_button:
+			settings_button.scale=Vector2.ONE/WELCOME_SCALE
+			var corner:=Vector2(size.x-(26+settings_button.size.x)*factor,20*factor)
+			settings_button.position=(corner-_design.position)/design_scale
