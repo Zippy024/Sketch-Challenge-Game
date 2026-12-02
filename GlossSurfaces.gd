@@ -27,10 +27,7 @@ static func surface(kind: String,width: int,height: int) -> Texture2D:
 	if kind in ["button","danger","primary","start","round","locked","navy"]:radius=(h-5)*.5
 	var defs='<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient><radialGradient id="light" cx=".32" cy=".22" r=".8"><stop stop-color="#ffffff" stop-opacity=".78"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>'%[top,bottom]
 	var body='<rect x="1" y="4" width="%d" height="%d" rx="%s" fill="#11375c" opacity="%s"/><rect x="1" y="1" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="%s" stroke-width="1.0"/>'%[w-2,h-5,str(radius),str(shadow),w-2,h-5,str(radius),edge]
-	if kind=="speech":
-		# The reference lays the request directly on its reading surface.
-		body='<rect width="%d" height="%d" fill="none"/>'%[w,h]
-	elif kind=="caption":
+	if kind=="caption":
 		body='<path d="M12 1H%dQ%d 1 %d 7L%d %dQ%d %d %d %dH12Q2 %d 2 %dV11Q2 1 12 1Z" fill="url(#g)"/>'%[w-9,w-1,w-3,w-13,h-9,w-17,h-3,w-24,h-3,h-3,h-13]
 	elif kind=="folded_tab":
 		body='<path d="M2 %dV9Q2 2 10 2H%dL%d 8H%dQ%d 8 %d 15V%dZ" fill="url(#g)" stroke="%s" stroke-width=".8"/>'%[h-4,w-24,w-17,w-10,w-2,w-2,h-4,edge]
