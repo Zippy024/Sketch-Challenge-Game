@@ -8,7 +8,8 @@ const PANEL := Color("ffffff")
 const SPEECH := Color("eaf9ff")
 const INPUT := Color("f4fcff")
 const CANVAS := Color("fbfdff")
-const EDGE := Color("68cae8")
+const EDGE := Color("62a8d6")
+const INPUT_EDGE := Color("4889bf")
 const SUCCESS := Color("2da36b")
 const FAILURE := Color("cd4c5e")
 const FEEDBACK_TINT := 0.055
@@ -40,13 +41,15 @@ static func font(bold: bool = false, language: String = "") -> FontVariation:
 	var key := lang + str(bold)
 	if not _fonts.has(key):
 		var f := FontVariation.new()
-		f.base_font = _font_file("res://Font/NotoSansMyanmar-VariableFont_wdth,wght.ttf") if lang == "mm" else _font_file("res://Font/NotoSansJP-VariableFont_wght.ttf")
+		var path: String = {
+			"en":"res://Font/NotoSans-Latin.ttf",
+			"jp":"res://Font/NotoSansJP-VariableFont_wght.ttf",
+			"mm":"res://Font/NotoSansMyanmar-VariableFont_wdth,wght.ttf",
+		}[lang]
+		f.base_font = _font_file(path)
 		f.fallbacks = [_font_file("res://Font/NotoSansCJKjp-Regular.otf"),_font_file("res://Font/NotoSansMyanmar.ttf")]
 		f.variation_opentype = {2003265652:700.0 if bold else 500.0}
 		f.variation_embolden = 0.0
-		# Latin glyph ink sits below the center of Noto JP's CJK line box.
-		# Shift the baseline without trimming line height or clipping accents.
-		f.baseline_offset = -0.05 if lang == "en" else 0.0
 		_fonts[key] = f
 	return _fonts[key]
 
@@ -91,8 +94,8 @@ static func style_button(b: Button, primary: bool = false, size: int = 14, warni
 		var style := box(fill,Color("50c9f4") if primary else Color("88cce9"),20,4)
 		style.content_margin_left = 14
 		style.content_margin_right = 14
-		style.content_margin_top=2
-		style.content_margin_bottom=5
+		style.content_margin_top=3
+		style.content_margin_bottom=3
 		style.shadow_size = 2 if primary else 0
 		b.add_theme_stylebox_override(state,style)
 	b.set_meta("uses_primary_gloss",false)
@@ -100,7 +103,7 @@ static func style_button(b: Button, primary: bool = false, size: int = 14, warni
 	focus.set_border_width_all(2)
 	focus.shadow_size = 0
 	b.add_theme_stylebox_override("focus",focus)
-	var ink := Color.WHITE if primary else (Color("b32741") if warning else INK)
+	var ink := Color.WHITE if primary else (Color("a21d38") if warning else INK)
 	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]: b.add_theme_color_override(state,ink)
 	for state in ["icon_normal_color","icon_hover_color","icon_pressed_color","icon_focus_color"]:b.add_theme_color_override(state,ink)
 	b.add_theme_color_override("icon_disabled_color",MUTED)
@@ -430,6 +433,7 @@ static func conversation_style(state: String="neutral") -> StyleBoxFlat:
 		fill=fill.lerp(accent,FEEDBACK_TINT)
 		edge=edge.lerp(accent,0.22)
 	var style:=box(fill,edge,18,12)
+	style.set_border_width_all(2)
 	style.shadow_size=0
 	return style
 

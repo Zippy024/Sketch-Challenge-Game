@@ -11,13 +11,13 @@ static func vector(source: String, sample_scale: float = 1.0) -> Texture2D:
 static func surface(kind: String,width: int,height: int) -> Texture2D:
 	var w=clampi(width,24,2048);var h=clampi(height,24,1024);var key="%s/%d/%d"%[kind,w,h]
 	if _surfaces.has(key):return _surfaces[key]
-	var top="#f3fbff";var bottom="#e1f3ff";var edge="#81bce9";var radius=20.0;var shadow=0.0
+	var top="#f3fbff";var bottom="#e1f3ff";var edge="#64a5d5";var radius=20.0;var shadow=0.0
 	if kind=="header":top="#51dfff";bottom="#00ace9";edge="#13a7d6";radius=(h-5)*.5;shadow=.25
-	elif kind=="speech":top="#f0f9ff";bottom="#e9f6fc";edge="#80b9ef";radius=14
+	elif kind=="speech":top="#f0f9ff";bottom="#e9f6fc";edge="#589ace";radius=14
 	elif kind in ["tab","caption"]:top="#126ccc";bottom="#0754ac";edge="#2a83d5";radius=9;shadow=0.0
-	elif kind=="name":top="#f7fcff";bottom="#edf8ff";edge="#80b9ef";radius=(h-5)*.5;shadow=0.0
+	elif kind=="name":top="#f7fcff";bottom="#edf8ff";edge="#589ace";radius=(h-5)*.5;shadow=0.0
 	elif kind=="danger":top="#fff3f5";bottom="#ffdee5";edge="#d7798d";radius=9
-	elif kind=="button":top="#ffffff";bottom="#e4f2ff";edge="#79b5ee";radius=9;shadow=.14
+	elif kind=="button":top="#ffffff";bottom="#e4f2ff";edge="#5c9bd2";radius=9;shadow=.14
 	elif kind=="start":top="#22ce88";bottom="#0aa970";edge="#087c54";radius=16;shadow=.16
 	elif kind=="primary":top="#009cde";bottom="#0754b9";edge="#1178c5";radius=9;shadow=.16
 	elif kind=="round":top="#ffffff";bottom="#e3f7ff";edge="#6ac4e4";radius=(h-5)*.5;shadow=.20
@@ -26,7 +26,7 @@ static func surface(kind: String,width: int,height: int) -> Texture2D:
 	elif kind=="reference":top="#f8fdff";bottom="#eff9ff";edge="#75b6e8";radius=16
 	if kind in ["button","danger","primary","start","round","locked","navy"]:radius=(h-5)*.5
 	var defs='<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient><radialGradient id="light" cx=".32" cy=".22" r=".8"><stop stop-color="#ffffff" stop-opacity=".78"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>'%[top,bottom]
-	var body='<rect x="1" y="4" width="%d" height="%d" rx="%s" fill="#11375c" opacity="%s"/><rect x="1" y="1" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="%s" stroke-width="1.0"/>'%[w-2,h-5,str(radius),str(shadow),w-2,h-5,str(radius),edge]
+	var body='<rect x="1" y="4" width="%d" height="%d" rx="%s" fill="#11375c" opacity="%s"/><rect x="1" y="1" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="%s" stroke-width="1.4"/>'%[w-2,h-5,str(radius),str(shadow),w-2,h-5,str(radius),edge]
 	if kind=="caption":
 		body='<rect x="1" y="1" width="%d" height="%d" rx="8" fill="url(#g)"/>'%[w-2,h-3]
 	elif kind=="folded_tab":

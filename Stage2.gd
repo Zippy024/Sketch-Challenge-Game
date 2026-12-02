@@ -350,8 +350,8 @@ func _build_ui() -> void:
 	answer_input.add_theme_color_override("selection_color",Color("83d9fb"))
 	answer_input.add_theme_color_override("caret_color",UI.TEAL)
 	for state in ["normal","focus","read_only"]:
-		var border:=UI.box(UI.INPUT,UI.TEAL if state=="focus" else UI.EDGE,14,16)
-		border.set_border_width_all(2 if state=="focus" else 1)
+		var border:=UI.box(UI.INPUT,UI.TEAL if state=="focus" else UI.INPUT_EDGE,14,16)
+		border.set_border_width_all(2)
 		border.shadow_size=0
 		answer_input.add_theme_stylebox_override(state,border)
 	input_frame.add_child(answer_input)

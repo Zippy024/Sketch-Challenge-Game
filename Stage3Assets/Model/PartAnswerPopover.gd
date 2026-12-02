@@ -273,8 +273,9 @@ func _draw() -> void:
  draw_line(anchor_point,edge,Color("359e91"),1.5,true)
 
 func _set_style(state: String) -> void:
- var style:=UI.box(Color("e7f6ee") if state=="correct" else (Color("fff0f2") if state=="incorrect" else Color.WHITE),Color("91c6ac") if state=="correct" else (Color("dda5af") if state=="incorrect" else UI.EDGE),8,7)
+ var style:=UI.box(Color("e7f6ee") if state=="correct" else (Color("fff0f2") if state=="incorrect" else Color.WHITE),Color("91c6ac") if state=="correct" else (Color("dda5af") if state=="incorrect" else UI.INPUT_EDGE),8,7)
  style.shadow_size=0
+ style.set_border_width_all(2)
  input.add_theme_stylebox_override("normal",style)
  input.add_theme_stylebox_override("read_only",style)
  var focus:=UI.box(Color.TRANSPARENT,UI.TEAL,8,7)

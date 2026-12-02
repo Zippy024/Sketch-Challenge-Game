@@ -424,7 +424,7 @@ func _compact_button_style(button: Button, warning: bool = false, primary: bool 
 		style.content_margin_left=10
 		style.content_margin_right=10
 		if style is StyleBoxFlat:
-			style.set_border_width_all(1);style.border_color=Color("ff989e") if warning else Color("77a6ff")
+			style.set_border_width_all(1);style.border_color=Color("cb6f82") if warning else Color("5b95d2")
 
 
 func _button(value: String, action: Callable, min_w: float = 80.0) -> Button:
@@ -902,12 +902,12 @@ func _build_ui() -> void:
 	_build_reference_popup(loaded_tex)
 
 func _style_request_text() -> void:
-	var dialogue_font:=UI.font(true,current_lang).duplicate() as FontVariation
-	dialogue_font.spacing_top=-3 if current_lang=="mm" else -4
+	var dialogue_font:=UI.font(current_lang!="en",current_lang).duplicate() as FontVariation
+	dialogue_font.spacing_top=-3 if current_lang=="mm" else (-4 if current_lang=="jp" else -1)
 	dialogue_font.spacing_bottom=dialogue_font.spacing_top
 	request_label.add_theme_font_override("normal_font",dialogue_font)
 	request_label.add_theme_font_size_override("normal_font_size",14 if current_lang=="mm" else 16)
-	request_label.add_theme_constant_override("line_separation",5)
+	request_label.add_theme_constant_override("line_separation",3 if current_lang=="en" else 5)
 
 func _update_lang_buttons_style() -> void:
 	if is_instance_valid(request_label):

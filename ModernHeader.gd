@@ -6,6 +6,7 @@ const P=preload("res://GameProgress.gd")
 const Rating=preload("res://StageRating.gd")
 const REFERENCE_SIZE := Vector2(1172, 103)
 const HEADER_ART_HEIGHT := 92.0
+const HEADER_CENTER_Y := 45.5
 
 var stage: int=1
 var menu_action: Callable
@@ -99,7 +100,7 @@ func _fit() -> void:
 		if child==frame or not child is Control:continue
 		if not child.has_meta("header_base_rect"):child.set_meta("header_base_rect",Rect2(child.position,child.size))
 		var rect: Rect2=child.get_meta("header_base_rect")
-		child.position=(rect.position*factor).round()
+		child.position=(Vector2(rect.position.x,HEADER_CENTER_Y-rect.size.y*0.5)*factor).round()
 		child.size=(rect.size*factor).round()
 		if child.has_meta("stage"):
 			var kind="active" if child.get_meta("current") else ("locked" if child.get_meta("locked") else ("done" if child.get_meta("completed") else "available"))
@@ -110,12 +111,19 @@ func _fit() -> void:
 			number_font.variation_opentype={2003265652:750.0 if child.get_meta("current") else 700.0}
 			number_font.spacing_top=-roundi(number_size*.45);number_font.spacing_bottom=-roundi(number_size*.45)
 			caption.add_theme_font_override("font",number_font);caption.add_theme_font_size_override("font_size",number_size)
-			caption.size=Vector2(child.size.x,caption.get_minimum_size().y);caption.position=Vector2(0,roundf((child.size.y-caption.size.y)*.5-(9*factor if child.get_meta("locked") else 1*factor)))
+			caption.size=Vector2(child.size.x,caption.get_minimum_size().y)
+			caption.position=Vector2(0,roundf((child.size.y-caption.size.y)*0.5))
 			var marker=child.get_node_or_null("ActiveStageMark")
 			if marker:marker.visible=false
 			for icon in child.find_children("*","TextureRect",true,false):
 				var base: Rect2=icon.get_meta("decoration_rect")
 				icon.position=(base.position*factor).round();icon.size=(base.size*factor).round()
+			var lock:=child.get_node_or_null("LockedStageCorner") as TextureRect
+			if lock:
+				var gap:=roundf(2*factor)
+				var top:=roundf((child.size.y-caption.size.y-lock.size.y-gap)*0.5)
+				caption.position.y=top
+				lock.position=Vector2(roundf((child.size.x-lock.size.x)*0.5),top+caption.size.y+gap)
 
 		elif child.has_meta("ribbon_surface"):
 			child.texture=ribbon_texture(str(child.get_meta("ribbon_surface")),roundi(child.size.x),roundi(child.size.y))
@@ -138,8 +146,8 @@ func _fit() -> void:
 			Welcome.button(button,false,button.size.y)
 			for state in ["normal","hover","pressed","disabled"]:
 				var outline := button.get_theme_stylebox(state) as StyleBoxFlat
-				outline.set_border_width_all(1)
-				outline.border_color=Color("138ae5")
+				outline.set_border_width_all(2)
+				outline.border_color=Color("71b6eb")
 			Look.center_content(button,button.get_meta("command_icon"),Color("076fcd"))
 			var row:=button.get_node("CenteredButtonContent") as HBoxContainer
 			row.offset_top=0
@@ -165,13 +173,15 @@ func _fit() -> void:
 
 		elif child.name=="GameLanguageStatus":
 			var locale_skin:=Welcome.surface(Color("f1f8ff"),Color("519fe1"),roundi(child.size.y*0.5))
-			locale_skin.set_border_width_all(1)
+			locale_skin.set_border_width_all(2)
 			child.add_theme_stylebox_override("panel",locale_skin)
 			var label=child.find_child("LanguageCaption",true,false)
 			label.add_theme_font_size_override("font_size",maxi(10,roundi(14*factor)))
 			var slot=label.get_parent();slot.custom_minimum_size=Vector2(label.get_minimum_size().x,0)
 			label.size=Vector2(slot.custom_minimum_size.x,label.get_minimum_size().y);label.position=Vector2(0,roundf((child.size.y-label.size.y)*.5))
-			child.find_child("LanguageFlag",true,false).custom_minimum_size=Vector2(18,12)*factor
+			var flag_view:=child.find_child("LanguageFlag",true,false) as TextureRect
+			flag_view.custom_minimum_size=(Vector2(18,12)*factor).round()
+			flag_view.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 			child.get_child(0).add_theme_constant_override("separation",roundi(5*factor))
 			child.find_child("LanguageChevron",true,false).custom_minimum_size=Vector2.ONE*roundi(8*factor)
 	var height=roundf(REFERENCE_SIZE.y*factor)
