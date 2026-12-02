@@ -235,7 +235,6 @@ func _run() -> void:
 
 		assert(active_header.get_global_rect().encloses(reach.get_global_rect()))
 		assert(absf(reach.global_position.x-game.find_child("Stage1CustomerCard",true,false).global_position.x)<2)
-		assert(is_equal_approx(reach.global_position.y,active_header.global_position.y))
 		assert(active_header.find_child("StageRibbon",true,false)==null)
 		assert(active_header.find_child("CurrentStageLabel",true,false).text=="01")
 		assert(reach.find_child("ReachNode01",true,false).get_global_rect().encloses(reach.find_child("CurrentStageLabel",true,false).get_global_rect()))

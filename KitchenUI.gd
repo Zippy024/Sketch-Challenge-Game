@@ -213,7 +213,8 @@ static func page(parent: Control, stage: int, title: String, menu_action: Callab
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(header(stage,title,menu_action,language_action,retry_action))
 	var margin := MarginContainer.new()
-	for side in ["left","right","bottom"]: margin.add_theme_constant_override("margin_"+side,18)
+	for side in ["left","right"]: margin.add_theme_constant_override("margin_"+side,12)
+	margin.add_theme_constant_override("margin_bottom",18)
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(margin)
 	var content := VBoxContainer.new()
@@ -272,10 +273,12 @@ static func inset_text(control: Control,pixels: int=12) -> void:
 static func decorate_heading(control: Control, glyph: String = "planqa") -> void:
 	if control.has_meta("heading_decoration"):return
 	control.set_meta("heading_decoration",true)
+	if Progress.get_language()=="mm":control.add_theme_font_size_override("font_size",roundi(control.get_theme_font_size("font_size")*0.84))
 	var padding:=StyleBoxEmpty.new()
-	padding.content_margin_left=34
+	padding.content_margin_left=72 if glyph=="plan" else 56
 	control.add_theme_stylebox_override("normal",padding)
 	control.add_theme_color_override("font_color",Color.WHITE)
+	var title_font=font(true).duplicate();title_font.spacing_top=-3 if Progress.get_language()=="mm" else -9;title_font.spacing_bottom=title_font.spacing_top;control.add_theme_font_override("font",title_font)
 
 	var decoration:=TextureRect.new()
 	decoration.name="HeadingAccent"
@@ -292,11 +295,12 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	var refresh=func():
 		var typeface:=control.get_theme_font("font")
 		var text_width:=typeface.get_string_size(control.text,HORIZONTAL_ALIGNMENT_LEFT,-1,control.get_theme_font_size("font_size")).x
-		decoration.size=Vector2(minf(control.size.x,ceilf(text_width)+78),control.size.y)
+		var minimum_width=274.0 if glyph=="plan" else 314.0
+		decoration.size=Vector2(minf(control.size.x,maxf(minimum_width,ceilf(text_width)+padding.content_margin_left+26)),control.size.y)
 		if decoration.size.x>1 and decoration.size.y>1:
 			decoration.texture=Gloss.surface("caption",roundi(decoration.size.x),roundi(decoration.size.y))
-		mark.size=Vector2(18,18)
-		mark.position=Vector2(10,(control.size.y-mark.size.y)*0.5)
+		mark.size=Vector2(28,28) if glyph=="plan" else Vector2(26,26)
+		mark.position=Vector2(24 if glyph=="plan" else 20,(control.size.y-mark.size.y)*0.5)
 	control.resized.connect(refresh)
 	if control is Label:control.minimum_size_changed.connect(refresh)
 	refresh.call_deferred()
@@ -305,7 +309,7 @@ static func reference_heading(control: Control) -> void:
 	control.name="ReferencePlanHeading"
 	control.custom_minimum_size.y=38
 	control.add_theme_font_override("font",font(true))
-	control.add_theme_font_size_override("font_size",22)
+	control.add_theme_font_size_override("font_size",25)
 	if control is Button:
 		Gloss.disable_button(control)
 		control.text=text("Reference Plan")
@@ -324,19 +328,21 @@ static func customer_heading(parent: VBoxContainer) -> void:
 	var tag := PanelContainer.new()
 	tag.name="CustomerRequestHeader"
 	tag.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	tag.custom_minimum_size=Vector2(310,38)
 	tag.add_theme_stylebox_override("panel",request_plate())
 	Gloss.bind_panel(tag,"caption",tag.get_theme_stylebox("panel"))
 	parent.add_child(tag)
 	var header_row:=HBoxContainer.new()
-	header_row.add_theme_constant_override("separation",7)
+	header_row.add_theme_constant_override("separation",21)
 	tag.add_child(header_row)
 	var speech_icon:=TextureRect.new()
 	speech_icon.texture=icon("chat",96)
 	speech_icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	speech_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	speech_icon.custom_minimum_size=Vector2(17,17)
+	speech_icon.custom_minimum_size=Vector2(30,30)
 	header_row.add_child(speech_icon)
-	var request_title:=label("Customer Request",21,true,Color.WHITE)
+	var request_title:=label("Customer Request",21 if Progress.get_language()=="mm" else 25,true,Color.WHITE)
+	var request_font=font(true).duplicate();request_font.spacing_top=-3 if Progress.get_language()=="mm" else -9;request_font.spacing_bottom=request_font.spacing_top;request_title.add_theme_font_override("font",request_font)
 	request_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_row.add_child(request_title)
 
@@ -358,7 +364,8 @@ static func customer(parent: Control) -> Dictionary:
 	plate.add_theme_stylebox_override("panel",customer_plate())
 	Gloss.bind_panel(plate,"name",plate.get_theme_stylebox("panel"))
 	identity.add_child(plate)
-	var customer_name := label("Ms. Hosokawa",15,true)
+	var customer_name := label("Ms. Hosokawa",14 if Progress.get_language()=="jp" else 18,true)
+	var name_font=font(true).duplicate();name_font.spacing_top=-5;name_font.spacing_bottom=-5;customer_name.add_theme_font_override("font",name_font)
 	customer_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	plate.add_child(customer_name)
 	var talk := VBoxContainer.new()
@@ -395,8 +402,8 @@ static func customer_plate() -> StyleBoxTexture:
 	style.texture_margin_bottom=14
 	style.content_margin_left=12
 	style.content_margin_right=12
-	style.content_margin_top=9
-	style.content_margin_bottom=11
+	style.content_margin_top=1
+	style.content_margin_bottom=3
 	return style
 
 static func request_plate() -> StyleBoxTexture:
@@ -406,8 +413,8 @@ static func request_plate() -> StyleBoxTexture:
 	style.texture_margin_right=118
 	style.texture_margin_top=30
 	style.texture_margin_bottom=8
-	style.content_margin_left=14
-	style.content_margin_right=22
+	style.content_margin_left=24
+	style.content_margin_right=30
 	style.content_margin_top=0
 	style.content_margin_bottom=1
 	return style
@@ -516,7 +523,7 @@ static func icon(kind: String,logical_size: int=32) -> Texture2D:
 		"close":'<path d="M6 6l12 12M18 6L6 18"/>',
 		"planqa":'<path d="M3 3h14v12H3zM6 6h8v6H6zM8 8h3v2M12 11h9v8h-5l-4 3z"/>',
 		"lock":'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
-		"check":'<path d="M4 12l5 5L21 5"/>',
+		"check":'<path d="M4 12l5 5L21 5" stroke-width="3.2"/>',
 		"menu":'<path d="M4.5 6h15M4.5 12h15M4.5 18h15" stroke-width="2.625"/>',
 		"play":'<path d="M8 4l13 8L8 20z" fill="currentColor" stroke="none"/>',
 		"layers":'<path d="M12 3l10 6-10 6L2 9zM2 13l10 6 10-6M2 17l10 6 10-6"/>',
@@ -524,7 +531,7 @@ static func icon(kind: String,logical_size: int=32) -> Texture2D:
 		"gear":'<path d="M9.5 2h5l.6 3 1.4.8 2.9-1 2.5 4.3-2.3 2v1.8l2.3 2-2.5 4.3-2.9-1-1.4.8-.6 3h-5l-.6-3-1.4-.8-2.9 1L1.6 15l2.3-2v-1.8l-2.3-2 2.5-4.3 2.9 1 1.4-.8z"/><circle cx="12" cy="12" r="3.4"/>',
 		"plan":'<path d="M3 3h18v18H3zM7 3v7h6v11M13 10h8M3 15h4"/>',
 		"pencil":'<path d="M4 20l4.2-1 11-11-3.2-3.2-11 11L4 20zM13.8 7l3.2 3.2M5 16l3 3"/>',
-		"chat":'<path d="M3 3h18v14H9l-6 5zM7 8h1m4 0h1m4 0h1"/>',
+		"chat":'<path d="M12 2C6.5 2 2 5.5 2 10c0 2.3 1.2 4.4 3.2 5.9L4 21l5.2-2.4c.9.2 1.8.4 2.8.4 5.5 0 10-4 10-9S17.5 2 12 2z"/><circle cx="7" cy="10" r=".8" fill="#ffffff"/><circle cx="12" cy="10" r=".8" fill="#ffffff"/><circle cx="17" cy="10" r=".8" fill="#ffffff"/>',
 		"cube":'<path d="M12 2l10 6v10l-10 6-10-6V8zM2 8l10 6 10-6M12 14v10"/>',
 		"undo":'<path d="M9 4L3 10l6 6M3 10h11a6 6 0 0 1 0 12"/>',
 		"redo":'<path d="M15 4l6 6-6 6M21 10H10a6 6 0 0 0 0 12"/>',
