@@ -574,7 +574,7 @@ func _build_ui() -> void:
 	margin.add_theme_constant_override("margin_left", 18)
 	margin.add_theme_constant_override("margin_right", 18)
 	margin.add_theme_constant_override("margin_top", 12)
-	margin.add_theme_constant_override("margin_bottom", 12)
+	margin.add_theme_constant_override("margin_bottom", 53)
 	screen_layout.add_child(margin)
 
 	var split := HBoxContainer.new()
@@ -589,7 +589,7 @@ func _build_ui() -> void:
 	left_panel.custom_minimum_size.x = 0
 	left_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# The reference has a 28% sidebar; widen it to 35% for the customer text.
-	left_panel.size_flags_stretch_ratio = 7.0
+	left_panel.size_flags_stretch_ratio = 6.45
 	left_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	split.add_child(left_panel)
 
@@ -611,8 +611,9 @@ func _build_ui() -> void:
 	left.add_child(chat_panel)
 
 	var customer_stack := VBoxContainer.new()
-	customer_stack.add_theme_constant_override("separation", 0)
+	customer_stack.add_theme_constant_override("separation", 6)
 	chat_panel.add_child(customer_stack)
+	UI.customer_heading(customer_stack)
 	# Portrait and speech sit beside each other, as in the reference.
 	var customer_row := HBoxContainer.new()
 	customer_row.add_theme_constant_override("separation", 12)
@@ -623,17 +624,17 @@ func _build_ui() -> void:
 	var avatar_column := VBoxContainer.new()
 	avatar_column.name = "Stage1CustomerPortrait"
 	avatar_column.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	avatar_column.custom_minimum_size.x = 178
+	avatar_column.custom_minimum_size.x = 160
 	avatar_column.add_theme_constant_override("separation", 10)
 	customer_row.add_child(avatar_column)
 
 	var avatar_holder := CenterContainer.new()
 	# Share the same light circular frame in all three stages.
-	avatar_holder.custom_minimum_size = Vector2(168, 168)
+	avatar_holder.custom_minimum_size = Vector2(148, 148)
 	avatar_column.add_child(avatar_holder)
 	var avatar: TextureRect = UI.portrait()
 	avatar.name = "Stage1CustomerAvatar"
-	avatar.custom_minimum_size = Vector2(168, 168)
+	avatar.custom_minimum_size = Vector2(148, 148)
 	avatar_holder.add_child(avatar)
 
 	var name_plate := PanelContainer.new()
@@ -655,30 +656,6 @@ func _build_ui() -> void:
 	speech_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	speech_stack.add_theme_constant_override("separation", 10)
 	customer_row.add_child(speech_stack)
-	var request_header := PanelContainer.new()
-	request_header.name = "CustomerRequestHeader"
-	request_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var heading_box := UI.request_plate()
-	request_header.add_theme_stylebox_override("panel", heading_box)
-	UI.Gloss.bind_panel(request_header,"tab",request_header.get_theme_stylebox("panel"))
-	speech_stack.add_child(request_header)
-	var request_heading_row := HBoxContainer.new()
-	request_heading_row.add_theme_constant_override("separation",7)
-	request_header.add_child(request_heading_row)
-	var request_icon := TextureRect.new()
-	request_icon.texture=UI.icon("chat",96)
-	request_icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	request_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	request_icon.custom_minimum_size=Vector2(17,17)
-	request_heading_row.add_child(request_icon)
-	var request_heading := _label("Customer Request", 17, "ffffff")
-	_stage1_bold(request_heading)
-	request_heading.autowrap_mode = TextServer.AUTOWRAP_OFF
-	request_heading_row.add_child(request_heading)
-	var request_heading_spacer := Control.new()
-	request_heading_spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	request_heading_row.add_child(request_heading_spacer)
-
 	# A separate request heading and clear text box match the supplied conversation.
 	dialog_bubble = PanelContainer.new()
 	dialog_bubble.name = "Stage1ConversationText"
@@ -871,23 +848,23 @@ func _build_ui() -> void:
 
 	status_panel = PanelContainer.new()
 	status_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	status_panel.add_theme_stylebox_override("panel", _stage1_glass("button", 8))
+	status_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	footer.add_child(status_panel)
 
 	var status_row := HBoxContainer.new()
 	status_row.add_theme_constant_override("separation", 8)
 	status_panel.add_child(status_row)
 	_stage1_status_icon = PanelContainer.new()
-	_stage1_status_icon.custom_minimum_size = Vector2(32, 32)
+	_stage1_status_icon.custom_minimum_size = Vector2(22, 22)
 	_stage1_status_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_stage1_status_icon.add_theme_stylebox_override("panel", _stage1_surface(Color("cd5551"), Color("d77f79"), 18, 3))
 	_stage1_status_icon.visible = false
 	status_row.add_child(_stage1_status_icon)
-	_stage1_status_mark = _label("!", 18, "ffffff")
+	_stage1_status_mark = _label("!", 13, "ffffff")
 	_stage1_status_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stage1_status_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_stage1_status_icon.add_child(_stage1_status_mark)
-	status_label = _label("Draw the requested layout, then click Check Answer.", 12, "183f56")
+	status_label = _label("Draw the requested layout, then click Check Answer.", 16, "08235a")
 	status_label.custom_minimum_size.y = 30
 	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	status_row.add_child(status_label)
@@ -895,17 +872,22 @@ func _build_ui() -> void:
 	ok_button = _button("Check Answer", _confirm)
 	ok_button.name = "Stage1CheckAnswer"
 	ok_button.icon = UI.icon("check")
-	ok_button.add_theme_constant_override("icon_max_width", 18)
-	ok_button.custom_minimum_size = Vector2(132, 34)
+	ok_button.add_theme_constant_override("icon_max_width", 25)
+	ok_button.custom_minimum_size = Vector2(290, 50)
 	_compact_button_style(ok_button, false, true)
+	UI.Gloss.bind_button(ok_button,true)
+	ok_button.add_theme_font_size_override("font_size",21)
 	footer.add_child(ok_button)
 
 	_build_reference_popup(loaded_tex)
 
 func _style_request_text() -> void:
-	request_label.add_theme_font_override("normal_font",UI.font(false,current_lang))
+	var dialogue_font:=UI.font(false,current_lang).duplicate() as FontVariation
+	dialogue_font.spacing_top=-3
+	dialogue_font.spacing_bottom=-3
+	request_label.add_theme_font_override("normal_font",dialogue_font)
 	request_label.add_theme_font_size_override("normal_font_size",14 if current_lang=="mm" else 15)
-	request_label.add_theme_constant_override("line_separation",1 if current_lang=="mm" else 3)
+	request_label.add_theme_constant_override("line_separation",2)
 
 func _update_lang_buttons_style() -> void:
 	if is_instance_valid(request_label):
@@ -1082,9 +1064,9 @@ func _run_conversation() -> void:
 func _set_status(value: String, error: bool, success: bool = false) -> void:
 	status_label.text = LocaleManager.text(value)
 	if is_instance_valid(_stage1_status_icon):
-		_stage1_status_icon.visible = error or success
-		_stage1_status_icon.add_theme_stylebox_override("panel", _stage1_surface(Color("c95654") if error else Color("4a9a78"), Color("e5a59e") if error else Color("92c8aa"), 18, 3))
-		_stage1_status_mark.text = "!" if error else "✓"
+		_stage1_status_icon.visible = true
+		_stage1_status_icon.add_theme_stylebox_override("panel", _stage1_surface(Color("c95654") if error else (Color("4a9a78") if success else Color("147abd")), Color.TRANSPARENT, 12, 0))
+		_stage1_status_mark.text = "!" if error else ("✓" if success else "i")
 	if error:
 		status_panel.add_theme_stylebox_override("panel", _stage1_glass("danger", 8))
 		status_label.add_theme_color_override("font_color", Color("991b1b"))
@@ -1092,7 +1074,7 @@ func _set_status(value: String, error: bool, success: bool = false) -> void:
 		status_panel.add_theme_stylebox_override("panel", _stage1_glass("speech", 8))
 		status_label.add_theme_color_override("font_color", Color("14532d"))
 	else:
-		status_panel.add_theme_stylebox_override("panel", _stage1_glass("button", 8))
+		status_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		status_label.add_theme_color_override("font_color", Color("143b63"))
 
 func _on_drawing_status(message: String) -> void:

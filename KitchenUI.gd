@@ -320,14 +320,36 @@ static func reference_heading(control: Control) -> void:
 		for state in ["hover","pressed","disabled"]:
 			control.add_theme_stylebox_override(state,control.get_theme_stylebox("normal"))
 
+static func customer_heading(parent: VBoxContainer) -> void:
+	var tag := PanelContainer.new()
+	tag.name="CustomerRequestHeader"
+	tag.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	tag.add_theme_stylebox_override("panel",request_plate())
+	Gloss.bind_panel(tag,"caption",tag.get_theme_stylebox("panel"))
+	parent.add_child(tag)
+	var header_row:=HBoxContainer.new()
+	header_row.add_theme_constant_override("separation",7)
+	tag.add_child(header_row)
+	var speech_icon:=TextureRect.new()
+	speech_icon.texture=icon("chat",96)
+	speech_icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	speech_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	speech_icon.custom_minimum_size=Vector2(17,17)
+	header_row.add_child(speech_icon)
+	var request_title:=label("Customer Request",19,true,Color.WHITE)
+	request_title.autowrap_mode=TextServer.AUTOWRAP_OFF
+	header_row.add_child(request_title)
+
 static func customer(parent: Control) -> Dictionary:
 	var stack := card_stack(parent)
 	stack.get_parent().name = "CustomerCard"
+	stack.add_theme_constant_override("separation",6)
+	customer_heading(stack)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",12)
 	stack.add_child(row)
 	var identity := VBoxContainer.new()
-	identity.custom_minimum_size.x = 178
+	identity.custom_minimum_size.x = 160
 	identity.add_theme_constant_override("separation",10)
 	row.add_child(identity)
 	identity.add_child(portrait())
@@ -343,27 +365,6 @@ static func customer(parent: Control) -> Dictionary:
 	talk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	talk.add_theme_constant_override("separation",10)
 	row.add_child(talk)
-	var tag := PanelContainer.new()
-	tag.name="CustomerRequestHeader"
-	tag.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	tag.add_theme_stylebox_override("panel",request_plate())
-	Gloss.bind_panel(tag,"tab",tag.get_theme_stylebox("panel"))
-	talk.add_child(tag)
-	var header_row:=HBoxContainer.new()
-	header_row.add_theme_constant_override("separation",7)
-	tag.add_child(header_row)
-	var speech_icon:=TextureRect.new()
-	speech_icon.texture=icon("chat",96)
-	speech_icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	speech_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	speech_icon.custom_minimum_size=Vector2(17,17)
-	header_row.add_child(speech_icon)
-	var request_title:=label("Customer Request",17,true,Color.WHITE)
-	request_title.autowrap_mode=TextServer.AUTOWRAP_OFF
-	header_row.add_child(request_title)
-	var header_spacer:=Control.new()
-	header_spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	header_row.add_child(header_spacer)
 	var bubble := PanelContainer.new()
 	bubble.name="CustomerConversation"
 	bubble.add_theme_stylebox_override("panel",conversation_style())
@@ -405,10 +406,10 @@ static func request_plate() -> StyleBoxTexture:
 	style.texture_margin_right=118
 	style.texture_margin_top=30
 	style.texture_margin_bottom=8
-	style.content_margin_left=12
-	style.content_margin_right=28
-	style.content_margin_top=8
-	style.content_margin_bottom=10
+	style.content_margin_left=14
+	style.content_margin_right=22
+	style.content_margin_top=0
+	style.content_margin_bottom=1
 	return style
 
 static func conversation_style(state: String="neutral") -> StyleBoxFlat:

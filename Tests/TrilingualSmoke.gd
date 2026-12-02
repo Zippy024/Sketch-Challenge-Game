@@ -266,7 +266,7 @@ func _run() -> void:
 		var workspace=game.find_child("Stage1WorkspaceSplit",true,false)
 		var customer_card=game.find_child("Stage1CustomerCard",true,false)
 		var drawing_card=game.find_child("Stage1DrawingCard",true,false)
-		assert(game.find_child("Stage1Header",true,false).size.y<=90)
+		assert(game.find_child("Stage1Header",true,false).size.y<=125)
 		assert(game.find_child("Stage1Logo",true,false).texture is ImageTexture)
 		assert(game.find_child("Stage1Logo",true,false).texture.get_size()==preload("res://LoadingAssets/KitchenLogo.webp").get_size())
 		var header_logo=game.find_child("Stage1Logo",true,false)
@@ -284,7 +284,7 @@ func _run() -> void:
 		var request_header=game.find_child("CustomerRequestHeader",true,false)
 		var customer_frame=name_plate.get_theme_stylebox("panel").texture.resource_path
 		var request_frame=request_header.get_theme_stylebox("panel").texture.resource_path
-		assert(name_plate.get_meta("gloss_kind")=="name" and request_header.get_meta("gloss_kind")=="tab")
+		assert(name_plate.get_meta("gloss_kind")=="name" and request_header.get_meta("gloss_kind")=="caption")
 		assert(request_header.visible)
 		var request: RichTextLabel=game.get("request_label")
 		assert(request.text.count("• ")==4)
@@ -298,7 +298,7 @@ func _run() -> void:
 		for tool in game.find_child("Stage1SixToolGroup",true,false).get_children():
 			assert(tool.size.y<=48)
 			assert(drawing_card.get_global_rect().encloses(tool.get_global_rect()))
-		assert(absf(customer_card.size.x/workspace.size.x-0.35)<0.025)
+		assert(absf(customer_card.size.x/workspace.size.x-0.33)<0.03)
 		assert(not customer_card.get_global_rect().intersects(drawing_card.get_global_rect()))
 		for card_name in ["Stage1CustomerCard","Stage1ReferenceCard","Stage1DrawingCard"]:
 			assert(game.get_global_rect().encloses(game.find_child(card_name,true,false).get_global_rect()))

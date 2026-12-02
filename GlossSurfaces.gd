@@ -11,15 +11,15 @@ static func vector(source: String, sample_scale: float = 1.0) -> Texture2D:
 static func surface(kind: String,width: int,height: int) -> Texture2D:
 	var w=clampi(width,24,2048);var h=clampi(height,24,1024);var key="%s/%d/%d"%[kind,w,h]
 	if _surfaces.has(key):return _surfaces[key]
-	var top="#f0f9ff";var bottom="#e7f4fc";var edge="#75b6e8";var radius=18.0;var shadow=.24
+	var top="#f1faff";var bottom="#eaf7fe";var edge="#40a4e9";var radius=18.0;var shadow=0.0
 	if kind=="header":top="#51dfff";bottom="#00ace9";edge="#13a7d6";radius=(h-5)*.5;shadow=.25
 	elif kind=="speech":top="#f0f9ff";bottom="#e9f6fc";edge="#80b9ef";radius=14
 	elif kind in ["tab","caption"]:top="#0094d7";bottom="#0068bb";edge="#459ee0";radius=9;shadow=.08
-	elif kind=="name":top="#ffffff";bottom="#daedff";edge="#80b9ef";radius=9;shadow=.18
+	elif kind=="name":top="#f7fcff";bottom="#edf8ff";edge="#80b9ef";radius=(h-5)*.5;shadow=0.0
 	elif kind=="danger":top="#fff3f5";bottom="#ffdee5";edge="#d7798d";radius=9
 	elif kind=="button":top="#ffffff";bottom="#e4f2ff";edge="#79b5ee";radius=9;shadow=.14
 	elif kind=="start":top="#22ce88";bottom="#0aa970";edge="#087c54";radius=16;shadow=.16
-	elif kind=="primary":top="#1687fa";bottom="#0750cc";edge="#0949b4";radius=9;shadow=.16
+	elif kind=="primary":top="#009cde";bottom="#0754b9";edge="#1178c5";radius=9;shadow=.16
 	elif kind=="round":top="#ffffff";bottom="#e3f7ff";edge="#6ac4e4";radius=(h-5)*.5;shadow=.20
 	elif kind=="locked":top="#d7eaf3";bottom="#a2c4da";edge="#80aac6";radius=8;shadow=.16
 	elif kind=="navy":top="#254d77";bottom="#102f55";edge="#7a9fc3";radius=7;shadow=.04
@@ -40,8 +40,7 @@ static func surface(kind: String,width: int,height: int) -> Texture2D:
 		body+='<path d="M%s 11V%dM%s 11V%d" stroke="#6f9ecb" stroke-width="1.2"/><path d="M%s %sH%s" stroke="#7faad0" stroke-width="2"/><path d="M%s %sH%s" stroke="#edf9ff" stroke-width="1"/>'%[str(roundf(151*scale)),h-14,str(roundf(718*scale)),h-14,str(roundf(193*scale)),str(roundf(25*scale)),str(roundf(643*scale)),str(roundf(193*scale)),str(roundf(24*scale)),str(roundf(643*scale))]
 	if kind=="heading":
 		body='<rect x="0" y="%d" width="66" height="3" rx="1.5" fill="#169cff"/><rect x="70" y="%d" width="14" height="3" rx="1.5" fill="#77d5ff"/><circle cx="90" cy="%s" r="1.5" fill="#ffc958"/>'%[h-4,h-4,str(h-2.5)]
-	elif kind=="name":
-		body+='<path d="M10 %sL14 %sL10 %sL6 %sZ" fill="#259bff" opacity=".75"/>'%[str(h*.5-4),str(h*.5),str(h*.5+4),str(h*.5)]
+
 	if kind=="header":
 		body+='<path d="M20 %sQ70 %s 142 7" fill="none" stroke="#ffffff" stroke-width="3" opacity=".75"/><path d="M22 %sQ90 %s 154 9" fill="none" stroke="#48b7ef" stroke-width="1" opacity=".5"/>'%[str(h-10),str(h-4),str(h-9),str(h-7)]
 	if kind in ["frame","header","panel","reference"]:body+='<rect x="3" y="3" width="%d" height="%d" rx="%s" fill="none" stroke="#efffff" stroke-width="1"/>'%[w-6,h-9,str(radius-2)]
