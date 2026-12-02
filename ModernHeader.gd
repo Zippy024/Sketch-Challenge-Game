@@ -57,7 +57,7 @@ static func command_icon(kind: String) -> Texture2D:
 
 static func ribbon_texture(kind: String,w: int,h: int) -> Texture2D:
 	if kind=="header":
-		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1172 92" preserveAspectRatio="none"><rect x="1" y="23" width="1170" height="63" rx="16" fill="#eff9ff" stroke="#088bdd" stroke-width="1.1"/><path d="M1 65V35C1 18 14 5 33 5H181C192 5 201 10 210 19C213 22 217 23 223 23H256" fill="none" stroke="#088bdd" stroke-width="1.2"/><path d="M5 64V36C5 21 16 10 33 10H180C191 10 201 14 209 25L217 33C220 36 224 36 227 36C237 36 240 43 241 55L243 70Q244 77 252 77H25Q5 77 5 64Z" fill="#009be2"/><path d="M252 82H1163M253 38V66M876 37V69M1064 38V66" fill="none" stroke="#148adb" stroke-width="1.3"/></svg>'%[w,h])
+		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1172 92" preserveAspectRatio="none"><defs><linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#54c8f5"/><stop offset="1" stop-color="#087dbd"/></linearGradient></defs><rect x="1" y="7" width="1170" height="79" rx="16" fill="url(#ocean)" stroke="#ffffff" stroke-width="1.3"/><path d="M5 64V30Q5 10 27 10H181Q199 10 211 24L234 42Q243 49 255 49H1166V81H25Q5 81 5 64Z" fill="#008dce" opacity=".65"/><path d="M253 31V68M876 31V68M1064 31V68" stroke="#bcefff" stroke-width="1"/></svg>'%[w,h])
 
 	if kind=="track":
 		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M1 6H99" stroke="#71b8ec" stroke-width="1.2" stroke-linecap="round"/></svg>'%[w,h])

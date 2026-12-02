@@ -14,7 +14,7 @@ static func surface(kind: String,width: int,height: int) -> Texture2D:
 	var top="#f1faff";var bottom="#eaf7fe";var edge="#21a8ed";var radius=20.0;var shadow=0.0
 	if kind=="header":top="#51dfff";bottom="#00ace9";edge="#13a7d6";radius=(h-5)*.5;shadow=.25
 	elif kind=="speech":top="#f0f9ff";bottom="#e9f6fc";edge="#80b9ef";radius=14
-	elif kind in ["tab","caption"]:top="#0094d7";bottom="#0068bb";edge="#459ee0";radius=9;shadow=.08
+	elif kind in ["tab","caption"]:top="#c5edff";bottom="#a6dff7";edge="#92d4f0";radius=9;shadow=0.0
 	elif kind=="name":top="#f7fcff";bottom="#edf8ff";edge="#80b9ef";radius=(h-5)*.5;shadow=0.0
 	elif kind=="danger":top="#fff3f5";bottom="#ffdee5";edge="#d7798d";radius=9
 	elif kind=="button":top="#ffffff";bottom="#e4f2ff";edge="#79b5ee";radius=9;shadow=.14
