@@ -364,7 +364,7 @@ static func customer(parent: Control) -> Dictionary:
 	plate.add_theme_stylebox_override("panel",customer_plate())
 	Gloss.bind_panel(plate,"name",plate.get_theme_stylebox("panel"))
 	identity.add_child(plate)
-	var customer_name := label("Ms. Hosokawa",18,true)
+	var customer_name := label("Ms. Hosokawa",14 if Progress.get_language()=="jp" else 18,true)
 	var name_font=font(true).duplicate();name_font.spacing_top=-5;name_font.spacing_bottom=-5;customer_name.add_theme_font_override("font",name_font)
 	customer_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	plate.add_child(customer_name)

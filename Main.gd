@@ -649,7 +649,7 @@ func _build_ui() -> void:
 	name_plate.add_theme_stylebox_override("panel", identity_box)
 	UI.Gloss.bind_panel(name_plate,"name",name_plate.get_theme_stylebox("panel"))
 	avatar_column.add_child(name_plate)
-	speaker_name_label = _label(DIALOGUE_TEXTS[current_lang]["speaker"], 18, "173b61")
+	speaker_name_label = _label(DIALOGUE_TEXTS[current_lang]["speaker"], 14 if current_lang=="jp" else 18, "173b61")
 	_stage1_bold(speaker_name_label)
 	var name_font=UI.font(true).duplicate();name_font.spacing_top=-5;name_font.spacing_bottom=-5;speaker_name_label.add_theme_font_override("font",name_font)
 	speaker_name_label.name = "Stage1CustomerName"
