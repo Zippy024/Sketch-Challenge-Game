@@ -275,9 +275,9 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	control.set_meta("heading_decoration",true)
 	if Progress.get_language()=="mm":control.add_theme_font_size_override("font_size",roundi(control.get_theme_font_size("font_size")*0.84))
 	var padding:=StyleBoxEmpty.new()
-	padding.content_margin_left=72 if glyph=="plan" else 56
+	padding.content_margin_left=34
 	control.add_theme_stylebox_override("normal",padding)
-	control.add_theme_color_override("font_color",INK)
+	control.add_theme_color_override("font_color",Color.WHITE)
 	var title_font=font(true).duplicate();title_font.spacing_top=-3 if Progress.get_language()=="mm" else -9;title_font.spacing_bottom=title_font.spacing_top;control.add_theme_font_override("font",title_font)
 
 	var decoration:=TextureRect.new()
@@ -288,7 +288,7 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	control.add_child(decoration)
 	var mark:=TextureRect.new()
 	mark.texture=icon(glyph,96)
-	mark.modulate=INK
+	mark.modulate=Color.WHITE
 	mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -296,12 +296,11 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	var refresh=func():
 		var typeface:=control.get_theme_font("font")
 		var text_width:=typeface.get_string_size(control.text,HORIZONTAL_ALIGNMENT_LEFT,-1,control.get_theme_font_size("font_size")).x
-		var minimum_width=274.0 if glyph=="plan" else 314.0
-		decoration.size=Vector2(minf(control.size.x,control.size.x),control.size.y)
+		decoration.size=Vector2(minf(control.size.x,ceilf(text_width)+48.0),control.size.y)
 		if decoration.size.x>1 and decoration.size.y>1:
 			decoration.texture=Gloss.surface("caption",roundi(decoration.size.x),roundi(decoration.size.y))
-		mark.size=Vector2(28,28) if glyph=="plan" else Vector2(26,26)
-		mark.position=Vector2(24 if glyph=="plan" else 20,(control.size.y-mark.size.y)*0.5)
+		mark.size=Vector2(19,19)
+		mark.position=Vector2(9,(control.size.y-mark.size.y)*0.5)
 	control.resized.connect(refresh)
 	if control is Label:control.minimum_size_changed.connect(refresh)
 	refresh.call_deferred()
@@ -317,7 +316,7 @@ static func reference_heading(control: Control) -> void:
 		control.icon=null
 		control.alignment=HORIZONTAL_ALIGNMENT_LEFT
 		for property in ["font_hover_color","font_pressed_color","font_focus_color","font_disabled_color"]:
-			control.add_theme_color_override(property,INK)
+			control.add_theme_color_override(property,Color.WHITE)
 	elif control is Label:
 		control.autowrap_mode=TextServer.AUTOWRAP_OFF
 	decorate_heading(control,"plan")
@@ -328,8 +327,8 @@ static func reference_heading(control: Control) -> void:
 static func customer_heading(parent: VBoxContainer) -> void:
 	var tag := PanelContainer.new()
 	tag.name="CustomerRequestHeader"
-	tag.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	tag.custom_minimum_size=Vector2(278,34)
+	tag.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	tag.custom_minimum_size=Vector2(0,30)
 	tag.add_theme_stylebox_override("panel",request_plate())
 	Gloss.bind_panel(tag,"caption",tag.get_theme_stylebox("panel"))
 	parent.add_child(tag)
@@ -338,12 +337,12 @@ static func customer_heading(parent: VBoxContainer) -> void:
 	tag.add_child(header_row)
 	var speech_icon:=TextureRect.new()
 	speech_icon.texture=icon("chat",96)
-	speech_icon.modulate=INK
+	speech_icon.modulate=Color.WHITE
 	speech_icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	speech_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	speech_icon.custom_minimum_size=Vector2(24,24)
+	speech_icon.custom_minimum_size=Vector2(18,18)
 	header_row.add_child(speech_icon)
-	var request_title:=label("Customer Request",19 if Progress.get_language()=="mm" else 22,true,INK)
+	var request_title:=label("Customer Request",19 if Progress.get_language()=="mm" else 22,true,Color.WHITE)
 	var request_font=font(true).duplicate();request_font.spacing_top=-3 if Progress.get_language()=="mm" else -9;request_font.spacing_bottom=request_font.spacing_top;request_title.add_theme_font_override("font",request_font)
 	request_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_row.add_child(request_title)

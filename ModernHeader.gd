@@ -57,16 +57,16 @@ static func command_icon(kind: String) -> Texture2D:
 
 static func ribbon_texture(kind: String,w: int,h: int) -> Texture2D:
 	if kind=="header":
-		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1172 92" preserveAspectRatio="none"><defs><linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#54c8f5"/><stop offset="1" stop-color="#087dbd"/></linearGradient></defs><rect x="1" y="7" width="1170" height="79" rx="16" fill="url(#ocean)" stroke="#ffffff" stroke-width="1.3"/><path d="M5 64V30Q5 10 27 10H181Q199 10 211 24L234 42Q243 49 255 49H1166V81H25Q5 81 5 64Z" fill="#008dce" opacity=".65"/><path d="M253 31V68M876 31V68M1064 31V68" stroke="#bcefff" stroke-width="1"/></svg>'%[w,h])
+		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1172 92" preserveAspectRatio="none"><defs><linearGradient id="sapphire" x2="0" y2="1"><stop stop-color="#0968c7"/><stop offset="1" stop-color="#064ca8"/></linearGradient></defs><path d="M1 84V19Q1 7 14 7H1158Q1171 7 1171 19V84Z" fill="url(#sapphire)" stroke="#80bee9" stroke-width="1"/><path d="M2 82H1170" stroke="#0a438d" opacity=".55"/><path d="M231 30V67M876 30V67M1064 30V67" stroke="#87b7e9" stroke-width="1"/></svg>'%[w,h])
 
 	if kind=="track":
 		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M1 6H99" stroke="#71b8ec" stroke-width="1.2" stroke-linecap="round"/></svg>'%[w,h])
 	if kind in ["active","done","available","locked"]:
 		var palette: Array = {
-			"active":["#0797dc","#0960ba","#197ec3"],
+			"active":["#1380e4","#065bb8","#70bdf3"],
 			"done":["#edfaff","#c7e8fd","#71aed7"],
 			"available":["#ffffff","#e8f6ff","#4294d6"],
-			"locked":["#5d91b6","#48799f","#8db8d4"],
+			"locked":["#5886ac","#416c91","#81a9cb"],
 		}[kind]
 		var mark := '<rect x="4" y="%d" width="%d" height="4" rx="2" fill="#ffc400"/>'%[h-4,w-8] if kind=="active" else ""
 		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d"><defs><linearGradient id="tab" x2="0" y2="1"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs><rect x="1" y="1" width="%d" height="%d" rx="10" fill="url(#tab)" stroke="%s" stroke-width="1.25"/>%s</svg>'%[w,h,palette[0],palette[1],w-2,h-6 if kind=="active" else h-3,palette[2],mark])

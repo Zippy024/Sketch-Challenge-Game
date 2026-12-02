@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" preserveAspectRatio="none">
   <defs>
     <linearGradient id="ice" x2="0" y2="1">
-      <stop stop-color="#d9f4ff"/>
-      <stop offset="1" stop-color="#e0f6ff"/>
+      <stop stop-color="#eff8ff"/>
+      <stop offset="1" stop-color="#e0f2fe"/>
     </linearGradient>
   </defs>
   <rect width="1440" height="810" fill="url(#ice)"/>
-  <path d="M0 796C237 756 471 798 718 791S1184 757 1440 796" fill="none" stroke="#0798dc" stroke-width="2"/>
 </svg>
