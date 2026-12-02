@@ -301,7 +301,7 @@ func _show_intro_screen() -> void:
 	request_label.visible_characters = -1
 	intro_overlay = ColorRect.new()
 	intro_overlay.name = "GameIntroOverlay"
-	intro_overlay.color = UI.CANVAS
+	intro_overlay.color = Color(0.02,0.09,0.27,0.76)
 	intro_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(intro_overlay)
 	intro_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -312,7 +312,10 @@ func _show_intro_screen() -> void:
 	var stack := VBoxContainer.new()
 	stack.custom_minimum_size = Vector2(420, 280)
 	stack.add_theme_constant_override("separation", 18)
-	center.add_child(stack)
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel",UI.box(Color("f2f8ff"),Color("83b9ff"),20,24))
+	center.add_child(card)
+	card.add_child(stack)
 
 	var heading := Label.new()
 	heading.text = "LEVEL 01  /  CUSTOMER REQUEST"
@@ -342,14 +345,7 @@ func _show_intro_screen() -> void:
 	start.add_theme_font_size_override("font_size", 22)
 	start.add_theme_color_override("font_color", Color.WHITE)
 	start.add_theme_color_override("font_hover_color", Color.WHITE)
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("009fd6")
-	normal.set_corner_radius_all(12)
-	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = Color("0079ac")
-	start.add_theme_stylebox_override("normal", normal)
-	start.add_theme_stylebox_override("hover", hover)
-	start.add_theme_stylebox_override("pressed", hover)
+	preload("res://WelcomeStyle.gd").button(start,true,62)
 	start.pressed.connect(_on_intro_start_pressed)
 	stack.add_child(start)
 
@@ -709,9 +705,7 @@ func _build_ui() -> void:
 
 	request_label = _rich_label(14 if current_lang=="mm" else 15, "102c51")
 	request_label.set_meta("locale_ignore",true)
-	var request_font := UI.font(false)
-	request_label.add_theme_font_override("normal_font", request_font)
-	request_label.add_theme_constant_override("line_separation", -5 if current_lang=="mm" else 2)
+	_style_request_text()
 	text_container.add_child(request_label)
 
 	feedback_divider = ColorRect.new()
@@ -904,11 +898,14 @@ func _build_ui() -> void:
 
 	_build_reference_popup(loaded_tex)
 
+func _style_request_text() -> void:
+	request_label.add_theme_font_override("normal_font",UI.font(false,current_lang))
+	request_label.add_theme_font_size_override("normal_font_size",14 if current_lang=="mm" else 15)
+	request_label.add_theme_constant_override("line_separation",1 if current_lang=="mm" else 3)
+
 func _update_lang_buttons_style() -> void:
 	if is_instance_valid(request_label):
-		request_label.add_theme_font_override("normal_font",UI.font(false))
-		request_label.add_theme_font_size_override("normal_font_size",14 if current_lang=="mm" else 15)
-		request_label.add_theme_constant_override("line_separation",-5 if current_lang=="mm" else 2)
+		_style_request_text()
 	if is_instance_valid(_stage1_language_picker):
 		UI.update_language_switcher(_stage1_language_picker,current_lang)
 	var active_s := _stage1_surface(Color("187f95"), Color("77bdc9"), 11, 5)

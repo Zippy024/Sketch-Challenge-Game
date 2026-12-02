@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="bezel" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#105be0"/>
+      <stop offset=".55" stop-color="#084cce"/>
+      <stop offset="1" stop-color="#072d9d"/>
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="810" fill="#072a88"/>
+  <rect x="3" y="3" width="1434" height="804" rx="18" fill="url(#bezel)" stroke="#a9dcff" stroke-width="2"/>
+  <rect x="7" y="7" width="1426" height="796" rx="14" fill="none" stroke="#5ca5ff"/>
+</svg>

@@ -145,9 +145,9 @@ static func background(parent: Control, workspace: bool=false) -> void:
 	parent.theme = make_theme()
 	var photo := TextureRect.new()
 	photo.name = "MintWorkspace" if workspace else "KitchenBackdrop"
-	photo.texture = preload("res://UIAssets/mint-workspace.svg") if workspace else _backdrop()
+	photo.texture = preload("res://UIAssets/cobalt-workspace.svg") if workspace else _backdrop()
 	photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	photo.stretch_mode = TextureRect.STRETCH_SCALE if workspace else TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(photo)
 	photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -353,7 +353,8 @@ static func customer(parent: Control) -> Dictionary:
 	dialogue.add_theme_constant_override("separation",9)
 	bubble.add_child(dialogue)
 	add_customer_feedback(bubble,dialogue)
-	var question := label("",14)
+	var question := label("",14 if Progress.get_language()=="mm" else 15,false,Color("15335e"))
+	question.add_theme_constant_override("line_spacing",1 if Progress.get_language()=="mm" else 3)
 	question.set_meta("locale_ignore",true)
 	dialogue.add_child(question)
 	var voice := HBoxContainer.new()

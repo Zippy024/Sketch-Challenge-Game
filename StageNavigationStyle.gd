@@ -6,13 +6,15 @@ static var _cache: Dictionary={}
 static func skin(kind: String,w: int,h: int) -> StyleBoxTexture:
  var key="%s/%d/%d"%[kind,w,h]
  if _cache.has(key):return _cache[key].duplicate()
- var top="#2de9fa";var middle="#00b9df";var bottom="#008ccc"
+ var top="#ffffff";var middle="#edf8ff";var bottom="#cbe5ff"
+ var edge="#e8f6ff"
+ if kind=="active":edge="#ffd05d"
  if kind=="done":top="#d4ff8a";middle="#90e349";bottom="#51c62d"
- elif kind=="locked":top="#bad8e6";middle="#86b3c9";bottom="#6698b5"
- elif kind=="available":top="#f0fdff";middle="#c7f2fc";bottom="#8cdef1"
+ elif kind=="locked":top="#b6d0e6";middle="#7c9ec3";bottom="#547598"
+ elif kind=="available":top="#f0fdff";middle="#d3ebff";bottom="#a4cfff"
  var cx=w*.5;var cy=(h-4)*.5;var r=minf(w-5,h-7)*.5
  var defs='<defs><linearGradient id="face" x2="0" y2="1"><stop stop-color="%s"/><stop offset=".48" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient><linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".48"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'%[top,middle,bottom]
- var body='<circle cx="%s" cy="%s" r="%s" fill="#006d99" opacity=".2"/><circle cx="%s" cy="%s" r="%s" fill="url(#face)" stroke="#e8ffff" stroke-width="1.7"/>'%[cx,cy+2.5,r,cx,cy,r]
+ var body='<circle cx="%s" cy="%s" r="%s" fill="#006d99" opacity=".2"/><circle cx="%s" cy="%s" r="%s" fill="url(#face)" stroke="%s" stroke-width="1.7"/>'%[cx,cy+2.5,r,cx,cy,r,edge]
  body+='<path d="M%s %sQ%s %s %s %sQ%s %s %s %sZ" fill="url(#shine)"/>'%[cx-r*.86,cy-r*.44,cx,cy-r*1.34,cx+r*.86,cy-r*.44,cx,cy-r*.12,cx-r*.86,cy-r*.44]
  var s=StyleBoxTexture.new();s.texture=UI.Gloss.vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+body+'</svg>');s.set_content_margin_all(0)
  if _cache.size()>128:_cache.clear()
