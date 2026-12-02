@@ -577,8 +577,8 @@ func _build_ui() -> void:
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	margin.add_theme_constant_override("margin_left", 12)
 	margin.add_theme_constant_override("margin_right", 12)
-	margin.add_theme_constant_override("margin_top", 16)
-	margin.add_theme_constant_override("margin_bottom", 56)
+	margin.add_theme_constant_override("margin_top", 22)
+	margin.add_theme_constant_override("margin_bottom", 24)
 	screen_layout.add_child(margin)
 
 	var split := HBoxContainer.new()
@@ -667,7 +667,7 @@ func _build_ui() -> void:
 	dialog_bubble.name = "Stage1ConversationText"
 	dialog_bubble.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dialog_bubble.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var reading_surface=UI.conversation_style();reading_surface.content_margin_left=0;reading_surface.content_margin_right=0;reading_surface.content_margin_top=9;reading_surface.content_margin_bottom=0
+	var reading_surface=UI.conversation_style();reading_surface.content_margin_left=10;reading_surface.content_margin_right=10;reading_surface.content_margin_top=9;reading_surface.content_margin_bottom=6
 	dialog_bubble.add_theme_stylebox_override("panel",reading_surface)
 	UI.Gloss.bind_panel(dialog_bubble,"speech",dialog_bubble.get_theme_stylebox("panel"))
 	speech_stack.add_child(dialog_bubble)
