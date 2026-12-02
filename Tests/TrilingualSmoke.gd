@@ -78,8 +78,7 @@ func _run() -> void:
 		assert(hero.size.x<home.size.x*0.75 and hero.size.y<home.size.y*0.90)
 		assert(home.find_child("DreamGlassPanel",true,false)!=null)
 		assert(home.find_child("DreamGlassPanel",true,false).texture.get_width()>=2040)
-		assert(home.find_child("DreamLogoAccents",true,false).texture.get_width()>=192)
-		assert(home.find_child("DreamLogoSparkle",true,false)!=null)
+		assert(home.find_child("MenuLogo",true,false).texture!=null)
 		assert(home.find_child("DreamCookwareDivider",true,false)==null)
 		for control in ["StartGame","ContinueGame"]:
 			assert(hero.get_global_rect().encloses(home.find_child(control,true,false).get_global_rect()))

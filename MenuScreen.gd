@@ -6,7 +6,6 @@ const UI = preload("res://KitchenUI.gd")
 const Rating = preload("res://StageRating.gd")
 const Decor = preload("res://MenuAssets/MissionDecor.gd")
 const Look=preload("res://CrystalAquaStyle.gd")
-const Aqua = preload("res://AquaStyle.gd")
 var levels: bool = false
 var paused_game: bool = false
 var selected_stage: int = 1
@@ -75,19 +74,12 @@ func _build() -> void:
 		theme=UI.make_theme()
 		var art:=TextureRect.new()
 		art.name="RealKitchenIntroBackground"
-		# Keep the existing clean kitchen painting; the new card supplies the cyan.
-		art.texture=Aqua.artwork("res://UIAssets/AquaHome.png",preload("res://UIAssets/RealKitchenIntro.webp"))
+		art.texture=preload("res://MenuAssets/BlueWelcomeKitchen.webp")
 		art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		art.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		add_child(art)
 		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var glaze:=ColorRect.new()
-		glaze.name="DeepSkyArtworkWash"
-		glaze.color=Color(0,0.62,1,.035)
-		glaze.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		add_child(glaze)
-		glaze.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_design=Control.new()
 	_design.size=Vector2(1440,810)
 	add_child(_design)
@@ -147,24 +139,24 @@ func _dream_skin(w: int,h: int,primary: bool,state: String) -> StyleBoxTexture:
 	var key: String="%d/%d/%s/%s"%[w,h,str(primary),state]
 	if _dream_skins.has(key):return _dream_skins[key].duplicate()
 	var top: String="#ffffff"
-	var mid: String="#eafaff"
-	var bottom: String="#bcebf7"
-	var edge: String="#27b6d6"
+	var mid: String="#e4f4ff"
+	var bottom: String="#b8def9"
+	var edge: String="#0b55b6"
 	if primary:
-		top="#25e4f8";mid="#009ddc";bottom="#0060ba";edge="#eaffff"
+		top="#008bf4";mid="#0068e1";bottom="#0343b5";edge="#f4faff"
 	if state=="hover":
-		top="#ffffff" if not primary else "#49e5fa"
-		bottom="#b3ecfa" if not primary else "#0765b1"
+		top="#ffffff" if not primary else "#329ffa"
+		bottom="#c0e6ff" if not primary else "#1458c5"
 	elif state=="pressed":
-		top="#dcf6fd" if not primary else "#08abd5"
-		bottom="#addbe9" if not primary else "#043b78"
+		top="#d7edff" if not primary else "#0670df"
+		bottom="#a9ceef" if not primary else "#043b78"
 	elif state=="disabled":
 		top="#f6fbfd";mid="#e8f5fa";bottom="#d4e9f0";edge="#b1d8e5"
 	if w==h:
 		var circle:=Image.new()
 		var c: float=w*.5
 		var radius: float=c-5.0
-		var circle_svg: String='<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset=".55" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs><circle cx="%s" cy="%s" r="%s" fill="#085879" opacity=".19"/><circle cx="%s" cy="%s" r="%s" fill="url(#g)" stroke="#00b6d8" stroke-width="2"/><circle cx="%s" cy="%s" r="%s" fill="none" stroke="#ffffff" stroke-width="1.2"/></svg>'%[w,h,w,h,top,mid,bottom,str(c),str(c+2),str(radius+1),str(c),str(c-2),str(radius),str(c),str(c-2),str(radius-2)]
+		var circle_svg: String='<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset=".55" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs><circle cx="%s" cy="%s" r="%s" fill="#085879" opacity=".19"/><circle cx="%s" cy="%s" r="%s" fill="url(#g)" stroke="#83b9f2" stroke-width="2"/><circle cx="%s" cy="%s" r="%s" fill="none" stroke="#ffffff" stroke-width="1.2"/></svg>'%[w,h,w,h,top,mid,bottom,str(c),str(c+2),str(radius+1),str(c),str(c-2),str(radius),str(c),str(c-2),str(radius-2)]
 		if circle.load_svg_from_buffer(circle_svg.to_utf8_buffer(),3.0)==OK:
 			var sample:=circle.get_pixel(circle.get_width()/2,circle.get_height()/2)
 			if sample.a>.95 and sample.b>.35 and sample.g>.15:
@@ -186,8 +178,8 @@ func _dream_skin(w: int,h: int,primary: bool,state: String) -> StyleBoxTexture:
 		body+='<rect x="%d" y="%d" width="%d" height="%d" rx="%s" fill="#09577b" opacity="%s"/>'%[4-i,3+i,w-8+2*i,fh+1,str(rr+i),str(.035 if i>1 else .10)]
 	body+='<rect x="4" y="2" width="%d" height="%d" rx="%s" fill="url(#face)"/>'%[fw,fh,str(rr)]
 	if primary and state!="disabled":
-		body+='<rect x="6" y="4" width="%d" height="%d" rx="%s" fill="none" stroke="#13dff1" stroke-width="3"/>'%[fw-4,fh-4,str(rr-2)]
-		body+='<rect x="6" y="4" width="%d" height="%d" rx="%s" fill="none" stroke="#58ecff" stroke-width="1.6"/>'%[fw-4,fh-4,str(rr-2)]
+		body+='<rect x="6" y="4" width="%d" height="%d" rx="%s" fill="none" stroke="#a6d9ff" stroke-width="3"/>'%[fw-4,fh-4,str(rr-2)]
+		body+='<rect x="6" y="4" width="%d" height="%d" rx="%s" fill="none" stroke="#e8f6ff" stroke-width="1.6"/>'%[fw-4,fh-4,str(rr-2)]
 	body+='<rect x="4" y="2" width="%d" height="%d" rx="%s" fill="none" stroke="%s" stroke-width="%s"/>'%[fw,fh,str(rr),edge,"2.3" if primary else "1.5"]
 	if not primary:
 		body+='<path d="M%s 5 H%s" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity=".85"/>'%[str(4+rr),str(w-4-rr)]
@@ -208,12 +200,12 @@ func _dream_skin(w: int,h: int,primary: bool,state: String) -> StyleBoxTexture:
 func _dream_skin_fallback(w: int,h: int,primary: bool,state: String) -> StyleBoxTexture:
 	# Use a CPU-rasterized RGBA texture. Avoid DPITexture/SVG paint-server
 	# differences between the native renderer and the browser WebGL renderer.
-	var top:=Color("f3fdff")
-	var middle:=Color("e4f8ff")
-	var bottom:=Color("bcecf7")
-	var edge:=Color("00afd4")
+	var top:=Color("f5faff")
+	var middle:=Color("e7f4ff")
+	var bottom:=Color("b8def9")
+	var edge:=Color("0b55b6")
 	if primary:
-		top=Color("25e4f8");middle=Color("009ddc");bottom=Color("0060ba");edge=Color("e9ffff")
+		top=Color("008bf4");middle=Color("0068e1");bottom=Color("0343b5");edge=Color("f4faff")
 	if state=="hover":
 		top=top.lightened(.12);middle=middle.lightened(.10);bottom=bottom.lightened(.08)
 	elif state=="pressed":
@@ -237,7 +229,7 @@ func _dream_skin_fallback(w: int,h: int,primary: bool,state: String) -> StyleBox
 				var t: float=clampf((y-2.0)/(h-9.0),0.0,1.0)
 				var fill: Color=top.lerp(middle,t/.42) if t<.42 else middle.lerp(bottom,(t-.42)/.58)
 				if d>-1.8:fill=edge
-				elif primary and d>-3.1:fill=fill.lerp(Color("91f6ff"),.74)
+				elif primary and d>-3.1:fill=fill.lerp(Color("b4ddff"),.74)
 				elif not primary and t<.14:fill=fill.lightened(.15)
 				fill.a=clampf(.6-d,0.0,1.0)
 				color=color.blend(fill)
@@ -280,7 +272,7 @@ func _welcome_button(title: String, icon_key: String, rect: Rect2, primary: bool
 	button.text=title
 	button.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
 	button.add_theme_font_override("font",UI.font(true))
-	button.add_theme_font_size_override("font_size",(27 if primary else 25) if Progress.get_language()!="mm" else (23 if primary else 20))
+	button.add_theme_font_size_override("font_size",(39 if primary else 31) if Progress.get_language()!="mm" else (29 if primary else 24))
 	button.pressed.connect(callback)
 	_put(_design,button,rect)
 	for state in ["normal","hover","pressed","disabled"]:
@@ -289,71 +281,85 @@ func _welcome_button(title: String, icon_key: String, rect: Rect2, primary: bool
 	focus.shadow_size=0
 	focus.set_border_width_all(2)
 	button.add_theme_stylebox_override("focus",focus)
-	_welcome_content(button,icon_key,Color.WHITE if primary else Color("0a285e"),34 if primary else 30,10)
+	_welcome_content(button,icon_key,Color.WHITE if primary else Color("08235a"),34 if primary else 30,10)
 	return button
 
 func _welcome_bottom_action(name: String, title: String, icon_name: String, rect: Rect2, action: String) -> Button:
 	var button:=_welcome_button(title,icon_name,rect,false,func():action_requested.emit(action))
 	button.name=name
-	button.add_theme_font_size_override("font_size",17 if Progress.get_language()!="mm" else 15)
-	_welcome_content(button,icon_name,Color("0b376d"),27,7)
+	button.add_theme_font_size_override("font_size",20 if Progress.get_language()!="mm" else 16)
+	_welcome_content(button,icon_name,Color("08235a"),27,7)
 	return button
 
 func _build_home() -> void:
-	# The supplied reference is a single tall, centered aqua-glass card.
-	# Decorative surfaces are separate artwork; no text, button or progress is baked in.
+	# Match the mockup's asymmetric frame while keeping the controls live.
 	var hero:=Control.new()
 	hero.name="HomeHeroPanel"
 	hero.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	_put(_design,hero,Rect2(390,87,660,652))
-	_welcome_shape("DreamGlassPanel",Rect2(380,78,680,680),'<svg xmlns="http://www.w3.org/2000/svg" width="680" height="680" viewBox="0 0 680 680"><defs><linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7fbff"/><stop offset=".52" stop-color="#d6f4fc"/><stop offset="1" stop-color="#abeaf5"/></linearGradient><linearGradient id="head" x1="0" y1="0" x2="1" y2=".48"><stop offset="0" stop-color="#63ddf1"/><stop offset=".48" stop-color="#009dc8"/><stop offset=".76" stop-color="#0089b6"/><stop offset="1" stop-color="#09c4db"/></linearGradient><linearGradient id="wave" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#52ddee"/><stop offset=".5" stop-color="#c5f6fc"/><stop offset="1" stop-color="#39d3e9"/></linearGradient><clipPath id="clip"><rect x="10" y="9" width="660" height="652" rx="48"/></clipPath></defs><rect x="4" y="9" width="672" height="660" rx="52" fill="#00c2dc" opacity=".12"/><rect x="8" y="14" width="664" height="656" rx="49" fill="#126a8c" opacity=".20"/><rect x="10" y="9" width="660" height="652" rx="48" fill="url(#body)"/><g clip-path="url(#clip)"><path d="M10 9H670V140C620 106 602 127 561 143C515 162 483 139 437 143C340 158 283 115 219 131C137 144 83 145 10 179Z" fill="url(#head)"/><path d="M10 43C48 23 47 61 99 33C122 22 132 17 154 17H670V63C602 72 552 27 492 40C368 65 290 10 206 54C118 91 61 41 10 76Z" fill="#b3f8ff" opacity=".17"/><path d="M10 43C48 23 47 61 99 33C122 22 132 17 154 17H646" fill="none" stroke="#eaffff" stroke-width="1.8" stroke-opacity=".90"/><path d="M10 145C123 108 147 130 235 121C320 110 400 154 478 149C562 146 611 82 670 133V159C595 130 563 175 480 172C365 168 300 139 219 152C126 160 72 166 10 194Z" fill="#8feef8" opacity=".62"/><path d="M10 169C139 127 171 161 245 147C332 132 419 173 493 169C570 164 617 117 670 149" fill="none" stroke="#edffff" stroke-width="1.5" opacity=".75"/><path d="M10 605C106 635 151 606 237 627C344 660 414 613 510 629C590 643 641 614 670 583V661H10Z" fill="#9aeaf6" opacity=".9"/><path d="M10 625C98 580 189 655 283 649C382 642 434 604 530 636C600 658 649 632 670 614V661H10Z" fill="url(#wave)" stroke="#edffff" stroke-width="1.3" opacity=".8"/></g><rect x="10" y="9" width="660" height="652" rx="48" fill="none" stroke="#44e7f5" stroke-width="5"/><rect x="10" y="9" width="660" height="652" rx="48" fill="none" stroke="#edffff" stroke-width="2"/><rect x="17" y="16" width="646" height="638" rx="43" fill="none" stroke="#ebffff" stroke-opacity=".68" stroke-width="1.6"/></svg>')
-	_welcome_shape("DreamLogoAccents",Rect2(945,109,64,22),'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="22"><g fill="#91f4ff"><path d="M0 21L15 2H27L12 21Z"/><path d="M18 21L33 2H45L30 21Z"/><path d="M36 21L51 2H63L48 21Z"/></g></svg>')
-	_add_logo(Rect2(513,108,414,112))
-	_logo.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
-	_welcome_shape("DreamLogoSparkle",Rect2(887,106,36,38),'<svg xmlns="http://www.w3.org/2000/svg" width="36" height="38"><path d="M18 0Q18 19 36 19Q18 19 18 38Q18 19 0 19Q18 19 18 0Z" fill="#fff2a6"/><path d="M18 8V30M8 19H28" stroke="#ffffff" stroke-width="1.5"/></svg>')
-	var welcome:=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(444,248,552,64),43 if Progress.get_language()=="mm" else 54,true,Color("06446b"))
+	var frame:=Rect2(378,84,684,662)
+	_put(_design,hero,frame)
+	_welcome_shape("DreamGlassPanel",frame,"""<svg xmlns="http://www.w3.org/2000/svg" width="684" height="662" viewBox="0 0 684 662">
+	  <defs>
+	    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d3ecff"/><stop offset=".42" stop-color="#e4f5ff"/><stop offset="1" stop-color="#b5defb"/></linearGradient>
+	    <linearGradient id="header" x1="0" y1="0" x2="1" y2=".75"><stop stop-color="#2598ed"/><stop offset="1" stop-color="#0871cf"/></linearGradient>
+	    <path id="outline" d="M5 89C5 40 49 4 110 4H480C526 4 514 55 550 55H614C654 55 679 79 679 110V595Q679 653 618 653H66Q5 653 5 595Z"/>
+	    <clipPath id="frame"><use href="#outline"/></clipPath>
+	  </defs>
+	  <path d="M5 89C5 40 49 4 110 4H480C526 4 514 55 550 55H614C654 55 679 79 679 110V595Q679 653 618 653H66Q5 653 5 595Z" transform="translate(0 6)" fill="#123d6a" opacity=".18"/>
+	  <use href="#outline" fill="url(#body)"/>
+	  <g clip-path="url(#frame)">
+	    <path d="M0 0H684V108C562 27 358 201 0 141Z" fill="url(#header)"/>
+	    <path d="M0 141C358 201 562 27 684 108" fill="none" stroke="#88cafd" stroke-width="7"/>
+	    <path d="M0 138C358 198 562 24 684 105" fill="none" stroke="#e7f7ff" stroke-width="3"/>
+	    <path d="M60 650C236 584 391 690 643 611" fill="none" stroke="#1993f2" stroke-width="2.5"/>
+	  </g>
+	  <use href="#outline" fill="none" stroke="#f7fcff" stroke-width="5"/>
+	  <path d="M10 89C10 44 51 10 110 10H480C520 10 508 61 550 61H614C650 61 674 81 674 110V595Q674 647 618 647H66Q10 647 10 595Z" fill="none" stroke="#b3e0ff" stroke-width="2"/>
+	</svg>""")
+	_add_logo(Rect2(466,104,317,97))
+	var welcome:=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(430,233,580,83),57 if Progress.get_language()=="mm" else 72,true,Color("08235a"))
 	welcome.name="HomeWelcomeTitle"
-	Look.label(_design,_welcome_copy("Design and decorate your dream kitchen.","သင့်စိတ်ကူးထဲက မီးဖိုချောင်ကို ဒီဇိုင်းဆွဲပါ။","理想のキッチンをデザインしましょう。"),Rect2(415,313,610,39),19 if Progress.get_language()=="mm" else 22,true,Color("31566e"))
-	var start:=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(432,370,576,85),true,func():action_requested.emit("new_game"))
+	Look.label(_design,_welcome_copy("Design and decorate your dream kitchen.","သင့်စိတ်ကူးထဲက မီးဖိုချောင်ကို ဒီဇိုင်းဆွဲပါ။","理想のキッチンをデザインしましょう。"),Rect2(417,311,606,39),21 if Progress.get_language()=="mm" else 25,true,Color("08235a"))
+	var start:=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(452,368,536,86),true,func():action_requested.emit("new_game"))
 	start.name="StartGame"
 	start.tooltip_text=UI.text("Start Game")
-	var resume:=_welcome_button(_welcome_copy("Continue Game","ဆက်ကစားမည်","続きから"),"layers",Rect2(440,465,560,66),false,func():action_requested.emit("continue"))
+	var resume:=_welcome_button(_welcome_copy("Continue Game","ဆက်ကစားမည်","続きから"),"layers",Rect2(452,462,536,67),false,func():action_requested.emit("continue"))
 	resume.name="ContinueGame"
 	resume.disabled=not paused_game and not Progress.has_session()
 	resume.tooltip_text=UI.text("Resume your saved game") if not resume.disabled else UI.text("Start a game first")
-	_welcome_content(resume,"layers",UI.MUTED if resume.disabled else Color("0a285e"),32,10)
+	_welcome_content(resume,"layers",UI.MUTED if resume.disabled else Color("08235a"),32,10)
 	var progress_surface:=Panel.new()
 	progress_surface.name="HomeProgressSurface"
 	progress_surface.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var score_skin:=UI.box(Color("c9eff8"),Color("e8fcff"),28,0)
+	var score_skin:=UI.box(Color("b5dfff"),Color("b5dfff"),28,0)
 	score_skin.set_border_width_all(2)
 	score_skin.shadow_size=1
 	progress_surface.add_theme_stylebox_override("panel",score_skin)
-	_put(_design,progress_surface,Rect2(433,548,574,65))
+	_put(_design,progress_surface,Rect2(422,553,596,49))
 	var progress:=preload("res://HomeProgress.gd").new()
-	_put(_design,progress,Rect2(433,548,574,65))
-	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(418,625,196,57),"levels")
-	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(622,625,196,57),"guide")
-	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(826,625,196,57),"progress")
-	var back:=_welcome_button(UI.text("Language"),"globe",Rect2(82,26,176,54),false,func():action_requested.emit("language"))
+	_put(_design,progress,Rect2(422,553,596,49))
+	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(417,631,198,54),"levels")
+	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(626,631,190,54),"guide")
+	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(839,631,184,54),"progress")
+	var back:=_welcome_button(UI.text("Language"),"globe",Rect2(27,24,208,57),false,func():action_requested.emit("language"))
 	back.name="BackToLanguage"
-	back.add_theme_font_size_override("font_size",17 if Progress.get_language()!="mm" else 15)
-	_welcome_content(back,"globe",Color("0a285e"),25,9)
+	back.add_theme_font_size_override("font_size",20 if Progress.get_language()!="mm" else 16)
+	_welcome_content(back,"globe",Color("08235a"),25,9)
 	var language_row:=back.get_node("CenteredButtonContent") as HBoxContainer
 	var arrow:=TextureRect.new()
 	arrow.name="LanguageChevron"
 	arrow.texture=UI.icon("chevron_down",96)
-	arrow.modulate=Color("0a285e")
+	arrow.modulate=Color("08235a")
 	arrow.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	arrow.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	arrow.custom_minimum_size=Vector2(15,15)
 	arrow.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	arrow.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	language_row.add_child(arrow)
-	var settings:=_welcome_button("","gear",Rect2(1307,24,60,60),false,func():action_requested.emit("settings"))
+	var settings:=_welcome_button("","gear",Rect2(1346,20,68,68),false,func():action_requested.emit("settings"))
 	settings.name="Settings"
 	settings.tooltip_text=UI.text("Settings")
-	_welcome_content(settings,"gear",Color("0a285e"),30,0)
+	_welcome_content(settings,"gear",Color("08235a"),30,0)
 	if paused_game:
 		var back_to_game:=_welcome_button(UI.text("Back to Game"),"undo",Rect2(597,762,246,42),false,func():action_requested.emit("back"))
 		back_to_game.name="ResumeGame"
@@ -646,5 +652,5 @@ func _fit() -> void:
 		var language_button:=_design.get_node_or_null("BackToLanguage") as Button
 		var settings_button:=_design.get_node_or_null("Settings") as Button
 		var inset:=_design.position/factor
-		if language_button:language_button.position=Vector2(82-inset.x,26-inset.y)
-		if settings_button:settings_button.position=Vector2(1440-74-settings_button.size.x+inset.x,24-inset.y)
+		if language_button:language_button.position=Vector2(27-inset.x,24-inset.y)
+		if settings_button:settings_button.position=Vector2(1440-26-settings_button.size.x+inset.x,20-inset.y)
