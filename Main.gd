@@ -732,7 +732,7 @@ func _build_ui() -> void:
 	image_frame.size_flags_stretch_ratio = 1.0
 	image_frame.custom_minimum_size.y = 200
 
-	image_frame.add_theme_stylebox_override("panel", _stage1_surface(UI.SPEECH, UI.EDGE, 18, 7))
+	image_frame.add_theme_stylebox_override("panel", _stage1_surface(Color("fdfefe"), Color("24a8eb"), 18, 7))
 	var reference_card := PanelContainer.new()
 	reference_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	reference_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -772,7 +772,7 @@ func _build_ui() -> void:
 	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right_panel.add_child(right)
 
-	var drawing_heading := _label("Layout Drawing Area", 21, "061a4f")
+	var drawing_heading := _label("Layout Drawing Area", 24, "061a4f")
 	_stage1_bold(drawing_heading)
 	UI.decorate_heading(drawing_heading,"pencil")
 	UI.inset_text(drawing_heading)

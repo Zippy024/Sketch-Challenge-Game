@@ -292,7 +292,7 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	var refresh=func():
 		var typeface:=control.get_theme_font("font")
 		var text_width:=typeface.get_string_size(control.text,HORIZONTAL_ALIGNMENT_LEFT,-1,control.get_theme_font_size("font_size")).x
-		decoration.size=Vector2(minf(control.size.x,ceilf(text_width)+65),control.size.y)
+		decoration.size=Vector2(minf(control.size.x,ceilf(text_width)+78),control.size.y)
 		if decoration.size.x>1 and decoration.size.y>1:
 			decoration.texture=Gloss.surface("caption",roundi(decoration.size.x),roundi(decoration.size.y))
 		mark.size=Vector2(18,18)
@@ -305,7 +305,7 @@ static func reference_heading(control: Control) -> void:
 	control.name="ReferencePlanHeading"
 	control.custom_minimum_size.y=38
 	control.add_theme_font_override("font",font(true))
-	control.add_theme_font_size_override("font_size",20)
+	control.add_theme_font_size_override("font_size",22)
 	if control is Button:
 		Gloss.disable_button(control)
 		control.text=text("Reference Plan")
@@ -336,7 +336,7 @@ static func customer_heading(parent: VBoxContainer) -> void:
 	speech_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	speech_icon.custom_minimum_size=Vector2(17,17)
 	header_row.add_child(speech_icon)
-	var request_title:=label("Customer Request",19,true,Color.WHITE)
+	var request_title:=label("Customer Request",21,true,Color.WHITE)
 	request_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_row.add_child(request_title)
 

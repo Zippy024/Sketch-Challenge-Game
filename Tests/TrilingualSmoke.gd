@@ -242,6 +242,7 @@ func _run() -> void:
 		for heading in active_header.find_children("*","Label",true,false):assert(heading.text!=manager.text("LDK Boundary Drawing"))
 		var active_point=reach.find_child("ReachNode01",true,false)
 		var small_point=reach.find_child("ReachNode04",true,false)
+		assert(reach.find_child("RibbonLevelBadge",true,false).get_global_rect().end.x<active_point.get_global_rect().position.x)
 		assert(active_point.size.is_equal_approx(small_point.size))
 		for n in range(2,11):
 			var inactive_point=reach.find_child("ReachNode%02d"%n,true,false)
