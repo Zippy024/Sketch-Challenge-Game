@@ -316,7 +316,7 @@ func _build_home() -> void:
 	  <use href="#outline" fill="none" stroke="#f7fcff" stroke-width="5"/>
 	  <path d="M10 89C10 44 51 10 110 10H480C520 10 508 61 550 61H614C650 61 674 81 674 110V595Q674 647 618 647H66Q10 647 10 595Z" fill="none" stroke="#b3e0ff" stroke-width="2"/>
 	</svg>""")
-	_add_logo(Rect2(466,104,317,97))
+	_add_logo(Rect2(435,93,379,126))
 	var welcome:=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(430,233,580,83),57 if Progress.get_language()=="mm" else 72,true,Color("08235a"))
 	welcome.name="HomeWelcomeTitle"
 	Look.label(_design,_welcome_copy("Design and decorate your dream kitchen.","သင့်စိတ်ကူးထဲက မီးဖိုချောင်ကို ဒီဇိုင်းဆွဲပါ။","理想のキッチンをデザインしましょう。"),Rect2(417,311,606,39),21 if Progress.get_language()=="mm" else 25,true,Color("08235a"))
@@ -338,9 +338,9 @@ func _build_home() -> void:
 	_put(_design,progress_surface,Rect2(422,553,596,49))
 	var progress:=preload("res://HomeProgress.gd").new()
 	_put(_design,progress,Rect2(422,553,596,49))
-	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(417,631,198,54),"levels")
-	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(626,631,190,54),"guide")
-	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(839,631,184,54),"progress")
+	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(417,630,198,49),"levels")
+	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(626,630,190,49),"guide")
+	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(839,630,184,49),"progress")
 	var back:=_welcome_button(UI.text("Language"),"globe",Rect2(27,24,208,57),false,func():action_requested.emit("language"))
 	back.name="BackToLanguage"
 	back.add_theme_font_size_override("font_size",20 if Progress.get_language()!="mm" else 16)
