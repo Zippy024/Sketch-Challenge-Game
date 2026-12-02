@@ -5,6 +5,7 @@ const Nav=preload("res://StageNavigationStyle.gd")
 const P=preload("res://GameProgress.gd")
 const Rating=preload("res://StageRating.gd")
 const REFERENCE_SIZE=Vector2(1912,96)
+const CONTROL_SCALE := 0.86
 var stage: int=1
 var menu_action: Callable
 var language_action: Callable # Kept for callers; the in-game language is display-only.
@@ -52,7 +53,7 @@ static func command_icon(kind: String) -> Texture2D:
 
 static func ribbon_texture(kind: String,w: int,h: int) -> Texture2D:
 	if kind=="header":
-		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1912 96" preserveAspectRatio="none"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#1a75f4"/><stop offset="1" stop-color="#093cac"/></linearGradient></defs><rect x="2" y="8" width="1908" height="84" rx="20" fill="url(#bg)" stroke="#a8d5ff" stroke-width="1.4"/><path d="M252 25V77M1507 25V77" stroke="#83baff" stroke-width="1.4"/></svg>'%[w,h])
+		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1912 96" preserveAspectRatio="none"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#1a75f4"/><stop offset="1" stop-color="#093cac"/></linearGradient></defs><rect x="2" y="14" width="1908" height="72" rx="17" fill="url(#bg)" stroke="#a8d5ff" stroke-width="1.4"/><path d="M252 27V73M1507 27V73" stroke="#83baff" stroke-width="1.4"/></svg>'%[w,h])
 	if kind=="track":
 		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 733 37" preserveAspectRatio="none"><path d="M32 18.5H701" stroke="#103b8e" stroke-width="12" stroke-linecap="round"/><path d="M32 17H701" stroke="#72b6ff" stroke-width="6" stroke-linecap="round"/><path d="M32 15H701" stroke="white" stroke-width="1.5" opacity=".8"/></svg>'%[w,h])
 	var mapped={"command":"primary","locale":"button","label":"primary"}
@@ -83,7 +84,11 @@ func _fit() -> void:
 		if child==frame or not child is Control:continue
 		if not child.has_meta("header_base_rect"):child.set_meta("header_base_rect",Rect2(child.position,child.size))
 		var rect: Rect2=child.get_meta("header_base_rect")
-		child.position=(rect.position*factor).round();child.size=(rect.size*factor).round()
+		child.position=(rect.position*factor).round()
+		child.size=(rect.size*factor).round()
+		if child.name!="StageRibbonTrack":
+			child.scale=Vector2.ONE*CONTROL_SCALE
+			child.position+=(child.size*(1.0-CONTROL_SCALE)*0.5).round()
 		if child.has_meta("stage"):
 			var kind="active" if child.get_meta("current") else ("locked" if child.get_meta("locked") else ("done" if child.get_meta("completed") else "available"))
 			child.add_theme_stylebox_override("panel",ribbon_skin(kind,roundi(child.size.x),roundi(child.size.y)))
