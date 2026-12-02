@@ -92,6 +92,10 @@ func _run() -> void:
 		assert(home.find_child("StartGame",true,false)!=null)
 		for control in ["StartGame","ContinueGame","SelectLevel","HowToPlay","HomeProgressButton","BackToLanguage","Settings"]:
 			var home_button=home.find_child(control,true,false)
+			var content=home_button.get_node("CenteredButtonContent")
+			for child in content.get_children():
+				if child.visible:
+					assert(absf(child.get_global_rect().get_center().y-home_button.get_global_rect().get_center().y)<2)
 			for state in ["normal","hover","pressed","disabled"]:
 				var button_skin=home_button.get_theme_stylebox(state) as StyleBoxFlat
 				assert(button_skin!=null and button_skin.bg_color.a==1.0)
@@ -105,6 +109,7 @@ func _run() -> void:
 		assert(absf(gear_icon.get_global_rect().get_center().x-settings.get_global_rect().get_center().x)<2)
 		var language_back=home.find_child("BackToLanguage",true,false)
 		assert(language_back!=null and language_back.get_node("CenteredButtonContent/ActionIcon").texture!=null)
+		assert(absf(settings.get_global_rect().get_center().y-language_back.get_global_rect().get_center().y)<2)
 		assert(language_back.position.x<200 and language_back.position.y<80)
 		var language_row=language_back.get_node("CenteredButtonContent")
 		var language_icon=language_row.get_node("ActionIcon")

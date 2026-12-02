@@ -16,6 +16,8 @@ const Welcome = preload("res://WelcomeStyle.gd")
 const WELCOME_SCALE := 0.85
 const WELCOME_LANGUAGE_SIZE := Vector2(152, 39)
 const WELCOME_SETTINGS_SIZE := Vector2(48, 48)
+const WELCOME_CORNER_INSET := 27.0
+const WELCOME_CORNER_CENTER_Y := 44.0
 
 func _ready() -> void:
 	name = "LevelSelectionScreen" if levels else "KitchenHomeScreen"
@@ -149,8 +151,8 @@ func _welcome_content(button: Button, kind: String, ink: Color, icon_size: int, 
 	var row:=button.get_node("CenteredButtonContent") as HBoxContainer
 	row.alignment=BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation",gap)
-	row.offset_top=-3
-	row.offset_bottom=-3
+	row.offset_top=0
+	row.offset_bottom=0
 	var icon:=row.get_node("ActionIcon") as TextureRect
 	icon.custom_minimum_size=Vector2.ONE*icon_size
 	icon.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
@@ -167,9 +169,6 @@ func _welcome_content(button: Button, kind: String, ink: Color, icon_size: int, 
 	caption.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	caption.visible=not button.text.is_empty()
 	caption.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	if button.text.is_empty():
-		row.offset_top=-2
-		row.offset_bottom=-2
 
 func _welcome_button(title: String, icon_key: String, rect: Rect2, primary: bool, callback: Callable) -> Button:
 	var button:=Button.new()
@@ -188,6 +187,12 @@ func _welcome_button(title: String, icon_key: String, rect: Rect2, primary: bool
 	var fit_button := func():
 		button.add_theme_font_size_override("font_size", 1)
 		button.size = rect.size
+		var row := button.get_node("CenteredButtonContent") as HBoxContainer
+		var half_height := row.get_combined_minimum_size().y * 0.5
+		row.anchor_top = 0.5
+		row.anchor_bottom = 0.5
+		row.offset_top = -half_height
+		row.offset_bottom = half_height
 	fit_button.call_deferred()
 	return button
 
@@ -563,8 +568,9 @@ func _fit() -> void:
 		var settings_button:=_design.get_node_or_null("Settings") as Button
 		if language_button:
 			language_button.scale=Vector2.ONE/WELCOME_SCALE
-			language_button.position=(Vector2(27,24)*factor-_design.position)/design_scale
+			var corner:=Vector2(WELCOME_CORNER_INSET,WELCOME_CORNER_CENTER_Y-WELCOME_LANGUAGE_SIZE.y*0.5)*factor
+			language_button.position=(corner-_design.position)/design_scale
 		if settings_button:
 			settings_button.scale=Vector2.ONE/WELCOME_SCALE
-			var corner:=Vector2(size.x-(26+settings_button.size.x)*factor,20*factor)
+			var corner:=Vector2(size.x-(WELCOME_CORNER_INSET+WELCOME_SETTINGS_SIZE.x)*factor,(WELCOME_CORNER_CENTER_Y-WELCOME_SETTINGS_SIZE.y*0.5)*factor)
 			settings_button.position=(corner-_design.position)/design_scale

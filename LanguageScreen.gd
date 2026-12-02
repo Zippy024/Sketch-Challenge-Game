@@ -61,6 +61,7 @@ func _ready() -> void:
 	_continue = Button.new()
 	_continue.name = "LanguageContinue"
 	_continue.text = "Continue"
+	_continue.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_continue.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_continue.add_theme_font_override("font", UI.font(true, "en"))
 	_continue.add_theme_font_size_override("font_size", 21)
@@ -74,7 +75,7 @@ func _ready() -> void:
 func _build_picker(panel: Panel) -> void:
 	_picker = OptionButton.new()
 	_picker.name = "LanguageDropdown"
-	_picker.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_picker.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_picker.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_picker.add_theme_font_override("font", UI.font(true, "en"))
 	_picker.add_theme_font_size_override("font_size", 18)
