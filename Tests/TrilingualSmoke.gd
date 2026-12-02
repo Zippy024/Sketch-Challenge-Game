@@ -95,7 +95,7 @@ func _run() -> void:
 			for state in ["normal","hover","pressed","disabled"]:
 				var button_skin=home_button.get_theme_stylebox(state) as StyleBoxFlat
 				assert(button_skin!=null and button_skin.bg_color.a==1.0)
-				assert(button_skin.border_width_top==2 and button_skin.corner_radius_top_left<=10)
+				assert(button_skin.border_width_top==2 and button_skin.corner_radius_top_left>=roundi(home_button.size.y*0.5)-1)
 
 		assert(home.find_child("ContinueGame",true,false).disabled)
 		var settings=home.find_child("Settings",true,false)

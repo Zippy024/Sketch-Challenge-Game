@@ -180,9 +180,15 @@ func _welcome_button(title: String, icon_key: String, rect: Rect2, primary: bool
 	button.add_theme_font_override("font",UI.font(true))
 	button.add_theme_font_size_override("font_size",(39 if primary else 31) if Progress.get_language()!="mm" else (29 if primary else 24))
 	button.pressed.connect(callback)
+	Welcome.button(button,primary,rect.size.y)
 	_put(_design,button,rect)
-	Welcome.button(button,primary,10 if primary else 8)
 	_welcome_content(button,icon_key,Color.WHITE if primary else Color("08235a"),34 if primary else 30,10)
+	# The visible label is drawn by the centered content. Its native duplicate
+	# still provides the accessible name but should not inflate the button.
+	var fit_button := func():
+		button.add_theme_font_size_override("font_size", 1)
+		button.size = rect.size
+	fit_button.call_deferred()
 	return button
 
 func _welcome_bottom_action(name: String, title: String, icon_name: String, rect: Rect2, action: String) -> Button:
@@ -190,6 +196,7 @@ func _welcome_bottom_action(name: String, title: String, icon_name: String, rect
 	button.name=name
 	button.add_theme_font_size_override("font_size",20 if Progress.get_language()!="mm" else 16)
 	_welcome_content(button,icon_name,Color("08235a"),27,7)
+	button.size=rect.size
 	return button
 
 func _build_home() -> void:
@@ -221,7 +228,7 @@ func _build_home() -> void:
 	var welcome:=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(430,233,580,83),57 if Progress.get_language()=="mm" else 72,true,Color("08235a"))
 	welcome.name="HomeWelcomeTitle"
 	Look.label(_design,_welcome_copy("Design and decorate your dream kitchen.","သင့်စိတ်ကူးထဲက မီးဖိုချောင်ကို ဒီဇိုင်းဆွဲပါ။","理想のキッチンをデザインしましょう。"),Rect2(417,311,606,39),21 if Progress.get_language()=="mm" else 25,true,Color("08235a"))
-	var start:=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(452,368,536,86),true,func():action_requested.emit("new_game"))
+	var start:=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(452,370,536,76),true,func():action_requested.emit("new_game"))
 	start.name="StartGame"
 	start.tooltip_text=UI.text("Start Game")
 	var resume:=_welcome_button(_welcome_copy("Continue Game","ဆက်ကစားမည်","続きから"),"layers",Rect2(452,462,536,67),false,func():action_requested.emit("continue"))
@@ -246,6 +253,7 @@ func _build_home() -> void:
 	back.name="BackToLanguage"
 	back.add_theme_font_size_override("font_size",15 if Progress.get_language()!="mm" else 13)
 	_welcome_content(back,"globe",Color("08235a"),19,6)
+	back.size=WELCOME_LANGUAGE_SIZE
 	var language_row:=back.get_node("CenteredButtonContent") as HBoxContainer
 	var arrow:=TextureRect.new()
 	arrow.name="LanguageChevron"

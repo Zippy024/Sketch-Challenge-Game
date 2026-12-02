@@ -35,7 +35,7 @@ func _ready() -> void:
 	add_child(_layout)
 	var panel := Panel.new()
 	panel.name = "LanguageCard"
-	var frame := Welcome.surface(Color("edf7ff"), Color("d5eaff"), 18)
+	var frame := Welcome.surface(Color("edf7ff"), Color("d5eaff"), 32)
 	frame.set_border_width_all(3)
 	frame.shadow_color = Color(0.03, 0.16, 0.35, 0.24)
 	frame.shadow_size = 9
@@ -44,7 +44,7 @@ func _ready() -> void:
 	_place(_layout, panel, Rect2(478, 245, 484, 320))
 
 	var heading := Panel.new()
-	var header_style := Welcome.surface(Welcome.BLUE, Welcome.BLUE, 15)
+	var header_style := Welcome.surface(Welcome.BLUE, Welcome.BLUE, 29)
 	header_style.corner_radius_bottom_left = 0
 	header_style.corner_radius_bottom_right = 0
 	heading.add_theme_stylebox_override("panel", header_style)
@@ -65,7 +65,7 @@ func _ready() -> void:
 	_continue.add_theme_font_override("font", UI.font(true, "en"))
 	_continue.add_theme_font_size_override("font_size", 21)
 	_continue.pressed.connect(_confirm)
-	Welcome.button(_continue, true)
+	Welcome.button(_continue, true, 52)
 	_place(panel, _continue, Rect2(30, 238, 424, 52))
 
 	resized.connect(_fit)
@@ -83,7 +83,7 @@ func _build_picker(panel: Panel) -> void:
 	_picker.add_theme_constant_override("icon_max_width", 28)
 	_picker.add_theme_constant_override("h_separation", 12)
 	_picker.add_theme_constant_override("modulate_arrow", 1)
-	Welcome.button(_picker, false)
+	Welcome.button(_picker, false, 52)
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		var skin := _picker.get_theme_stylebox(state)
 		skin.content_margin_left = 16
@@ -99,10 +99,10 @@ func _build_picker(panel: Panel) -> void:
 	menu.add_theme_font_override("font", UI.font(false, "en"))
 	menu.add_theme_font_size_override("font_size", 17)
 	menu.add_theme_constant_override("v_separation", 8)
-	var list_skin := Welcome.surface(Color("f4f9ff"), Welcome.EDGE)
+	var list_skin := Welcome.surface(Color("f4f9ff"), Welcome.EDGE, 18)
 	list_skin.set_content_margin_all(9)
 	menu.add_theme_stylebox_override("panel", list_skin)
-	menu.add_theme_stylebox_override("hover", Welcome.surface(Color("dcecff"), Color("b8d6f4"), 5))
+	menu.add_theme_stylebox_override("hover", Welcome.surface(Color("dcecff"), Color("b8d6f4"), 13))
 
 func _place(parent: Control, child: Control, rect: Rect2) -> void:
 	parent.add_child(child)
