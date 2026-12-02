@@ -577,7 +577,7 @@ func _build_ui() -> void:
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	margin.add_theme_constant_override("margin_left", 12)
 	margin.add_theme_constant_override("margin_right", 12)
-	margin.add_theme_constant_override("margin_top", 22)
+	margin.add_theme_constant_override("margin_top", 4)
 	margin.add_theme_constant_override("margin_bottom", 24)
 	screen_layout.add_child(margin)
 
@@ -888,15 +888,15 @@ func _build_ui() -> void:
 	ok_button = _button("Check Answer", _confirm)
 	ok_button.name = "Stage1CheckAnswer"
 	ok_button.icon = UI.icon("check")
-	ok_button.add_theme_constant_override("icon_max_width", 32)
-	ok_button.custom_minimum_size = Vector2(298, 54)
+	ok_button.add_theme_constant_override("icon_max_width", 23)
+	ok_button.custom_minimum_size = Vector2(224, 42)
 	_compact_button_style(ok_button, false, true)
 	ok_button.set_meta("gloss_keep_primary_fill",true)
 	UI.Gloss.bind_button(ok_button,true)
 	ok_button.add_theme_color_override("font_disabled_color",Color("e1f0ff"))
 	ok_button.add_theme_color_override("icon_disabled_color",Color("e1f0ff"))
 	var check_font=UI.font(true).duplicate();check_font.spacing_top=-3 if current_lang=="mm" else -10;check_font.spacing_bottom=check_font.spacing_top;ok_button.add_theme_font_override("font",check_font)
-	ok_button.add_theme_font_size_override("font_size",22 if current_lang=="mm" else (26 if current_lang=="jp" else 32))
+	ok_button.add_theme_font_size_override("font_size",18 if current_lang=="mm" else (20 if current_lang=="jp" else 22))
 	footer.add_child(ok_button)
 
 	_build_reference_popup(loaded_tex)
