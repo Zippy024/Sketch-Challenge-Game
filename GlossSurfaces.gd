@@ -102,7 +102,8 @@ static func refresh_button(button: Button) -> void:
 		if state=="hover":style.modulate_color=Color("f1fbff")
 		elif state=="pressed":style.modulate_color=Color("cceaf9")
 		elif state=="disabled":
-			style.texture=surface("button",maxi(24,roundi(button.size.x)),maxi(24,roundi(button.size.y)))
+			if not bool(button.get_meta("gloss_keep_primary_fill",false)):
+				style.texture=surface("button",maxi(24,roundi(button.size.x)),maxi(24,roundi(button.size.y)))
 			style.modulate_color=Color("edf2f7")
 		button.add_theme_stylebox_override(state,style)
 	button.set_meta("gloss_button_busy",false)

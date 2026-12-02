@@ -790,19 +790,19 @@ func _build_ui() -> void:
 	right.add_child(toolbar)
 
 	var tools_frame := PanelContainer.new()
-	tools_frame.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	tools_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tools_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	toolbar.add_child(tools_frame)
 	var tools_row := HBoxContainer.new()
 	tools_row.name = "Stage1SixToolGroup"
-	tools_row.add_theme_constant_override("separation", 6)
+	tools_row.add_theme_constant_override("separation", 10)
 	tools_frame.add_child(tools_row)
 
 	var add_tool := func(label_text: String, action: Callable, min_width: float, warning: bool = false) -> void:
 		var button := _button(label_text, action, min_width)
 		button.name = "Stage1Tool" + label_text.replace(" ", "")
 		button.custom_minimum_size.y = 34
-		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.clip_text = false
 		button.add_theme_font_size_override("font_size", 14)
 		_compact_button_style(button, warning)
@@ -824,6 +824,7 @@ func _build_ui() -> void:
 	reset_view_button.name = "Stage1ResetView"
 	reset_view_button.tooltip_text = "Reset drawing view (zoom and pan)"
 	reset_view_button.custom_minimum_size = Vector2(72, 34)
+	reset_view_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	reset_view_button.add_theme_font_size_override("font_size", 14)
 	_compact_button_style(reset_view_button)
 	# All seven tools share the same glass toolbar, preserving both Reset actions.
@@ -875,7 +876,10 @@ func _build_ui() -> void:
 	ok_button.add_theme_constant_override("icon_max_width", 25)
 	ok_button.custom_minimum_size = Vector2(290, 50)
 	_compact_button_style(ok_button, false, true)
+	ok_button.set_meta("gloss_keep_primary_fill",true)
 	UI.Gloss.bind_button(ok_button,true)
+	ok_button.add_theme_color_override("font_disabled_color",Color("e1f0ff"))
+	ok_button.add_theme_color_override("icon_disabled_color",Color("e1f0ff"))
 	ok_button.add_theme_font_size_override("font_size",21)
 	footer.add_child(ok_button)
 
