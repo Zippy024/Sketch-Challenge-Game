@@ -417,10 +417,14 @@ func _compact_button_style(button: Button, warning: bool = false, primary: bool 
 	UI.style_button(button,primary,16,warning)
 	UI.Gloss.disable_button(button)
 	preload("res://WelcomeStyle.gd").button(button,primary,button.custom_minimum_size.y,warning,Color("0677c8"))
+	if warning:
+		for state in ["normal","hover","pressed"]:button.add_theme_color_override("font_color" if state=="normal" else "font_"+state+"_color",UI.INK)
 	for state in ["normal","hover","pressed","disabled"]:
 		var style:=button.get_theme_stylebox(state)
 		style.content_margin_left=10
 		style.content_margin_right=10
+		if style is StyleBoxFlat:
+			style.set_border_width_all(1);style.border_color=Color("ff989e") if warning else Color("77a6ff")
 
 
 func _button(value: String, action: Callable, min_w: float = 80.0) -> Button:
@@ -571,15 +575,15 @@ func _build_ui() -> void:
 	var margin := MarginContainer.new()
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	margin.add_theme_constant_override("margin_left", 18)
-	margin.add_theme_constant_override("margin_right", 18)
-	margin.add_theme_constant_override("margin_top", 12)
-	margin.add_theme_constant_override("margin_bottom", 53)
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_top", 16)
+	margin.add_theme_constant_override("margin_bottom", 56)
 	screen_layout.add_child(margin)
 
 	var split := HBoxContainer.new()
 	split.name = "Stage1WorkspaceSplit"
-	split.add_theme_constant_override("separation", 18)
+	split.add_theme_constant_override("separation", 14)
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	margin.add_child(split)
@@ -589,7 +593,7 @@ func _build_ui() -> void:
 	left_panel.custom_minimum_size.x = 0
 	left_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# The reference has a 28% sidebar; widen it to 35% for the customer text.
-	left_panel.size_flags_stretch_ratio = 6.45
+	left_panel.size_flags_stretch_ratio = 6.5
 	left_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	split.add_child(left_panel)
 
@@ -605,8 +609,9 @@ func _build_ui() -> void:
 	chat_panel.name = "Stage1CustomerCard"
 	chat_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	chat_panel.size_flags_stretch_ratio = 0.92
-	chat_panel.custom_minimum_size.y = 300
-	chat_panel.add_theme_stylebox_override("panel", _stage1_glass("customer", 14))
+	chat_panel.custom_minimum_size.y = 285
+	var customer_surface=_stage1_glass("customer",10);customer_surface.content_margin_top=4;customer_surface.content_margin_bottom=12
+	chat_panel.add_theme_stylebox_override("panel",customer_surface)
 	UI.Gloss.bind_panel(chat_panel,"panel",chat_panel.get_theme_stylebox("panel"))
 	left.add_child(chat_panel)
 
@@ -623,9 +628,9 @@ func _build_ui() -> void:
 
 	var avatar_column := VBoxContainer.new()
 	avatar_column.name = "Stage1CustomerPortrait"
-	avatar_column.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	avatar_column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	avatar_column.custom_minimum_size.x = 160
-	avatar_column.add_theme_constant_override("separation", 10)
+	avatar_column.add_theme_constant_override("separation", 8)
 	customer_row.add_child(avatar_column)
 
 	var avatar_holder := CenterContainer.new()
@@ -644,8 +649,9 @@ func _build_ui() -> void:
 	name_plate.add_theme_stylebox_override("panel", identity_box)
 	UI.Gloss.bind_panel(name_plate,"name",name_plate.get_theme_stylebox("panel"))
 	avatar_column.add_child(name_plate)
-	speaker_name_label = _label(DIALOGUE_TEXTS[current_lang]["speaker"], 15, "173b61")
+	speaker_name_label = _label(DIALOGUE_TEXTS[current_lang]["speaker"], 18, "173b61")
 	_stage1_bold(speaker_name_label)
+	var name_font=UI.font(true).duplicate();name_font.spacing_top=-5;name_font.spacing_bottom=-5;speaker_name_label.add_theme_font_override("font",name_font)
 	speaker_name_label.name = "Stage1CustomerName"
 	speaker_name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	speaker_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -661,7 +667,8 @@ func _build_ui() -> void:
 	dialog_bubble.name = "Stage1ConversationText"
 	dialog_bubble.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dialog_bubble.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	dialog_bubble.add_theme_stylebox_override("panel", UI.conversation_style())
+	var reading_surface=UI.conversation_style();reading_surface.content_margin_left=0;reading_surface.content_margin_right=0;reading_surface.content_margin_top=9;reading_surface.content_margin_bottom=0
+	dialog_bubble.add_theme_stylebox_override("panel",reading_surface)
 	UI.Gloss.bind_panel(dialog_bubble,"speech",dialog_bubble.get_theme_stylebox("panel"))
 	speech_stack.add_child(dialog_bubble)
 
@@ -685,7 +692,7 @@ func _build_ui() -> void:
 	text_container.add_theme_constant_override("separation", 8)
 	dialog_scroll.add_child(text_container)
 
-	request_label = _rich_label(14 if current_lang=="mm" else 15, "102c51")
+	request_label = _rich_label(14 if current_lang=="mm" else 16, "102c51")
 	request_label.set_meta("locale_ignore",true)
 	_style_request_text()
 	text_container.add_child(request_label)
@@ -737,11 +744,12 @@ func _build_ui() -> void:
 	reference_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	reference_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	reference_card.name = "Stage1ReferenceCard"
-	reference_card.add_theme_stylebox_override("panel", _stage1_glass("panel", 14))
+	var reference_surface=_stage1_glass("panel",10);reference_surface.content_margin_top=4;reference_surface.content_margin_bottom=12
+	reference_card.add_theme_stylebox_override("panel",reference_surface)
 	UI.Gloss.bind_panel(reference_card,"panel",reference_card.get_theme_stylebox("panel"))
 	left.add_child(reference_card)
 	var ref_contents := VBoxContainer.new()
-	ref_contents.add_theme_constant_override("separation", 10)
+	ref_contents.add_theme_constant_override("separation", 8)
 	reference_card.add_child(ref_contents)
 	ref_contents.add_child(ref_title_btn)
 	ref_contents.add_child(image_frame)
@@ -762,12 +770,13 @@ func _build_ui() -> void:
 	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right_panel.name = "Stage1DrawingCard"
-	right_panel.add_theme_stylebox_override("panel", _stage1_glass("panel", 10))
+	var drawing_surface=_stage1_glass("panel",8);drawing_surface.content_margin_top=4;drawing_surface.content_margin_bottom=18
+	right_panel.add_theme_stylebox_override("panel",drawing_surface)
 	UI.Gloss.bind_panel(right_panel,"panel",right_panel.get_theme_stylebox("panel"))
 	split.add_child(right_panel)
 
 	var right: VBoxContainer = VBoxContainer.new()
-	right.add_theme_constant_override("separation", 7)
+	right.add_theme_constant_override("separation", 14)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right_panel.add_child(right)
@@ -778,7 +787,8 @@ func _build_ui() -> void:
 	UI.inset_text(drawing_heading)
 	drawing_heading.name = "Stage1DrawingHeading"
 	right.add_child(drawing_heading)
-	var drawing_hint := _label("1 Small Grid = 100 mm (e.g., 1,000 mm = 10 grids) | Click points to draw (straight or angled) | Drag = Move", 12, "45617b")
+	var drawing_hint := _label("1 Small Grid = 100 mm (e.g., 1,000 mm = 10 grids) | Click points to draw (straight or angled) | Drag = Move", 15, "08235a")
+	var hint_font=UI.font(true).duplicate();hint_font.spacing_top=-8 if current_lang!="mm" else -3;hint_font.spacing_bottom=hint_font.spacing_top;drawing_hint.add_theme_font_override("font",hint_font)
 	UI.inset_text(drawing_hint)
 	drawing_hint.name = "Stage1DrawingHint"
 	right.add_child(drawing_hint)
@@ -801,16 +811,16 @@ func _build_ui() -> void:
 	var add_tool := func(label_text: String, action: Callable, min_width: float, warning: bool = false) -> void:
 		var button := _button(label_text, action, min_width)
 		button.name = "Stage1Tool" + label_text.replace(" ", "")
-		button.custom_minimum_size.y = 34
+		button.custom_minimum_size.y = 38
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.clip_text = false
 		button.add_theme_font_size_override("font_size", 14)
 		_compact_button_style(button, warning)
 		var kind: String = {"Undo":"undo","Redo":"redo","Delete Last":"trash","Delete":"trash","Zoom In":"zoom","Zoom Out":"zoomout"}[label_text]
 		button.icon = UI.icon(kind)
-		button.add_theme_color_override("icon_normal_color",Color("b32741") if warning else Color("0959ac"))
+		button.add_theme_color_override("icon_normal_color",Color("ef3237") if warning else Color("006dff"))
 		button.add_theme_color_override("icon_hover_color",UI.INK)
-		button.add_theme_constant_override("icon_max_width",20)
+		button.add_theme_constant_override("icon_max_width",22)
 		tools_row.add_child(button)
 	add_tool.call("Undo", _undo, 80)
 	add_tool.call("Redo", _redo, 80)
@@ -823,7 +833,7 @@ func _build_ui() -> void:
 	var reset_view_button := _button("Reset", _reset_view, 98)
 	reset_view_button.name = "Stage1ResetView"
 	reset_view_button.tooltip_text = "Reset drawing view (zoom and pan)"
-	reset_view_button.custom_minimum_size = Vector2(72, 34)
+	reset_view_button.custom_minimum_size = Vector2(72, 38)
 	reset_view_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	reset_view_button.add_theme_font_size_override("font_size", 14)
 	_compact_button_style(reset_view_button)
@@ -833,14 +843,17 @@ func _build_ui() -> void:
 	var drawing_frame := PanelContainer.new()
 	drawing_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	drawing_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	drawing_frame.add_theme_stylebox_override("panel", _stage1_surface(UI.CANVAS, Color("b4efff"), 17, 6))
+	drawing_frame.add_theme_stylebox_override("panel", _stage1_surface(Color.WHITE, Color("18a9ef"), 19, 1))
 	right.add_child(drawing_frame)
 	canvas = CanvasScript.new()
-	canvas.custom_minimum_size = Vector2(450, 350)
+	canvas.custom_minimum_size = Vector2(450, 320)
 	canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	canvas.drawing_status_changed.connect(_on_drawing_status)
 	drawing_frame.add_child(canvas)
+	var canvas_mask=ShaderMaterial.new();canvas_mask.shader=preload("res://UIAssets/rounded-canvas.gdshader");canvas.material=canvas_mask
+	var fit_canvas_mask=func():canvas_mask.set_shader_parameter("canvas_size",canvas.size)
+	canvas.resized.connect(fit_canvas_mask);fit_canvas_mask.call_deferred()
 	canvas.set_drawing_enabled(true)
 
 	var footer: HBoxContainer = HBoxContainer.new()
@@ -849,19 +862,21 @@ func _build_ui() -> void:
 
 	status_panel = PanelContainer.new()
 	status_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	status_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var status_spacing=StyleBoxEmpty.new();status_spacing.content_margin_left=16
+	status_panel.add_theme_stylebox_override("panel",status_spacing)
 	footer.add_child(status_panel)
 
 	var status_row := HBoxContainer.new()
-	status_row.add_theme_constant_override("separation", 8)
+	status_row.add_theme_constant_override("separation", 15)
 	status_panel.add_child(status_row)
 	_stage1_status_icon = PanelContainer.new()
-	_stage1_status_icon.custom_minimum_size = Vector2(22, 22)
+	_stage1_status_icon.custom_minimum_size = Vector2(24, 24)
 	_stage1_status_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_stage1_status_icon.add_theme_stylebox_override("panel", _stage1_surface(Color("cd5551"), Color("d77f79"), 18, 3))
 	_stage1_status_icon.visible = false
 	status_row.add_child(_stage1_status_icon)
-	_stage1_status_mark = _label("!", 13, "ffffff")
+	_stage1_status_mark = _label("!", 14, "ffffff")
+	var information_font=UI.font(true).duplicate();information_font.spacing_top=-5;information_font.spacing_bottom=-5;_stage1_status_mark.add_theme_font_override("font",information_font)
 	_stage1_status_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stage1_status_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_stage1_status_icon.add_child(_stage1_status_mark)
@@ -873,25 +888,26 @@ func _build_ui() -> void:
 	ok_button = _button("Check Answer", _confirm)
 	ok_button.name = "Stage1CheckAnswer"
 	ok_button.icon = UI.icon("check")
-	ok_button.add_theme_constant_override("icon_max_width", 25)
-	ok_button.custom_minimum_size = Vector2(290, 50)
+	ok_button.add_theme_constant_override("icon_max_width", 32)
+	ok_button.custom_minimum_size = Vector2(298, 54)
 	_compact_button_style(ok_button, false, true)
 	ok_button.set_meta("gloss_keep_primary_fill",true)
 	UI.Gloss.bind_button(ok_button,true)
 	ok_button.add_theme_color_override("font_disabled_color",Color("e1f0ff"))
 	ok_button.add_theme_color_override("icon_disabled_color",Color("e1f0ff"))
-	ok_button.add_theme_font_size_override("font_size",21)
+	var check_font=UI.font(true).duplicate();check_font.spacing_top=-3 if current_lang=="mm" else -10;check_font.spacing_bottom=check_font.spacing_top;ok_button.add_theme_font_override("font",check_font)
+	ok_button.add_theme_font_size_override("font_size",22 if current_lang=="mm" else (26 if current_lang=="jp" else 32))
 	footer.add_child(ok_button)
 
 	_build_reference_popup(loaded_tex)
 
 func _style_request_text() -> void:
-	var dialogue_font:=UI.font(false,current_lang).duplicate() as FontVariation
-	dialogue_font.spacing_top=-3
-	dialogue_font.spacing_bottom=-3
+	var dialogue_font:=UI.font(true,current_lang).duplicate() as FontVariation
+	dialogue_font.spacing_top=-3 if current_lang=="mm" else -4
+	dialogue_font.spacing_bottom=dialogue_font.spacing_top
 	request_label.add_theme_font_override("normal_font",dialogue_font)
-	request_label.add_theme_font_size_override("normal_font_size",14 if current_lang=="mm" else 15)
-	request_label.add_theme_constant_override("line_separation",2)
+	request_label.add_theme_font_size_override("normal_font_size",14 if current_lang=="mm" else 16)
+	request_label.add_theme_constant_override("line_separation",1)
 
 func _update_lang_buttons_style() -> void:
 	if is_instance_valid(request_label):
@@ -1069,7 +1085,7 @@ func _set_status(value: String, error: bool, success: bool = false) -> void:
 	status_label.text = LocaleManager.text(value)
 	if is_instance_valid(_stage1_status_icon):
 		_stage1_status_icon.visible = true
-		_stage1_status_icon.add_theme_stylebox_override("panel", _stage1_surface(Color("c95654") if error else (Color("4a9a78") if success else Color("147abd")), Color.TRANSPARENT, 12, 0))
+		_stage1_status_icon.add_theme_stylebox_override("panel", _stage1_surface(Color("c95654") if error else (Color("4a9a78") if success else Color("087dff")), Color.TRANSPARENT, 12, 0))
 		_stage1_status_mark.text = "!" if error else ("✓" if success else "i")
 	if error:
 		status_panel.add_theme_stylebox_override("panel", _stage1_glass("danger", 8))
@@ -1078,7 +1094,8 @@ func _set_status(value: String, error: bool, success: bool = false) -> void:
 		status_panel.add_theme_stylebox_override("panel", _stage1_glass("speech", 8))
 		status_label.add_theme_color_override("font_color", Color("14532d"))
 	else:
-		status_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		var status_spacing=StyleBoxEmpty.new();status_spacing.content_margin_left=16
+		status_panel.add_theme_stylebox_override("panel",status_spacing)
 		status_label.add_theme_color_override("font_color", Color("143b63"))
 
 func _on_drawing_status(message: String) -> void:

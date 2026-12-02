@@ -682,10 +682,10 @@ const MESSAGES = [
 		"aliases": []
 	},
 	{
-		"en": "1 Small Grid = 100 mm (e.g., 1,000 mm = 10 grids) | Click points to draw (straight or angled) | Drag = Move",
+		"en": "1 Small grid = 100 mm (e.g., 100 mm = 1 grid) | Click points to draw (straight or angled) | Drag = Move",
 		"mm": "ကွက်ငယ် ၁ ကွက် = ၁၀၀ mm (၁၀၀၀ mm = ၁၀ ကွက်) | အမှတ်များနှိပ်၍ ဆွဲပါ | ဆွဲရွှေ့၍ နေရာပြောင်းပါ",
 		"jp": "小グリッド1個＝100 mm（1,000 mm＝10個） | 点をクリックして描画 | ドラッグで移動",
-		"aliases": []
+		"aliases": ["1 Small Grid = 100 mm (e.g., 1,000 mm = 10 grids) | Click points to draw (straight or angled) | Drag = Move"]
 	},
 	{
 		"en": "Undo",
