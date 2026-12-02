@@ -231,6 +231,7 @@ func _build_controls() -> void:
 	chevron.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	chevron.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	row.add_child(chevron)
+	chevron.hide()
 
 func _add_command(control_name: String,label: String,glyph: String,action: Callable,rect: Rect2) -> void:
 	var button:=UI.button(label,action,false,0,14)
