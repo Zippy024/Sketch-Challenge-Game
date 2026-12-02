@@ -11,7 +11,7 @@ static func vector(source: String, sample_scale: float = 1.0) -> Texture2D:
 static func surface(kind: String,width: int,height: int) -> Texture2D:
 	var w=clampi(width,24,2048);var h=clampi(height,24,1024);var key="%s/%d/%d"%[kind,w,h]
 	if _surfaces.has(key):return _surfaces[key]
-	var top="#f1faff";var bottom="#eaf7fe";var edge="#40a4e9";var radius=18.0;var shadow=0.0
+	var top="#f1faff";var bottom="#eaf7fe";var edge="#268ed4";var radius=18.0;var shadow=0.0
 	if kind=="header":top="#51dfff";bottom="#00ace9";edge="#13a7d6";radius=(h-5)*.5;shadow=.25
 	elif kind=="speech":top="#f0f9ff";bottom="#e9f6fc";edge="#80b9ef";radius=14
 	elif kind in ["tab","caption"]:top="#0094d7";bottom="#0068bb";edge="#459ee0";radius=9;shadow=.08
@@ -26,7 +26,7 @@ static func surface(kind: String,width: int,height: int) -> Texture2D:
 	elif kind=="reference":top="#f8fdff";bottom="#eff9ff";edge="#75b6e8";radius=16
 	if kind in ["button","danger","primary","start","round","locked","navy"]:radius=(h-5)*.5
 	var defs='<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient><radialGradient id="light" cx=".32" cy=".22" r=".8"><stop stop-color="#ffffff" stop-opacity=".78"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>'%[top,bottom]
-	var body='<rect x="1" y="4" width="%d" height="%d" rx="%s" fill="#11375c" opacity="%s"/><rect x="1" y="1" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="%s" stroke-width="1.4"/>'%[w-2,h-5,str(radius),str(shadow),w-2,h-5,str(radius),edge]
+	var body='<rect x="1" y="4" width="%d" height="%d" rx="%s" fill="#11375c" opacity="%s"/><rect x="1" y="1" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="%s" stroke-width="1.8"/>'%[w-2,h-5,str(radius),str(shadow),w-2,h-5,str(radius),edge]
 	if kind=="speech":
 		body='<path d="M17 2H%dQ%d 2 %d 15V%dQ%d %d %d %dH17Q5 %d 5 %dV%dL1 %sL5 %dV15Q5 2 17 2Z" fill="url(#g)" stroke="%s" stroke-width="1"/>'%[w-15,w-2,w-2,h-16,w-2,h-5,w-15,h-5,h-5,h-16,roundi(h*.5)+6,str(h*.5),roundi(h*.5)-6,edge]
 	elif kind=="caption":
@@ -43,9 +43,9 @@ static func surface(kind: String,width: int,height: int) -> Texture2D:
 
 	if kind=="header":
 		body+='<path d="M20 %sQ70 %s 142 7" fill="none" stroke="#ffffff" stroke-width="3" opacity=".75"/><path d="M22 %sQ90 %s 154 9" fill="none" stroke="#48b7ef" stroke-width="1" opacity=".5"/>'%[str(h-10),str(h-4),str(h-9),str(h-7)]
-	if kind in ["frame","header","panel","reference"]:body+='<rect x="3" y="3" width="%d" height="%d" rx="%s" fill="none" stroke="#efffff" stroke-width="1"/>'%[w-6,h-9,str(radius-2)]
+	if kind in ["frame","header","panel","reference"]:body+='<rect x="3" y="3" width="%d" height="%d" rx="%s" fill="none" stroke="#ffffff" stroke-width="1.7"/>'%[w-6,h-9,str(radius-2)]
 	if _surfaces.size()>24:_surfaces.clear()
-	var texture=vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+body+'</svg>',2.0 if kind in ["tab","caption"] else 1.0)
+	var texture=vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+body+'</svg>',2.0 if kind in ["tab","caption","panel","reference","primary","name"] else 1.0)
 	_surfaces[key]=texture
 	return texture
 
