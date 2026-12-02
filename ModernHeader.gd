@@ -54,11 +54,11 @@ static func command_icon(kind: String) -> Texture2D:
 
 static func ribbon_texture(kind: String,w: int,h: int) -> Texture2D:
 	if kind=="header":
-		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1912 96" preserveAspectRatio="none"><rect x="2" y="12" width="1908" height="75" rx="19" fill="#f1f9ff" stroke="#67a8d9" stroke-width="1.6"/><path d="M3 67V33Q3 5 36 5H247Q278 5 292 27Q299 38 318 38H326Q344 38 353 65L359 87H36Q3 78 3 66Z" fill="#168bda"/><path d="M12 66V34Q12 13 37 13H246Q269 13 283 32" fill="none" stroke="#f5fcff" stroke-width="2"/></svg>'%[w,h])
+		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1912 96" preserveAspectRatio="none"><rect x="2" y="12" width="1908" height="75" rx="19" fill="#edf8ff" stroke="#358fd0" stroke-width="1.6"/><path d="M3 67V33Q3 5 36 5H247Q278 5 292 27Q299 38 318 38H326Q344 38 353 65L359 87H36Q3 78 3 66Z" fill="#0095e0"/><path d="M12 66V34Q12 13 37 13H246Q269 13 283 32" fill="none" stroke="#f5fcff" stroke-width="2"/></svg>'%[w,h])
 	if kind=="track":
 		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M1 6H99" stroke="#71b8ec" stroke-width="1.2" stroke-linecap="round"/></svg>'%[w,h])
 	if kind in ["active","done","available","locked"]:
-		var palette: Array = {"active":["#1068bd","#07509f"],"done":["#d4edff","#6aa7d1"],"available":["#f7fcff","#559cd0"],"locked":["#527fa4","#87aecc"]}[kind]
+		var palette: Array = {"active":["#0879c9","#1669a7"],"done":["#d4edff","#6aa7d1"],"available":["#f2faff","#559cd0"],"locked":["#507fa6","#87aecc"]}[kind]
 		var mark := '<rect x="5" y="%d" width="%d" height="3" rx="1.5" fill="#ffc34d"/>'%[h-4,w-10] if kind=="active" else ""
 		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d"><rect x="1" y="1" width="%d" height="%d" rx="7" fill="%s" stroke="%s" stroke-width="1.5"/>%s</svg>'%[w,h,w-2,h-3,palette[0],palette[1],mark])
 	return UI.Gloss.surface("primary" if kind=="label" else "button",w,h)

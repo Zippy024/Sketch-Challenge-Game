@@ -416,7 +416,7 @@ func _modern_button_style(button: Button, kind: String = "secondary") -> void:
 func _compact_button_style(button: Button, warning: bool = false, primary: bool = false) -> void:
 	UI.style_button(button,primary,16,warning)
 	UI.Gloss.disable_button(button)
-	preload("res://WelcomeStyle.gd").button(button,primary,button.custom_minimum_size.y,warning)
+	preload("res://WelcomeStyle.gd").button(button,primary,button.custom_minimum_size.y,warning,Color("0677c8"))
 	for state in ["normal","hover","pressed","disabled"]:
 		var style:=button.get_theme_stylebox(state)
 		style.content_margin_left=10
