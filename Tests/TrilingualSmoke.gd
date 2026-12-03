@@ -268,7 +268,7 @@ func _run() -> void:
 		var drawing_card=game.find_child("Stage1DrawingCard",true,false)
 		assert(game.find_child("Stage1Header",true,false).size.y<=125)
 		assert(game.find_child("Stage1Logo",true,false).texture is Texture2D)
-		assert(game.find_child("HeaderBrandTitle",true,false).text=="Kitchen Decoration Game")
+		assert(game.find_child("Stage1Logo",true,false).texture.get_size()==preload("res://LoadingAssets/KitchenLogo.webp").get_size())
 		var header_logo=game.find_child("Stage1Logo",true,false)
 		assert(header_logo.size.x>40 and header_logo.size.y>20)
 		assert(active_header.get_global_rect().encloses(header_logo.get_global_rect()))
