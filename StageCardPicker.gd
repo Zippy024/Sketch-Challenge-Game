@@ -91,7 +91,7 @@ func _ready() -> void:
 	var number_font=UI.font(true,"en").duplicate();number_font.spacing_top=-10;number_font.spacing_bottom=-10;_number.add_theme_font_override("font",number_font)
 	_title=caption(content,"",Rect2(146,8,332,28),16);_title.name="StageCardTitle";_title.add_theme_color_override("font_color",UI.MUTED);_title.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
 	_caption=caption(content,"",Rect2(146,40,332,44),29);_caption.name="StageCardCaption";_caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT;_caption.clip_text=true
-	_stars=Decor.new();_stars.name="StageCardStars";put(content,_stars,Rect2(197,96,90,24))
+	_stars=Decor.new();_stars.jewel_stars=true;_stars.name="StageCardStars";put(content,_stars,Rect2(197,96,90,24))
 	_status=caption(content,"",Rect2(12,124,460,26),14);_status.name="StageCardStatus";_status.add_theme_color_override("font_color",Color("23754e"))
 	_start=action(design,"Start",Rect2(152,220,216,42),_start_selected,"green",18 if P.get_language()=="mm" else 21);_start.name="StageCardStart"
 	face(design,"bar",Rect2(12,272,496,64))
