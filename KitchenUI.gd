@@ -200,9 +200,11 @@ static func header(stage: int, _title: String, menu_action: Callable, language_a
 
 static func bullet_text(value: String) -> String:
 	var lines:=PackedStringArray()
+	var marker: String="•\u00a0" if Progress.get_language()=="jp" else "• "
 	for source in value.split("\n"):
 		var line:=source.strip_edges()
-		if not line.is_empty():lines.append(line if line.begins_with("• ") else "• "+line)
+		if line.begins_with("•"):line=line.substr(1).strip_edges()
+		if not line.is_empty():lines.append(marker+line)
 	return "\n".join(lines)
 
 static func level_reach(stage: int, in_header: bool=false) -> MarginContainer:

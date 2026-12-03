@@ -294,12 +294,12 @@ func _run() -> void:
 			assert(not (mm_font.base_font as FontFile).multichannel_signed_distance_field)
 			assert(float(mm_font.variation_opentype[2003265652])==400.0)
 			assert(manager.text("Listen to your customer before drawing.")!="Listen to your customer before drawing.")
-		assert(request.text.count("• ")==4)
+		assert(request.text.replace("\u00a0"," ").count("• ")==4)
 		assert(customer_card.size.y<=330)
 		assert(game.get("dialog_scroll").vertical_scroll_mode==ScrollContainer.SCROLL_MODE_AUTO)
 		if request.get_content_height()>game.get("dialog_scroll").size.y+2:
 			assert(game.get("dialog_scroll").get_v_scroll_bar().max_value>=request.get_content_height())
-		for line in request.text.split("\n"): assert(line.begins_with("• "))
+		for line in request.text.split("\n"): assert(line.replace("\u00a0"," ").begins_with("• "))
 		assert(request_header.get_global_rect().end.y<=game.get("dialog_bubble").global_position.y)
 		assert(game.find_child("CustomerAnswerBadge",true,false).get_parent().get_parent()==game.get("dialog_bubble"))
 		for tool in game.find_child("Stage1SixToolGroup",true,false).get_children():
@@ -446,7 +446,7 @@ func _run() -> void:
 		assert(not game.get("progress_description").text.is_empty())
 		for removed in ["Stage2GuestBadge","Stage2ClearAnswer","Stage2AnswerHelp"]:
 			assert(game.find_child(removed,true,false)==null)
-		assert(game.get("question_label").text.begins_with("• "))
+		assert(game.get("question_label").text.replace("\u00a0"," ").begins_with("• "))
 		assert(game.find_child("LevelReachBar",true,false).find_child("ReachNode02",true,false).get_meta("current"))
 		assert(game.find_child("CustomerVoiceControls",true,false)==null)
 		var stage_two_meter=game.find_child("SpeakingMeter",true,false)
