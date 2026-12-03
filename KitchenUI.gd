@@ -27,8 +27,9 @@ static func text(value: String) -> String:
 static func _font_file(path: String) -> FontFile:
 	if not _font_files.has(path):
 		var file := load(path).duplicate() as FontFile
-		# Follow the viewport's actual pixel scale, including browser DPR.
-		# A fixed 2x atlas was stretched again on high-DPI/fractional viewports.
+		# MSDF keeps glyph edges sharp when panels and viewports scale.
+		# Keep font faces, fallback order and variation weights unchanged.
+		file.multichannel_signed_distance_field=true
 		file.oversampling=0.0
 		file.antialiasing=TextServer.FONT_ANTIALIASING_GRAY
 		file.hinting=TextServer.HINTING_NORMAL
@@ -584,9 +585,7 @@ static func _refresh_primary(button: Button) -> void:
 	if not _pill_textures.has(height):
 		var radius := float(height)/2
 		var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="%d"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#00bfff"/><stop offset=".45" stop-color="#009fd6"/><stop offset="1" stop-color="#006fa8"/></linearGradient></defs><rect x="1" y="1" width="318" height="%d" rx="%s" fill="url(#a)" stroke="#e6ffff" stroke-width="1.5"/></svg>'%[height,height-2,str(radius-1)]
-		var img := Image.new()
-		img.load_svg_from_buffer(svg.to_utf8_buffer())
-		_pill_textures[height] = ImageTexture.create_from_image(img)
+		_pill_textures[height] = Gloss.vector(svg, 2.0)
 	for state in ["normal","hover","pressed"]:
 		var box := StyleBoxTexture.new()
 		box.texture = _pill_textures[height]
@@ -632,9 +631,7 @@ static func ribbon(value: String, size: int = 15) -> PanelContainer:
 static func _language_radio_icon(selected: bool) -> Texture2D:
 	var fill:="#008bc4" if selected else "#ffffff"
 	var svg:='<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="#ffffff" stroke="#67c8ec" stroke-width="1.8"/><circle cx="10" cy="10" r="3.5" fill="'+fill+'"/></svg>'
-	var image:=Image.new()
-	image.load_svg_from_buffer(svg.to_utf8_buffer())
-	return ImageTexture.create_from_image(image)
+	return Gloss.vector(svg, 3.0)
 
 static func style_language_popup(popup: PopupMenu) -> void:
 	# PopupMenu is a Window: it does not inherit the surrounding Control's local theme.

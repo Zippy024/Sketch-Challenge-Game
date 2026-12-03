@@ -5,7 +5,7 @@
 $GODOT_HEAD_INCLUDE
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#075479;font-family:system-ui,sans-serif;color:white}
-#canvas{width:100%;height:100%;display:block;outline:none;touch-action:none}
+#canvas{display:block;outline:none;touch-action:none;image-rendering:auto}
 #sketch-loading{position:fixed;inset:0;z-index:10000;overflow:hidden;background:#00bfff;transition:opacity .35s,visibility .35s;border:1px solid #bfefff}
 .loading-art{position:absolute;inset:0;background:url("assets/loading-kitchen.webp?v=$GODOT_URL") center/cover;filter:url(#deep-sky-grade)}
 .loading-wash{position:absolute;inset:0;background:#00bfff29}
@@ -48,43 +48,8 @@ $GODOT_HEAD_INCLUDE
       addEventListener('resize',fitLoading); fitLoading();
       caption.textContent = loadingPrefix + '0%';
       const canvas = document.getElementById('canvas');
-      // Match the backing buffer to the browser's physical content box without
-      // rounding the CSS dimensions at fractional display scaling.
-      function fitCanvas(deviceBox) {
-        const bounds = canvas.getBoundingClientRect();
-        const dpr = window.devicePixelRatio || 1;
-        const expectedWidth = Math.round(bounds.width * dpr);
-        const expectedHeight = Math.round(bounds.height * dpr);
-        const matchesDisplay = deviceBox && Math.abs(deviceBox.inlineSize - expectedWidth) <= 1 &&
-          Math.abs(deviceBox.blockSize - expectedHeight) <= 1;
-        const width = matchesDisplay ? deviceBox.inlineSize : expectedWidth;
-        const height = matchesDisplay ? deviceBox.blockSize : expectedHeight;
-        if (width > 0 && canvas.width !== width) canvas.width = width;
-        if (height > 0 && canvas.height !== height) canvas.height = height;
-      }
-      let resizeFrame = 0;
-      function scheduleCanvasFit(deviceBox) {
-        cancelAnimationFrame(resizeFrame);
-        resizeFrame = requestAnimationFrame(() => fitCanvas(deviceBox));
-      }
-      if (typeof ResizeObserver !== 'undefined') {
-        const canvasResize = new ResizeObserver(([entry]) => {
-          const box = entry.devicePixelContentBoxSize;
-          scheduleCanvasFit(box?.[0] || box);
-        });
-        try { canvasResize.observe(canvas, {box: 'device-pixel-content-box'}); }
-        catch (_) { canvasResize.observe(canvas); }
-      }
-      addEventListener('resize', () => scheduleCanvasFit());
-      window.visualViewport?.addEventListener('resize', () => scheduleCanvasFit());
-      function watchDisplayScale() {
-        matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => {
-          scheduleCanvasFit();
-          watchDisplayScale();
-        }, {once: true});
-      }
-      fitCanvas();
-      watchDisplayScale();
+      // Godot's Adaptive policy owns CSS and backing-buffer dimensions, including
+      // devicePixelRatio. Do not resize a running WebGL canvas from a second loop.
       const engine = new Engine($GODOT_CONFIG);
       function setProgress(current, total) {
         if (total > 0) {

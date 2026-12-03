@@ -51,11 +51,10 @@ func _panel(name: String, rect: Rect2, fill: Color, outline: Color, radius: int 
 	return panel
 
 func _svg(name: String, markup: String, rect: Rect2) -> TextureRect:
-	var image := Image.new()
-	image.load_svg_from_buffer(markup.to_utf8_buffer())
 	var sprite := TextureRect.new()
 	sprite.name = name
-	sprite.texture = ImageTexture.create_from_image(image)
+	sprite.texture = UI.Gloss.vector(markup, 2.0)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sprite.stretch_mode = TextureRect.STRETCH_SCALE
 	sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
