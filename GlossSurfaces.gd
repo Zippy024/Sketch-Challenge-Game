@@ -28,7 +28,7 @@ static func surface(kind: String,width: int,height: int) -> Texture2D:
 	var defs='<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient><radialGradient id="light" cx=".32" cy=".22" r=".8"><stop stop-color="#ffffff" stop-opacity=".78"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>'%[top,bottom]
 	var body='<rect x="1" y="4" width="%d" height="%d" rx="%s" fill="#11375c" opacity="%s"/><rect x="1" y="1" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="%s" stroke-width="1.4"/>'%[w-2,h-5,str(radius),str(shadow),w-2,h-5,str(radius),edge]
 	if kind=="caption":
-		body='<rect x="1" y="3" width="4" height="%d" rx="2" fill="#148bdb"/><path d="M12 %dH%d" stroke="#c7e5f7" stroke-width="1"/>'%[h-7,h-2,w-2]
+		body='<rect x="1" y="3" width="4" height="%d" rx="2" fill="#148bdb"/>'%[h-7]
 	elif kind=="folded_tab":
 		body='<path d="M2 %dV9Q2 2 10 2H%dL%d 8H%dQ%d 8 %d 15V%dZ" fill="url(#g)" stroke="%s" stroke-width=".8"/>'%[h-4,w-24,w-17,w-10,w-2,w-2,h-4,edge]
 	elif kind=="preview":
@@ -74,8 +74,8 @@ static func refresh_panel(panel: PanelContainer) -> void:
 	if kind in ["panel","reference"]:
 		var native_style:=StyleBoxFlat.new()
 		native_style.bg_color=Color("f4fbff")
-		native_style.border_color=Color("8bbce0")
-		native_style.set_border_width_all(1)
+		native_style.border_color=Color("609ac8")
+		native_style.set_border_width_all(2)
 		native_style.set_corner_radius_all(14)
 		native_style.anti_aliasing=true
 		var inset=panel.get_meta("gloss_margins")
