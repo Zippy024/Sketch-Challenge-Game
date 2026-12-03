@@ -148,7 +148,7 @@ static func disable_button(button: Button) -> void:button.set_meta("gloss_button
 static func refresh_button(button: Button) -> void:
 	if not bool(button.get_meta("gloss_button",false)) or bool(button.get_meta("gloss_button_busy",false)):return
 	button.set_meta("gloss_button_busy",true)
-	button.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	button.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var primary=bool(button.get_meta("gloss_primary"));var warning=bool(button.get_meta("gloss_warning"))
 	var texture=surface("primary" if primary else ("danger" if warning else "button"),maxi(24,roundi(button.size.x)),maxi(24,roundi(button.size.y)))
 	for state in ["normal","hover","pressed","disabled"]:
