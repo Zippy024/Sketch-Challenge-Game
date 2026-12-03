@@ -29,14 +29,11 @@ static func _font_file(path: String) -> FontFile:
 		var file := load(path).duplicate() as FontFile
 		# MSDF keeps glyph edges sharp when panels and viewports scale.
 		# Keep font faces, fallback order and variation weights unchanged.
-		file.multichannel_signed_distance_field=not path.contains("Myanmar")
+		file.multichannel_signed_distance_field=false
 		file.oversampling=0.0
 		file.antialiasing=TextServer.FONT_ANTIALIASING_GRAY
 		file.hinting=TextServer.HINTING_NORMAL
-		file.subpixel_positioning = (
-			TextServer.SUBPIXEL_POSITIONING_DISABLED if path.ends_with("NotoSans-Latin.ttf")
-			else TextServer.SUBPIXEL_POSITIONING_AUTO
-		)
+		file.subpixel_positioning=TextServer.SUBPIXEL_POSITIONING_DISABLED
 		_font_files[path]=file
 	return _font_files[path]
 
@@ -51,8 +48,10 @@ static func font(bold: bool = false, language: String = "") -> FontVariation:
 			"mm":"res://Font/NotoSansMyanmar-VariableFont_wdth,wght.ttf",
 		}[lang]
 		f.base_font = _font_file(path)
-		f.fallbacks = [_font_file("res://Font/NotoSansCJKjp-Regular.otf"),_font_file("res://Font/NotoSansMyanmar.ttf")]
-		var weight: float = (550.0 if bold else 400.0) if lang=="mm" else (700.0 if bold else 500.0)
+		# Keep unrelated Myanmar ascent/descent out of Latin/Japanese line boxes.
+		f.fallbacks = [_font_file("res://Font/NotoSansCJKjp-Regular.otf")]
+		if lang=="mm":f.fallbacks.append(_font_file("res://Font/NotoSans-Latin.ttf"))
+		var weight: float = (550.0 if bold else 450.0) if lang=="mm" else (600.0 if bold else 400.0)
 		f.variation_opentype = {2003265652:weight}
 		f.variation_embolden = 0.0
 		_fonts[key] = f
@@ -200,9 +199,11 @@ static func header(stage: int, _title: String, menu_action: Callable, language_a
 
 static func bullet_text(value: String) -> String:
 	var lines:=PackedStringArray()
+	var marker: String="•\u00a0" if Progress.get_language()=="jp" else "• "
 	for source in value.split("\n"):
 		var line:=source.strip_edges()
-		if not line.is_empty():lines.append(line if line.begins_with("• ") else "• "+line)
+		if line.begins_with("•"):line=line.substr(1).strip_edges()
+		if not line.is_empty():lines.append(marker+line)
 	return "\n".join(lines)
 
 static func level_reach(stage: int, in_header: bool=false) -> MarginContainer:
@@ -370,7 +371,7 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	padding.content_margin_left=44
 	control.add_theme_stylebox_override("normal",padding)
 	control.add_theme_color_override("font_color",INK)
-	var title_font=font(true).duplicate();title_font.spacing_top=0 if Progress.get_language()=="mm" else -9;title_font.spacing_bottom=title_font.spacing_top;control.add_theme_font_override("font",title_font)
+	var title_font=font(true).duplicate();title_font.spacing_top=0;title_font.spacing_bottom=0;control.add_theme_font_override("font",title_font)
 
 	var decoration:=TextureRect.new()
 	decoration.name="HeadingAccent"
@@ -439,7 +440,7 @@ static func customer_heading(parent: VBoxContainer) -> void:
 	speech_icon.custom_minimum_size=Vector2(20,20)
 	header_row.add_child(speech_icon)
 	var request_title:=label("Customer Request",18 if Progress.get_language()=="mm" else 20,true,INK)
-	var request_font=font(true).duplicate();request_font.spacing_top=0 if Progress.get_language()=="mm" else -9;request_font.spacing_bottom=request_font.spacing_top;request_title.add_theme_font_override("font",request_font)
+	var request_font=font(true).duplicate();request_font.spacing_top=0;request_font.spacing_bottom=0;request_title.add_theme_font_override("font",request_font)
 	request_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_row.add_child(request_title)
 
@@ -467,7 +468,7 @@ static func customer(parent: Control) -> Dictionary:
 	Gloss.bind_panel(plate,"name",plate.get_theme_stylebox("panel"))
 	identity.add_child(plate)
 	var customer_name := label("Ms. Hosokawa",14 if Progress.get_language()=="jp" else 18,true)
-	var name_font=font(true).duplicate();name_font.spacing_top=0 if Progress.get_language()=="mm" else -5;name_font.spacing_bottom=name_font.spacing_top;customer_name.add_theme_font_override("font",name_font)
+	var name_font=font(true).duplicate();name_font.spacing_top=0;name_font.spacing_bottom=0;customer_name.add_theme_font_override("font",name_font)
 	customer_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	plate.add_child(customer_name)
 	var talk := VBoxContainer.new()
@@ -491,8 +492,10 @@ static func customer(parent: Control) -> Dictionary:
 	dialogue.add_theme_constant_override("separation",9)
 	scroller.add_child(dialogue)
 	add_customer_feedback(bubble,dialogue)
-	var question := label("",14 if Progress.get_language()=="mm" else 15,false,Color("15335e"))
-	question.add_theme_constant_override("line_spacing",4 if Progress.get_language()=="mm" else 3)
+	var question := label("",16 if Progress.get_language()=="mm" else 15,false,Color("15335e"))
+	question.add_theme_constant_override("line_spacing",6 if Progress.get_language()=="mm" else 5)
+	question.language={"jp":"ja","mm":"my","en":"en"}[Progress.get_language()]
+	if Progress.get_language()=="jp":question.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY
 	question.set_meta("locale_ignore",true)
 	dialogue.add_child(question)
 	var voice := HBoxContainer.new()
@@ -723,7 +726,7 @@ static func style_language_popup(popup: PopupMenu) -> void:
 	hover.set_border_width_all(0)
 	hover.shadow_size=0
 	popup.add_theme_stylebox_override("hover",hover)
-	popup.add_theme_font_override("font",font())
+	popup.add_theme_font_override("font",font(false,"mm"))
 	popup.add_theme_font_size_override("font_size",15)
 	popup.add_theme_color_override("font_color",INK)
 	popup.add_theme_color_override("font_hover_color",Color("00658f"))
@@ -785,3 +788,11 @@ static func update_language_switcher(row: Control, language: String) -> void:
 	picker.add_theme_font_override("font",font(true))
 	picker.get_popup().add_theme_font_override("font",font())
 	for i in range(3):picker.get_popup().set_item_checked(i,["jp","mm","en"][i]==language)
+
+static func reference_action(button: Button) -> void:
+	Gloss.disable_button(button)
+	for state in ["normal","hover","pressed","disabled"]:
+		var surface:=box(INPUT.lightened(0.03) if state=="hover" else INPUT,EDGE,8,6)
+		surface.shadow_size=0
+		button.add_theme_stylebox_override(state,surface)
+	button.add_theme_stylebox_override("focus",StyleBoxEmpty.new())

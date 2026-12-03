@@ -101,7 +101,7 @@ class PlanViewer extends Control:
 		plan_texture = tex
 		allow_open = open_on_click
 		clip_contents = true
-		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		custom_minimum_size = Vector2(300, 200)
 
@@ -118,7 +118,7 @@ class PlanViewer extends Control:
 		var pixel_aligned := UI.Gloss.pixel_rect(self,Rect2(pos,drawn_size))
 		pos = pixel_aligned.position
 		drawn_size = pixel_aligned.size
-		draw_texture_rect(plan_texture, pixel_aligned, false)
+		draw_texture_rect(UI.Gloss.reference_sample(self,plan_texture,pixel_aligned.size), pixel_aligned, false)
 		# Animated rings are drawn in the same coordinate space as the texture.
 		# The background already contains the stationary red PS circles.
 		if _ps_hint_active:
@@ -355,6 +355,7 @@ func _build_ui() -> void:
 	answer_input.name="Stage2AnswerInput"
 	answer_input.custom_minimum_size.y=260
 	answer_input.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	answer_input.add_theme_font_override("font",UI.font(false,"mm"))
 	answer_input.add_theme_font_size_override("font_size",18)
 	answer_input.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY
 	answer_input.add_theme_color_override("font_color",UI.INK)
@@ -833,6 +834,9 @@ func _create_reference_popup(tex: Texture2D) -> void:
 	popup_viewer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	popup_viewer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	popup_root.add_child(popup_viewer)
+
+	for action in actions.get_children():
+		if action is Button:UI.reference_action(action)
 
 func _open_reference_popup() -> void:
 	if popup_window != null:

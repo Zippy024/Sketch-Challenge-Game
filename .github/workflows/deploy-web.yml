@@ -70,6 +70,12 @@ jobs:
           grep -q "DIRECT_KITCHEN_PARTS_OK" /tmp/direct-kitchen.log
           if grep -q "SCRIPT ERROR" /tmp/direct-kitchen.log; then exit 1; fi
 
+      - name: Verify deferred Stage 3 choice results
+        run: |
+          timeout 60s godot --headless --audio-driver Dummy --path . --script res://Tests/DeferredChoices.gd --max-fps 120 --quit-after 7200 2>&1 | tee /tmp/deferred.log
+          grep -q "DEFERRED_CHOICES_OK" /tmp/deferred.log
+          if grep -q "SCRIPT ERROR" /tmp/deferred.log; then exit 1; fi
+
       - name: Verify identical stage frame bounds
         run: |
           timeout 80s godot --headless --audio-driver Dummy --path . --script res://Tests/StageLayout.gd --max-fps 120 --quit-after 9600 2>&1 | tee /tmp/stage-layout.log

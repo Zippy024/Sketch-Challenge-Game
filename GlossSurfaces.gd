@@ -190,3 +190,26 @@ static func refresh_button(button: Button) -> void:
 			style.modulate_color=Color("edf2f7")
 		button.add_theme_stylebox_override(state,style)
 	button.set_meta("gloss_button_busy",false)
+
+static var _reference_samples: Dictionary={}
+static func reference_sample(item: CanvasItem,source: Texture2D,drawn: Vector2) -> Texture2D:
+	# Fit from original pixels directly to the framebuffer, rather than blending
+	# low-resolution mip levels. Zoomed views retain the complete original.
+	var scale: Vector2=(item.get_viewport_transform()*item.get_global_transform()).get_scale().abs()
+	var target:=Vector2i(maxi(1,roundi(drawn.x*scale.x)),maxi(1,roundi(drawn.y*scale.y)))
+	if target.x>=source.get_width() or target.y>=source.get_height():return source
+	var key: String=str(source.get_instance_id())+"/"+str(target)
+	if _reference_samples.has(key):
+		item.set_meta("reference_frame_sample",_reference_samples[key])
+		return _reference_samples[key]
+	var pixels:=source.get_image()
+	if pixels==null or pixels.is_empty():return source
+	pixels=pixels.duplicate()
+	if pixels.is_compressed():pixels.decompress()
+	pixels.clear_mipmaps()
+	pixels.resize(target.x,target.y,Image.INTERPOLATE_LANCZOS)
+	var texture:=ImageTexture.create_from_image(pixels)
+	if _reference_samples.size()>=16:_reference_samples.clear()
+	_reference_samples[key]=texture
+	item.set_meta("reference_frame_sample",texture)
+	return texture

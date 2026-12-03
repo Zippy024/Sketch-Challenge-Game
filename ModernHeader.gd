@@ -143,7 +143,7 @@ func _fit() -> void:
 			var number_size=maxi(10,roundi((16 if not child.get_meta("locked") else 13)*factor))
 			var number_font=UI.font(false,"en").duplicate()
 			number_font.variation_opentype={2003265652:750.0 if child.get_meta("current") else 700.0}
-			number_font.spacing_top=-roundi(number_size*.45);number_font.spacing_bottom=-roundi(number_size*.45)
+			number_font.spacing_top=0;number_font.spacing_bottom=0
 			caption.add_theme_font_override("font",number_font);caption.add_theme_font_size_override("font_size",number_size)
 			caption.size=Vector2(child.size.x,caption.get_minimum_size().y)
 			caption.position=Vector2(0,roundf((child.size.y-caption.size.y)*0.5))
@@ -158,10 +158,10 @@ func _fit() -> void:
 				UI.Gloss.fit_icon_pixels(icon)
 			var lock:=child.get_node_or_null("LockedStageCorner") as TextureRect
 			if lock:
-				caption.show()
+				caption.hide()
 				caption.position.y=roundf(2*factor)
-				lock.size=(Vector2(12,12)*factor).round()
-				lock.position=Vector2(roundf((child.size.x-lock.size.x)*0.5),roundf(child.size.y-lock.size.y-2*factor))
+				lock.size=(Vector2(16,18)*factor).round()
+				lock.position=Vector2(roundf((child.size.x-lock.size.x)*0.5),roundf((child.size.y-lock.size.y)*0.5))
 				lock.position=UI.Gloss.pixel_rect(child,Rect2(lock.position,lock.size)).position
 				UI.Gloss.fit_icon_pixels(lock)
 
@@ -233,12 +233,12 @@ func _fit() -> void:
 	_fitting=false
 
 func _process(_delta: float) -> void:
-	var key=P.get_language()+str(P.is_completed(1))+str(P.is_completed(2))+str(P.is_completed(3))
+	var key=P.get_language()+str(P.is_completed(1))+str(P.is_completed(2))+str(P.is_completed(3))+str(P.is_completed(4))
 	if key!=_signature:_refresh()
 
 func _refresh() -> void:
 	if design==null:return
-	_signature=P.get_language()+str(P.is_completed(1))+str(P.is_completed(2))+str(P.is_completed(3))
+	_signature=P.get_language()+str(P.is_completed(1))+str(P.is_completed(2))+str(P.is_completed(3))+str(P.is_completed(4))
 	for n in _stage_nodes:design.remove_child(n);n.queue_free()
 	_stage_nodes.clear()
 	for i in P.STAGE_IDS:
@@ -247,7 +247,7 @@ func _refresh() -> void:
 		point.set_meta("stage",i);point.set_meta("current",active);point.set_meta("completed",done);point.set_meta("locked",locked)
 		point.tooltip_text=UI.text("Stage %d")%i;point.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND;point.focus_mode=Control.FOCUS_ALL
 		var tab_size:=Vector2(39,32)
-		point.position=Vector2(418.0+P.STAGE_IDS.find(i)*49.5,HEADER_CENTER_Y)-tab_size*0.5;point.size=tab_size;point.set_meta("header_base_rect",Rect2(point.position,point.size))
+		point.position=Vector2(418.0+P.STAGE_IDS.find(i)*(396.0/maxi(1,P.STAGE_IDS.size()-1)),HEADER_CENTER_Y)-tab_size*0.5;point.size=tab_size;point.set_meta("header_base_rect",Rect2(point.position,point.size))
 		point.gui_input.connect(_stage_pressed.bind(i));design.add_child(point);_stage_nodes.append(point)
 		var caption=UI.inline_label("%02d"%i,11,true);caption.name="CurrentStageLabel" if active else "ReachStageLabel";caption.set_meta("locale_ignore",true);caption.clip_text=true;caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.add_theme_color_override("font_color",Color.WHITE if locked else Color("08235a"));point.add_child(caption)
 		point.mouse_entered.connect(func():point.self_modulate=Color(1.06,1.06,1.06,1))

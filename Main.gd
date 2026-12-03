@@ -72,7 +72,7 @@ class ReferencePlanViewer extends Control:
 		clip_contents = true
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		custom_minimum_size = Vector2(330, 230) if not popup_mode else Vector2(800, 520)
-		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		resized.connect(_on_resized)
 
@@ -165,7 +165,7 @@ class ReferencePlanViewer extends Control:
 		var pixel_aligned := UI.Gloss.pixel_rect(self,Rect2(final_pos,final_size))
 		final_pos = pixel_aligned.position
 		final_size = pixel_aligned.size
-		draw_texture_rect(plan_texture, pixel_aligned, false)
+		draw_texture_rect(UI.Gloss.reference_sample(self,plan_texture,pixel_aligned.size), pixel_aligned, false)
 
 		if _hint_active and _hint_line_visible():
 			var outline:=PackedVector2Array()
@@ -640,7 +640,7 @@ func _build_ui() -> void:
 	avatar_column.add_child(name_plate)
 	speaker_name_label = _label(DIALOGUE_TEXTS[current_lang]["speaker"], 14 if current_lang=="jp" else 18, "173b61")
 	_stage1_bold(speaker_name_label)
-	var name_font=UI.font(true).duplicate();name_font.spacing_top=0 if current_lang=="mm" else -5;name_font.spacing_bottom=name_font.spacing_top;speaker_name_label.add_theme_font_override("font",name_font)
+	var name_font=UI.font(true).duplicate();name_font.spacing_top=0;name_font.spacing_bottom=0;speaker_name_label.add_theme_font_override("font",name_font)
 	speaker_name_label.name = "Stage1CustomerName"
 	speaker_name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	speaker_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -681,7 +681,7 @@ func _build_ui() -> void:
 	text_container.add_theme_constant_override("separation", 8)
 	dialog_scroll.add_child(text_container)
 
-	request_label = _rich_label(14 if current_lang=="mm" else 16, "102c51")
+	request_label = _rich_label(16, "102c51")
 	request_label.set_meta("locale_ignore",true)
 	_style_request_text()
 	text_container.add_child(request_label)
@@ -777,7 +777,7 @@ func _build_ui() -> void:
 	drawing_heading.name = "Stage1DrawingHeading"
 	right.add_child(drawing_heading)
 	var drawing_hint := _label("1 Small Grid = 100 mm (e.g., 1,000 mm = 10 grids) | Click points to draw (straight or angled) | Drag = Move", 15, "08235a")
-	var hint_font=UI.font(true).duplicate();hint_font.spacing_top=-8 if current_lang!="mm" else 0;hint_font.spacing_bottom=hint_font.spacing_top;drawing_hint.add_theme_font_override("font",hint_font)
+	var hint_font=UI.font(true).duplicate();hint_font.spacing_top=0;hint_font.spacing_bottom=0;drawing_hint.add_theme_font_override("font",hint_font)
 	UI.inset_text(drawing_hint)
 	drawing_hint.name = "Stage1DrawingHint"
 	right.add_child(drawing_hint)
@@ -876,7 +876,7 @@ func _build_ui() -> void:
 	_stage1_status_icon.visible = false
 	status_row.add_child(_stage1_status_icon)
 	_stage1_status_mark = _label("!", 14, "ffffff")
-	var information_font=UI.font(true).duplicate();information_font.spacing_top=-5;information_font.spacing_bottom=-5;_stage1_status_mark.add_theme_font_override("font",information_font)
+	var information_font=UI.font(true).duplicate();information_font.spacing_top=0;information_font.spacing_bottom=0;_stage1_status_mark.add_theme_font_override("font",information_font)
 	_stage1_status_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stage1_status_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_stage1_status_icon.add_child(_stage1_status_mark)
@@ -895,21 +895,21 @@ func _build_ui() -> void:
 	UI.Gloss.bind_button(ok_button,true)
 	ok_button.add_theme_color_override("font_disabled_color",Color("e1f0ff"))
 	ok_button.add_theme_color_override("icon_disabled_color",Color("e1f0ff"))
-	var check_font=UI.font(true).duplicate();check_font.spacing_top=0 if current_lang=="mm" else -10;check_font.spacing_bottom=check_font.spacing_top;ok_button.add_theme_font_override("font",check_font)
+	var check_font=UI.font(true).duplicate();check_font.spacing_top=0;check_font.spacing_bottom=0;ok_button.add_theme_font_override("font",check_font)
 	ok_button.add_theme_font_size_override("font_size",18 if current_lang=="mm" else (20 if current_lang=="jp" else 22))
 	footer.add_child(ok_button)
 
 	_build_reference_popup(loaded_tex)
 
 func _style_request_text() -> void:
-	var dialogue_font:=UI.font(current_lang=="jp",current_lang).duplicate() as FontVariation
-	dialogue_font.spacing_top=0 if current_lang=="mm" else (-4 if current_lang=="jp" else -1)
-	dialogue_font.spacing_bottom=dialogue_font.spacing_top
-	if current_lang == "en":
-		dialogue_font.variation_opentype = {2003265652: 550.0}
+	request_label.language={"jp":"ja","mm":"my","en":"en"}[current_lang]
+	request_label.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY if current_lang=="jp" else TextServer.AUTOWRAP_WORD_SMART
+	var dialogue_font:=UI.font(false,current_lang).duplicate() as FontVariation
+	dialogue_font.spacing_top=0
+	dialogue_font.spacing_bottom=0
 	request_label.add_theme_font_override("normal_font",dialogue_font)
-	request_label.add_theme_font_size_override("normal_font_size",14 if current_lang=="mm" else 16)
-	request_label.add_theme_constant_override("line_separation",6 if current_lang=="mm" else (3 if current_lang=="en" else 5))
+	request_label.add_theme_font_size_override("normal_font_size",16)
+	request_label.add_theme_constant_override("line_separation",7 if current_lang=="mm" else 6)
 
 func _update_lang_buttons_style() -> void:
 	if is_instance_valid(request_label):
@@ -1016,6 +1016,8 @@ func _build_reference_popup(tex: Texture2D) -> void:
 	popup_viewer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	popup_viewer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	viewer_frame.add_child(popup_viewer)
+	for action in header.get_children():
+		if action is Button:UI.reference_action(action)
 
 func _open_reference_popup() -> void:
 	if ref_viewer != null and ref_viewer.modulate.a < 0.99:

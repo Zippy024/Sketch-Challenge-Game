@@ -133,8 +133,8 @@ func _run() -> void:
 		assert(screen!=null)
 		assert(screen.find_child("MissionBrief",true,false)==null)
 		var cards=screen.find_children("StageCard*","Button",true,false)
-		assert(cards.size()==9)
-		assert(screen.find_children("StageStars","Control",true,false).size()==3)
+		assert(cards.size()==Progress.STAGE_IDS.size())
+		assert(screen.find_children("StageStars","Control",true,false).size()==Progress.get_highest_unlocked())
 		assert(screen.find_children("SelectedStageTag","Panel",true,false).size()==1)
 		assert(screen.find_child("LevelJourneyBestStars",true,false).get_meta("stars")==0)
 		assert(screen.find_child("LevelJourneyCompleted",true,false).get_meta("completed")==0)
@@ -142,7 +142,7 @@ func _run() -> void:
 		assert(screen.find_children("SelectedStageGlow","Panel",true,false).size()==1)
 		assert(screen.find_child("SelectedStageTag",true,false).z_index>screen.find_child("SelectedStageOutline",true,false).z_index)
 		for card in cards:
-			assert(card.disabled==(int(card.get_meta("stage"))>3))
+			assert(card.disabled==not Progress.is_level_unlocked(int(card.get_meta("stage"))))
 			var title=card.find_child("StageTitle",true,false)
 			assert(card.find_child("StageSymbol",true,false)!=null)
 			assert((card.find_child("StageLock",true,false)!=null)==card.disabled)
@@ -247,7 +247,7 @@ func _run() -> void:
 			var inactive_point=reach.find_child("ReachNode%02d"%n,true,false)
 			assert(absf(inactive_point.size.x-small_point.size.x)<=3)
 			assert(is_equal_approx(inactive_point.size.y,small_point.size.y))
-		assert(reach.find_children("ReachNode*","Control",true,false).size()==9)
+		assert(reach.find_children("ReachNode*","Control",true,false).size()==Progress.STAGE_IDS.size())
 		for n in Progress.STAGE_IDS:
 			var point=reach.find_child("ReachNode%02d"%n,true,false)
 			assert(point.get_meta("locked")== (not Progress.is_level_unlocked(n)))
@@ -292,14 +292,14 @@ func _run() -> void:
 			var mm_font:=request.get_theme_font("normal_font") as FontVariation
 			assert(mm_font!=null and mm_font.spacing_top>=0 and mm_font.spacing_bottom>=0)
 			assert(not (mm_font.base_font as FontFile).multichannel_signed_distance_field)
-			assert(float(mm_font.variation_opentype[2003265652])==400.0)
+			assert(float(mm_font.variation_opentype[2003265652])<=500.0)
 			assert(manager.text("Listen to your customer before drawing.")!="Listen to your customer before drawing.")
-		assert(request.text.count("• ")==4)
+		assert(request.text.replace("\u00a0"," ").count("• ")==4)
 		assert(customer_card.size.y<=330)
 		assert(game.get("dialog_scroll").vertical_scroll_mode==ScrollContainer.SCROLL_MODE_AUTO)
 		if request.get_content_height()>game.get("dialog_scroll").size.y+2:
 			assert(game.get("dialog_scroll").get_v_scroll_bar().max_value>=request.get_content_height())
-		for line in request.text.split("\n"): assert(line.begins_with("• "))
+		for line in request.text.split("\n"): assert(line.replace("\u00a0"," ").begins_with("• "))
 		assert(request_header.get_global_rect().end.y<=game.get("dialog_bubble").global_position.y)
 		assert(game.find_child("CustomerAnswerBadge",true,false).get_parent().get_parent()==game.get("dialog_bubble"))
 		for tool in game.find_child("Stage1SixToolGroup",true,false).get_children():
@@ -446,7 +446,7 @@ func _run() -> void:
 		assert(not game.get("progress_description").text.is_empty())
 		for removed in ["Stage2GuestBadge","Stage2ClearAnswer","Stage2AnswerHelp"]:
 			assert(game.find_child(removed,true,false)==null)
-		assert(game.get("question_label").text.begins_with("• "))
+		assert(game.get("question_label").text.replace("\u00a0"," ").begins_with("• "))
 		assert(game.find_child("LevelReachBar",true,false).find_child("ReachNode02",true,false).get_meta("current"))
 		assert(game.find_child("CustomerVoiceControls",true,false)==null)
 		var stage_two_meter=game.find_child("SpeakingMeter",true,false)
@@ -536,18 +536,14 @@ func _run() -> void:
 		reference.find_child("CloseReferencePlan",true,false).pressed.emit()
 		await _wait()
 		assert(game.find_child("Stage3ReferenceOverlay",true,false)==null)
+		var choice_errors: int=int(StageRating.current(3).mistakes)
 		game.call("_choose",0)
-		assert(game.get("step")==0)
-		assert(game.find_child("CustomerAnswerLabel",true,false).text==manager.text("Incorrect"))
-		await _wait()
-		_collect(game,"stage3-wrong")
-		assert(game.find_child("Stage3AnswerFeedback",true,false).is_visible_in_tree())
-		assert(game.find_child("Stage3AnswerFeedbackText",true,false).text=="✕  "+manager.text("Incorrect"))
+		assert(game.get("step")==1 and Progress.kitchen_choices()==[0,-1])
+		assert(int(StageRating.current(3).mistakes)==choice_errors)
+		assert(not game.find_child("CustomerAnswerBadge",true,false).visible)
+		assert(not game.find_child("Stage3AnswerFeedback",true,false).visible)
 		game.call("_choose",2)
-		assert(game.get("step")==1)
-		assert(game.get("_transitioning"))
-		assert(game.find_child("CustomerAnswerLabel",true,false).text==manager.text("Correct"))
-		assert(game.find_child("Stage3AnswerFeedbackText",true,false).text=="✓  "+manager.text("Correct"))
+		assert(Progress.kitchen_choices()==[0,-1])
 		game.call("_choose",1)
 		assert(game.get("step")==1)
 		await create_timer(0.9).timeout
@@ -573,7 +569,9 @@ func _run() -> void:
 		picture_click.pressed=false
 		root.push_input(picture_click,true)
 		await _wait()
-		assert(game.get("step")==1 and game.get("last_wrong"))
+		assert(game.get("step")==2 and not game.get("last_wrong"))
+		assert(Progress.kitchen_choices()==[0,3])
+		assert(int(StageRating.current(3).mistakes)==choice_errors)
 		game.call("_choose",1)
 		assert(game.get("_transitioning"))
 		game.call("_select_part",0)
@@ -744,8 +742,8 @@ func _run() -> void:
 		await _wait()
 		assert(Progress.completed_count()==3)
 		if language=="jp":
-			# Continue preserves the completed final mission.
-			assert(game.get_script().resource_path=="res://Stage3.gd" and Progress.resume_stage()==3)
+			# Continue follows the newly available equipment mission.
+			assert(game.get_script().resource_path==Progress.scene_for_stage(4).replace(".tscn",".gd") and Progress.resume_stage()==4)
 			assert(Progress.kitchen_step()==preload("res://Stage3Assets/Model/JapaneseParts.gd").CHALLENGE_STEPS)
 		else:
 			assert(game.find_child("ResultsTitle",true,false).text==manager.text("Training complete!"))

@@ -45,7 +45,7 @@ func _continue_phase() -> void:
 	await process_frame
 
 func _run() -> void:
-	# A session from the removed mission retains language, scores and drafts.
+	# A legacy equipment session retains language, scores and drafts.
 	var removed:=ConfigFile.new()
 	removed.set_value("session","stage",4)
 	removed.set_value("settings","language","mm")
@@ -54,11 +54,11 @@ func _run() -> void:
 	removed.set_value("session","stage4_choices",[1,2,3,4])
 	removed.save(Progress.SAVE_PATH)
 	Progress._loaded=false
-	assert(Progress.resume_stage()==3 and Progress.get_language()=="mm")
+	assert(Progress.resume_stage()==4 and Progress.get_language()=="mm")
 	assert(Progress.is_completed(1) and Progress.answer()=="saved answer")
-	assert(not Progress.is_level_unlocked(4) and Progress.scene_for_stage(4).is_empty())
+	assert(Progress.is_level_unlocked(4) and not Progress.scene_for_stage(4).is_empty())
 	Progress.open_stage(4)
-	assert(Progress.resume_stage()==3)
+	assert(Progress.resume_stage()==4)
 	Progress._save()
 	removed.clear()
 	removed.load(Progress.SAVE_PATH)
@@ -175,7 +175,7 @@ func _run() -> void:
 	assert(current_scene.get("step")==3 and current_scene.find_child("KitchenPartsDiagram",true,false)!=null)
 	current_scene.get("_speech").player.stop()
 	current_scene.get("_speech").call("_finished")
-	assert(float(Rating.current(3).elapsed)>=14 and int(Rating.current(3).mistakes)==1)
+	assert(float(Rating.current(3).elapsed)>=14 and int(Rating.current(3).mistakes)==0)
 	current_scene.call("_open_answer",0,true)
 	assert(not current_scene.get("_answer_popover").visible)
 	assert(not current_scene.get("_parts_model")._pointers[0].visible)
