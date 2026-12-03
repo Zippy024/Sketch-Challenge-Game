@@ -339,7 +339,7 @@ static func customer_heading(parent: VBoxContainer) -> void:
 	Gloss.bind_panel(tag,"caption",tag.get_theme_stylebox("panel"))
 	parent.add_child(tag)
 	var header_row:=HBoxContainer.new()
-	header_row.add_theme_constant_override("separation",10)
+	header_row.add_theme_constant_override("separation",15)
 	tag.add_child(header_row)
 	var speech_icon:=TextureRect.new()
 	speech_icon.texture=icon("chat",96)
@@ -420,8 +420,8 @@ static func request_plate() -> StyleBoxTexture:
 	style.texture_margin_right=118
 	style.texture_margin_top=30
 	style.texture_margin_bottom=8
-	style.content_margin_left=24
-	style.content_margin_right=30
+	style.content_margin_left=9
+	style.content_margin_right=9
 	style.content_margin_top=0
 	style.content_margin_bottom=1
 	return style
