@@ -52,13 +52,18 @@ $GODOT_HEAD_INCLUDE
       // rounding the CSS dimensions at fractional display scaling.
       function fitCanvas(deviceBox) {
         const bounds = canvas.getBoundingClientRect();
-        const width = deviceBox?.inlineSize ?? Math.round(bounds.width * devicePixelRatio);
-        const height = deviceBox?.blockSize ?? Math.round(bounds.height * devicePixelRatio);
+        const expectedWidth = Math.round(bounds.width * devicePixelRatio);
+        const expectedHeight = Math.round(bounds.height * devicePixelRatio);
+        const matchesDisplay = deviceBox && Math.abs(deviceBox.inlineSize - expectedWidth) <= 1 &&
+          Math.abs(deviceBox.blockSize - expectedHeight) <= 1;
+        const width = matchesDisplay ? deviceBox.inlineSize : expectedWidth;
+        const height = matchesDisplay ? deviceBox.blockSize : expectedHeight;
         if (width > 0 && canvas.width !== width) canvas.width = width;
         if (height > 0 && canvas.height !== height) canvas.height = height;
       }
       const canvasResize = new ResizeObserver(([entry]) => fitCanvas(entry.devicePixelContentBoxSize?.[0]));
       canvasResize.observe(canvas, {box: 'device-pixel-content-box'});
+      addEventListener('resize', () => fitCanvas());
       function watchDisplayScale() {
         matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => {
           fitCanvas();
