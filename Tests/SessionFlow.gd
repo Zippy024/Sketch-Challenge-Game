@@ -45,7 +45,7 @@ func _continue_phase() -> void:
 	await process_frame
 
 func _run() -> void:
-	# A session from the removed mission retains language, scores and drafts.
+	# A restored Stage 4 session retains language, scores and earlier drafts.
 	var removed:=ConfigFile.new()
 	removed.set_value("session","stage",4)
 	removed.set_value("settings","language","mm")
@@ -54,11 +54,12 @@ func _run() -> void:
 	removed.set_value("session","stage4_choices",[1,2,3,4])
 	removed.save(Progress.SAVE_PATH)
 	Progress._loaded=false
-	assert(Progress.resume_stage()==3 and Progress.get_language()=="mm")
+	assert(Progress.resume_stage()==4 and Progress.get_language()=="mm")
 	assert(Progress.is_completed(1) and Progress.answer()=="saved answer")
-	assert(not Progress.is_level_unlocked(4) and Progress.scene_for_stage(4).is_empty())
+	assert(Progress.is_level_unlocked(4) and load(Progress.scene_for_stage(4)) is PackedScene)
 	Progress.open_stage(4)
-	assert(Progress.resume_stage()==3)
+	assert(Progress.resume_stage()==4)
+	assert(Progress.equipment_choices().choices.size()==8)
 	Progress._save()
 	removed.clear()
 	removed.load(Progress.SAVE_PATH)

@@ -506,7 +506,7 @@ func _card(stage: int, rect: Rect2) -> void:
 		wash.color=Color(0.86,0.95,0.99,0.54)
 		wash.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		_put(image_frame,wash,Rect2(2,2,220,98))
-	var caption: String=["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1] if stage<=3 else ""
+	var caption: String=["Draw the layout","Plan Q&A","Kitchen Selection","Equipment selection"][stage-1] if stage<=4 else ""
 	var caption_view:=_level_label(card,caption,Rect2(7,147,230,28),12 if Progress.get_language()=="mm" else 14,UI.INK,true,true)
 	caption_view.name="StageCaption"
 	if available and stage<=3:

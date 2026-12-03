@@ -133,7 +133,7 @@ func _run() -> void:
 		assert(screen!=null)
 		assert(screen.find_child("MissionBrief",true,false)==null)
 		var cards=screen.find_children("StageCard*","Button",true,false)
-		assert(cards.size()==9)
+		assert(cards.size()==Progress.STAGE_IDS.size())
 		assert(screen.find_children("StageStars","Control",true,false).size()==3)
 		assert(screen.find_children("SelectedStageTag","Panel",true,false).size()==1)
 		assert(screen.find_child("LevelJourneyBestStars",true,false).get_meta("stars")==0)
@@ -142,7 +142,7 @@ func _run() -> void:
 		assert(screen.find_children("SelectedStageGlow","Panel",true,false).size()==1)
 		assert(screen.find_child("SelectedStageTag",true,false).z_index>screen.find_child("SelectedStageOutline",true,false).z_index)
 		for card in cards:
-			assert(card.disabled==(int(card.get_meta("stage"))>3))
+			assert(card.disabled==(not Progress.is_level_unlocked(int(card.get_meta("stage")))))
 			var title=card.find_child("StageTitle",true,false)
 			assert(card.find_child("StageSymbol",true,false)!=null)
 			assert((card.find_child("StageLock",true,false)!=null)==card.disabled)
@@ -243,11 +243,11 @@ func _run() -> void:
 		var small_point=reach.find_child("ReachNode05",true,false)
 		assert(reach.find_child("RibbonLevelBadge",true,false).get_global_rect().end.x<active_point.get_global_rect().position.x)
 		assert(active_point.size.is_equal_approx(small_point.size))
-		for n in [2,3,5,6,7,8,9,10]:
+		for n in [2,3,4,5,6,7,8,9,10]:
 			var inactive_point=reach.find_child("ReachNode%02d"%n,true,false)
 			assert(absf(inactive_point.size.x-small_point.size.x)<=3)
 			assert(is_equal_approx(inactive_point.size.y,small_point.size.y))
-		assert(reach.find_children("ReachNode*","Control",true,false).size()==9)
+		assert(reach.find_children("ReachNode*","Control",true,false).size()==Progress.STAGE_IDS.size())
 		for n in Progress.STAGE_IDS:
 			var point=reach.find_child("ReachNode%02d"%n,true,false)
 			assert(point.get_meta("locked")== (not Progress.is_level_unlocked(n)))
@@ -744,8 +744,8 @@ func _run() -> void:
 		await _wait()
 		assert(Progress.completed_count()==3)
 		if language=="jp":
-			# Continue preserves the completed final mission.
-			assert(game.get_script().resource_path=="res://Stage3.gd" and Progress.resume_stage()==3)
+			# Continue opens the restored next mission after Stage 3.
+			assert(game.get_script().resource_path=="res://Levels/Level4/Level4.gd" and Progress.resume_stage()==4)
 			assert(Progress.kitchen_step()==preload("res://Stage3Assets/Model/JapaneseParts.gd").CHALLENGE_STEPS)
 		else:
 			assert(game.find_child("ResultsTitle",true,false).text==manager.text("Training complete!"))

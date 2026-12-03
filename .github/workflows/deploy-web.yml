@@ -88,6 +88,15 @@ jobs:
           grep -q "HEADER_NAVIGATION_OK" /tmp/header-navigation.log
           if grep -q "SCRIPT ERROR" /tmp/header-navigation.log; then exit 1; fi
 
+      - name: Verify restored Stage 4 and preserved earlier saves
+        run: |
+          test ! -e override.cfg
+          printf '[application]\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="SketchChallenge-Stage4Publish-Tests"\n' > override.cfg
+          trap 'rm -f override.cfg' EXIT
+          timeout 60s godot --headless --audio-driver Dummy --path . res://Tests/Stage4PublishSmoke.tscn --max-fps 120 --quit-after 7200 2>&1 | tee /tmp/stage4-publish-smoke.log
+          grep -q "STAGE4_PUBLISH_OK" /tmp/stage4-publish-smoke.log
+          if grep -q "SCRIPT ERROR" /tmp/stage4-publish-smoke.log; then exit 1; fi
+
       - name: Export Web game
         run: |
           mkdir -p "Web Game"
