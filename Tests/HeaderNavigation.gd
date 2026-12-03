@@ -9,6 +9,15 @@ func click_tile(h: Node,stage: int) -> void:
 	var event=InputEventMouseButton.new();event.button_index=MOUSE_BUTTON_LEFT;event.pressed=true
 	h.find_child("ReachNode%02d"%stage,true,false).gui_input.emit(event)
 func run() -> void:
+	# Check actual texture pixels, not just node geometry: a black gradient fill
+	# previously passed the layout assertions while making the popup unreadable.
+	var picker=preload("res://StageCardPicker.gd")
+	for kind in ["outer","heading","green","bar","button","locked"]:
+		var skin: StyleBoxTexture=picker.popup_skin(kind,520 if kind=="outer" else 216,386 if kind=="outer" else 42)
+		var img: Image=skin.texture.get_image()
+		assert(img!=null and not img.is_empty(),kind+" missing popup texture")
+		var color: Color=img.get_pixel(floori(img.get_width()*0.5),floori(img.get_height()*0.5))
+		assert(color.a>0.9 and maxf(color.r,maxf(color.g,color.b))>0.5,kind+" black popup fill")
 	P.reset_progress();Rating.begin(1,true);Rating.finish(1);P.complete(1)
 	for language in ["en","jp","mm"]:
 		P.set_language(language)
