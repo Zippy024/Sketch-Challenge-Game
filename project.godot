@@ -27,6 +27,7 @@ LocaleManager="*res://LocaleManager.gd"
 
 [display]
 
+window/dpi/allow_hidpi=true
 window/size/viewport_width=1440
 window/size/viewport_height=810
 window/stretch/mode="canvas_items"
@@ -38,6 +39,7 @@ theme/custom="res://WebBilingualTheme.tres"
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=1
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 
