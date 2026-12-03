@@ -64,6 +64,10 @@ func run() -> void:
 			assert(panel.size.is_equal_approx(Vector2(520,386)), "Popup size %s (%s, stage %d), minimum %s"%[panel.size,language,stage,panel.get_combined_minimum_size()])
 			assert(panel.position.is_equal_approx(((popup.size-panel.size)*.5).round()))
 			assert(panel.size.x<=520 and panel.size.y<=386)
+			for n in range(1,10):
+				var a: Button=popup.find_child("StagePopupChoice%02d"%n,true,false)
+				var b: Button=popup.find_child("StagePopupChoice%02d"%(n+1),true,false)
+				assert(a.get_global_rect().end.x+3<=b.get_global_rect().position.x,"Popup badges must have clear gaps")
 			for item in ["StageCardTitle","StageCardCaption","StageCardStart","StagePickerReturn","StagePickerMainMenu"]:
 				assert(panel.get_global_rect().encloses(popup.find_child(item,true,false).get_global_rect()), item+" extends outside compact popup")
 			for button_name in ["StageCardStart","StagePickerReturn","StagePickerMainMenu"]:

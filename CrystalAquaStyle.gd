@@ -31,7 +31,7 @@ static func skin(kind: String,w: int,h: int,radius: int=-1) -> StyleBoxTexture:
  return surface(maxi(24,w),maxi(24,h),mapped,radius)
 static func style_button(b: Button,kind: String) -> void:
  UI.Gloss.disable_button(b)
- var f=UI.font(true).duplicate();f.spacing_top=-6;f.spacing_bottom=-6;b.add_theme_font_override("font",f)
+ var f=UI.font(true).duplicate();f.spacing_top=0;f.spacing_bottom=0;b.add_theme_font_override("font",f)
  for state in ["normal","hover","pressed","disabled"]:
   var s=skin("locked" if state=="disabled" else kind,roundi(b.size.x),roundi(b.size.y))
   s.content_margin_left=0 if b.size.x<=50 else 12;s.content_margin_right=s.content_margin_left;s.content_margin_top=2;s.content_margin_bottom=5

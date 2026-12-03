@@ -589,7 +589,7 @@ func _build_ui() -> void:
 
 	var split := HBoxContainer.new()
 	split.name = "Stage1WorkspaceSplit"
-	split.add_theme_constant_override("separation", 14)
+	split.add_theme_constant_override("separation", UI.WORKSPACE_GAP)
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	margin.add_child(split)
@@ -599,12 +599,12 @@ func _build_ui() -> void:
 	left_panel.custom_minimum_size.x = 0
 	left_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# The reference has a 28% sidebar; widen it to 35% for the customer text.
-	left_panel.size_flags_stretch_ratio = 6.5
+	left_panel.size_flags_stretch_ratio = UI.SIDEBAR_RATIO
 	left_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	split.add_child(left_panel)
 
 	var left: VBoxContainer = VBoxContainer.new()
-	left.add_theme_constant_override("separation", 18)
+	left.add_theme_constant_override("separation", UI.SIDEBAR_GAP)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left_panel.add_child(left)
@@ -657,7 +657,7 @@ func _build_ui() -> void:
 	avatar_column.add_child(name_plate)
 	speaker_name_label = _label(DIALOGUE_TEXTS[current_lang]["speaker"], 14 if current_lang=="jp" else 18, "173b61")
 	_stage1_bold(speaker_name_label)
-	var name_font=UI.font(true).duplicate();name_font.spacing_top=-5;name_font.spacing_bottom=-5;speaker_name_label.add_theme_font_override("font",name_font)
+	var name_font=UI.font(true).duplicate();name_font.spacing_top=0;name_font.spacing_bottom=0;speaker_name_label.add_theme_font_override("font",name_font)
 	speaker_name_label.name = "Stage1CustomerName"
 	speaker_name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	speaker_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -772,7 +772,7 @@ func _build_ui() -> void:
 	# --- ညာဘက်ခြမ်း (Drawing Area) ---
 	var right_panel: PanelContainer = PanelContainer.new()
 	right_panel.custom_minimum_size.x = 0
-	right_panel.size_flags_stretch_ratio = 13.0
+	right_panel.size_flags_stretch_ratio = UI.WORKSPACE_RATIO
 	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right_panel.name = "Stage1DrawingCard"
@@ -794,7 +794,7 @@ func _build_ui() -> void:
 	drawing_heading.name = "Stage1DrawingHeading"
 	right.add_child(drawing_heading)
 	var drawing_hint := _label("1 Small Grid = 100 mm (e.g., 1,000 mm = 10 grids) | Click points to draw (straight or angled) | Drag = Move", 15, "08235a")
-	var hint_font=UI.font(true).duplicate();hint_font.spacing_top=-8 if current_lang!="mm" else -3;hint_font.spacing_bottom=hint_font.spacing_top;drawing_hint.add_theme_font_override("font",hint_font)
+	var hint_font=UI.font(true).duplicate();hint_font.spacing_top=0;hint_font.spacing_bottom=hint_font.spacing_top;drawing_hint.add_theme_font_override("font",hint_font)
 	UI.inset_text(drawing_hint)
 	drawing_hint.name = "Stage1DrawingHint"
 	right.add_child(drawing_hint)
@@ -910,7 +910,7 @@ func _build_ui() -> void:
 	UI.Gloss.bind_button(ok_button,true)
 	ok_button.add_theme_color_override("font_disabled_color",Color("e1f0ff"))
 	ok_button.add_theme_color_override("icon_disabled_color",Color("e1f0ff"))
-	var check_font=UI.font(true).duplicate();check_font.spacing_top=-3 if current_lang=="mm" else -10;check_font.spacing_bottom=check_font.spacing_top;ok_button.add_theme_font_override("font",check_font)
+	var check_font=UI.font(true).duplicate();check_font.spacing_top=0;check_font.spacing_bottom=check_font.spacing_top;ok_button.add_theme_font_override("font",check_font)
 	ok_button.add_theme_font_size_override("font_size",18 if current_lang=="mm" else (20 if current_lang=="jp" else 22))
 	footer.add_child(ok_button)
 
@@ -918,7 +918,7 @@ func _build_ui() -> void:
 
 func _style_request_text() -> void:
 	var dialogue_font:=UI.font(current_lang!="en",current_lang).duplicate() as FontVariation
-	dialogue_font.spacing_top=-3 if current_lang=="mm" else (-4 if current_lang=="jp" else -1)
+	dialogue_font.spacing_top=0
 	dialogue_font.spacing_bottom=dialogue_font.spacing_top
 	if current_lang == "en":
 		dialogue_font.variation_opentype = {2003265652: 550.0}

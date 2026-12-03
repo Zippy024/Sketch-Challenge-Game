@@ -27,15 +27,14 @@ static func text(value: String) -> String:
 static func _font_file(path: String) -> FontFile:
 	if not _font_files.has(path):
 		var file := load(path).duplicate() as FontFile
-		# MSDF keeps glyph edges sharp when panels and viewports scale.
-		# Keep font faces, fallback order and variation weights unchanged.
-		file.multichannel_signed_distance_field=true
+		# Hinted grayscale glyphs avoid MSDF edge artifacts at small UI sizes.
+		# Automatic viewport oversampling retains HiDPI detail across all languages.
+		file.multichannel_signed_distance_field=false
 		file.oversampling=0.0
 		file.antialiasing=TextServer.FONT_ANTIALIASING_GRAY
 		file.hinting=TextServer.HINTING_NORMAL
 		file.subpixel_positioning = (
-			TextServer.SUBPIXEL_POSITIONING_DISABLED if path.ends_with("NotoSans-Latin.ttf")
-			else TextServer.SUBPIXEL_POSITIONING_AUTO
+			TextServer.SUBPIXEL_POSITIONING_AUTO
 		)
 		_font_files[path]=file
 	return _font_files[path]
@@ -102,8 +101,8 @@ static func style_button(b: Button, primary: bool = false, size: int = 14, warni
 		var style := box(fill,Color("50c9f4") if primary else Color("88cce9"),20,4)
 		style.content_margin_left = 14
 		style.content_margin_right = 14
-		style.content_margin_top=3
-		style.content_margin_bottom=3
+		style.content_margin_top=5
+		style.content_margin_bottom=5
 		style.shadow_size = 2 if primary else 0
 		b.add_theme_stylebox_override(state,style)
 	b.set_meta("uses_primary_gloss",false)
@@ -219,13 +218,14 @@ static func level_reach(stage: int, in_header: bool=false) -> MarginContainer:
 static func page(parent: Control, stage: int, title: String, menu_action: Callable, language_action: Callable, retry_action: Callable=Callable()) -> VBoxContainer:
 	background(parent,true)
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation",12)
+	root.add_theme_constant_override("separation",0)
 	parent.add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(header(stage,title,menu_action,language_action,retry_action))
 	var margin := MarginContainer.new()
 	for side in ["left","right"]: margin.add_theme_constant_override("margin_"+side,12)
-	margin.add_theme_constant_override("margin_bottom",18)
+	margin.add_theme_constant_override("margin_top",4)
+	margin.add_theme_constant_override("margin_bottom",8)
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(margin)
 	var content := VBoxContainer.new()
@@ -265,15 +265,27 @@ static func update_progress(strip: Control) -> void:
 static func portrait() -> TextureRect:
 	return preload("res://CustomerPortrait.gd").new()
 
+# Shared Stage 1 workspace measurements; all stages keep their own content.
+const WORKSPACE_GAP := 14
+const SIDEBAR_GAP := 18
+const SIDEBAR_RATIO := 6.5
+const WORKSPACE_RATIO := 13.0
+
+static func workspace_surface(pad: int=10, bottom: int=12) -> StyleBoxFlat:
+	var style:=box(PANEL,EDGE,18,pad)
+	style.content_margin_top=4
+	style.content_margin_bottom=bottom
+	return style
+
 static func card_stack(parent: Control, expand: bool = false) -> VBoxContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if expand: panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel",box(PANEL,EDGE))
+	panel.add_theme_stylebox_override("panel",workspace_surface(10))
 	Gloss.bind_panel(panel,"panel",panel.get_theme_stylebox("panel"))
 	parent.add_child(panel)
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation",12)
+	stack.add_theme_constant_override("separation",8)
 	panel.add_child(stack)
 	return stack
 
@@ -303,12 +315,14 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	if control.has_meta("heading_decoration"):return
 	control.set_meta("heading_decoration",true)
 	heading_rule(control)
-	if Progress.get_language()=="mm":control.add_theme_font_size_override("font_size",roundi(control.get_theme_font_size("font_size")*0.84))
+	control.add_theme_font_size_override("font_size",18 if Progress.get_language()=="mm" else 20)
+	control.custom_minimum_size.y=40
 	var padding:=StyleBoxEmpty.new()
 	padding.content_margin_left=44
+	padding.content_margin_bottom=5
 	control.add_theme_stylebox_override("normal",padding)
 	control.add_theme_color_override("font_color",INK)
-	var title_font=font(true).duplicate();title_font.spacing_top=-3 if Progress.get_language()=="mm" else -9;title_font.spacing_bottom=title_font.spacing_top;control.add_theme_font_override("font",title_font)
+	var title_font=font(true).duplicate();title_font.spacing_top=0;title_font.spacing_bottom=0;control.add_theme_font_override("font",title_font)
 
 	var decoration:=TextureRect.new()
 	decoration.name="HeadingAccent"
@@ -361,7 +375,7 @@ static func customer_heading(parent: VBoxContainer) -> void:
 	tag.name="CustomerRequestHeader"
 	heading_rule(tag)
 	tag.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	tag.custom_minimum_size=Vector2(0,36)
+	tag.custom_minimum_size=Vector2(0,40)
 	tag.add_theme_stylebox_override("panel",request_plate())
 	Gloss.bind_panel(tag,"caption",tag.get_theme_stylebox("panel"))
 	parent.add_child(tag)
@@ -377,13 +391,14 @@ static func customer_heading(parent: VBoxContainer) -> void:
 	speech_icon.custom_minimum_size=Vector2(20,20)
 	header_row.add_child(speech_icon)
 	var request_title:=label("Customer Request",18 if Progress.get_language()=="mm" else 20,true,INK)
-	var request_font=font(true).duplicate();request_font.spacing_top=-3 if Progress.get_language()=="mm" else -9;request_font.spacing_bottom=request_font.spacing_top;request_title.add_theme_font_override("font",request_font)
+	var request_font=font(true).duplicate();request_font.spacing_top=0;request_font.spacing_bottom=0;request_title.add_theme_font_override("font",request_font)
 	request_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_row.add_child(request_title)
 
 static func customer(parent: Control) -> Dictionary:
 	var stack := card_stack(parent)
 	stack.get_parent().name = "CustomerCard"
+	stack.get_parent().custom_minimum_size.y=285
 	stack.add_theme_constant_override("separation",6)
 	customer_heading(stack)
 	var row := HBoxContainer.new()
@@ -400,7 +415,7 @@ static func customer(parent: Control) -> Dictionary:
 	Gloss.bind_panel(plate,"name",plate.get_theme_stylebox("panel"))
 	identity.add_child(plate)
 	var customer_name := label("Ms. Hosokawa",14 if Progress.get_language()=="jp" else 18,true)
-	var name_font=font(true).duplicate();name_font.spacing_top=-5;name_font.spacing_bottom=-5;customer_name.add_theme_font_override("font",name_font)
+	var name_font=font(true).duplicate();name_font.spacing_top=0;name_font.spacing_bottom=0;customer_name.add_theme_font_override("font",name_font)
 	customer_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	plate.add_child(customer_name)
 	var talk := VBoxContainer.new()
@@ -418,7 +433,7 @@ static func customer(parent: Control) -> Dictionary:
 	bubble.add_child(dialogue)
 	add_customer_feedback(bubble,dialogue)
 	var question := label("",14 if Progress.get_language()=="mm" else 15,false,Color("15335e"))
-	question.add_theme_constant_override("line_spacing",1 if Progress.get_language()=="mm" else 3)
+	question.add_theme_constant_override("line_spacing",4)
 	question.set_meta("locale_ignore",true)
 	dialogue.add_child(question)
 	var voice := HBoxContainer.new()
