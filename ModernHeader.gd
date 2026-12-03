@@ -95,7 +95,7 @@ static func stage_tile_skin(kind: String,h: int) -> StyleBoxFlat:
 	style.set_border_width_all(maxi(1,roundi(float(h)/32.0)))
 	style.set_corner_radius_all(clampi(roundi(h*.23),5,13))
 	style.set_content_margin_all(0)
-	style.corner_detail=32
+	style.corner_detail=16
 	style.anti_aliasing=true
 	style.anti_aliasing_size=0.8
 	style.shadow_size=0

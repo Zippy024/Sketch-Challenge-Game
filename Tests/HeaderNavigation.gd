@@ -42,7 +42,7 @@ func run() -> void:
 				var number=tile.get_child(0)
 				assert(number.visible and number.text=="%02d"%n)
 				var outline:=tile.get_theme_stylebox("panel") as StyleBoxFlat
-				assert(outline!=null and outline.anti_aliasing and outline.corner_detail>=24)
+				assert(outline!=null and outline.anti_aliasing and outline.corner_detail>=12)
 				assert(outline.get_border_width(SIDE_LEFT)>=1 and outline.shadow_size==0)
 				assert(outline.bg_color.a==1.0)
 				for mark in tile.find_children("*","TextureRect",true,false):

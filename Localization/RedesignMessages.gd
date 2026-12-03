@@ -1,5 +1,6 @@
 extends RefCounted
 const MESSAGES = [
+	{"en":"Listen to your customer before drawing.","mm":"ပုံမဆွဲမီ ဝယ်ယူသူ၏ ပြောစကားကို နားထောင်ပါ။","jp":"描画する前にお客様のお話を聞いてください。","aliases":[]},
 	{"en":"Welcome, Designer!","mm":"ဒီဇိုင်နာရေ၊ ကြိုဆိုပါတယ်။","jp":"ようこそ、デザイナー！","aliases":[]},
 	{"en":"Your dream kitchen starts here.","mm":"သင့်စိတ်ကူးထဲက မီးဖိုချောင်ကို ဒီမှာစတင်ပါ။","jp":"理想のキッチンづくりを、ここから。","aliases":[]},
 	{"en":"Last played:","mm":"နောက်ဆုံးကစားခဲ့သည်မှာ","jp":"前回プレイ：","aliases":[]},

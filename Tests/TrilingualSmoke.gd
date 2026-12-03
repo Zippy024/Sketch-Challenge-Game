@@ -288,6 +288,12 @@ func _run() -> void:
 		assert(name_plate.get_meta("gloss_kind")=="name" and request_header.get_meta("gloss_kind")=="caption")
 		assert(request_header.visible)
 		var request: RichTextLabel=game.get("request_label")
+		if language=="mm":
+			var mm_font:=request.get_theme_font("normal_font") as FontVariation
+			assert(mm_font!=null and mm_font.spacing_top>=0 and mm_font.spacing_bottom>=0)
+			assert(not (mm_font.base_font as FontFile).multichannel_signed_distance_field)
+			assert(float(mm_font.variation_opentype[2003265652])==400.0)
+			assert(manager.text("Listen to your customer before drawing.")!="Listen to your customer before drawing.")
 		assert(request.text.count("• ")==4)
 		assert(customer_card.size.y<=330)
 		assert(game.get("dialog_scroll").vertical_scroll_mode==ScrollContainer.SCROLL_MODE_AUTO)

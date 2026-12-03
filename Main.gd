@@ -657,7 +657,7 @@ func _build_ui() -> void:
 	avatar_column.add_child(name_plate)
 	speaker_name_label = _label(DIALOGUE_TEXTS[current_lang]["speaker"], 14 if current_lang=="jp" else 18, "173b61")
 	_stage1_bold(speaker_name_label)
-	var name_font=UI.font(true).duplicate();name_font.spacing_top=-5;name_font.spacing_bottom=-5;speaker_name_label.add_theme_font_override("font",name_font)
+	var name_font=UI.font(true).duplicate();name_font.spacing_top=0 if current_lang=="mm" else -5;name_font.spacing_bottom=name_font.spacing_top;speaker_name_label.add_theme_font_override("font",name_font)
 	speaker_name_label.name = "Stage1CustomerName"
 	speaker_name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	speaker_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -794,7 +794,7 @@ func _build_ui() -> void:
 	drawing_heading.name = "Stage1DrawingHeading"
 	right.add_child(drawing_heading)
 	var drawing_hint := _label("1 Small Grid = 100 mm (e.g., 1,000 mm = 10 grids) | Click points to draw (straight or angled) | Drag = Move", 15, "08235a")
-	var hint_font=UI.font(true).duplicate();hint_font.spacing_top=-8 if current_lang!="mm" else -3;hint_font.spacing_bottom=hint_font.spacing_top;drawing_hint.add_theme_font_override("font",hint_font)
+	var hint_font=UI.font(true).duplicate();hint_font.spacing_top=-8 if current_lang!="mm" else 0;hint_font.spacing_bottom=hint_font.spacing_top;drawing_hint.add_theme_font_override("font",hint_font)
 	UI.inset_text(drawing_hint)
 	drawing_hint.name = "Stage1DrawingHint"
 	right.add_child(drawing_hint)
@@ -910,21 +910,21 @@ func _build_ui() -> void:
 	UI.Gloss.bind_button(ok_button,true)
 	ok_button.add_theme_color_override("font_disabled_color",Color("e1f0ff"))
 	ok_button.add_theme_color_override("icon_disabled_color",Color("e1f0ff"))
-	var check_font=UI.font(true).duplicate();check_font.spacing_top=-3 if current_lang=="mm" else -10;check_font.spacing_bottom=check_font.spacing_top;ok_button.add_theme_font_override("font",check_font)
+	var check_font=UI.font(true).duplicate();check_font.spacing_top=0 if current_lang=="mm" else -10;check_font.spacing_bottom=check_font.spacing_top;ok_button.add_theme_font_override("font",check_font)
 	ok_button.add_theme_font_size_override("font_size",18 if current_lang=="mm" else (20 if current_lang=="jp" else 22))
 	footer.add_child(ok_button)
 
 	_build_reference_popup(loaded_tex)
 
 func _style_request_text() -> void:
-	var dialogue_font:=UI.font(current_lang!="en",current_lang).duplicate() as FontVariation
-	dialogue_font.spacing_top=-3 if current_lang=="mm" else (-4 if current_lang=="jp" else -1)
+	var dialogue_font:=UI.font(current_lang=="jp",current_lang).duplicate() as FontVariation
+	dialogue_font.spacing_top=0 if current_lang=="mm" else (-4 if current_lang=="jp" else -1)
 	dialogue_font.spacing_bottom=dialogue_font.spacing_top
 	if current_lang == "en":
 		dialogue_font.variation_opentype = {2003265652: 550.0}
 	request_label.add_theme_font_override("normal_font",dialogue_font)
 	request_label.add_theme_font_size_override("normal_font_size",14 if current_lang=="mm" else 16)
-	request_label.add_theme_constant_override("line_separation",3 if current_lang=="en" else 5)
+	request_label.add_theme_constant_override("line_separation",6 if current_lang=="mm" else (3 if current_lang=="en" else 5))
 
 func _update_lang_buttons_style() -> void:
 	if is_instance_valid(request_label):
