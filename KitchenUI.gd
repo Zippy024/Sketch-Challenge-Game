@@ -279,9 +279,28 @@ static func inset_text(control: Control,pixels: int=12) -> void:
 	if control.has_meta("heading_decoration"):return
 	var padding=StyleBoxEmpty.new();padding.content_margin_left=pixels;control.add_theme_stylebox_override("normal",padding)
 
+# Draw the separator on a physical pixel, independently of fractional viewport scale.
+static func heading_rule(control: Control) -> void:
+	if control.has_meta("crisp_heading_rule"):return
+	control.set_meta("crisp_heading_rule",true)
+	control.draw.connect(func():
+		var transform:=control.get_viewport_transform()*control.get_global_transform()
+		var scale:=transform.get_scale().abs()
+		if scale.x<=0.0 or scale.y<=0.0:return
+		var origin:=transform.origin
+		var left: float=(roundf(9.0*scale.x+origin.x)-origin.x)/scale.x
+		var right: float=(roundf((control.size.x-3.0)*scale.x+origin.x)-origin.x)/scale.x
+		var top: float=(floorf((control.size.y-1.0)*scale.y+origin.y)-origin.y)/scale.y
+		if right>left and top>=0.0:
+			control.draw_rect(Rect2(left,top,right-left,1.0/scale.y),Color("b4d2e3"))
+	)
+	control.resized.connect(control.queue_redraw)
+	control.queue_redraw()
+
 static func decorate_heading(control: Control, glyph: String = "planqa") -> void:
 	if control.has_meta("heading_decoration"):return
 	control.set_meta("heading_decoration",true)
+	heading_rule(control)
 	if Progress.get_language()=="mm":control.add_theme_font_size_override("font_size",roundi(control.get_theme_font_size("font_size")*0.84))
 	var padding:=StyleBoxEmpty.new()
 	padding.content_margin_left=44
@@ -338,6 +357,7 @@ static func reference_heading(control: Control) -> void:
 static func customer_heading(parent: VBoxContainer) -> void:
 	var tag := PanelContainer.new()
 	tag.name="CustomerRequestHeader"
+	heading_rule(tag)
 	tag.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	tag.custom_minimum_size=Vector2(0,36)
 	tag.add_theme_stylebox_override("panel",request_plate())
