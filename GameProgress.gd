@@ -1,13 +1,18 @@
 extends RefCounted
+const Equipment=preload("res://Levels/Level4/EquipmentCatalog.gd")
+const EquipmentRequest=preload("res://Levels/Level4/EquipmentRequest.gd")
 const Rating=preload("res://StageRating.gd")
 const Parts=preload("res://Stage3Assets/Model/JapaneseParts.gd")
 # Shared language and level progress. Works in desktop builds and in Web user:// storage.
-const STAGE_IDS: Array[int] = [1,2,3,5,6,7,8,9,10]
+const STAGE_IDS: Array[int] = [1,2,3,4,5,6,7,8,9,10]
 const SAVE_PATH := "user://sketch_challenge_progress_v8.cfg"
 static var _loaded: bool = false
 static var _stage1_cleared: bool = false
 static var _stage2_cleared: bool = false
 static var _stage3_cleared: bool = false
+static var _stage4_cleared: bool = false
+static var _equipment_choices: Array[String] = Equipment.empty_choices()
+static var _equipment_step: int = 0
 static var _resume_stage: int = 0
 static var _stage1_draft: Array[PackedVector2Array] = []
 static var _stage1_zoom: float = 1.0
@@ -31,10 +36,15 @@ static func _ensure_loaded() -> void:
 		_stage1_cleared = bool(config.get_value("progress", "stage1_cleared", false))
 		_stage2_cleared = bool(config.get_value("progress", "stage2_cleared", false))
 		_stage3_cleared = bool(config.get_value("progress", "stage3_cleared", false))
+		_stage4_cleared = bool(config.get_value("progress","stage4_cleared",false))
+		var equipment: Variant = config.get_value("equipment","choices",[])
+		if equipment is Array: _equipment_choices.assign(Equipment.migrate_choices(equipment,int(config.get_value("equipment","version",1))))
+		_equipment_step = clampi(int(config.get_value("equipment","step",0)),0,Equipment.COUNT)
+		if not EquipmentRequest.evaluate(_equipment_choices).correct: _stage4_cleared = false
 		var saved_lang: String = str(config.get_value("settings", "language", "jp"))
 		_language = saved_lang if saved_lang in ["jp", "mm", "en"] else "jp"
 		# Migrate a removed-stage session without losing completed missions or drafts.
-		_resume_stage = clampi(int(config.get_value("session","stage",0)),0,3)
+		_resume_stage = clampi(int(config.get_value("session","stage",0)),0,4)
 		_stage1_draft.clear()
 		for segment in config.get_value("session","drawing",[]):
 			if segment is PackedVector2Array and segment.size()==2: _stage1_draft.append(segment)
@@ -77,6 +87,10 @@ static func _save() -> void:
 	config.set_value("progress", "stage1_cleared", _stage1_cleared)
 	config.set_value("progress", "stage2_cleared", _stage2_cleared)
 	config.set_value("progress", "stage3_cleared", _stage3_cleared)
+	config.set_value("progress","stage4_cleared",_stage4_cleared)
+	config.set_value("equipment","choices",_equipment_choices)
+	config.set_value("equipment","step",_equipment_step)
+	config.set_value("equipment","version",Equipment.SCHEMA_VERSION)
 	config.set_value("settings", "language", _language)
 	config.set_value("session","stage",_resume_stage)
 	config.set_value("session","drawing",_stage1_draft)
@@ -110,26 +124,29 @@ static func set_language(lang: String) -> void:
 
 static func is_level_unlocked(level: int) -> bool:
 	_ensure_loaded()
-	return level >= 1 and level <= 3
+	return level >= 1 and level <= 4
 
 static func unlock_level(level: int) -> void:
 	if level==2: complete(1)
 
 static func get_highest_unlocked() -> int:
 	_ensure_loaded()
-	return 3
+	return 4
 
 static func is_completed(stage: int) -> bool:
 	_ensure_loaded()
-	return _stage1_cleared if stage == 1 else (_stage2_cleared if stage == 2 else (_stage3_cleared if stage == 3 else false))
+	return _stage1_cleared if stage == 1 else (_stage2_cleared if stage == 2 else (_stage3_cleared if stage == 3 else (_stage4_cleared if stage == 4 else false)))
 
 static func complete(stage: int) -> void:
 	_ensure_loaded()
 	if stage == 1: _stage1_cleared = true
 	elif stage == 2: _stage2_cleared = true
 	elif stage == 3: _stage3_cleared = true
+	elif stage == 4:
+		if not EquipmentRequest.evaluate(_equipment_choices).correct: return
+		_stage4_cleared = true
 	else: return
-	_resume_stage = mini(stage+1,3)
+	_resume_stage = mini(stage+1,4)
 	if stage==1:
 		_stage1_draft.clear()
 		_stage2_draft=""
@@ -142,12 +159,12 @@ static func complete(stage: int) -> void:
 
 static func completed_count() -> int:
 	_ensure_loaded()
-	return int(_stage1_cleared)+int(_stage2_cleared)+int(_stage3_cleared)
+	return int(_stage1_cleared)+int(_stage2_cleared)+int(_stage3_cleared)+int(_stage4_cleared)
 
 static func next_stage() -> int:
-	for stage in range(1,4):
+	for stage in range(1,5):
 		if not is_completed(stage): return stage
-	return 3
+	return 4
 
 # Testing option: reset level unlocks, keeping the chosen language.
 static func reset_progress(keep_best_scores: bool=false) -> void:
@@ -156,6 +173,9 @@ static func reset_progress(keep_best_scores: bool=false) -> void:
 	_stage1_cleared = false
 	_stage2_cleared = false
 	_stage3_cleared = false
+	_stage4_cleared = false
+	_equipment_choices.assign(Equipment.empty_choices())
+	_equipment_step = 0
 	_resume_stage = 0
 	_stage1_draft.clear()
 	_stage1_zoom=1.0
@@ -167,7 +187,7 @@ static func reset_progress(keep_best_scores: bool=false) -> void:
 
 static func has_session() -> bool:
 	_ensure_loaded()
-	return _resume_stage in [1,2,3]
+	return _resume_stage in [1,2,3,4]
 
 static func resume_stage() -> int:
 	_ensure_loaded()
@@ -179,7 +199,7 @@ static func start_new_game() -> void:
 
 static func open_stage(stage: int, resume: bool = false) -> void:
 	_ensure_loaded()
-	if stage not in [1,2,3]: return
+	if stage not in [1,2,3,4]: return
 	_resume_stage=stage
 	if not resume:
 		Rating.begin(stage,true)
@@ -188,6 +208,9 @@ static func open_stage(stage: int, resume: bool = false) -> void:
 			_stage1_zoom=1.0
 			_stage1_pan=Vector2(72,60)
 		if stage==2: _stage2_draft=""
+		if stage==4:
+			_equipment_choices.assign(Equipment.empty_choices())
+			_equipment_step = 0
 		if stage==3:
 			_stage3_step=0
 			_reset_kitchen_parts()
@@ -249,5 +272,20 @@ static func save_kitchen_parts(answers: Array[String], solved: Array[bool]) -> v
 
 
 static func scene_for_stage(stage: int) -> String:
-	return {1:"res://main.tscn",2:"res://stage_2.tscn",3:"res://stage_3.tscn"}.get(stage,"")
+	return {1:"res://main.tscn",2:"res://stage_2.tscn",3:"res://stage_3.tscn",4:"res://Levels/Level4/Level4.tscn"}.get(stage,"")
+
+
+static func equipment_choices() -> Dictionary:
+	_ensure_loaded()
+	return {"choices":_equipment_choices.duplicate(), "step":_equipment_step}
+
+static func save_equipment_choices(choices: Array[String], step: int) -> void:
+	_ensure_loaded()
+	if choices.size() != Equipment.COUNT: return
+	for i in range(Equipment.COUNT):
+		if not choices[i].is_empty() and not Equipment.valid_selection(i,choices[i]): return
+	_equipment_choices = choices.duplicate()
+	if not EquipmentRequest.evaluate(_equipment_choices).correct: _stage4_cleared = false
+	_equipment_step = clampi(step,0,Equipment.COUNT)
+	_save()
 

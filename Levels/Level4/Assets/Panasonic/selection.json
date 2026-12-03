@@ -1,0 +1,308 @@
+[
+  {
+    "category": "sink",
+    "option_id": "stainless",
+    "display_name": "Skimaless stainless sink M",
+    "file": "sink_136.jpg",
+    "region": null,
+    "source_page": "https://sumai.panasonic.jp/kitchen/choice/colorpattern/?group=3",
+    "image_url": "https://sumai.panasonic.jp/kitchen/choice/colorpattern/images/color-image/s_stainless_01.jpg",
+    "display_name_jp": "スキマレスステンレス M"
+  },
+  {
+    "category": "sink",
+    "option_id": "integrated",
+    "display_name": "Raku sink - gray",
+    "file": "sink_121.jpg",
+    "region": null,
+    "source_page": "https://sumai.panasonic.jp/kitchen/choice/colorpattern/?group=3",
+    "image_url": "https://sumai.panasonic.jp/kitchen/choice/colorpattern/images/color-image/s_rakusuru_03.jpg",
+    "display_name_jp": "ラクするーシンク グレー"
+  },
+  {
+    "category": "sink",
+    "option_id": "double",
+    "display_name": "Skimaless stainless sink S",
+    "file": "sink_138.jpg",
+    "region": null,
+    "source_page": "https://sumai.panasonic.jp/kitchen/choice/colorpattern/?group=3",
+    "image_url": "https://sumai.panasonic.jp/kitchen/choice/colorpattern/images/color-image/s_stainless_03.jpg",
+    "display_name_jp": "スキマレスステンレス S"
+  },
+  {
+    "category": "sink",
+    "option_id": "compact",
+    "display_name": "G sink 76",
+    "file": "sink_141.jpg",
+    "region": null,
+    "source_page": "https://sumai.panasonic.jp/kitchen/choice/colorpattern/?group=3",
+    "image_url": "https://sumai.panasonic.jp/kitchen/choice/colorpattern/images/color-image/s_stainless_06.jpg",
+    "display_name_jp": "Gシンク76"
+  },
+  {
+    "category": "sink",
+    "option_id": "drainer",
+    "display_name": "Raku sink - dull beige",
+    "file": "sink_122.jpg",
+    "region": null,
+    "source_page": "https://sumai.panasonic.jp/kitchen/choice/colorpattern/?group=3",
+    "image_url": "https://sumai.panasonic.jp/kitchen/choice/colorpattern/images/color-image/AC251AA02TSKB1-PA0010004.jpg",
+    "display_name_jp": "ラクするーシンク ダルベージュ"
+  },
+  {
+    "category": "sink",
+    "option_id": "workstation",
+    "display_name": "Move-rack sink F",
+    "file": "sink_135.jpg",
+    "region": null,
+    "source_page": "https://sumai.panasonic.jp/kitchen/choice/colorpattern/?group=3",
+    "image_url": "https://sumai.panasonic.jp/kitchen/choice/colorpattern/images/color-image/s_moverack_03.jpg",
+    "display_name_jp": "ムーブラックシンクF"
+  },
+  {
+    "category": "faucet",
+    "option_id": "single",
+    "display_name": "混合水栓",
+    "file": "faucet_JUA02FPBNA.jpg",
+    "region": null,
+    "source_page": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_no=JUA02FPBNA&vcata_flg=1",
+    "image_url": "https://www2.panasonic.biz/ideacontout/CL/jp/sumai/gazou/bicon/AC151AATSKE-PB0010001.jpg",
+    "display_name_jp": "混合水栓\nJUA02FPBNA",
+    "model": "JUA02FPBNA"
+  },
+  {
+    "category": "faucet",
+    "option_id": "pullout",
+    "display_name": "サラサラワイドシャワー",
+    "file": "faucet_JUA03FPSNE.jpg",
+    "region": null,
+    "source_page": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_no=JUA03FPSNE&vcata_flg=1",
+    "image_url": "https://www2.panasonic.biz/ideacontout/CL/jp/sumai/gazou/bicon/AC181AATSKG0-PA0010001.jpg",
+    "display_name_jp": "サラサラワイドシャワー\nJUA03FPSNE",
+    "model": "JUA03FPSNE"
+  },
+  {
+    "category": "faucet",
+    "option_id": "touchless",
+    "display_name": "フロントセンサー水栓",
+    "file": "faucet_JUA08FPSTDA2.jpg",
+    "region": null,
+    "source_page": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_no=JUA08FPSTDA2&vcata_flg=1",
+    "image_url": "https://www2.panasonic.biz/ideacontout/CL/jp/sumai/gazou/bicon/AC222AA08TSKG1-PA0010001T.jpg",
+    "display_name_jp": "フロントセンサー水栓\nJUA08FPSTDA2",
+    "model": "JUA08FPSTDA2"
+  },
+  {
+    "category": "faucet",
+    "option_id": "white_pullout",
+    "display_name": "サラサラワイドシャワー ホワイト",
+    "file": "faucet_JUA03FWSNE.jpg",
+    "region": null,
+    "source_page": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_no=JUA03FWSNE&vcata_flg=1",
+    "image_url": "https://www2.panasonic.biz/ideacontout/CL/jp/sumai/gazou/bicon/AC181AATSKG0-PA0010002_bg.jpg",
+    "display_name_jp": "サラサラワイドシャワー ホワイト\nJUA03FWSNE",
+    "model": "JUA03FWSNE"
+  },
+  {
+    "category": "faucet",
+    "option_id": "black_gooseneck",
+    "display_name": "ラウンドネック水栓 クロム",
+    "file": "faucet_JUAKM6061EP.jpg",
+    "region": null,
+    "source_page": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_no=JUAKM6061EP&vcata_flg=1",
+    "image_url": "https://www2.panasonic.biz/ideacontout/CL/jp/sumai/gazou/bicon/AC251AA02TSKG1-PA0010003A.jpg",
+    "display_name_jp": "ラウンドネック水栓 クロム\nJUAKM6061EP",
+    "model": "JUAKM6061EP"
+  },
+  {
+    "category": "faucet",
+    "option_id": "purifier",
+    "display_name": "浄水器一体シャワー水栓",
+    "file": "faucet_JUA06FPSNEB.jpg",
+    "region": null,
+    "source_page": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_no=JUA06FPSNEB&vcata_flg=1",
+    "image_url": "https://www2.panasonic.biz/ideacontout/CL/jp/sumai/gazou/bicon/06FPSNEB.jpg",
+    "display_name_jp": "浄水器一体シャワー水栓\nJUA06FPSNEB",
+    "model": "JUA06FPSNEB"
+  },
+  {
+    "category": "hood",
+    "option_id": "slim",
+    "display_name": "Wall hood - silver",
+    "file": "hood_wall.jpg",
+    "region": [
+      0,
+      32,
+      237,
+      202
+    ],
+    "source_page": "https://sumai.panasonic.jp/kitchen/feature/range/",
+    "image_url": "https://sumai.panasonic.jp/kitchen/concept/img/Range/img_feature12.jpg",
+    "display_name_jp": "壁付けフード シルバー"
+  },
+  {
+    "category": "hood",
+    "option_id": "chimney",
+    "display_name": "Wall hood - black",
+    "file": "hood_wall.jpg",
+    "region": [
+      241,
+      32,
+      237,
+      202
+    ],
+    "source_page": "https://sumai.panasonic.jp/kitchen/feature/range/",
+    "image_url": "https://sumai.panasonic.jp/kitchen/concept/img/Range/img_feature12.jpg",
+    "display_name_jp": "壁付けフード ブラック"
+  },
+  {
+    "category": "hood",
+    "option_id": "island",
+    "display_name": "Center hood - silver",
+    "file": "hood_center.jpg",
+    "region": [
+      0,
+      0,
+      233,
+      234
+    ],
+    "source_page": "https://sumai.panasonic.jp/kitchen/feature/range/",
+    "image_url": "https://sumai.panasonic.jp/kitchen/concept/img/Range/img_feature13.jpg",
+    "display_name_jp": "センターフード シルバー"
+  },
+  {
+    "category": "hood",
+    "option_id": "black_slim",
+    "display_name": "Center hood - black",
+    "file": "hood_center.jpg",
+    "region": [
+      234,
+      0,
+      233,
+      234
+    ],
+    "source_page": "https://sumai.panasonic.jp/kitchen/feature/range/",
+    "image_url": "https://sumai.panasonic.jp/kitchen/concept/img/Range/img_feature13.jpg",
+    "display_name_jp": "センターフード ブラック"
+  },
+  {
+    "category": "hood",
+    "option_id": "angled",
+    "display_name": "Side hood - silver",
+    "file": "hood_side.jpg",
+    "region": [
+      0,
+      0,
+      238,
+      192
+    ],
+    "source_page": "https://sumai.panasonic.jp/kitchen/feature/range/",
+    "image_url": "https://sumai.panasonic.jp/kitchen/concept/img/Range/img_feature14.jpg",
+    "display_name_jp": "サイドフード シルバー"
+  },
+  {
+    "category": "hood",
+    "option_id": "under_cabinet",
+    "display_name": "Side hood - black",
+    "file": "hood_side.jpg",
+    "region": [
+      240,
+      0,
+      238,
+      192
+    ],
+    "source_page": "https://sumai.panasonic.jp/kitchen/feature/range/",
+    "image_url": "https://sumai.panasonic.jp/kitchen/concept/img/Range/img_feature14.jpg",
+    "display_name_jp": "サイドフード ブラック"
+  },
+  {
+    "category": "cooktop",
+    "option_id": "ih",
+    "display_name": "Three-zone IH",
+    "file": "cooktop_standard_ih.png",
+    "region": [
+      0,
+      0,
+      231,
+      100
+    ],
+    "source_page": "https://sumai.panasonic.jp/kitchen/new/",
+    "image_url": "https://sumai.panasonic.jp/kitchen/new/img/202604/img_sec04_18.png",
+    "display_name_jp": "3口IH"
+  },
+  {
+    "category": "cooktop",
+    "option_id": "gas",
+    "display_name": "Glass-top gas",
+    "file": "cooktop_standard_gas.png",
+    "region": [
+      0,
+      0,
+      231,
+      100
+    ],
+    "source_page": "https://sumai.panasonic.jp/kitchen/new/",
+    "image_url": "https://sumai.panasonic.jp/kitchen/new/img/202604/img_sec04_20.png",
+    "display_name_jp": "ガラストップガス"
+  },
+  {
+    "category": "cooktop",
+    "option_id": "radiant",
+    "display_name": "Two-zone IH",
+    "file": "cooktop_two_zone_ih.png",
+    "region": [
+      0,
+      0,
+      231,
+      123
+    ],
+    "source_page": "https://sumai.panasonic.jp/kitchen/new/",
+    "image_url": "https://sumai.panasonic.jp/kitchen/new/img/202604/img_sec04_19.png",
+    "display_name_jp": "2口IH"
+  },
+  {
+    "category": "cooktop",
+    "option_id": "gas_black",
+    "display_name": "Triple-wide gas - silver",
+    "file": "cooktop_triple_gas_product.jpg",
+    "region": [
+      55,
+      0,
+      390,
+      103
+    ],
+    "source_page": "https://sumai.panasonic.jp/kitchen/feature/tripleg/",
+    "image_url": "https://sumai.panasonic.jp/kitchen/concept/img/TripleG/img_feature4.jpg",
+    "display_name_jp": "トリプルワイドガス シルバー"
+  },
+  {
+    "category": "cooktop",
+    "option_id": "gas_two",
+    "display_name": "Glass-top gas - silver",
+    "file": "cooktop_paloma_gas.png",
+    "region": [
+      0,
+      0,
+      231,
+      100
+    ],
+    "source_page": "https://sumai.panasonic.jp/kitchen/new/",
+    "image_url": "https://sumai.panasonic.jp/kitchen/new/img/202604/img_sec04_21.png",
+    "display_name_jp": "ガラストップガス シルバー"
+  },
+  {
+    "category": "cooktop",
+    "option_id": "wide_ih",
+    "display_name": "Triple-wide gas - black",
+    "file": "cooktop_triple_gas_product.jpg",
+    "region": [
+      50,
+      735,
+      400,
+      105
+    ],
+    "source_page": "https://sumai.panasonic.jp/kitchen/feature/tripleg/",
+    "image_url": "https://sumai.panasonic.jp/kitchen/concept/img/TripleG/img_feature4.jpg",
+    "display_name_jp": "トリプルワイドガス ブラック"
+  }
+]
