@@ -90,6 +90,7 @@ static func label(value: String, size: int = 16, bold: bool = false, color: Colo
 	return l
 
 static func style_button(b: Button, primary: bool = false, size: int = 14, warning: bool = false) -> void:
+	b.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	b.add_theme_font_override("font",font(true))
 	b.add_theme_font_size_override("font_size",maxi(15,size))
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -318,7 +319,7 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	control.add_child(decoration)
 	var mark:=TextureRect.new()
 	mark.texture=icon(glyph,20)
-	mark.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	mark.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mark.modulate=INK
 	mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -369,7 +370,7 @@ static func customer_heading(parent: VBoxContainer) -> void:
 	tag.add_child(header_row)
 	var speech_icon:=TextureRect.new()
 	speech_icon.texture=icon("chat",20)
-	speech_icon.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	speech_icon.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	speech_icon.modulate=INK
 	speech_icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	speech_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -576,8 +577,8 @@ static func icon(kind: String,logical_size: int=32) -> Texture2D:
 		"clock":'<circle cx="12" cy="12" r="10"/><path d="M12 5v7l4 3"/>'
 	}
 	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+str(shapes.get(kind,shapes["layers"])).replace("currentColor","#ffffff")+'</g></svg>'
-	if logical_size!=32:return Gloss.vector(svg.replace('width="32" height="32"','width="%d" height="%d"'%[logical_size,logical_size]))
-	return Gloss.vector(svg,2.0)
+	if logical_size!=32:return Gloss.icon(svg.replace('width="32" height="32"','width="%d" height="%d"'%[logical_size,logical_size]))
+	return Gloss.icon(svg)
 
 static func _refresh_primary(button: Button) -> void:
 	if not bool(button.get_meta("uses_primary_gloss",false)): return
@@ -631,7 +632,7 @@ static func ribbon(value: String, size: int = 15) -> PanelContainer:
 static func _language_radio_icon(selected: bool) -> Texture2D:
 	var fill:="#008bc4" if selected else "#ffffff"
 	var svg:='<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="#ffffff" stroke="#67c8ec" stroke-width="1.8"/><circle cx="10" cy="10" r="3.5" fill="'+fill+'"/></svg>'
-	return Gloss.vector(svg, 3.0)
+	return Gloss.icon(svg)
 
 static func style_language_popup(popup: PopupMenu) -> void:
 	# PopupMenu is a Window: it does not inherit the surrounding Control's local theme.
