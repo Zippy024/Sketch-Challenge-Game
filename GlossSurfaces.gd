@@ -3,6 +3,7 @@ extends RefCounted
 static var _surfaces: Dictionary={}
 static var _icons: Dictionary={}
 static var _mipped_plans: Dictionary={}
+static var _fitted_icons: Dictionary={}
 
 # Small, fixed-size icons need real mip levels when drawn below their SVG size.
 # Keep the logical dimensions so Button minimum sizes and alignment do not change.
@@ -40,6 +41,31 @@ static func pixel_rect(item: CanvasItem, rect: Rect2) -> Rect2:
 	var start:=inverse*((transform*rect.position).round())
 	var finish:=inverse*((transform*rect.end).round())
 	return Rect2(start,finish-start)
+
+# Render small HUD icons once at their actual destination pixel size. This
+# avoids repeated downsampling through mip levels and keeps small marks clear.
+static func fit_icon_pixels(view: TextureRect) -> void:
+	if not view.has_meta("sharp_source"):
+		view.set_meta("sharp_source",view.texture)
+	var source:=view.get_meta("sharp_source") as Texture2D
+	if source==null:return
+	var transform:=view.get_viewport_transform()*view.get_global_transform()
+	var scale:=transform.get_scale().abs()
+	var target:=Vector2i(clampi(roundi(view.size.x*scale.x),1,256),clampi(roundi(view.size.y*scale.y),1,256))
+	var key: String="%d/%d/%d"%[source.get_instance_id(),target.x,target.y]
+	if not _fitted_icons.has(key):
+		var pixels:=source.get_image()
+		if pixels==null or pixels.is_empty():return
+		if pixels.is_compressed() and pixels.decompress()!=OK:return
+		pixels.clear_mipmaps()
+		# Preserve the source aspect ratio; TextureRect centers the result.
+		var ratio:=minf(float(target.x)/pixels.get_width(),float(target.y)/pixels.get_height())
+		pixels.resize(maxi(1,roundi(pixels.get_width()*ratio)),maxi(1,roundi(pixels.get_height()*ratio)),Image.INTERPOLATE_LANCZOS)
+		pixels.fix_alpha_edges()
+		if _fitted_icons.size()>=128:_fitted_icons.clear()
+		_fitted_icons[key]=ImageTexture.create_from_image(pixels)
+	view.texture=_fitted_icons[key]
+	view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 
 static func vector(source: String, sample_scale: float = 1.0) -> Texture2D:
 	var texture=DPITexture.create_from_string(source,1.0)
@@ -148,7 +174,8 @@ static func disable_button(button: Button) -> void:button.set_meta("gloss_button
 static func refresh_button(button: Button) -> void:
 	if not bool(button.get_meta("gloss_button",false)) or bool(button.get_meta("gloss_button_busy",false)):return
 	button.set_meta("gloss_button_busy",true)
-	button.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# DPITexture surfaces do not need a second mip-filtering pass.
+	button.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var primary=bool(button.get_meta("gloss_primary"));var warning=bool(button.get_meta("gloss_warning"))
 	var texture=surface("primary" if primary else ("danger" if warning else "button"),maxi(24,roundi(button.size.x)),maxi(24,roundi(button.size.y)))
 	for state in ["normal","hover","pressed","disabled"]:

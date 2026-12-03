@@ -41,6 +41,13 @@ func run() -> void:
 				var tile=h.find_child("ReachNode%02d"%n,true,false)
 				var number=tile.get_child(0)
 				assert(number.visible and number.text=="%02d"%n)
+				var outline:=tile.get_theme_stylebox("panel") as StyleBoxFlat
+				assert(outline!=null and outline.anti_aliasing and outline.corner_detail>=24)
+				assert(outline.get_border_width(SIDE_LEFT)>=1 and outline.shadow_size==0)
+				assert(outline.bg_color.a==1.0)
+				for mark in tile.find_children("*","TextureRect",true,false):
+					assert(mark.texture!=null)
+					assert(mark.texture_filter==CanvasItem.TEXTURE_FILTER_LINEAR)
 				if tile.get_meta("locked"):
 					var lock=tile.get_node("LockedStageCorner")
 					assert(lock.visible and number.get_global_rect().end.y<=lock.get_global_rect().position.y+2)

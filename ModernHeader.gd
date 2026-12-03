@@ -77,6 +77,30 @@ static func ribbon_texture(kind: String,w: int,h: int) -> Texture2D:
 		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d"><defs><linearGradient id="tab" x2="0" y2="1"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs><rect x="1" y="1" width="%d" height="%d" rx="%s" fill="url(#tab)" stroke="%s" stroke-width="1.2"/></svg>'%[w,h,palette[0],palette[1],w-2,h-2,str(radius),palette[2]])
 	return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d"></svg>'%[w,h])
 
+static func stage_tile_skin(kind: String,h: int) -> StyleBoxFlat:
+	# Draw the edge directly at the destination resolution instead of sampling
+	# a thin border from a scaled SVG. Keep the existing blue/white/gold palette.
+	var fill: Color = Color("edf7ff")
+	var edge: Color = Color("70b0db")
+	match kind:
+		"active":
+			fill=Color("ffda49");edge=Color("fff29c")
+		"done":
+			fill=Color("eef8ff");edge=Color("79bae5")
+		"locked":
+			fill=Color("53799e");edge=Color("a4c8e3")
+	var style:=StyleBoxFlat.new()
+	style.bg_color=fill
+	style.border_color=edge
+	style.set_border_width_all(maxi(1,roundi(float(h)/32.0)))
+	style.set_corner_radius_all(clampi(roundi(h*.23),5,13))
+	style.set_content_margin_all(0)
+	style.corner_detail=32
+	style.anti_aliasing=true
+	style.anti_aliasing_size=0.8
+	style.shadow_size=0
+	return style
+
 static func ribbon_skin(kind: String,w: int,h: int) -> StyleBoxTexture:
 	var result=StyleBoxTexture.new();result.texture=ribbon_texture(kind,w,h)
 	result.set_content_margin_all(6*float(h)/47.0 if kind=="locale" else 0)
@@ -99,6 +123,7 @@ func _fit() -> void:
 	frame.position=Vector2.ZERO
 	frame.size=(Vector2(REFERENCE_SIZE.x,HEADER_ART_HEIGHT)*factor).round()
 	frame.texture=ribbon_texture("header",roundi(frame.size.x),roundi(frame.size.y))
+	frame.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	for child in design.get_children():
 		if child==frame or not child is Control:continue
 		if not child.has_meta("header_base_rect"):child.set_meta("header_base_rect",Rect2(child.position,child.size))
@@ -107,7 +132,10 @@ func _fit() -> void:
 		child.size=(rect.size*factor).round()
 		if child.has_meta("stage"):
 			var kind="active" if child.get_meta("current") else ("locked" if child.get_meta("locked") else ("done" if child.get_meta("completed") else "available"))
-			child.add_theme_stylebox_override("panel",ribbon_skin(kind,roundi(child.size.x),roundi(child.size.y)))
+			# Align the shared tab geometry in physical viewport pixels. Do not
+			# alter its logical size, hit target, stage spacing or navigation.
+			child.position=UI.Gloss.pixel_rect(design,Rect2(child.position,child.size)).position
+			child.add_theme_stylebox_override("panel",stage_tile_skin(kind,roundi(child.size.y)))
 			var caption=child.get_child(0)
 			var number_size=maxi(10,roundi((16 if not child.get_meta("locked") else 13)*factor))
 			var number_font=UI.font(false,"en").duplicate()
@@ -116,18 +144,23 @@ func _fit() -> void:
 			caption.add_theme_font_override("font",number_font);caption.add_theme_font_size_override("font_size",number_size)
 			caption.size=Vector2(child.size.x,caption.get_minimum_size().y)
 			caption.position=Vector2(0,roundf((child.size.y-caption.size.y)*0.5))
+			caption.position=UI.Gloss.pixel_rect(child,Rect2(caption.position,caption.size)).position
 			caption.mouse_filter=Control.MOUSE_FILTER_IGNORE
 			var marker=child.get_node_or_null("ActiveStageMark")
 			if marker:marker.visible=false
 			for icon in child.find_children("*","TextureRect",true,false):
 				var base: Rect2=icon.get_meta("decoration_rect")
 				icon.position=(base.position*factor).round();icon.size=(base.size*factor).round()
+				icon.position=UI.Gloss.pixel_rect(child,Rect2(icon.position,icon.size)).position
+				UI.Gloss.fit_icon_pixels(icon)
 			var lock:=child.get_node_or_null("LockedStageCorner") as TextureRect
 			if lock:
 				caption.show()
 				caption.position.y=roundf(2*factor)
 				lock.size=(Vector2(12,12)*factor).round()
 				lock.position=Vector2(roundf((child.size.x-lock.size.x)*0.5),roundf(child.size.y-lock.size.y-2*factor))
+				lock.position=UI.Gloss.pixel_rect(child,Rect2(lock.position,lock.size)).position
+				UI.Gloss.fit_icon_pixels(lock)
 
 		elif child.name=="HeaderBrandTitle":
 			child.add_theme_font_size_override("font_size",maxi(10,roundi(14*factor)))

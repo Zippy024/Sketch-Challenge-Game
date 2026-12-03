@@ -50,6 +50,19 @@ $GODOT_HEAD_INCLUDE
       const canvas = document.getElementById('canvas');
       // Godot's Adaptive policy owns CSS and backing-buffer dimensions, including
       // devicePixelRatio. Do not resize a running WebGL canvas from a second loop.
+      // Read-only diagnostics for checking real backing resolution on desktop
+      // and high-DPI phones; Godot remains the sole owner of WebGL canvas sizing.
+      window.kitchenRenderMetrics = () => {
+        const bounds = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        return {
+          cssWidth: bounds.width, cssHeight: bounds.height,
+          bufferWidth: canvas.width, bufferHeight: canvas.height,
+          devicePixelRatio: dpr,
+          effectiveScaleX: bounds.width ? canvas.width / bounds.width : 0,
+          effectiveScaleY: bounds.height ? canvas.height / bounds.height : 0
+        };
+      };
       const engine = new Engine($GODOT_CONFIG);
       function setProgress(current, total) {
         if (total > 0) {
