@@ -22,18 +22,19 @@ jobs:
           include-templates: true
       - name: Import project
         run: godot --headless --editor --path . --import --quit
-      - name: Check existing stages and Stage 4 selection
+      - name: Check remaining stages, navigation and rendering
         shell: python
         run: |
           import subprocess
           checks = {
+              "RenderingQuality": "RENDER_QUALITY_OK",
+              "StageLayout": "STAGE_LAYOUT_OK",
               "TrilingualSmoke": "TRILINGUAL_SMOKE_OK",
               "HeaderNavigation": "HEADER_NAVIGATION_OK",
               "SessionFlow": "SESSION_FLOW_OK",
               "CompletionTiming": "COMPLETION_TIMING_OK",
               "Stage3Speech": "STAGE3_SPEECH_OK",
               "DirectKitchenParts": "DIRECT_KITCHEN_PARTS_OK",
-              "Stage4Selection": "STAGE4_SELECTION_OK",
           }
           for script, marker in checks.items():
               result = subprocess.run(
@@ -47,8 +48,8 @@ jobs:
               assert result.returncode == 0 and marker in log and "SCRIPT ERROR" not in log, script
       - name: Verify Web export
         run: |
-          mkdir -p /tmp/stage4-web-export
-          godot --headless --path . --export-release Web /tmp/stage4-web-export/game.html
-          test -s /tmp/stage4-web-export/game.html
-          test -s /tmp/stage4-web-export/game.wasm
-          test -s /tmp/stage4-web-export/game.pck
+          mkdir -p /tmp/game-web-export
+          godot --headless --path . --export-release Web /tmp/game-web-export/game.html
+          test -s /tmp/game-web-export/game.html
+          test -s /tmp/game-web-export/game.wasm
+          test -s /tmp/game-web-export/game.pck

@@ -17,6 +17,9 @@ The paintings contain no UI, logo or progress text. Godot draws real localized c
 
 The current header uses compact numbered tabs with a localized current-stage label, completion checks and locks. The earlier glass bubbles/waves and flag styles were superseded after user feedback. Buttons use the original pre-Aqua `KitchenUI.style_button` renderer again: the original primary gradient, pale secondary controls and no pearl rings. Text remains centered with balanced icon reservation. The loading percentage pill and gold side lines remain.
 
-Stage 1's conversation card is 300px high, close to Stage 2's measured 293px. Its reference card starts about 13px below Stage 2's reference at the standard viewport. Long conversation text remains available through the existing scroll area. Stage panels and drawing background use muted aqua rather than near-white; original plan images and answer colors retain their meaning.
+All three playable stages share the same header, sidebar, customer/reference panels, workspace and footer frame. Customer panels stay 285 logical pixels high; long translated dialogue scrolls inside the panel instead of moving the reference plan. Shared panel headings use the same padding, type size and physical-pixel divider rendering.
 
-Home uses total best stars across the three playable stages (maximum nine) and the saved session stage. Stage 04–10 remain unavailable as before. Start Game, Continue, Retry, save data, best scores, Japanese answers and narration retain their existing behavior.
+Home uses total best stars across the three playable stages (maximum nine) and the saved session stage. Stage 4 and its exclusive resources have been removed. Placeholder stages 05–10 remain unavailable. Start Game, Continue, Retry, save data, best scores, Japanese answers and narration retain their existing behavior.
+
+
+Only the currently referenced menu photograph, mission atlas, stage symbols and navigation SVGs are retained in `MenuAssets`. Superseded glass/v8/v9 mockup artwork and its unused import sidecars are removed; shared loading art, the original logo and all current gameplay reference/answer images are preserved.

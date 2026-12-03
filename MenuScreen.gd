@@ -295,10 +295,10 @@ func _build_levels() -> void:
 	board_style.shadow_size=12
 	board.add_theme_stylebox_override("panel",board_style)
 	_put(_design,board,Rect2(46,182,1348,546))
-	for n in range(1,11):
-		var column: int=(n-1)%5
-		var row:=floori(float(n-1)/5.0)
-		if column<4:
+	for n in Progress.STAGE_IDS:
+		var column: int=Progress.STAGE_IDS.find(n)%5
+		var row:=floori(float(Progress.STAGE_IDS.find(n))/5.0)
+		if column<4 and Progress.STAGE_IDS.find(n)+1<Progress.STAGE_IDS.size():
 			var dots:=Decor.new()
 			dots.kind=Decor.Kind.LINK
 			_put(_design,dots,Rect2(323+column*260,316+row*264,14,4))
@@ -365,7 +365,6 @@ func _level_label(parent: Control, message: String, rect: Rect2, font_size: int,
 
 func _thumbnail(stage: int) -> Texture2D:
 	if stage==1:return preload("res://Refrence image.png")
-	if stage==4:return preload("res://Stage4Assets/Products/Cooktops/JUASDS17WS.png")
 	var atlas:=preload("res://MenuAssets/mission-thumbnails.webp")
 	var index: int=clampi(stage-2,0,7) if stage<10 else 1
 	var tile:=AtlasTexture.new()
@@ -507,7 +506,7 @@ func _card(stage: int, rect: Rect2) -> void:
 		wash.color=Color(0.86,0.95,0.99,0.54)
 		wash.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		_put(image_frame,wash,Rect2(2,2,220,98))
-	var caption: String=["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1] if stage<=3 else (preload("res://Stage4Assets/ProductCatalog.gd").text("Kitchen parts") if stage==4 else "")
+	var caption: String=["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1] if stage<=3 else ""
 	var caption_view:=_level_label(card,caption,Rect2(7,147,230,28),12 if Progress.get_language()=="mm" else 14,UI.INK,true,true)
 	caption_view.name="StageCaption"
 	if available and stage<=3:

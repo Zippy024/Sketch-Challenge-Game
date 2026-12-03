@@ -110,8 +110,8 @@ func _ready() -> void:
 	_start=action(design,"Start",Rect2(152,220,216,42),_start_selected,"green",18 if P.get_language()=="mm" else 21);_start.name="StageCardStart"
 	face(design,"bar",Rect2(12,272,496,64))
 	var rail=ColorRect.new();rail.color=Color("1499d9");rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(design,rail,Rect2(40,300,440,4))
-	for i in range(1,11):
-		var b=action(design,"%02d"%i,Rect2(19+(i-1)*(440.0/9.0),281,42,42),_select.bind(i));b.name="StagePopupChoice%02d"%i;b.set_meta("stage",i);_choices.append(b)
+	for i in P.STAGE_IDS:
+		var b=action(design,"%02d"%i,Rect2(19+P.STAGE_IDS.find(i)*(440.0/8.0),281,42,42),_select.bind(i));b.name="StagePopupChoice%02d"%i;b.set_meta("stage",i);_choices.append(b)
 		var number=UI.inline_label("%02d"%i,18,true);number.name="StageChoiceNumber";number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;number.add_theme_font_override("font",UI.font(true,"en"));put(b,number,Rect2(0,0,42,38))
 		var lock=art(b,Nav.lock_icon(),Rect2(14,25,14,15));lock.name="StageChoiceLock"
 		_checks.append(art(design,Symbols.symbol("check"),Rect2(0,0,14,14)));_checks[-1].name="StagePopupCheck%02d"%i
@@ -144,7 +144,7 @@ func _select(stage: int) -> void:
 	selected_stage=stage;set_meta("selected_stage",stage)
 	var available=P.is_level_unlocked(stage)
 	_number.text="%02d"%stage;_title.text=UI.text("Stage %02d")%stage
-	_caption.text=UI.text(["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1]) if stage<=3 else (preload("res://Stage4Assets/ProductCatalog.gd").text("Kitchen parts") if stage==4 else UI.text("Coming soon"))
+	_caption.text=UI.text(["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1]) if stage<=3 else UI.text("Coming soon")
 	var caption_size=23 if P.get_language()=="mm" else (25 if P.get_language()=="jp" else 29)
 	while caption_size>13 and UI.font(true).get_string_size(_caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x>332:caption_size-=1
 	_caption.add_theme_font_size_override("font_size",caption_size)
@@ -154,7 +154,7 @@ func _select(stage: int) -> void:
 	for b in _choices:
 		var n=int(b.get_meta("stage"));var locked=not P.is_level_unlocked(n);var active=n==stage;var done=P.is_completed(n)
 		var side=48 if active else 42
-		b.position=Vector2(40+(n-1)*(440.0/9.0)-side*.5,302-side*.5);b.size=Vector2.ONE*side
+		b.position=Vector2(40+P.STAGE_IDS.find(n)*(440.0/8.0)-side*.5,302-side*.5);b.size=Vector2.ONE*side
 		b.text="%02d"%n;b.icon=null
 		Nav.style_button(b,"active" if active else ("locked" if locked else ("done" if done else "available")))
 		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:b.add_theme_color_override(state,Color.TRANSPARENT)
@@ -163,8 +163,8 @@ func _select(stage: int) -> void:
 		number.size=Vector2(side,number.get_minimum_size().y);number.position=Vector2(0,roundf((side-4-number.size.y)*.5-(8 if locked else 0)))
 		var lock=b.get_node("StageChoiceLock");lock.visible=locked;lock.position=Vector2((side-13)*.5,side*.56);lock.size=Vector2(13,14)
 		b.set_meta("completed",done)
-		var check=_checks[n-1];check.visible=done and not active;check.position=b.position+Vector2(side-14,side-14)
-	_crown.visible=available;_crown.position=Vector2(40+(stage-1)*(440.0/9.0)-11,260)
+		var check=_checks[P.STAGE_IDS.find(n)];check.visible=done and not active;check.position=b.position+Vector2(side-14,side-14)
+	_crown.visible=available;_crown.position=Vector2(40+P.STAGE_IDS.find(stage)*(440.0/8.0)-11,260)
 	_focus_selected.call_deferred();_fit.call_deferred()
 func _start_skin() -> void:
 	apply_popup_button(_start,"green")

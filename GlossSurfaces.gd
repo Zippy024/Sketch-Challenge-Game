@@ -149,7 +149,7 @@ static func refresh_panel(panel: PanelContainer) -> void:
 		native_style.set_corner_radius_all(14)
 		native_style.anti_aliasing=true
 		native_style.anti_aliasing_size=1.0
-		native_style.corner_detail=32
+		native_style.corner_detail=20
 		var inset=panel.get_meta("gloss_margins")
 		for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:native_style.set_content_margin(side,inset[side])
 		panel.add_theme_stylebox_override("panel",native_style)

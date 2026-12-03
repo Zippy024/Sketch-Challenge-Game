@@ -92,7 +92,7 @@ func _style(background: Color, border: Color = OUTLINE, radius: int = 12) -> Sty
 	s.set_corner_radius_all(radius)
 	s.anti_aliasing=true
 	s.anti_aliasing_size=1.0
-	s.corner_detail=32
+	s.corner_detail=20
 	s.set_content_margin_all(11)
 	return s
 
@@ -141,19 +141,16 @@ func _refresh() -> void:
 		add_child(results)
 		return
 	var page := UI.page(self,3,"S-Class Kitchen Selection",_open_game_menu,_change_lang,_retry_stage)
-	var split := HBoxContainer.new()
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation",18)
-	page.add_child(split)
+	var split:=UI.workspace_split(page)
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 7
-	left.add_theme_constant_override("separation",12)
+	left.size_flags_stretch_ratio = 6.5
+	left.add_theme_constant_override("separation",18)
 	split.add_child(left)
 	var customer := UI.customer(left)
 	_customer_bubble=customer.bubble
 	customer.question.text = UI.bullet_text(_question_text())
-	customer.bubble.custom_minimum_size.y = 110
+	customer.bubble.custom_minimum_size.y = 0
 	_speech=Speech.new()
 	customer.voice.add_child(_speech)
 	_speech.dialogue_started.connect(func():_set_speech_ready(false))
@@ -163,8 +160,9 @@ func _refresh() -> void:
 	_begin_question_speech.call_deferred(_speech,customer.question,Speech.voice_path(current_lang,mini(step,2)))
 	UI.set_customer_feedback(_customer_bubble,_answer_state)
 	var reference := UI.card_stack(left,true)
+	UI.frame_card(reference,"sidebar")
 	reference.get_parent().name="Stage3ReferenceCard"
-	if step>=2: reference.add_theme_constant_override("separation",5)
+	reference.add_theme_constant_override("separation",8)
 	_reference_tile(reference)
 	if step>=2:
 		var checklist:=GridContainer.new()
@@ -192,12 +190,14 @@ func _refresh() -> void:
 			checklist.add_child(item)
 			_part_checklist.append(item)
 	var right := UI.card_stack(split,true)
+	UI.frame_card(right,"workspace")
 	right.get_parent().name="Stage3AnswerCard"
-	right.get_parent().size_flags_stretch_ratio = 13
+	right.get_parent().size_flags_stretch_ratio = 13.5
 	var heading:=HBoxContainer.new()
 	heading.add_theme_constant_override("separation",12)
 	right.add_child(heading)
-	var title:=UI.label("Kitchen Selection" if step<2 else "Kitchen Parts",25,true)
+	var title:=UI.label("Kitchen Selection" if step<2 else "Kitchen Parts",20,true)
+	title.name="Stage3WorkspaceHeading"
 	UI.decorate_heading(title)
 	UI.inset_text(title)
 	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -293,14 +293,15 @@ func _reference_tile(parent: VBoxContainer) -> void:
 	open.name="Stage3ReferenceOpen"
 	open.tooltip_text=_tr("Click to enlarge","နှိပ်၍ အကြီးချဲ့ကြည့်ပါ","クリックして拡大")
 	open.custom_minimum_size.y=100
+	UI.Gloss.disable_button(open)
 	for state in ["normal","hover","pressed","focus"]:
-		var frame:=UI.box(Color.WHITE,UI.TEAL if state=="hover" else UI.EDGE,8,1)
-		frame.shadow_size=0
+		var frame:=UI.reference_surface()
 		open.add_theme_stylebox_override(state,frame)
 	open.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	parent.add_child(open)
 	open.add_child(plan)
 	plan.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	plan.offset_left=7;plan.offset_top=7;plan.offset_right=-7;plan.offset_bottom=-7
 
 func _open_reference() -> void:
 	if find_child("Stage3ReferenceOverlay",true,false)!=null:return

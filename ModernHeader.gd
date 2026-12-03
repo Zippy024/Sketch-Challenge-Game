@@ -60,8 +60,6 @@ static func kitchen_mark() -> Texture2D:
 	return svg('<svg xmlns="http://www.w3.org/2000/svg" width="46" height="44" viewBox="0 0 46 44"><rect x="1" y="1" width="44" height="42" rx="7" fill="#084b98" stroke="#ecfaff" stroke-width="1.6"/><g fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"><path d="M6 9H18V23H6ZM28 9H40V23H28ZM20 8H26V14L30 19H16L20 14ZM6 26H40V37H6ZM17 26V37M29 26V37M6 31H40M9 12H15V20H9ZM31 12H37V20H31Z"/><path d="M10 28H13M21 28H25M33 28H37M10 34H13M21 34H25M33 34H37M19 23H27"/></g></svg>')
 
 static func ribbon_texture(kind: String,w: int,h: int) -> Texture2D:
-	if kind=="header":
-		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1172 64"><defs><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#008ed1"/><stop offset=".24" stop-color="#0865b9"/><stop offset="1" stop-color="#06438f"/></linearGradient><linearGradient id="e" x2="0" y2="1"><stop stop-color="#b1eeff"/><stop offset="1" stop-color="#55bbdf"/></linearGradient></defs><rect x="1.5" y="1.5" width="1169" height="61" rx="14" fill="url(#n)" stroke="url(#e)" stroke-width="3"/><rect x="5" y="5" width="1162" height="54" rx="11" fill="none" stroke="#72d6f5" stroke-opacity=".7" stroke-width="1"/><path d="M839 14V50" stroke="#8bdbf2" stroke-opacity=".5" stroke-width="1"/></svg>'%[w,h])
 	if kind=="track":
 		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M0 6H100" stroke="#80d7f5" stroke-opacity=".7" stroke-width="2"/></svg>'%[w,h])
 	if kind in ["active","done","available","locked","brand","label"]:
@@ -111,7 +109,13 @@ func _ready() -> void:
 	custom_minimum_size.y=78
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	design=Control.new();design.name="LevelReachBar";design.size=REFERENCE_SIZE;design.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(design)
-	frame=TextureRect.new();frame.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;frame.size=design.size;frame.mouse_filter=Control.MOUSE_FILTER_IGNORE;design.add_child(frame)
+	frame=TextureRect.new();frame.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;
+	var header_material:=ShaderMaterial.new()
+	header_material.shader=preload("res://UIAssets/header-surface.gdshader")
+	frame.material=header_material
+	var header_texture:=GradientTexture2D.new();header_texture.width=2;header_texture.height=2;header_texture.gradient=Gradient.new()
+	frame.texture=header_texture
+	frame.size=design.size;frame.mouse_filter=Control.MOUSE_FILTER_IGNORE;design.add_child(frame)
 	resized.connect(_fit)
 	_refresh();_build_controls();_controls_ready=true;_fit()
 
@@ -122,7 +126,6 @@ func _fit() -> void:
 	design.position=Vector2(12,6);design.size=(Vector2(REFERENCE_SIZE.x,HEADER_ART_HEIGHT)*factor).round()
 	frame.position=Vector2.ZERO
 	frame.size=(Vector2(REFERENCE_SIZE.x,HEADER_ART_HEIGHT)*factor).round()
-	frame.texture=ribbon_texture("header",roundi(frame.size.x),roundi(frame.size.y))
 	frame.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	for child in design.get_children():
 		if child==frame or not child is Control:continue
@@ -230,21 +233,21 @@ func _fit() -> void:
 	_fitting=false
 
 func _process(_delta: float) -> void:
-	var key=P.get_language()+str(P.is_completed(1))+str(P.is_completed(2))+str(P.is_completed(3))+str(P.is_completed(4))
+	var key=P.get_language()+str(P.is_completed(1))+str(P.is_completed(2))+str(P.is_completed(3))
 	if key!=_signature:_refresh()
 
 func _refresh() -> void:
 	if design==null:return
-	_signature=P.get_language()+str(P.is_completed(1))+str(P.is_completed(2))+str(P.is_completed(3))+str(P.is_completed(4))
+	_signature=P.get_language()+str(P.is_completed(1))+str(P.is_completed(2))+str(P.is_completed(3))
 	for n in _stage_nodes:design.remove_child(n);n.queue_free()
 	_stage_nodes.clear()
-	for i in range(1,11):
+	for i in P.STAGE_IDS:
 		var active=i==stage;var done=P.is_completed(i);var locked=not P.is_level_unlocked(i)
 		var point=Panel.new();point.name="ReachNode%02d"%i
 		point.set_meta("stage",i);point.set_meta("current",active);point.set_meta("completed",done);point.set_meta("locked",locked)
 		point.tooltip_text=UI.text("Stage %d")%i;point.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND;point.focus_mode=Control.FOCUS_ALL
 		var tab_size:=Vector2(39,32)
-		point.position=Vector2(418.0+(i-1)*44.0,HEADER_CENTER_Y)-tab_size*0.5;point.size=tab_size;point.set_meta("header_base_rect",Rect2(point.position,point.size))
+		point.position=Vector2(418.0+P.STAGE_IDS.find(i)*49.5,HEADER_CENTER_Y)-tab_size*0.5;point.size=tab_size;point.set_meta("header_base_rect",Rect2(point.position,point.size))
 		point.gui_input.connect(_stage_pressed.bind(i));design.add_child(point);_stage_nodes.append(point)
 		var caption=UI.inline_label("%02d"%i,11,true);caption.name="CurrentStageLabel" if active else "ReachStageLabel";caption.set_meta("locale_ignore",true);caption.clip_text=true;caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.add_theme_color_override("font_color",Color.WHITE if locked else Color("08235a"));point.add_child(caption)
 		point.mouse_entered.connect(func():point.self_modulate=Color(1.06,1.06,1.06,1))

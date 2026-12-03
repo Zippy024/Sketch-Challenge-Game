@@ -10,6 +10,6 @@ void vertex() {
 void fragment() {
 	vec2 q = abs(local_position - canvas_size * 0.5) - (canvas_size * 0.5 - vec2(corner_radius));
 	float distance_to_edge = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - corner_radius;
-	float antialias = max(fwidth(distance_to_edge), 0.75);
-	COLOR.a *= 1.0 - smoothstep(-antialias, antialias, distance_to_edge);
+	float antialias = max(fwidth(distance_to_edge), 0.0001);
+	COLOR.a *= 1.0 - smoothstep(-0.5 * antialias, 0.5 * antialias, distance_to_edge);
 }

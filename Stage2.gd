@@ -251,7 +251,7 @@ func _style(bg: String, edge: String = "cad7e8", radius: int = 10) -> StyleBoxFl
 	st.set_corner_radius_all(radius)
 	st.anti_aliasing=true
 	st.anti_aliasing_size=1.0
-	st.corner_detail=32
+	st.corner_detail=20
 	st.content_margin_left = 12
 	st.content_margin_right = 12
 	st.content_margin_top = 10
@@ -281,14 +281,11 @@ func _btn(t: String, min_width: float = 85.0) -> Button:
 
 func _build_ui() -> void:
 	var page := UI.page(self,2,"Pipe Shaft Q&A",_open_game_menu,_change_language,_replay_stage_two)
-	var split := HBoxContainer.new()
-	split.add_theme_constant_override("separation",18)
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	page.add_child(split)
+	var split:=UI.workspace_split(page)
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 7
-	left.add_theme_constant_override("separation",12)
+	left.size_flags_stretch_ratio = 6.5
+	left.add_theme_constant_override("separation",18)
 	split.add_child(left)
 	var customer := UI.customer(left)
 	name_label = customer.name
@@ -306,6 +303,8 @@ func _build_ui() -> void:
 	customer.voice.add_child(meter)
 	dialogue.move_child(customer.voice,dialogue.get_child_count()-1)
 	var reference := UI.card_stack(left,true)
+	UI.frame_card(reference,"sidebar")
+	reference.get_parent().name="Stage2ReferenceCard"
 	var ref_title := UI.button("Reference Plan  ↗",_open_reference_popup,false,160,16)
 	UI.reference_heading(ref_title)
 	reference.add_child(ref_title)
@@ -314,13 +313,18 @@ func _build_ui() -> void:
 	embedded.custom_minimum_size.y = 170
 	embedded.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	embedded.open_requested.connect(_open_reference_popup)
-	reference.add_child(embedded)
+	var plan_frame:=PanelContainer.new()
+	plan_frame.name="Stage2ReferenceImageFrame"
+	plan_frame.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	plan_frame.add_theme_stylebox_override("panel",UI.reference_surface())
+	reference.add_child(plan_frame)
+	plan_frame.add_child(embedded)
 	_create_reference_popup(texture)
 	var right_panel := PanelContainer.new()
 	right_panel.name="Stage2AnswerCard"
 	right_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	right_panel.size_flags_stretch_ratio=13
-	right_panel.add_theme_stylebox_override("panel",UI.box(UI.PANEL,UI.EDGE,24,18))
+	right_panel.size_flags_stretch_ratio=13.5
+	right_panel.add_theme_stylebox_override("panel",UI.frame_style("workspace"))
 	UI.Gloss.bind_panel(right_panel,"panel",right_panel.get_theme_stylebox("panel"))
 	split.add_child(right_panel)
 	var right := VBoxContainer.new()

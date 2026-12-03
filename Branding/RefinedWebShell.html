@@ -5,7 +5,8 @@
 $GODOT_HEAD_INCLUDE
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#075479;font-family:system-ui,sans-serif;color:white}
-#canvas{display:block;outline:none;touch-action:none;image-rendering:auto}
+/* Keep fractional DPR rounding from leaving a 1px strip; Godot owns the buffer. */
+#canvas{width:100vw!important;height:100vh!important;display:block;outline:none;touch-action:none;image-rendering:auto}
 #sketch-loading{position:fixed;inset:0;z-index:10000;overflow:hidden;background:#00bfff;transition:opacity .35s,visibility .35s;border:1px solid #bfefff}
 .loading-art{position:absolute;inset:0;background:url("assets/loading-kitchen.webp?v=$GODOT_URL") center/cover;filter:url(#deep-sky-grade)}
 .loading-wash{position:absolute;inset:0;background:#00bfff29}
@@ -44,7 +45,17 @@ $GODOT_HEAD_INCLUDE
       const track = document.querySelector('.loading-track');
       let lastProgress = 0;
       const loadingPrefix = '';
-      function fitLoading() { splash.style.setProperty('--loading-scale', Math.min(innerWidth / 1440, innerHeight / 810)); }
+      function fitLoading() {
+        const scale = Math.min(innerWidth / 1440, innerHeight / 810);
+        const dpr = devicePixelRatio || 1;
+        const snap = value => Math.round(value * dpr) / dpr;
+        splash.style.setProperty('--loading-scale', scale);
+        const ui = splash.querySelector('.loading-ui');
+        ui.style.left = snap((innerWidth - 1440 * scale) * 0.5) + 'px';
+        ui.style.top = snap((innerHeight - 810 * scale) * 0.5) + 'px';
+        ui.style.transformOrigin = 'top left';
+        ui.style.transform = 'scale(' + scale + ')';
+      }
       addEventListener('resize',fitLoading); fitLoading();
       caption.textContent = loadingPrefix + '0%';
       const canvas = document.getElementById('canvas');

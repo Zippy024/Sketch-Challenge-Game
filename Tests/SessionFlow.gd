@@ -45,6 +45,24 @@ func _continue_phase() -> void:
 	await process_frame
 
 func _run() -> void:
+	# A session from the removed mission retains language, scores and drafts.
+	var removed:=ConfigFile.new()
+	removed.set_value("session","stage",4)
+	removed.set_value("settings","language","mm")
+	removed.set_value("progress","stage1_cleared",true)
+	removed.set_value("session","answer","saved answer")
+	removed.set_value("session","stage4_choices",[1,2,3,4])
+	removed.save(Progress.SAVE_PATH)
+	Progress._loaded=false
+	assert(Progress.resume_stage()==3 and Progress.get_language()=="mm")
+	assert(Progress.is_completed(1) and Progress.answer()=="saved answer")
+	assert(not Progress.is_level_unlocked(4) and Progress.scene_for_stage(4).is_empty())
+	Progress.open_stage(4)
+	assert(Progress.resume_stage()==3)
+	Progress._save()
+	removed.clear()
+	removed.load(Progress.SAVE_PATH)
+	assert(not removed.has_section_key("session","stage4_choices"))
 	# A save from the previous sequential selection game keeps verified progress.
 	var legacy:=ConfigFile.new()
 	legacy.set_value("session","stage",3)

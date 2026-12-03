@@ -646,7 +646,7 @@ func _show_missions() -> void:
 		start.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		start.pressed.connect(_start_level.bind(n))
 		v.add_child(start)
-	_body.add_child(_label("STAGES 4–6  •  COMING SOON", 14, LOCKED))
+	_body.add_child(_label("STAGES 5–6  •  COMING SOON", 14, LOCKED))
 
 
 func _toggle_fullscreen() -> void:
