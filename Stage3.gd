@@ -90,6 +90,9 @@ func _style(background: Color, border: Color = OUTLINE, radius: int = 12) -> Sty
 	s.border_color = border
 	s.set_border_width_all(1)
 	s.set_corner_radius_all(radius)
+	s.anti_aliasing=true
+	s.anti_aliasing_size=1.0
+	s.corner_detail=32
 	s.set_content_margin_all(11)
 	return s
 

@@ -52,8 +52,9 @@ $GODOT_HEAD_INCLUDE
       // rounding the CSS dimensions at fractional display scaling.
       function fitCanvas(deviceBox) {
         const bounds = canvas.getBoundingClientRect();
-        const expectedWidth = Math.round(bounds.width * devicePixelRatio);
-        const expectedHeight = Math.round(bounds.height * devicePixelRatio);
+        const dpr = window.devicePixelRatio || 1;
+        const expectedWidth = Math.round(bounds.width * dpr);
+        const expectedHeight = Math.round(bounds.height * dpr);
         const matchesDisplay = deviceBox && Math.abs(deviceBox.inlineSize - expectedWidth) <= 1 &&
           Math.abs(deviceBox.blockSize - expectedHeight) <= 1;
         const width = matchesDisplay ? deviceBox.inlineSize : expectedWidth;
@@ -61,12 +62,24 @@ $GODOT_HEAD_INCLUDE
         if (width > 0 && canvas.width !== width) canvas.width = width;
         if (height > 0 && canvas.height !== height) canvas.height = height;
       }
-      const canvasResize = new ResizeObserver(([entry]) => fitCanvas(entry.devicePixelContentBoxSize?.[0]));
-      canvasResize.observe(canvas, {box: 'device-pixel-content-box'});
-      addEventListener('resize', () => fitCanvas());
+      let resizeFrame = 0;
+      function scheduleCanvasFit(deviceBox) {
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(() => fitCanvas(deviceBox));
+      }
+      if (typeof ResizeObserver !== 'undefined') {
+        const canvasResize = new ResizeObserver(([entry]) => {
+          const box = entry.devicePixelContentBoxSize;
+          scheduleCanvasFit(box?.[0] || box);
+        });
+        try { canvasResize.observe(canvas, {box: 'device-pixel-content-box'}); }
+        catch (_) { canvasResize.observe(canvas); }
+      }
+      addEventListener('resize', () => scheduleCanvasFit());
+      window.visualViewport?.addEventListener('resize', () => scheduleCanvasFit());
       function watchDisplayScale() {
         matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => {
-          fitCanvas();
+          scheduleCanvasFit();
           watchDisplayScale();
         }, {once: true});
       }
