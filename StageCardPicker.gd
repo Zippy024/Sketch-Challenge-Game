@@ -40,14 +40,28 @@ static func popup_skin(kind: String,w: int,h: int) -> StyleBoxTexture:
 			top="#f8fdff";bottom="#c6e8fa";edge="#75b9d6";radius=h*.5-3.0
 		"locked":
 			top="#e1ebf2";bottom="#a9c4d8";edge="#8aa9bf";radius=h*.5-3.0
-	var defs: String='<defs><linearGradient id="face" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>'%[top,bottom]
+	var defs: String='<defs><linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>'%[top,bottom]
 	var body: String='<rect x="2" y="3" width="%d" height="%d" rx="%s" fill="#154e79" opacity=".15"/><rect x="1.5" y="1.5" width="%d" height="%d" rx="%s" fill="url(#face)" stroke="%s" stroke-width="1.5"/>'%[w-4,h-4,str(radius),w-3,h-5,str(radius),edge]
 	if kind=="outer":
 		body+='<rect x="4" y="4" width="%d" height="%d" rx="26" fill="none" stroke="#ffffff" stroke-width="3"/>'%[w-8,h-10]
 	elif kind in ["heading","green"]:
 		body+='<rect x="3.5" y="3.5" width="%d" height="%d" rx="%s" fill="none" stroke="#e9fcff" stroke-width="1.2" opacity=".85"/>'%[w-7,h-9,str(radius-2.0)]
 	var result:=StyleBoxTexture.new()
-	result.texture=UI.Gloss.vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+body+'</svg>',2.0)
+	# Rasterize this bounded popup artwork once, rather than relying on Web DPITexture
+	# gradient rerasterization. Preserve its original size and palette.
+	var prefix: String='<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]
+	var texture: Texture2D=UI.Gloss.icon(prefix+defs+body+'</svg>')
+	var image: Image=texture.get_image()
+	var expected: Color=Color(top).lerp(Color(bottom),0.5)
+	var valid_fill: bool=false
+	if image!=null and not image.is_empty():
+		var center: Color=image.get_pixel(floori(image.get_width()*0.5),floori(image.get_height()*0.5))
+		valid_fill=center.a>0.9 and absf(center.r-expected.r)<0.18 and absf(center.g-expected.g)<0.18 and absf(center.b-expected.b)<0.18
+	if not valid_fill:
+		# Defensive fallback: use the original palette's midpoint, never black.
+		var fill: String="#"+expected.to_html(false)
+		texture=UI.Gloss.icon(prefix+body.replace("url(#face)",fill)+'</svg>')
+	result.texture=texture
 	result.set_content_margin_all(0)
 	return result
 
@@ -79,7 +93,7 @@ func caption(parent: Node,value: String,rect: Rect2,font_size: int=16,white: boo
 func action(parent: Node,value: String,rect: Rect2,callback: Callable,kind: String="button",font_size: int=15) -> Button:
 	var n=UI.button(value,callback,false,0,font_size);n.custom_minimum_size=Vector2.ZERO;put(parent,n,rect);n.alignment=HORIZONTAL_ALIGNMENT_CENTER;n.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER;apply_popup_button(n,kind);return n
 func _ready() -> void:
-	name="StageCardPicker";texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;theme=UI.make_theme();mouse_filter=Control.MOUSE_FILTER_STOP;set_meta("locale_ignore",true)
+	name="StageCardPicker";texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;theme=UI.make_theme();mouse_filter=Control.MOUSE_FILTER_STOP;set_meta("locale_ignore",true)
 	var shade=ColorRect.new();shade.color=Color(.025,.13,.26,.43);add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_panel=face(self,"outer",Rect2(Vector2.ZERO,PANEL_SIZE));_panel.name="StagePickerPanel";_panel.resized.connect(_center)
 	var design=Control.new();design.mouse_filter=Control.MOUSE_FILTER_IGNORE;_panel.add_child(design)
