@@ -6,7 +6,7 @@ const P=preload("res://GameProgress.gd")
 const Rating=preload("res://StageRating.gd")
 const REFERENCE_SIZE := Vector2(1172, 103)
 const HEADER_ART_HEIGHT := 92.0
-const HEADER_CENTER_Y := 45.5
+const HEADER_CENTER_Y := 31.5
 
 var stage: int=1
 var menu_action: Callable
@@ -58,13 +58,13 @@ static func command_icon(kind: String) -> Texture2D:
 
 static func ribbon_texture(kind: String,w: int,h: int) -> Texture2D:
 	if kind=="header":
-		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1172 92" preserveAspectRatio="none"><defs><linearGradient id="sapphire" x2="0" y2="1"><stop stop-color="#0968c7"/><stop offset="1" stop-color="#064ca8"/></linearGradient></defs><path d="M1 84V19Q1 7 14 7H1158Q1171 7 1171 19V84Z" fill="url(#sapphire)" stroke="#80bee9" stroke-width="1"/><path d="M2 82H1170" stroke="#0a438d" opacity=".55"/><path d="M231 30V67M876 30V67M1064 30V67" stroke="#87b7e9" stroke-width="1"/></svg>'%[w,h])
+		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1172 66"><defs><linearGradient id="n" x2="0" y2="1"><stop stop-color="#075ac5"/><stop offset="1" stop-color="#00368d"/></linearGradient></defs><rect x="1" y="1" width="1170" height="64" rx="12" fill="url(#n)"/><path d="M231 14V52M876 14V52M1064 14V52" stroke="#bcefff"/></svg>'%[w,h])
 
 	if kind=="track":
 		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M1 6H99" stroke="#71b8ec" stroke-width="1.2" stroke-linecap="round"/></svg>'%[w,h])
 	if kind in ["active","done","available","locked"]:
 		var palette: Array = {
-			"active":["#1380e4","#065bb8","#70bdf3"],
+			"active":["#fff16a","#ffd42a","#ffe274"],
 			"done":["#edfaff","#c7e8fd","#71aed7"],
 			"available":["#ffffff","#e8f6ff","#4294d6"],
 			"locked":["#5886ac","#416c91","#81a9cb"],
@@ -92,9 +92,9 @@ func _fit() -> void:
 	if design==null or not _controls_ready or _fitting or size.x<1:return
 	_fitting=true
 	var factor: float=maxf(1.0,size.x-24.0)/REFERENCE_SIZE.x
-	design.position=Vector2(12,6);design.size=(Vector2(REFERENCE_SIZE.x,HEADER_ART_HEIGHT)*factor).round()
+	design.position=Vector2(12,6);design.size=(Vector2(REFERENCE_SIZE.x,66)*factor).round()
 	frame.position=Vector2.ZERO
-	frame.size=(Vector2(REFERENCE_SIZE.x,HEADER_ART_HEIGHT)*factor).round()
+	frame.size=(Vector2(REFERENCE_SIZE.x,66)*factor).round()
 	frame.texture=ribbon_texture("header",roundi(frame.size.x),roundi(frame.size.y))
 	for child in design.get_children():
 		if child==frame or not child is Control:continue
@@ -184,7 +184,7 @@ func _fit() -> void:
 			flag_view.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 			child.get_child(0).add_theme_constant_override("separation",roundi(5*factor))
 			child.find_child("LanguageChevron",true,false).custom_minimum_size=Vector2.ONE*roundi(8*factor)
-	var height=roundf(REFERENCE_SIZE.y*factor)
+	var height=roundf(78*factor)
 	if not is_equal_approx(custom_minimum_size.y,height):custom_minimum_size.y=height
 	_fitting=false
 
@@ -205,7 +205,7 @@ func _refresh() -> void:
 		var tab_size:=Vector2(46,38)
 		point.position=Vector2(385.0+(i-1)*51.0,51.5)-tab_size*0.5;point.size=tab_size;point.set_meta("header_base_rect",Rect2(point.position,point.size))
 		point.gui_input.connect(_stage_pressed.bind(i));design.add_child(point);_stage_nodes.append(point)
-		var caption=UI.inline_label("%02d"%i,11,true);caption.name="CurrentStageLabel" if active else "ReachStageLabel";caption.set_meta("locale_ignore",true);caption.clip_text=true;caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.add_theme_color_override("font_color",Color.WHITE if locked or active else Color("08235a"));point.add_child(caption)
+		var caption=UI.inline_label("%02d"%i,11,true);caption.name="CurrentStageLabel" if active else "ReachStageLabel";caption.set_meta("locale_ignore",true);caption.clip_text=true;caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.add_theme_color_override("font_color",Color.WHITE if locked else Color("08235a"));point.add_child(caption)
 		point.mouse_entered.connect(func():point.self_modulate=Color(1.06,1.06,1.06,1))
 		point.mouse_exited.connect(func():point.self_modulate=Color.WHITE)
 		if active:
@@ -226,7 +226,7 @@ func _build_controls() -> void:
 	var badge=TextureRect.new();badge.name="RibbonLevelBadge";badge.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;badge.set_meta("ribbon_surface","label");badge.position=Vector2(264,39);badge.size=Vector2(84,26);badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;design.add_child(badge)
 	var star=TextureRect.new();star.name="RibbonLevelStar";star.texture=Look.symbol("layers");star.modulate=Color("1768b7");star.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;star.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge.add_child(star)
 	var level=UI.inline_label("LEVEL",20,true);level.name="RibbonLevelLabel";level.set_meta("locale_ignore",true);level.clip_text=true;level.add_theme_color_override("font_color",UI.INK);badge.add_child(level)
-	var mark=UI.logo(0,0);mark.name="Stage1Logo" if stage==1 else "GameLogo";mark.position=Vector2(19,12);mark.size=Vector2(182,68);mark.stretch_mode=TextureRect.STRETCH_SCALE;design.add_child(mark)
+	var mark=UI.logo(0,0);mark.name="Stage1Logo" if stage==1 else "GameLogo";mark.position=Vector2(19,12);mark.size=Vector2(182,44);mark.stretch_mode=TextureRect.STRETCH_SCALE;design.add_child(mark)
 	_add_command("Stage%dRetry"%stage,"Retry","retry",retry_action,Rect2(889,39,79,27))
 	_add_command("Stage1MenuButton" if stage==1 else "GameMenuButton","Menu","stage",menu_action,Rect2(974,39,78,27))
 	var status=PanelContainer.new();status.name="GameLanguageStatus";status.set_meta("locale_ignore",true);status.set_meta("language",P.get_language());status.mouse_filter=Control.MOUSE_FILTER_IGNORE;status.position=Vector2(1074,39);status.size=Vector2(92,27);design.add_child(status)

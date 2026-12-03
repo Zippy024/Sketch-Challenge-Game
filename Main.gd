@@ -578,7 +578,7 @@ func _build_ui() -> void:
 	margin.add_theme_constant_override("margin_left", 12)
 	margin.add_theme_constant_override("margin_right", 12)
 	margin.add_theme_constant_override("margin_top", 4)
-	margin.add_theme_constant_override("margin_bottom", 24)
+	margin.add_theme_constant_override("margin_bottom", 4)
 	screen_layout.add_child(margin)
 
 	var split := HBoxContainer.new()
@@ -858,7 +858,12 @@ func _build_ui() -> void:
 
 	var footer: HBoxContainer = HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 10)
-	right.add_child(footer)
+	var footer_margin:=MarginContainer.new()
+	footer_margin.add_theme_constant_override("margin_left",12)
+	footer_margin.add_theme_constant_override("margin_right",12)
+	footer_margin.add_theme_constant_override("margin_bottom",8)
+	screen_layout.add_child(footer_margin)
+	footer_margin.add_child(footer)
 
 	status_panel = PanelContainer.new()
 	status_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
