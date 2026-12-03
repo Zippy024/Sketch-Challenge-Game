@@ -293,14 +293,15 @@ func _reference_tile(parent: VBoxContainer) -> void:
 	open.name="Stage3ReferenceOpen"
 	open.tooltip_text=_tr("Click to enlarge","နှိပ်၍ အကြီးချဲ့ကြည့်ပါ","クリックして拡大")
 	open.custom_minimum_size.y=100
+	UI.Gloss.disable_button(open)
 	for state in ["normal","hover","pressed","focus"]:
-		var frame:=UI.box(Color.WHITE,UI.TEAL if state=="hover" else UI.EDGE,8,1)
-		frame.shadow_size=0
+		var frame:=UI.reference_surface()
 		open.add_theme_stylebox_override(state,frame)
 	open.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	parent.add_child(open)
 	open.add_child(plan)
 	plan.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	plan.offset_left=7;plan.offset_top=7;plan.offset_right=-7;plan.offset_bottom=-7
 
 func _open_reference() -> void:
 	if find_child("Stage3ReferenceOverlay",true,false)!=null:return

@@ -5,7 +5,8 @@
 $GODOT_HEAD_INCLUDE
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#075479;font-family:system-ui,sans-serif;color:white}
-#canvas{display:block;outline:none;touch-action:none;image-rendering:auto}
+/* Keep fractional DPR rounding from leaving a 1px strip; Godot owns the buffer. */
+#canvas{width:100vw!important;height:100vh!important;display:block;outline:none;touch-action:none;image-rendering:auto}
 #sketch-loading{position:fixed;inset:0;z-index:10000;overflow:hidden;background:#00bfff;transition:opacity .35s,visibility .35s;border:1px solid #bfefff}
 .loading-art{position:absolute;inset:0;background:url("assets/loading-kitchen.webp?v=$GODOT_URL") center/cover;filter:url(#deep-sky-grade)}
 .loading-wash{position:absolute;inset:0;background:#00bfff29}

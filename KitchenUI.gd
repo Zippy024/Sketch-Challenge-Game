@@ -323,6 +323,13 @@ static func frame_style(kind: String) -> StyleBoxFlat:
 	style.content_margin_bottom=18 if kind=="workspace" else 12
 	return style
 
+static func reference_surface() -> StyleBoxFlat:
+	var style:=box(Color("fdfefe"),Color("24a8eb"),18,7)
+	style.shadow_color=Color(0.04,0.15,0.20,0.035)
+	style.shadow_size=2
+	style.shadow_offset=Vector2(0,1)
+	return style
+
 static func frame_card(stack: VBoxContainer,kind: String) -> void:
 	var panel:=stack.get_parent() as PanelContainer
 	var style:=frame_style(kind)

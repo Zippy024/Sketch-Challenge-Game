@@ -313,7 +313,12 @@ func _build_ui() -> void:
 	embedded.custom_minimum_size.y = 170
 	embedded.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	embedded.open_requested.connect(_open_reference_popup)
-	reference.add_child(embedded)
+	var plan_frame:=PanelContainer.new()
+	plan_frame.name="Stage2ReferenceImageFrame"
+	plan_frame.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	plan_frame.add_theme_stylebox_override("panel",UI.reference_surface())
+	reference.add_child(plan_frame)
+	plan_frame.add_child(embedded)
 	_create_reference_popup(texture)
 	var right_panel := PanelContainer.new()
 	right_panel.name="Stage2AnswerCard"
