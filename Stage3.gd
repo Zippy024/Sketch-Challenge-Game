@@ -143,12 +143,12 @@ func _refresh() -> void:
 	var page := UI.page(self,3,"S-Class Kitchen Selection",_open_game_menu,_change_lang,_retry_stage)
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation",18)
+	split.add_theme_constant_override("separation",UI.WORKSPACE_GAP)
 	page.add_child(split)
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 7
-	left.add_theme_constant_override("separation",12)
+	left.size_flags_stretch_ratio = UI.SIDEBAR_RATIO
+	left.add_theme_constant_override("separation",UI.SIDEBAR_GAP)
 	split.add_child(left)
 	var customer := UI.customer(left)
 	_customer_bubble=customer.bubble
@@ -164,19 +164,19 @@ func _refresh() -> void:
 	UI.set_customer_feedback(_customer_bubble,_answer_state)
 	var reference := UI.card_stack(left,true)
 	reference.get_parent().name="Stage3ReferenceCard"
-	if step>=2: reference.add_theme_constant_override("separation",5)
+	if step>=2: reference.add_theme_constant_override("separation",8)
 	_reference_tile(reference)
 	if step>=2:
 		var checklist:=GridContainer.new()
 		checklist.columns=2
 		checklist.add_theme_constant_override("h_separation",12)
-		checklist.add_theme_constant_override("v_separation",2)
+		checklist.add_theme_constant_override("v_separation",5)
 		reference.add_child(checklist)
 		for i in range(Parts.COUNT):
 			var caption:=str(i+1)+" · "+(_parts_answers[i] if _parts_solved[i] else UI.text("Not answered"))
 			var item:=UI.button("",_select_part.bind(i),false,0,12)
 			item.text=caption
-			item.custom_minimum_size=Vector2(0,30)
+			item.custom_minimum_size=Vector2(0,34)
 			item.alignment=HORIZONTAL_ALIGNMENT_LEFT
 			item.clip_text=true
 			item.toggle_mode=true
@@ -193,7 +193,9 @@ func _refresh() -> void:
 			_part_checklist.append(item)
 	var right := UI.card_stack(split,true)
 	right.get_parent().name="Stage3AnswerCard"
-	right.get_parent().size_flags_stretch_ratio = 13
+	right.get_parent().size_flags_stretch_ratio = UI.WORKSPACE_RATIO
+	UI.Gloss.bind_panel(right.get_parent(),"panel",UI.workspace_surface(8,18))
+	right.add_theme_constant_override("separation",14)
 	var heading:=HBoxContainer.new()
 	heading.add_theme_constant_override("separation",12)
 	right.add_child(heading)
@@ -217,10 +219,11 @@ func _refresh() -> void:
 	var phase:=mini(step,2)
 	var phases:=HBoxContainer.new()
 	phases.name="Stage3Sections"
-	phases.add_theme_constant_override("separation",8)
+	phases.add_theme_constant_override("separation",10)
 	right.add_child(phases)
 	for i in range(3):
 		var chip:=PanelContainer.new()
+		chip.custom_minimum_size.y=40
 		chip.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		chip.add_theme_stylebox_override("panel",UI.box(UI.TEAL if i==phase else UI.INPUT,UI.TEAL if i==phase else UI.EDGE,12,6))
 		UI.Gloss.bind_panel(chip,"primary" if i==phase else "button",chip.get_theme_stylebox("panel"))
@@ -561,7 +564,7 @@ func _expire_verdict(revision: int) -> void:
 func _draw_parts() -> void:
 	_answer_area.add_theme_constant_override("separation",6)
 	var toolbar:=HBoxContainer.new()
-	toolbar.add_theme_constant_override("separation",5)
+	toolbar.add_theme_constant_override("separation",8)
 	_answer_area.add_child(toolbar)
 	var model:=Model.new()
 	model.name="KitchenPartsDiagram"
