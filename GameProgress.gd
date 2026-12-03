@@ -13,6 +13,8 @@ static var _stage1_draft: Array[PackedVector2Array] = []
 static var _stage1_zoom: float = 1.0
 static var _stage1_pan := Vector2(72,60)
 static var _stage2_draft: String = ""
+static var _stage3_choices: Array[int]=[-1,-1]
+static var _stage3_choices_scored: bool=false
 static var _stage3_step: int = 0
 static var _stage3_answers: Array[String]=["","","","","","","",""]
 static var _stage3_solved: Array[bool]=[false,false,false,false,false,false,false,false]
@@ -43,6 +45,10 @@ static func _ensure_loaded() -> void:
 		_stage2_draft = str(config.get_value("session","answer",""))
 		_stage3_step = clampi(int(config.get_value("session","step",0)),0,Parts.CHALLENGE_STEPS)
 		_reset_kitchen_parts()
+		var saved_choices: Variant=config.get_value("session","kitchen_choices",[-1,-1])
+		if saved_choices is Array and saved_choices.size()==2:
+			_stage3_choices.assign([clampi(int(saved_choices[0]),-1,4),clampi(int(saved_choices[1]),-1,3)])
+		_stage3_choices_scored=bool(config.get_value("session","kitchen_choices_scored",false))
 		var version: int=int(config.get_value("session","parts_version",0))
 		if version in [1,2,3]:
 			var answers: Variant=config.get_value("session","parts_answers",[])
@@ -84,6 +90,8 @@ static func _save() -> void:
 	config.set_value("session","pan",_stage1_pan)
 	config.set_value("session","answer",_stage2_draft)
 	config.set_value("session","step",_stage3_step)
+	config.set_value("session","kitchen_choices",_stage3_choices)
+	config.set_value("session","kitchen_choices_scored",_stage3_choices_scored)
 	config.set_value("session","parts_version",3)
 	config.set_value("session","parts_answers",_stage3_answers)
 	config.set_value("session","parts_solved",_stage3_solved)
@@ -231,6 +239,8 @@ static func kitchen_step() -> int:
 	return _stage3_step
 
 static func _reset_kitchen_parts() -> void:
+	_stage3_choices.assign([-1,-1])
+	_stage3_choices_scored=false
 	_stage3_answers.assign(["","","","","","","",""])
 	_stage3_solved.assign([false,false,false,false,false,false,false,false])
 
@@ -251,3 +261,23 @@ static func save_kitchen_parts(answers: Array[String], solved: Array[bool]) -> v
 static func scene_for_stage(stage: int) -> String:
 	return {1:"res://main.tscn",2:"res://stage_2.tscn",3:"res://stage_3.tscn"}.get(stage,"")
 
+
+static func kitchen_choices() -> Array[int]:
+	_ensure_loaded()
+	return _stage3_choices.duplicate()
+
+static func record_kitchen_choice(phase: int,choice: int) -> bool:
+	_ensure_loaded()
+	if phase<0 or phase>1 or choice<0 or choice>(4 if phase==0 else 3):return false
+	if _stage3_choices[phase]>=0:return false
+	_stage3_choices[phase]=choice
+	_save()
+	return true
+
+static func score_kitchen_choices() -> void:
+	_ensure_loaded()
+	if _stage3_choices_scored:return
+	for i in range(2):
+		if _stage3_choices[i]>=0 and _stage3_choices[i]!=[2,1][i]:Rating.mistake(3)
+	_stage3_choices_scored=true
+	_save()

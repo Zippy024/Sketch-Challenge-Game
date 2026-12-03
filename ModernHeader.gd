@@ -143,7 +143,7 @@ func _fit() -> void:
 			var number_size=maxi(10,roundi((16 if not child.get_meta("locked") else 13)*factor))
 			var number_font=UI.font(false,"en").duplicate()
 			number_font.variation_opentype={2003265652:750.0 if child.get_meta("current") else 700.0}
-			number_font.spacing_top=-roundi(number_size*.45);number_font.spacing_bottom=-roundi(number_size*.45)
+			number_font.spacing_top=0;number_font.spacing_bottom=0
 			caption.add_theme_font_override("font",number_font);caption.add_theme_font_size_override("font_size",number_size)
 			caption.size=Vector2(child.size.x,caption.get_minimum_size().y)
 			caption.position=Vector2(0,roundf((child.size.y-caption.size.y)*0.5))
@@ -158,10 +158,10 @@ func _fit() -> void:
 				UI.Gloss.fit_icon_pixels(icon)
 			var lock:=child.get_node_or_null("LockedStageCorner") as TextureRect
 			if lock:
-				caption.show()
+				caption.hide()
 				caption.position.y=roundf(2*factor)
-				lock.size=(Vector2(12,12)*factor).round()
-				lock.position=Vector2(roundf((child.size.x-lock.size.x)*0.5),roundf(child.size.y-lock.size.y-2*factor))
+				lock.size=(Vector2(16,18)*factor).round()
+				lock.position=Vector2(roundf((child.size.x-lock.size.x)*0.5),roundf((child.size.y-lock.size.y)*0.5))
 				lock.position=UI.Gloss.pixel_rect(child,Rect2(lock.position,lock.size)).position
 				UI.Gloss.fit_icon_pixels(lock)
 

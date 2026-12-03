@@ -77,13 +77,14 @@ func _build_picker(panel: Panel) -> void:
 	_picker.name = "LanguageDropdown"
 	_picker.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_picker.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_picker.add_theme_font_override("font", UI.font(true, "en"))
+	_picker.add_theme_font_override("font", UI.font(false, _selected))
 	_picker.add_theme_font_size_override("font_size", 18)
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		_picker.add_theme_color_override(state, Welcome.INK)
 	_picker.add_theme_constant_override("icon_max_width", 28)
 	_picker.add_theme_constant_override("h_separation", 12)
 	_picker.add_theme_constant_override("modulate_arrow", 1)
+	_picker.add_theme_constant_override("arrow_margin",18)
 	Welcome.button(_picker, false, 52)
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		var skin := _picker.get_theme_stylebox(state)
@@ -92,12 +93,15 @@ func _build_picker(panel: Panel) -> void:
 	for i in range(LANGUAGES.size()):
 		_picker.add_icon_item(Header.flag(LANGUAGES[i]), LANGUAGE_NAMES[i], i)
 	_picker.select(LANGUAGES.find(_selected))
-	_picker.item_selected.connect(func(index: int): _selected = LANGUAGES[index])
+	_picker.item_selected.connect(func(index: int):
+		_selected = LANGUAGES[index]
+		_picker.add_theme_font_override("font",UI.font(false,_selected))
+	)
 	_place(panel, _picker, Rect2(30, 157, 424, 52))
 
 	var menu := _picker.get_popup()
 	UI.style_language_popup(menu)
-	menu.add_theme_font_override("font", UI.font(false, "en"))
+	menu.add_theme_font_override("font", UI.font(false, "mm"))
 	menu.add_theme_font_size_override("font_size", 17)
 	menu.add_theme_constant_override("v_separation", 8)
 	var list_skin := Welcome.surface(Color("f4f9ff"), Welcome.EDGE, 18)

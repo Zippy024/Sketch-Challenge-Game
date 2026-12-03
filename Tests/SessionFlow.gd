@@ -175,7 +175,7 @@ func _run() -> void:
 	assert(current_scene.get("step")==3 and current_scene.find_child("KitchenPartsDiagram",true,false)!=null)
 	current_scene.get("_speech").player.stop()
 	current_scene.get("_speech").call("_finished")
-	assert(float(Rating.current(3).elapsed)>=14 and int(Rating.current(3).mistakes)==1)
+	assert(float(Rating.current(3).elapsed)>=14 and int(Rating.current(3).mistakes)==0)
 	current_scene.call("_open_answer",0,true)
 	assert(not current_scene.get("_answer_popover").visible)
 	assert(not current_scene.get("_parts_model")._pointers[0].visible)

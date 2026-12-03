@@ -23,7 +23,7 @@ const Speech = preload("res://CustomerSpeech.gd")
 const PlanOverlay=preload("res://Stage3Assets/ReferencePlanOverlay.gd")
 const QUESTIONS := {
 	"jp":["現在のキッチンと同じ場所に設置するとすれば、S-classではどのタイプになりますか？","現行のキッチンの後ろの壁も残すとすれば、どうなりますか？","それぞれのパーツの名前を教えてもらえますか？"],
-	"mm":["ကျွန်တော့်ရဲ့ လက်ရှိမီးဖိုချောင်နဲ့ တစ်နေရာတည်းမှာ တပ်ဆင်မယ်ဆိုရင် ဘယ် S-class မော်ဒယ်က သင့်တော်မလဲ။","လက်ရှိမီးဖိုချောင်ရဲ့နောက်မှာ နံရံကိုဆက်ထားရင် ဘာဖြစ်မလဲ။","အစိတ်အပိုင်းတစ်ခုချင်းစီရဲ့ နာမည်တွေကို ပြောပြပေးနိုင်မလား။"],
+	"mm":["လက်ရှိမီးဖိုချောင်နဲ့ တစ်နေရာတည်းမှာ တပ်ဆင်မယ်ဆိုရင် ဘယ် S-Class မော်ဒယ်က သင့်တော်မလဲ။","လက်ရှိမီးဖိုအနောက်မှာ နံရံရှိမယ်ဆိုရင် ဘာဖြစ်မလဲ။","အစိတ်အပိုင်းတစ်ခုချင်းစီရဲ့ နာမည်တွေကို ပြောပြပေးနိုင်မလား။"],
 	"en":["If I were to install it in the same location as my current kitchen, which model in the S-class series would be the right choice?","What would happen if we were to keep the wall behind the existing kitchen?","Could you tell me the names of the individual parts?"]
 }
 
@@ -515,21 +515,20 @@ func _draw_choices() -> void:
 		_stage_choice_buttons.append(option)
 		option.pressed.connect(_choose.bind(i))
 
-	_answer_area.add_child(_label(_tr("Choose an image. A correct answer opens the next section.","ပုံကိုရွေးပါ။ အဖြေမှန်လျှင် နောက်အပိုင်းကို ဆက်သွားပါမယ်။","画像を選ぶと、正解時に次の項目へ進みます。"), 13, SUBTEXT))
+	_answer_area.add_child(_label(_tr("Choose once. These two results will be shown at the end.","တစ်ကြိမ်ရွေးပါ။ ရွေးချယ်မှုနှစ်ခု၏ ရလဒ်ကို နောက်ဆုံးမှ ပြပါမယ်။","一度選択してください。この2問の結果は最後に表示します。"), 13, SUBTEXT))
 
 func _choose(index: int) -> void:
 	if not _speech_ready or _transitioning or step>=2:return
-	var correct_index: int=2 if step==0 else 1
-	if index==correct_index:
-		step+=1
-		Progress.save_kitchen_step(step)
-		_show_verdict("correct")
-		_transitioning=true
-		var revision:=_feedback_revision
-		get_tree().create_timer(0.80,false).timeout.connect(_advance_choice.bind(step,revision))
-	else:
-		StageRating.mistake(3)
-		_show_verdict("incorrect")
+	if not Progress.record_kitchen_choice(step,index):return
+	step+=1
+	Progress.save_kitchen_step(step)
+	# Store one answer without a correctness cue or a second guessing opportunity.
+	_answer_state="neutral"
+	last_wrong=false
+	_transitioning=true
+	_set_speech_ready(false)
+	var revision:=_feedback_revision
+	get_tree().create_timer(0.80,false).timeout.connect(_advance_choice.bind(step,revision))
 
 func _advance_choice(expected_step: int, revision: int) -> void:
 	if step==expected_step and revision==_feedback_revision:_refresh()
@@ -679,6 +678,7 @@ func _submit_part_answer(value: String) -> void:
 		_progress_bar.value=step
 		_challenge_count.text="%d / %d"%[step,Parts.CHALLENGE_STEPS]
 		if step==Parts.CHALLENGE_STEPS:
+			Progress.score_kitchen_choices()
 			StageRating.finish(3)
 			Progress.complete(3)
 		if step==Parts.CHALLENGE_STEPS:get_tree().create_timer(AnswerPopover.RESULT_SECONDS,false).timeout.connect(_finish_written_parts)

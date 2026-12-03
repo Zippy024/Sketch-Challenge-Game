@@ -18,7 +18,7 @@ class PlanView extends Control:
   mouse_filter=Control.MOUSE_FILTER_IGNORE if passive else Control.MOUSE_FILTER_STOP
   mouse_default_cursor_shape=Control.CURSOR_ARROW if passive else Control.CURSOR_DRAG
   clip_contents=true
-  texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+  texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
   resized.connect(queue_redraw)
   get_viewport().size_changed.connect(queue_redraw)
   play_boundary_hint()
@@ -73,7 +73,7 @@ class PlanView extends Control:
   var pixel_aligned:=UI.Gloss.pixel_rect(self,Rect2(pos,drawn))
   pos=pixel_aligned.position
   drawn=pixel_aligned.size
-  draw_texture_rect(UI.Gloss.mipped_plan(texture),pixel_aligned,false)
+  draw_texture_rect(UI.Gloss.reference_sample(self,texture,pixel_aligned.size),pixel_aligned,false)
   # Only a thin line is overlaid. Preserve the supplied reference image.
   var alpha: float=0.75
   if _hint_active:alpha=0.15+0.85*maxf(0.0,sin(fposmod(_hint_elapsed,0.82)/0.82*PI))
@@ -123,6 +123,8 @@ func _ready() -> void:
  close.name="CloseReferencePlan"
  heading.add_child(close)
  stack.add_child(viewer)
+ for action in heading.get_children():
+  if action is Button:UI.reference_action(action)
  close.grab_focus()
 func _unhandled_key_input(event: InputEvent) -> void:
  if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:

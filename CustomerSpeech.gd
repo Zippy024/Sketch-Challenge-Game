@@ -15,8 +15,8 @@ const SPEECH_SPANS={
  "eng2":[Vector2(0.0,3.257)],"eng3":[Vector2(0.0,2.288)],
  "jp":[Vector2(0.0,3.292),Vector2(3.578,5.917)],
  "jp2":[Vector2(0.0,3.160),Vector2(3.386,4.317)],"jp3":[Vector2(0.0,3.021)],
- "mm":[Vector2(0.184,5.617),Vector2(5.797,6.573)],
- "mm2":[Vector2(0.0,4.162)],"mm3":[Vector2(0.0,3.751)]
+ "mm":[Vector2(0.0,6.497)],
+ "mm2":[Vector2(0.0,3.562)],"mm3":[Vector2(0.0,3.751)]
 }
 const CLAUSE_END={"eng":",","jp":"、","jp2":"、","mm":"မော်ဒယ်က"}
 

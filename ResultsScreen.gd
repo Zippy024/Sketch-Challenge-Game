@@ -53,7 +53,18 @@ func _build() -> void:
 		col.get_parent().custom_minimum_size.y = 200
 		col.add_child(UI.label(UI.text("Stage %d")%(i+1),15,true,UI.TEAL))
 		col.add_child(UI.label(titles[i],18,true))
-		col.add_child(UI.label(outcomes[i],14,false,UI.MUTED))
+		var choices:=Progress.kitchen_choices()
+		if i==2 and choices!=[-1,-1]:
+			var names: Array=[["I型","L型","対面","II型","アイランド"],["フルフラット","耐力壁","フロート","ラウンドアクセス"]]
+			for phase in range(2):
+				var chosen:=choices[phase]
+				var correct: int=[2,1][phase]
+				var value: String=str(phase+1)+": "+(str(names[phase][chosen]) if chosen>=0 else "—")
+				value+="  ✓" if chosen==correct else "  ✕ → "+str(names[phase][correct])
+				var review:=UI.label(value,14,false,UI.INK)
+				review.name="KitchenChoiceResult%d"%phase
+				col.add_child(review)
+		else:col.add_child(UI.label(outcomes[i],14,false,UI.MUTED))
 		var status := UI.label("Completed" if Progress.is_completed(i+1) else "Not yet completed",14,true,UI.TEAL if Progress.is_completed(i+1) else UI.MUTED)
 		status.name = "ResultsStage%dStatus"%(i+1)
 		col.add_child(status)

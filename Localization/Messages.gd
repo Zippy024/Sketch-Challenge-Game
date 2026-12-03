@@ -783,7 +783,7 @@ const MESSAGES = [
 	},
 	{
 		"en": "Try Again",
-		"mm": "ထပ်ကြိုးစားမည်",
+		"mm": "ပြန်စမည်",
 		"jp": "もう一度",
 		"aliases": [
 			"Try Again",
@@ -963,7 +963,7 @@ const MESSAGES = [
 	},
 	{
 		"en": "Retry",
-		"mm": "ထပ်ကြိုးစားမည်",
+		"mm": "ပြန်စမည်",
 		"jp": "再試行",
 		"aliases": []
 	},

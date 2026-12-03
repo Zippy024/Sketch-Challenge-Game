@@ -27,6 +27,7 @@ jobs:
         run: |
           import subprocess
           checks = {
+              "DeferredChoices": "DEFERRED_CHOICES_OK",
               "RenderingQuality": "RENDER_QUALITY_OK",
               "StageLayout": "STAGE_LAYOUT_OK",
               "TrilingualSmoke": "TRILINGUAL_SMOKE_OK",

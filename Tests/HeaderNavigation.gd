@@ -44,7 +44,7 @@ func run() -> void:
 			for n in [1,2,3,5,6,7,8,9,10]:
 				var tile=h.find_child("ReachNode%02d"%n,true,false)
 				var number=tile.get_child(0)
-				assert(number.visible and number.text=="%02d"%n)
+				assert(number.visible==not tile.get_meta("locked") and number.text=="%02d"%n)
 				var outline:=tile.get_theme_stylebox("panel") as StyleBoxFlat
 				assert(outline!=null and outline.anti_aliasing and outline.corner_detail>=12)
 				assert(outline.get_border_width(SIDE_LEFT)>=1 and outline.shadow_size==0)
@@ -54,7 +54,7 @@ func run() -> void:
 					assert(mark.texture_filter==CanvasItem.TEXTURE_FILTER_LINEAR)
 				if tile.get_meta("locked"):
 					var lock=tile.get_node("LockedStageCorner")
-					assert(lock.visible and number.get_global_rect().end.y<=lock.get_global_rect().position.y+2)
+					assert(lock.visible and not number.visible)
 				if P.STAGE_IDS.find(n)+1<P.STAGE_IDS.size():
 					var following=h.find_child("ReachNode%02d"%P.STAGE_IDS[P.STAGE_IDS.find(n)+1],true,false)
 					assert(tile.get_global_rect().end.x<following.global_position.x,"overlap %d: %s and %s, viewport %s"%[n,tile.get_global_rect(),following.get_global_rect(),root.get_visible_rect()])
@@ -73,9 +73,9 @@ func run() -> void:
 			assert(paused and popup!=null and popup.selected_stage==stage)
 			assert(popup.find_child("StagePopupChoice04",true,false)==null)
 			var panel=popup.find_child("StagePickerPanel",true,false)
-			assert(panel.size.is_equal_approx(Vector2(600,432)), "Popup size %s (%s, stage %d), minimum %s"%[panel.size,language,stage,panel.get_combined_minimum_size()])
+			assert(panel.size.is_equal_approx(Vector2(600,452)), "Popup size %s (%s, stage %d), minimum %s"%[panel.size,language,stage,panel.get_combined_minimum_size()])
 			assert(panel.position.is_equal_approx(((popup.size-panel.size)*.5).round()))
-			assert(panel.size.x<=600 and panel.size.y<=432)
+			assert(panel.size.x<=600 and panel.size.y<=452)
 			for item in ["StageCardTitle","StageCardCaption","StageCardStart","StagePickerReturn","StagePickerMainMenu"]:
 				assert(panel.get_global_rect().encloses(popup.find_child(item,true,false).get_global_rect()), item+" extends outside compact popup")
 			for button_name in ["StageCardStart","StagePickerReturn","StagePickerMainMenu"]:
@@ -101,7 +101,7 @@ func run() -> void:
 
 			for choice in [1,2,3,5,6,7,8,9,10]:
 				popup.find_child("StagePopupChoice%02d"%choice,true,false).pressed.emit();await process_frame
-				assert(panel.size.is_equal_approx(Vector2(600,432)), "Popup size %s (%s, stage %d), minimum %s"%[panel.size,language,stage,panel.get_combined_minimum_size()])
+				assert(panel.size.is_equal_approx(Vector2(600,452)), "Popup size %s (%s, stage %d), minimum %s"%[panel.size,language,stage,panel.get_combined_minimum_size()])
 				assert(panel.position.is_equal_approx(((popup.size-panel.size)*.5).round()))
 				assert(popup.selected_stage==choice and popup.find_child("StageCardTitle",true,false).text==preload("res://KitchenUI.gd").text("Stage %02d")%choice)
 				assert(popup.find_child("StageCardStart",true,false).disabled==(choice>3))

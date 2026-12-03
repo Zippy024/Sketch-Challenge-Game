@@ -9,9 +9,10 @@ const Decor=preload("res://MenuAssets/MissionDecor.gd")
 const Look=preload("res://CrystalAquaStyle.gd")
 const Symbols=preload("res://StagePickerStyle.gd")
 const Nav=preload("res://StageNavigationStyle.gd")
-const PANEL_SIZE=Vector2(600,432)
+const PANEL_SIZE=Vector2(600,452)
 var selected_stage: int=1
 var _panel: PanelContainer
+var _preview_lock: TextureRect
 var _number: Label
 var _title: Label
 var _caption: Label
@@ -44,7 +45,7 @@ static func popup_skin(kind: String,w: int,h: int) -> StyleBoxTexture:
 	var body: String='<rect x="2" y="3" width="%d" height="%d" rx="%s" fill="#154e79" opacity=".15"/><rect x="1.5" y="1.5" width="%d" height="%d" rx="%s" fill="url(#face)" stroke="%s" stroke-width="1.5"/>'%[w-4,h-4,str(radius),w-3,h-5,str(radius),edge]
 	if kind=="outer":
 		body+='<rect x="4" y="4" width="%d" height="%d" rx="26" fill="none" stroke="#ffffff" stroke-width="3"/>'%[w-8,h-10]
-	elif kind in ["heading","green"]:
+	elif kind=="heading":
 		body+='<rect x="3.5" y="3.5" width="%d" height="%d" rx="%s" fill="none" stroke="#e9fcff" stroke-width="1.2" opacity=".85"/>'%[w-7,h-9,str(radius-2.0)]
 	var result:=StyleBoxTexture.new()
 	# Rasterize this bounded popup artwork once, rather than relying on Web DPITexture
@@ -66,7 +67,9 @@ static func popup_skin(kind: String,w: int,h: int) -> StyleBoxTexture:
 	return result
 
 static func apply_popup_button(button: Button,kind: String) -> void:
+	button.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 	Look.style_button(button,kind)
+	button.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 	for state in ["normal","hover","pressed","disabled"]:
 		var old: StyleBox=button.get_theme_stylebox(state)
 		var skin:=popup_skin("locked" if state=="disabled" else kind,roundi(button.size.x),roundi(button.size.y))
@@ -101,8 +104,9 @@ func _ready() -> void:
 	var card=PanelContainer.new();card.name="StagePreviewCard";card.add_theme_stylebox_override("panel",StyleBoxEmpty.new());put(design,card,Rect2(58,64,484,146))
 	var content=Control.new();content.mouse_filter=Control.MOUSE_FILTER_IGNORE;card.add_child(content)
 	var number_face=Panel.new();number_face.add_theme_stylebox_override("panel",Nav.skin("active",82,82));put(content,number_face,Rect2(44,10,82,82))
+	_preview_lock=art(content,Nav.lock_icon(),Rect2(69,33,32,36))
 	_number=caption(content,"",Rect2(44,10,82,78),32,true);_number.name="StageCardNumber"
-	var number_font=UI.font(true,"en").duplicate();number_font.spacing_top=-10;number_font.spacing_bottom=-10;_number.add_theme_font_override("font",number_font)
+	var number_font=UI.font(true,"en").duplicate();number_font.spacing_top=0;number_font.spacing_bottom=0;_number.add_theme_font_override("font",number_font)
 	_title=caption(content,"",Rect2(146,8,332,28),16);_title.name="StageCardTitle";_title.add_theme_color_override("font_color",UI.MUTED);_title.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
 	_caption=caption(content,"",Rect2(146,40,332,44),29);_caption.name="StageCardCaption";_caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT;_caption.clip_text=true
 	_stars=Decor.new();_stars.jewel_stars=true;_stars.name="StageCardStars";put(content,_stars,Rect2(197,96,90,24))
@@ -116,8 +120,8 @@ func _ready() -> void:
 		var lock=art(b,Nav.lock_icon(),Rect2(14,25,14,15));lock.name="StageChoiceLock"
 		_checks.append(art(design,Symbols.symbol("check"),Rect2(0,0,14,14)));_checks[-1].name="StagePopupCheck%02d"%i
 	_crown=art(design,Symbols.symbol("crown"),Rect2(0,0,22,18));_crown.name="SelectedStageCrown"
-	var back=action(design,"Return to Game",Rect2(18,378,270,40),func():resume_requested.emit(),"button",13 if P.get_language()=="mm" else 14);back.name="StagePickerReturn";Look.center_content(back,UI.icon("undo",16),UI.INK)
-	var home=action(design,"Main Menu",Rect2(312,378,270,40),func():main_menu_requested.emit(),"button",13 if P.get_language()=="mm" else 14);home.name="StagePickerMainMenu";Look.center_content(home,UI.icon("home",16),UI.INK)
+	var back=action(design,"Return to Game",Rect2(18,394,270,40),func():resume_requested.emit(),"button",13 if P.get_language()=="mm" else 14);back.name="StagePickerReturn";Look.center_content(back,UI.icon("undo",16),UI.INK)
+	var home=action(design,"Main Menu",Rect2(312,394,270,40),func():main_menu_requested.emit(),"button",13 if P.get_language()=="mm" else 14);home.name="StagePickerMainMenu";Look.center_content(home,UI.icon("home",16),UI.INK)
 	resized.connect(_fit);_select(selected_stage);_fit.call_deferred()
 
 func _process(_delta: float) -> void:
@@ -148,6 +152,8 @@ func _select(stage: int) -> void:
 	var caption_size=23 if P.get_language()=="mm" else (25 if P.get_language()=="jp" else 29)
 	while caption_size>13 and UI.font(true).get_string_size(_caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x>332:caption_size-=1
 	_caption.add_theme_font_size_override("font_size",caption_size)
+	_number.visible=available
+	_preview_lock.visible=not available
 	_stars.visible=stage<=3;_stars.earned=int(Rating.best(stage).get("stars",0));_stars.set_meta("stars",_stars.earned);_stars.queue_redraw()
 	_status.text=UI.text("Completed") if P.is_completed(stage) else (UI.text("Ready") if available else UI.text("Coming soon"))
 	_start.disabled=not available;_start.text=UI.text("Start") if available else UI.text("Coming soon");_start_skin()
@@ -159,9 +165,10 @@ func _select(stage: int) -> void:
 		Nav.style_button(b,"active" if active else ("locked" if locked else ("done" if done else "available")))
 		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:b.add_theme_color_override(state,Color.TRANSPARENT)
 		var number=b.get_node("StageChoiceNumber");number.add_theme_font_size_override("font_size",20 if active else (15 if locked else 18));number.add_theme_color_override("font_color",Color.WHITE if active or locked else UI.INK)
-		var number_font=UI.font(true,"en").duplicate();number_font.spacing_top=-7;number_font.spacing_bottom=-7;number.add_theme_font_override("font",number_font)
+		var number_font=UI.font(true,"en").duplicate();number_font.spacing_top=0;number_font.spacing_bottom=0;number.add_theme_font_override("font",number_font)
+		number.visible=not locked
 		number.size=Vector2(side,number.get_minimum_size().y);number.position=Vector2(0,roundf((side-4-number.size.y)*.5-(8 if locked else 0)))
-		var lock=b.get_node("StageChoiceLock");lock.visible=locked;lock.position=Vector2((side-13)*.5,side*.56);lock.size=Vector2(13,14)
+		var lock=b.get_node("StageChoiceLock");lock.visible=locked;lock.position=Vector2((side-16)*.5,(side-18)*.5);lock.size=Vector2(16,18)
 		b.set_meta("completed",done)
 		var check=_checks[P.STAGE_IDS.find(n)];check.visible=done and not active;check.position=b.position+Vector2(side-14,side-14)
 	_crown.visible=available;_crown.position=Vector2(40+P.STAGE_IDS.find(stage)*(520.0/8.0)-11,282)
