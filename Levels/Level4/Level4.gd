@@ -1,0 +1,438 @@
+extends Control
+const Progress = preload("res://GameProgress.gd")
+const UI = preload("res://KitchenUI.gd")
+const Sidebar = preload("res://Stage4Assets/SlideSidebar.gd")
+const Catalog = preload("res://Levels/Level4/EquipmentCatalog.gd")
+const KitchenModel = preload("res://Levels/Level4/EquipmentKitchenModel.gd")
+const Preview = preload("res://Levels/Level4/EquipmentPreview.gd")
+const Request = preload("res://Levels/Level4/EquipmentRequest.gd")
+var _last_result: Dictionary = {}
+var _customer_bubble: PanelContainer
+var _customer_question: Label
+var _feedback: Label
+var _feedback_history: Array[bool] = []
+var _feedback_rows: VBoxContainer
+var _feedback_scroll: ScrollContainer
+var _blink: Tween
+var step: int = 0
+var selections: Array[String] = Catalog.empty_choices()
+var _session_save_suspended: bool = false
+var _pause_menu: Control
+var _editor_preview: bool = false
+var _preview_completed: bool = false
+var _review_model: Control
+var _review_pose: Dictionary = {}
+var _sidebar_open: bool = true
+var _sidebar: Sidebar
+var _choice_content: VBoxContainer
+var _model_host: VBoxContainer
+var _progress_label: Label
+var _view_mode: String = "3d"
+var _finish_button: Button
+
+func _ready() -> void:
+	theme = UI.make_theme()
+	Progress._ensure_loaded()
+	if not Progress.is_level_unlocked(4):
+		# F6 in the editor can preview a locked level without unlocking or saving it.
+		if OS.has_feature("editor"):
+			_editor_preview = true
+			_build()
+		else:
+			_go_levels()
+		return
+	if Progress.resume_stage() != 4: Progress.open_stage(4, true)
+	var saved := Progress.equipment_choices()
+	selections.assign(saved.choices)
+	step = saved.step
+	_build()
+
+func _tr(en: String, mm: String, jp: String) -> String:
+	return [en,mm,jp][Catalog.language_index(Progress.get_language())]
+
+func _category(index: int) -> String:
+	return Catalog.CATEGORIES[index].title[Catalog.language_index(Progress.get_language())]
+
+func _option_label(option: Array) -> String:
+	# Product names stay Japanese while the surrounding UI follows the chosen language.
+	return str(option[3])
+
+func _build() -> void:
+	if is_instance_valid(_review_model): _review_pose = _review_model.view_state()
+	_review_model = null
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	var page := UI.page(self,4,_tr("Equipment selection","ပစ္စည်းအမျိုးအစား ရွေးချယ်ခြင်း","設備の種類を選択"),_open_game_menu,_change_lang,_retry)
+	var split := HBoxContainer.new()
+	split.name = "EquipmentLayout"
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_theme_constant_override("separation",18)
+	page.add_child(split)
+	# Use the same customer / reference-plan column and 7:13 ratio as Level 3.
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 7
+	left.add_theme_constant_override("separation",12)
+	split.add_child(left)
+	var customer := UI.customer(left)
+	customer.bubble.custom_minimum_size.y = 110
+	_customer_bubble = customer.bubble
+	_customer_question = customer.question
+	_feedback_scroll = ScrollContainer.new()
+	_feedback_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_feedback_scroll.custom_minimum_size.y = 108
+	_feedback_scroll.visible = false
+	customer.dialogue.add_child(_feedback_scroll)
+	_feedback_rows = VBoxContainer.new()
+	_feedback_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_feedback_rows.add_theme_constant_override("separation",6)
+	_feedback_scroll.add_child(_feedback_rows)
+
+	customer.question.text = UI.bullet_text(_tr("Please follow the request sheet to choose the sink, faucet, stove, hood, cabinet color, handles, counter color and floor color.","ကျွန်မရဲ့ မီးဖိုချောင်အတွက် လိုအပ်တဲ့ ပစ္စည်း စာရင်းပေးပါ့မယ်၊ ဒီဇိုင်းလေး မှန်မှန်ကန်ကန်ဆွဲပြီး ပြပေးနိုင်လားရှင့်။","仕様シートを参考に、シンク、水栓、加熱機器、フード、扉カラー、取っ手、カウンターカラー、床カラーを選んでください。"))
+	var brief := UI.card_stack(left,true)
+	brief.get_parent().name = "EquipmentReferenceCard"
+	brief.add_child(UI.label(_tr("Stage 4 Request","Stage 4 Request","ステージ4 仕様シート"),18,true))
+	var open := Button.new()
+	open.pressed.connect(_open_reference)
+	open.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	open.tooltip_text = _tr("Click to enlarge","နှိပ်၍ အကြီးချဲ့ကြည့်ပါ","クリックして拡大")
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var frame := UI.box(Color.WHITE,UI.TEAL if state in ["hover", "focus"] else Color.TRANSPARENT,4,0)
+		frame.shadow_size = 0
+		open.add_theme_stylebox_override(state,frame)
+	open.name = "EquipmentReferenceOpen"
+	open.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	open.custom_minimum_size.y = 160
+	brief.add_child(open)
+	var plan := TextureRect.new()
+	plan.name = "EquipmentReferencePlan"
+	plan.texture = preload("res://Levels/Level4/Assets/Stage4Request.png")
+	plan.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	plan.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	plan.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	open.add_child(plan)
+	plan.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	plan.offset_left = 6
+	plan.offset_top = 6
+	plan.offset_right = -6
+	plan.offset_bottom = -6
+	var right := UI.card_stack(split,true)
+	right.get_parent().name = "EquipmentAnswerCard"
+	right.get_parent().size_flags_stretch_ratio = 13
+	var answer_style := right.get_parent().get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+	answer_style.content_margin_left = 2
+	right.get_parent().add_theme_stylebox_override("panel",answer_style)
+	var header := HBoxContainer.new()
+	right.add_child(header)
+	var heading := UI.label(_tr("Your kitchen","သင့်မီးဖိုချောင်","キッチンをつくろう"),22,true)
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(heading)
+	_progress_label = UI.label("",14,true)
+	_progress_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_progress_label.custom_minimum_size.x = 56
+	_progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	header.add_child(_progress_label)
+	var workspace := HBoxContainer.new()
+	workspace.name = "EquipmentWorkspace"
+	workspace.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	workspace.add_theme_constant_override("separation",8)
+	right.add_child(workspace)
+	_sidebar = Sidebar.new()
+	_sidebar.name = "EquipmentSidebar"
+	workspace.add_child(_sidebar)
+	_sidebar.set_open(_sidebar_open,false)
+	_sidebar.toggled.connect(func(value: bool): _sidebar_open = value)
+	for i in Catalog.MENU_ORDER:
+		var category: int = i
+		var tab := UI.button("",func():
+			_go_step(category)
+			_sidebar.set_open(true)
+		,false,26,11)
+		tab.name = "EquipmentCategory%d"%i
+		tab.tooltip_text = _category(i)
+		tab.accessibility_name = _category(i)
+		tab.icon = load("res://Levels/Level4/Assets/Icons/%s.svg"%Catalog.ICONS[i])
+		tab.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tab.expand_icon = true
+		tab.add_theme_constant_override("icon_max_width",20)
+		tab.custom_minimum_size = Vector2(26,28)
+		for state in ["normal","hover","pressed","focus"]:
+			var style := UI.box(Color("f4faf7"),Color("c9e3da"),8,2)
+			style.shadow_size = 0
+			tab.add_theme_stylebox_override(state,style)
+		_sidebar.rail.add_child(tab)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_sidebar.content.add_child(scroll)
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_choice_content = VBoxContainer.new()
+	_choice_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_choice_content.add_theme_constant_override("separation",8)
+	scroll.add_child(_choice_content)
+	var kitchen := VBoxContainer.new()
+	kitchen.name = "LiveKitchenArea"
+	kitchen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kitchen.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	workspace.add_child(kitchen)
+	var toolbar := HFlowContainer.new()
+	toolbar.add_theme_constant_override("h_separation",4)
+	toolbar.add_theme_constant_override("v_separation",4)
+	kitchen.add_child(toolbar)
+	var views := ButtonGroup.new()
+	for mode in ["2d","3d"]:
+		var choice: String = mode
+		var view_button := UI.button(mode.to_upper(),func():
+			_view_mode = choice
+			_review_model.set_view(choice)
+		,false,52,12)
+		view_button.name = "KitchenView"+mode.to_upper()
+		view_button.toggle_mode = true
+		view_button.button_group = views
+		view_button.button_pressed = mode == _view_mode
+		toolbar.add_child(view_button)
+	_model_host = VBoxContainer.new()
+	_model_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	kitchen.add_child(_model_host)
+	_refresh_model()
+	_refresh_choices()
+	var footer := HBoxContainer.new()
+	right.add_child(footer)
+	var hint := UI.label(_tr("Drag: rotate · Middle drag: pan · Scroll: zoom","ဆွဲ၍လှည့်ပါ · အလယ်ခလုတ်ဆွဲ၍ရွှေ့ပါ · Scroll ဖြင့်ချဲ့ပါ","ドラッグで回転・中ボタンで移動・スクロールで拡大"),12,false,UI.MUTED)
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(hint)
+	_finish_button = UI.button("Finish",_finish,true,100,14)
+	_finish_button.name = "EquipmentSave"
+	footer.add_child(_finish_button)
+	_update_completion()
+	if not _last_result.is_empty(): _show_result()
+
+func _refresh_choices() -> void:
+	for child in _choice_content.get_children():
+		_choice_content.remove_child(child)
+		child.queue_free()
+	var heading := VBoxContainer.new()
+	heading.name = "EquipmentCategoryHeading"
+	heading.add_theme_constant_override("separation",5)
+	_choice_content.add_child(heading)
+	var title := UI.label(_category(mini(step,Catalog.COUNT-1)),15,true)
+	title.custom_minimum_size.y = 28
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	heading.add_child(title)
+	var divider := HSeparator.new()
+	var line := StyleBoxLine.new()
+	line.color = Color("d3e4dd")
+	line.thickness = 1
+	divider.add_theme_stylebox_override("separator",line)
+	heading.add_child(divider)
+	_build_choices(_choice_content)
+
+func _refresh_model() -> void:
+	if is_instance_valid(_review_model):
+		_review_pose = _review_model.view_state()
+		_model_host.remove_child(_review_model)
+		_review_model.queue_free()
+	var model := KitchenModel.new()
+	model.name = "EquipmentKitchenReview"
+	model.choices.assign(selections)
+	model.custom_minimum_size = Vector2(150,220)
+	model.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	model.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_model_host.add_child(model)
+	_review_model = model
+	model.apply_view_state(_review_pose)
+	if model.flat_view != (_view_mode == "2d"): model.set_view(_view_mode)
+	if not _last_result.is_empty(): model.set_error_categories(_last_result.mismatches)
+
+func _update_completion() -> void:
+	_progress_label.text = "%d / %d"%[Catalog.COUNT-selections.count(""),Catalog.COUNT]
+	_finish_button.disabled = selections.has("")
+	var done: bool = _preview_completed if _editor_preview else Progress.is_completed(4)
+	_finish_button.text = _tr("Saved","သိမ်းပြီး","保存済み") if done else "Finish"
+	for i in range(Catalog.COUNT):
+		var tab := _sidebar.rail.get_node("EquipmentCategory%d"%i) as Button
+		tab.modulate = Color("74cfc0") if i == mini(step,Catalog.COUNT-1) else Color.WHITE
+
+func _build_choices(parent: Control) -> void:
+	var surface := PanelContainer.new()
+	surface.add_theme_stylebox_override("panel",UI.box(Color("f5faf7"),Color.TRANSPARENT,8,4))
+	parent.add_child(surface)
+	var cards := GridContainer.new()
+	cards.name = "EquipmentChoices"
+	cards.columns = 2
+	cards.add_theme_constant_override("h_separation",8)
+	cards.add_theme_constant_override("v_separation",8)
+	surface.add_child(cards)
+	var active: int = mini(step,Catalog.COUNT-1)
+	var options: Array = Catalog.CATEGORIES[active].options
+	for i in range(options.size()):
+		var option: Array = options[i]
+		var option_id: String = option[0]
+		var card := Button.new()
+		card.name = "EquipmentOption_"+option_id
+		card.custom_minimum_size = Vector2(80,128)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		card.tooltip_text = _option_label(option)
+		card.pressed.connect(_select.bind(option_id))
+		card.add_theme_stylebox_override("normal",UI.box(Color.WHITE,UI.TEAL if selections[mini(step,Catalog.COUNT-1)] == option_id else UI.EDGE,12,0))
+		card.add_theme_stylebox_override("hover",UI.box(Color("eef9f5"),UI.TEAL,9,5))
+		card.add_theme_stylebox_override("pressed",UI.box(Color("e5f3ed"),UI.TEAL,9,5))
+		card.add_theme_stylebox_override("focus",UI.box(Color.TRANSPARENT,UI.TEAL,9,0))
+		cards.add_child(card)
+		var stack := VBoxContainer.new()
+		stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(stack)
+		stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		stack.offset_left = 8
+		stack.offset_right = -8
+		stack.offset_top = 8
+		stack.offset_bottom = -8
+		stack.add_theme_constant_override("separation",8)
+		var art := Preview.new()
+		art.category = mini(step,Catalog.COUNT-1)
+		art.variant = i
+		art.custom_minimum_size.y = 64
+		art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		stack.add_child(art)
+		var caption := UI.label(_option_label(option),11,false,UI.INK)
+		caption.text = _option_label(option)
+		caption.set_meta("locale_ignore",true)
+		caption.add_theme_font_override("font",UI.font(false,"jp"))
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.custom_minimum_size.y = 36
+		caption.max_lines_visible = 2
+		caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		caption.name = "EquipmentCaption_"+option_id
+		stack.add_child(caption)
+	_apply_error_blink()
+
+func _open_reference() -> void:
+	if find_child("Stage4RequestOverlay",true,false) != null: return
+	add_child(preload("res://Levels/Level4/EquipmentRequestOverlay.gd").new())
+
+func _retry() -> void:
+	_last_result.clear()
+	_feedback_history.clear()
+	selections.assign(Catalog.empty_choices())
+	step = 0
+	_preview_completed = false
+	_save_session()
+	_build()
+
+func _first_unselected() -> int:
+	for i in range(Catalog.COUNT):
+		if selections[i].is_empty(): return i
+	return Catalog.COUNT
+
+func _select(option_id: String) -> void:
+	var category: int = mini(step,Catalog.COUNT-1)
+	if not Catalog.valid_selection(category,option_id): return
+	step = category
+	selections[category] = option_id
+	_preview_completed = false
+	_last_result.clear()
+	_customer_question.visible = true
+	UI.set_customer_feedback(_customer_bubble,"neutral")
+	_save_session()
+	_refresh_choices()
+	_refresh_model()
+	_update_completion()
+
+func _go_step(target: int) -> void:
+	step = clampi(target,0,Catalog.COUNT-1)
+	_save_session()
+	_refresh_choices()
+	_update_completion()
+
+func _finish() -> void:
+	if _first_unselected() < Catalog.COUNT: return
+	_last_result = Request.evaluate(selections)
+	_feedback_history.append(bool(_last_result.correct))
+	if _last_result.correct: step = Catalog.COUNT
+	_save_session()
+	if _editor_preview:
+		_preview_completed = _last_result.correct
+	elif _last_result.correct:
+		Progress.complete(4)
+	_update_completion()
+	_show_result()
+
+func _show_result() -> void:
+	var correct: bool = _last_result.correct
+	_customer_question.visible = not correct
+	_feedback_scroll.visible = not _feedback_history.is_empty()
+	for child in _feedback_rows.get_children():
+		_feedback_rows.remove_child(child)
+		child.queue_free()
+	for verdict in _feedback_history:
+		_feedback = UI.label(_tr("You understood it well!","ကောင်းကောင်းနားလည်သွားပါပြီ။","よく理解できました。") if verdict else _tr("Something is a little different.","နည်းနည်းလေးလွဲနေသလိုပဲ နော်။","少し違うところがありますね。"),14,false)
+		_feedback.name = "EquipmentResultMessage"
+		_feedback.custom_minimum_size.y = 32
+		_feedback.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_feedback.add_theme_font_size_override("font_size",_customer_question.get_theme_font_size("font_size"))
+		_feedback.add_theme_font_override("font",_customer_question.get_theme_font("font"))
+		_feedback.add_theme_color_override("font_color",Color("14532d") if verdict else Color("b91c1c"))
+		_feedback_rows.add_child(_feedback)
+	_feedback_scroll.custom_minimum_size.y = mini(3,_feedback_history.size())*32+maxi(0,mini(3,_feedback_history.size())-1)*6
+	_feedback_scroll.set_deferred("scroll_vertical",100000)
+	_review_model.set_error_categories(_last_result.mismatches)
+
+	UI.set_customer_feedback(_customer_bubble,"correct" if correct else "incorrect")
+	if correct:
+		_progress_label.text = _tr("Stage 4 complete!","အဆင့် ၄ အောင်မြင်ပါပြီ။","ステージ4 クリア！")
+	else:
+		_go_step(int(_last_result.mismatches[0]))
+	_apply_error_blink()
+
+func _apply_error_blink() -> void:
+	if _blink != null: _blink.kill()
+	if _last_result.is_empty() or _last_result.correct: return
+	_blink = create_tween().set_loops()
+	var targets: Array[Control] = []
+	for category in _last_result.mismatches:
+		var tab := _sidebar.rail.get_node("EquipmentCategory%d"%category) as Control
+		targets.append(tab)
+		if category == mini(step,Catalog.COUNT-1):
+			var card = _choice_content.find_child("EquipmentOption_"+selections[category],true,false)
+			if card != null:
+				var caption = card.find_child("EquipmentCaption_*",true,false)
+				if caption != null: targets.append(caption)
+	for target in targets:
+		_blink.parallel().tween_property(target,"modulate",Color("ff5252"),0.5)
+	_blink.chain()
+	for target in targets:
+		_blink.parallel().tween_property(target,"modulate",Color.WHITE,0.5)
+
+func _change_lang(language: String) -> void:
+	Progress.set_language(language)
+	_build()
+
+func _save_session() -> void:
+	if not _editor_preview and not _session_save_suspended and Progress.resume_stage() == 4:
+		Progress.save_equipment_choices(selections,step)
+
+func _suspend_session_save() -> void:
+	_session_save_suspended = true
+
+func _go_levels() -> void:
+	_save_session()
+	Progress.show_levels_on_open = true
+	get_tree().change_scene_to_file("res://GameMenu.tscn")
+
+func _open_game_menu() -> void:
+	_save_session()
+	var menu := preload("res://GameMenu.gd").new()
+	menu.is_pause_overlay = true
+	menu.pause_level = 4
+	menu.process_mode = Node.PROCESS_MODE_ALWAYS
+	menu.resume_requested.connect(func():
+		get_tree().paused = false
+		menu.queue_free()
+		_pause_menu = null
+		_build()
+	)
+	_pause_menu = menu
+	add_child(menu)
+	get_tree().paused = true

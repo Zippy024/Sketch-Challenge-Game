@@ -281,7 +281,7 @@ static func progress_strip(compact: bool = false) -> PanelContainer:
 	row.add_theme_constant_override("separation",10)
 	strip.add_child(row)
 	row.add_child(ribbon("Your progress",13))
-	for n in range(1,4):
+	for n in range(1,5):
 		var segment := PanelContainer.new()
 		segment.name = "MissionSegment%d" % n
 		segment.custom_minimum_size = Vector2(65,12)
@@ -297,10 +297,10 @@ static func progress_strip(compact: bool = false) -> PanelContainer:
 	return strip
 
 static func update_progress(strip: Control) -> void:
-	for n in range(1,4):
+	for n in range(1,5):
 		var segment := strip.find_child("MissionSegment%d" % n,true,false) as PanelContainer
 		segment.add_theme_stylebox_override("panel",box(TEAL if Progress.is_completed(n) else Color("c1d3dc"),Color.TRANSPARENT,6,0))
-	strip.find_child("OverallProgressCaption",true,false).text = text("%d of 3 missions complete") % Progress.completed_count()
+	strip.find_child("OverallProgressCaption",true,false).text = text("%d of 4 missions complete") % Progress.completed_count()
 
 static func portrait() -> TextureRect:
 	return preload("res://CustomerPortrait.gd").new()
