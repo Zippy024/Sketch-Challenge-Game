@@ -4,8 +4,11 @@ static var _surfaces: Dictionary={}
 
 static func vector(source: String, sample_scale: float = 1.0) -> Texture2D:
 	var texture=DPITexture.create_from_string(source,1.0)
-	texture.set_size_override(Vector2i(texture.get_size()))
-	texture.base_scale=sample_scale
+	var logical_size:=Vector2i(texture.get_size())
+	texture.set_size_override(logical_size)
+	# Supersample small UI assets; keep large surfaces DPI-aware without oversized buffers.
+	var minimum_scale:=2.0 if maxi(logical_size.x,logical_size.y)<=512 else 1.0
+	texture.base_scale=maxf(sample_scale,minimum_scale)
 	return texture
 
 static func surface(kind: String,width: int,height: int) -> Texture2D:
@@ -71,6 +74,7 @@ static func refresh_panel(panel: PanelContainer) -> void:
 	if panel.size.x<1 or panel.size.y<1:return
 	var kind=str(panel.get_meta("gloss_kind",""))
 	if kind.is_empty():return
+	panel.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	if kind in ["panel","reference"]:
 		var native_style:=StyleBoxFlat.new()
 		native_style.bg_color=Color("f4fbff")
@@ -78,6 +82,8 @@ static func refresh_panel(panel: PanelContainer) -> void:
 		native_style.set_border_width_all(2)
 		native_style.set_corner_radius_all(14)
 		native_style.anti_aliasing=true
+		native_style.anti_aliasing_size=1.0
+		native_style.corner_detail=32
 		var inset=panel.get_meta("gloss_margins")
 		for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:native_style.set_content_margin(side,inset[side])
 		panel.add_theme_stylebox_override("panel",native_style)
@@ -102,6 +108,7 @@ static func disable_button(button: Button) -> void:button.set_meta("gloss_button
 static func refresh_button(button: Button) -> void:
 	if not bool(button.get_meta("gloss_button",false)) or bool(button.get_meta("gloss_button_busy",false)):return
 	button.set_meta("gloss_button_busy",true)
+	button.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	var primary=bool(button.get_meta("gloss_primary"));var warning=bool(button.get_meta("gloss_warning"))
 	var texture=surface("primary" if primary else ("danger" if warning else "button"),maxi(24,roundi(button.size.x)),maxi(24,roundi(button.size.y)))
 	for state in ["normal","hover","pressed","disabled"]:
