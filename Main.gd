@@ -384,6 +384,9 @@ func _style(bg: String, border: String = "cbd5e1") -> StyleBoxFlat:
 	s.border_color = Color(border)
 	s.set_border_width_all(1)
 	s.set_corner_radius_all(9)
+	s.anti_aliasing=true
+	s.anti_aliasing_size=1.0
+	s.corner_detail=32
 	s.content_margin_left = 12
 	s.content_margin_right = 12
 	s.content_margin_top = 10
@@ -473,6 +476,9 @@ func _stage1_surface(fill: Color, edge: Color, radius: int = 18, pad: int = 9) -
 	box.border_color = edge
 	box.set_border_width_all(1)
 	box.set_corner_radius_all(radius)
+	box.anti_aliasing=true
+	box.anti_aliasing_size=1.0
+	box.corner_detail=32
 	box.set_content_margin_all(pad)
 	box.shadow_color = Color(0.04, 0.15, 0.20, 0.035)
 	box.shadow_size = 2
