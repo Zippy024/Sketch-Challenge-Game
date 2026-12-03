@@ -424,7 +424,8 @@ func _compact_button_style(button: Button, warning: bool = false, primary: bool 
 		style.content_margin_left=10
 		style.content_margin_right=10
 		if style is StyleBoxFlat:
-			style.set_border_width_all(1);style.border_color=Color("cb6f82") if warning else Color("5b95d2")
+			style.set_border_width_all(1);style.border_color=Color("91b7dd");style.set_corner_radius_all(8 if not primary else 12)
+			if warning:style.bg_color=Color("f1f7ff")
 
 
 func _button(value: String, action: Callable, min_w: float = 80.0) -> Button:
@@ -818,7 +819,7 @@ func _build_ui() -> void:
 		_compact_button_style(button, warning)
 		var kind: String = {"Undo":"undo","Redo":"redo","Delete Last":"trash","Delete":"trash","Zoom In":"zoom","Zoom Out":"zoomout"}[label_text]
 		button.icon = UI.icon(kind)
-		button.add_theme_color_override("icon_normal_color",Color("ef3237") if warning else Color("006dff"))
+		button.add_theme_color_override("icon_normal_color",Color("0751a8") if warning else Color("006dff"))
 		button.add_theme_color_override("icon_hover_color",UI.INK)
 		button.add_theme_constant_override("icon_max_width",22)
 		tools_row.add_child(button)
@@ -863,7 +864,10 @@ func _build_ui() -> void:
 	footer_margin.add_theme_constant_override("margin_right",12)
 	footer_margin.add_theme_constant_override("margin_bottom",8)
 	screen_layout.add_child(footer_margin)
-	footer_margin.add_child(footer)
+	var footer_surface:=PanelContainer.new()
+	footer_surface.add_theme_stylebox_override("panel",UI.box(Color("e5f0ff"),Color("d6e8fc"),12,6))
+	footer_margin.add_child(footer_surface)
+	footer_surface.add_child(footer)
 
 	status_panel = PanelContainer.new()
 	status_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
