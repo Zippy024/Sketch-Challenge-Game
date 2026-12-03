@@ -33,10 +33,12 @@ func _text(key: String) -> String:return Catalog.text(key)
 
 func _build() -> void:
 	var page=UI.page(self,4,"Kitchen parts",_open_game_menu,_change_language,_retry_stage)
-	var columns=HBoxContainer.new();columns.name="Stage4Columns";columns.add_theme_constant_override("separation",18);columns.size_flags_vertical=Control.SIZE_EXPAND_FILL;page.add_child(columns)
-	var left=VBoxContainer.new();left.name="Stage4CustomerColumn";left.size_flags_horizontal=Control.SIZE_EXPAND_FILL;left.size_flags_stretch_ratio=7;left.add_theme_constant_override("separation",12);columns.add_child(left)
+	var columns=HBoxContainer.new();columns.name="Stage4Columns";columns.add_theme_constant_override("separation",UI.WORKSPACE_GAP);columns.size_flags_vertical=Control.SIZE_EXPAND_FILL;page.add_child(columns)
+	var left=VBoxContainer.new();left.name="Stage4CustomerColumn";left.size_flags_horizontal=Control.SIZE_EXPAND_FILL;left.size_flags_stretch_ratio=UI.SIDEBAR_RATIO;left.add_theme_constant_override("separation",UI.SIDEBAR_GAP);columns.add_child(left)
 	_customer(left);_reference(left)
-	var catalog=UI.card_stack(columns,true);catalog.get_parent().name="Stage4CatalogPanel";catalog.get_parent().size_flags_stretch_ratio=13
+	var catalog=UI.card_stack(columns,true);catalog.get_parent().name="Stage4CatalogPanel";catalog.get_parent().size_flags_stretch_ratio=UI.WORKSPACE_RATIO
+	UI.Gloss.bind_panel(catalog.get_parent(),"panel",UI.workspace_surface(8,18))
+	catalog.add_theme_constant_override("separation",14)
 	_build_catalog(catalog)
 
 func _customer(parent: Control) -> void:
