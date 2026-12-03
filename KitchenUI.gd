@@ -281,7 +281,7 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	control.set_meta("heading_decoration",true)
 	if Progress.get_language()=="mm":control.add_theme_font_size_override("font_size",roundi(control.get_theme_font_size("font_size")*0.84))
 	var padding:=StyleBoxEmpty.new()
-	padding.content_margin_left=34
+	padding.content_margin_left=44
 	control.add_theme_stylebox_override("normal",padding)
 	control.add_theme_color_override("font_color",INK)
 	var title_font=font(true).duplicate();title_font.spacing_top=-3 if Progress.get_language()=="mm" else -9;title_font.spacing_bottom=title_font.spacing_top;control.add_theme_font_override("font",title_font)
@@ -305,7 +305,7 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 		decoration.size=Vector2(control.size.x,control.size.y)
 		if decoration.size.x>1 and decoration.size.y>1:
 			decoration.texture=Gloss.surface("caption",roundi(decoration.size.x),roundi(decoration.size.y))
-		mark.size=Vector2(19,19)
+		mark.size=Vector2(20,20)
 		mark.position=Vector2(9,(control.size.y-mark.size.y)*0.5)
 	control.resized.connect(refresh)
 	if control is Label:control.minimum_size_changed.connect(refresh)
@@ -315,7 +315,7 @@ static func reference_heading(control: Control) -> void:
 	control.name="ReferencePlanHeading"
 	control.custom_minimum_size.y=38
 	control.add_theme_font_override("font",font(true))
-	control.add_theme_font_size_override("font_size",22)
+	control.add_theme_font_size_override("font_size",20)
 	if control is Button:
 		Gloss.disable_button(control)
 		control.text=text("Reference Plan")
@@ -334,7 +334,7 @@ static func customer_heading(parent: VBoxContainer) -> void:
 	var tag := PanelContainer.new()
 	tag.name="CustomerRequestHeader"
 	tag.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	tag.custom_minimum_size=Vector2(0,30)
+	tag.custom_minimum_size=Vector2(0,36)
 	tag.add_theme_stylebox_override("panel",request_plate())
 	Gloss.bind_panel(tag,"caption",tag.get_theme_stylebox("panel"))
 	parent.add_child(tag)
@@ -346,9 +346,9 @@ static func customer_heading(parent: VBoxContainer) -> void:
 	speech_icon.modulate=INK
 	speech_icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	speech_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	speech_icon.custom_minimum_size=Vector2(18,18)
+	speech_icon.custom_minimum_size=Vector2(20,20)
 	header_row.add_child(speech_icon)
-	var request_title:=label("Customer Request",19 if Progress.get_language()=="mm" else 22,true,INK)
+	var request_title:=label("Customer Request",18 if Progress.get_language()=="mm" else 20,true,INK)
 	var request_font=font(true).duplicate();request_font.spacing_top=-3 if Progress.get_language()=="mm" else -9;request_font.spacing_bottom=request_font.spacing_top;request_title.add_theme_font_override("font",request_font)
 	request_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_row.add_child(request_title)

@@ -782,7 +782,7 @@ func _build_ui() -> void:
 	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right_panel.add_child(right)
 
-	var drawing_heading := _label("Layout Drawing Area", 24, "061a4f")
+	var drawing_heading := _label("Layout Drawing Area", 20, "061a4f")
 	_stage1_bold(drawing_heading)
 	UI.decorate_heading(drawing_heading,"pencil")
 	UI.inset_text(drawing_heading)
