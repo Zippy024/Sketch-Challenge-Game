@@ -424,10 +424,7 @@ func _build_sink(v: int) -> void:
  # stainless M = left basket; composites = rear basket; S/G = no basket.
  # New stainless references do not include the old side basket.
  if v in [1,4,5]:
-  # Integrated rear mounting land: the tap foot rests on the sink, not the counter.
-  var mount: Vector3 = _faucet_mount()
-  var land := _box(sink,Vector3(0.100,0.006,0.064),Vector3(mount.x,0.872,mount.z),color,-1,0.0,false)
-  land.name = "SinkFaucetMountingLand"
+  # The rear tap deck is part of the bowl mesh, with a central accessory recess.
   _sink_rack(sink,Vector2(0.75,-0.147),Vector2(0.29,0.085),0.805)
 
 
@@ -468,6 +465,11 @@ func _sink_outline(width: float, depth: float, radius: float, height: float, var
     # opening come forward; only the middle pocket returns toward the rear.
     var rear_weight: float = smoothstep(0.22,0.44,(0.02-point.z)/depth)
     point.z += (0.048-0.046*0.5*(1.0+cos(t*PI)))*rear_weight
+   if variant in [1,4,5] and shaped:
+    var rear_weight: float = smoothstep(0.22,0.44,(0.02-point.z)/depth)
+    var pocket: float = 1.0-smoothstep(0.11,0.17,absf(point.x-SINK_CENTER_X))
+    # Broad continuous tap ledge at both sides, central recessed rack pocket.
+    point.z += (0.070-0.035*pocket)*rear_weight
    points.append(point)
  return points
 
