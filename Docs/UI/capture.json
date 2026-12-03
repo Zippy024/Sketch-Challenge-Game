@@ -10,9 +10,9 @@
     1880
   ],
   "verified_interactions": [
-    "Fresh English Stage 1 entry with original logo and compact 01–10 tiles",
+    "Fresh English Stage 1 entry with original logo and compact remaining tiles",
     "Single-card popup from stage tiles, Return/Escape, locked-stage preview",
-    "Start Stage 2, 3 and 4 from the card using keyboard Enter; active header checked in each capture",
+    "Start Stage 2 and 3 from the card using keyboard Enter; active header checked in each capture",
     "Separate Stage button opens existing level-selection screen",
     "Fresh Japanese entry shows Japan flag and read-only Japan caption"
   ],
@@ -25,17 +25,14 @@
     "Main.gd": "8ab8b2e18a14bcdd807407b9137d5e9a4daeea062113d49d8c576a835cc46c1d",
     "Stage2.gd": "4e1b4f1fdcefdfa2c4a16f6f8bcb31a687ef155dd03fcd862d19035ac80a9c04",
     "Stage3.gd": "9bdfc254f6064528a7ba00f399bc1e1388420f8f757017aeba7a40e1450de47f",
-    "Stage4.gd": "b4faccf444ab6a0a962412044aac7752e00de88a79cdb8cd63e0da3332c16e5f",
     "Localization/Messages.gd": "bb2c1d362c5b98c041cd6c159989425217f93d6d8e0b2f1e6c8585a651804253",
     "UIAssets/mint-workspace.svg": "7a5011ca1ccc1c5f1b33c1080f6069fe306698111e3875b2a0de3820e23cd3f2",
     "MenuScreen.gd": "653af9627bd24fa3d9af420132a90c62fdba2d39a37aa61a142cca8cc20a88b5",
-    "HomeProgress.gd": "0abefe18e6fcda08af961d2384ae485576aeaba3015c9fa1b55a6e819565462e",
-    "Stage4Assets/StudioTheme.gd": "1f5a0baef75d6c99e485c28075e39d36f9efc2c190dcc1586750dc8ec6a2bb05"
+    "HomeProgress.gd": "0abefe18e6fcda08af961d2384ae485576aeaba3015c9fa1b55a6e819565462e"
   },
   "local_native_checks": {
     "HeaderNavigation": "passed Godot 4.7.2 for rounded controls and uniform popup",
-    "TrilingualSmoke": "passed Godot 4.7.2 for rounded controls and uniform popup",
-    "Stage4Selection": "passed Godot 4.7.2 for rounded controls and uniform popup"
+    "TrilingualSmoke": "passed Godot 4.7.2 for rounded controls and uniform popup"
   },
   "ci_checks": "Seven native regression suites and Web export run in both pull-request validation and Pages deployment.",
   "level_popup": {
@@ -44,5 +41,6 @@
       560
     ],
     "verified": "Centered, fixed size across all 10 cards, all 4 playable stages and all 3 languages; star space reserved for ungraded stages."
-  }
+  },
+  "historical_capture": true
 }

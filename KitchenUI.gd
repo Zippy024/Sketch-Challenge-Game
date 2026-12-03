@@ -72,7 +72,7 @@ static func box(fill: Color = Color(0.80,0.93,1.0,0.95), edge: Color = Color(1,1
 	s.set_corner_radius_all(radius)
 	s.anti_aliasing=true
 	s.anti_aliasing_size=1.0
-	s.corner_detail=32
+	s.corner_detail=20
 	s.set_content_margin_all(pad)
 	s.shadow_color = Color(0.06,0.24,0.32,0.06)
 	s.shadow_size = 2
@@ -220,19 +220,58 @@ static func level_reach(stage: int, in_header: bool=false) -> MarginContainer:
 static func page(parent: Control, stage: int, title: String, menu_action: Callable, language_action: Callable, retry_action: Callable=Callable()) -> VBoxContainer:
 	background(parent,true)
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation",12)
+	root.add_theme_constant_override("separation",0)
 	parent.add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(header(stage,title,menu_action,language_action,retry_action))
 	var margin := MarginContainer.new()
 	for side in ["left","right"]: margin.add_theme_constant_override("margin_"+side,12)
-	margin.add_theme_constant_override("margin_bottom",18)
+	margin.add_theme_constant_override("margin_top",4)
+	margin.add_theme_constant_override("margin_bottom",4)
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	margin.name="GameWorkspaceBounds"
 	root.add_child(margin)
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation",12)
 	margin.add_child(content)
+	content.set_meta("frame_root",root)
+	if stage!=1:
+		var footer_margin:=MarginContainer.new()
+		footer_margin.name="GameFooterBounds"
+		footer_margin.custom_minimum_size.y=62
+		footer_margin.add_theme_constant_override("margin_left",12)
+		footer_margin.add_theme_constant_override("margin_right",12)
+		footer_margin.add_theme_constant_override("margin_bottom",8)
+		root.add_child(footer_margin)
+		var footer:=PanelContainer.new()
+		footer.add_theme_stylebox_override("panel",box(Color("e5f0ff"),Color("d6e8fc"),12,6))
+		footer_margin.add_child(footer)
+		var instruction:=label("Type your answer, then press OK." if stage==2 else "Select a kitchen and identify its components.",16,false,INK)
+		instruction.name="GameFooterInstruction"
+		instruction.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		instruction.autowrap_mode=TextServer.AUTOWRAP_OFF
+		instruction.clip_text=true
+		footer.add_child(instruction)
 	return content
+
+static func workspace_split(parent: Control) -> HBoxContainer:
+	var split:=HBoxContainer.new()
+	split.name="GameWorkspaceSplit"
+	split.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	split.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	split.add_theme_constant_override("separation",14)
+	parent.add_child(split)
+	var align_sidebar=func():
+		if split.get_child_count()<2 or split.size.x<=0:return
+		var sidebar:=split.get_child(0) as Control
+		sidebar.size_flags_horizontal=Control.SIZE_FILL
+		sidebar.custom_minimum_size.x=roundf((split.size.x-14.0)/3.0)
+		var workspace:=split.get_child(1) as Control
+		workspace.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	split.resized.connect(align_sidebar)
+	split.child_order_changed.connect(align_sidebar)
+	align_sidebar.call_deferred()
+	return split
 
 static func progress_strip(compact: bool = false) -> PanelContainer:
 	var strip := PanelContainer.new()
@@ -278,6 +317,19 @@ static func card_stack(parent: Control, expand: bool = false) -> VBoxContainer:
 	panel.add_child(stack)
 	return stack
 
+static func frame_style(kind: String) -> StyleBoxFlat:
+	var style:=box(PANEL,EDGE,18,8 if kind=="workspace" else 10)
+	style.content_margin_top=4
+	style.content_margin_bottom=18 if kind=="workspace" else 12
+	return style
+
+static func frame_card(stack: VBoxContainer,kind: String) -> void:
+	var panel:=stack.get_parent() as PanelContainer
+	var style:=frame_style(kind)
+	panel.add_theme_stylebox_override("panel",style)
+	Gloss.bind_panel(panel,"panel",style)
+	stack.add_theme_constant_override("separation",8)
+
 static func inset_text(control: Control,pixels: int=12) -> void:
 	if control.has_meta("heading_decoration"):return
 	var padding=StyleBoxEmpty.new();padding.content_margin_left=pixels;control.add_theme_stylebox_override("normal",padding)
@@ -303,6 +355,8 @@ static func heading_rule(control: Control) -> void:
 static func decorate_heading(control: Control, glyph: String = "planqa") -> void:
 	if control.has_meta("heading_decoration"):return
 	control.set_meta("heading_decoration",true)
+	control.custom_minimum_size.y=maxf(control.custom_minimum_size.y,36)
+	control.add_theme_font_size_override("font_size",20)
 	heading_rule(control)
 	if Progress.get_language()=="mm":control.add_theme_font_size_override("font_size",roundi(control.get_theme_font_size("font_size")*0.84))
 	var padding:=StyleBoxEmpty.new()
@@ -340,7 +394,7 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 
 static func reference_heading(control: Control) -> void:
 	control.name="ReferencePlanHeading"
-	control.custom_minimum_size.y=38
+	control.custom_minimum_size.y=36
 	control.add_theme_font_override("font",font(true))
 	control.add_theme_font_size_override("font_size",20)
 	if control is Button:
@@ -384,13 +438,18 @@ static func customer_heading(parent: VBoxContainer) -> void:
 
 static func customer(parent: Control) -> Dictionary:
 	var stack := card_stack(parent)
+	frame_card(stack,"sidebar")
 	stack.get_parent().name = "CustomerCard"
+	stack.get_parent().custom_minimum_size.y=285
+	stack.get_parent().size_flags_vertical=Control.SIZE_SHRINK_BEGIN
 	stack.add_theme_constant_override("separation",6)
 	customer_heading(stack)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",12)
+	row.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	stack.add_child(row)
 	var identity := VBoxContainer.new()
+	identity.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	identity.custom_minimum_size.x = 160
 	identity.add_theme_constant_override("separation",10)
 	row.add_child(identity)
@@ -406,17 +465,24 @@ static func customer(parent: Control) -> Dictionary:
 	plate.add_child(customer_name)
 	var talk := VBoxContainer.new()
 	talk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	talk.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	talk.add_theme_constant_override("separation",10)
 	row.add_child(talk)
 	var bubble := PanelContainer.new()
 	bubble.name="CustomerConversation"
 	bubble.add_theme_stylebox_override("panel",conversation_style())
 	Gloss.bind_panel(bubble,"speech",bubble.get_theme_stylebox("panel"))
-	bubble.custom_minimum_size.y = 200
+	bubble.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	talk.add_child(bubble)
+	var scroller:=ScrollContainer.new()
+	scroller.name="CustomerDialogueScroll"
+	scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroller.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	bubble.add_child(scroller)
 	var dialogue := VBoxContainer.new()
+	dialogue.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	dialogue.add_theme_constant_override("separation",9)
-	bubble.add_child(dialogue)
+	scroller.add_child(dialogue)
 	add_customer_feedback(bubble,dialogue)
 	var question := label("",14 if Progress.get_language()=="mm" else 15,false,Color("15335e"))
 	question.add_theme_constant_override("line_spacing",4 if Progress.get_language()=="mm" else 3)

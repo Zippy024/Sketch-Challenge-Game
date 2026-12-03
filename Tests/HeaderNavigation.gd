@@ -9,6 +9,9 @@ func click_tile(h: Node,stage: int) -> void:
 	var event=InputEventMouseButton.new();event.button_index=MOUSE_BUTTON_LEFT;event.pressed=true
 	h.find_child("ReachNode%02d"%stage,true,false).gui_input.emit(event)
 func run() -> void:
+	# Exercise pixel alignment at a real desktop backing resolution.
+	root.size=Vector2i(1440,810)
+	await process_frame
 	# Check actual texture pixels, not just node geometry: a black gradient fill
 	# previously passed the layout assertions while making the popup unreadable.
 	var picker=preload("res://StageCardPicker.gd")
@@ -21,11 +24,12 @@ func run() -> void:
 	P.reset_progress();Rating.begin(1,true);Rating.finish(1);P.complete(1)
 	for language in ["en","jp","mm"]:
 		P.set_language(language)
-		for stage in range(1,5):
+		for stage in range(1,4):
 			if current_scene and current_scene.has_method("_suspend_session_save"):current_scene.call("_suspend_session_save")
 			P.open_stage(stage);P.launch_from_level_menu=stage==1
 			change_scene_to_file(P.scene_for_stage(stage));await settle()
 			var game=current_scene;var h=header(game)
+			assert(h.find_child("ReachNode04",true,false)==null)
 			assert(h!=null and h.find_child("GameHomeButton",true,false)==null)
 			assert(h.find_children("*","MenuButton",true,false).is_empty())
 			assert(h.find_child("LanguageCaption",true,false).text=={"en":"English","jp":"Japan","mm":"Myanmar"}[language])
@@ -37,7 +41,7 @@ func run() -> void:
 			assert(retry.global_position.x<stages.global_position.x and stages.get_global_rect().end.x<status.global_position.x)
 			assert(h.find_child("ReachNode01",true,false).size.x<60)
 			assert(h.find_child("HeaderBrandTitle",true,false).text=="Kitchen Decoration Game")
-			for n in range(1,11):
+			for n in [1,2,3,5,6,7,8,9,10]:
 				var tile=h.find_child("ReachNode%02d"%n,true,false)
 				var number=tile.get_child(0)
 				assert(number.visible and number.text=="%02d"%n)
@@ -51,8 +55,9 @@ func run() -> void:
 				if tile.get_meta("locked"):
 					var lock=tile.get_node("LockedStageCorner")
 					assert(lock.visible and number.get_global_rect().end.y<=lock.get_global_rect().position.y+2)
-				if n<10:
-					assert(tile.get_global_rect().end.x<h.find_child("ReachNode%02d"%(n+1),true,false).global_position.x)
+				if P.STAGE_IDS.find(n)+1<P.STAGE_IDS.size():
+					var following=h.find_child("ReachNode%02d"%P.STAGE_IDS[P.STAGE_IDS.find(n)+1],true,false)
+					assert(tile.get_global_rect().end.x<following.global_position.x,"overlap %d: %s and %s, viewport %s"%[n,tile.get_global_rect(),following.get_global_rect(),root.get_visible_rect()])
 			assert(h.get_global_rect().encloses(retry.get_global_rect()) and h.get_global_rect().encloses(stages.get_global_rect()))
 			if stage==1:
 				var customer=game.find_child("Stage1CustomerCard",true,false)
@@ -61,12 +66,12 @@ func run() -> void:
 				assert(absf(h.design.get_global_rect().end.x-drawing.get_global_rect().end.x)<2)
 				game.canvas.lines.append(PackedVector2Array([Vector2.ZERO,Vector2(100,0)]));game._save_session()
 			if stage==2:game.answer_input.text="saved PS draft";game._save_session()
-			if stage==4:game.open_picker(0);game.preview_selection(3);game.use_selection()
-			var drawing=P.drawing().duplicate(true);var answer=P.answer();var selections=P.stage4_selection().duplicate(true)
+			var drawing=P.drawing().duplicate(true);var answer=P.answer()
 			var elapsed=float(Rating.current(stage).get("elapsed",0))
 			click_tile(h,stage);await settle()
 			var popup=game.find_child("StageCardPicker",true,false)
 			assert(paused and popup!=null and popup.selected_stage==stage)
+			assert(popup.find_child("StagePopupChoice04",true,false)==null)
 			var panel=popup.find_child("StagePickerPanel",true,false)
 			assert(panel.size.is_equal_approx(Vector2(520,386)), "Popup size %s (%s, stage %d), minimum %s"%[panel.size,language,stage,panel.get_combined_minimum_size()])
 			assert(panel.position.is_equal_approx(((popup.size-panel.size)*.5).round()))
@@ -94,27 +99,24 @@ func run() -> void:
 			assert(popup.find_child("StagePopupChoice01",true,false).get_meta("completed"))
 			assert(popup.find_child("StagePopupCheck01",true,false).visible)
 
-			for choice in range(1,11):
+			for choice in [1,2,3,5,6,7,8,9,10]:
 				popup.find_child("StagePopupChoice%02d"%choice,true,false).pressed.emit();await process_frame
 				assert(panel.size.is_equal_approx(Vector2(520,386)), "Popup size %s (%s, stage %d), minimum %s"%[panel.size,language,stage,panel.get_combined_minimum_size()])
 				assert(panel.position.is_equal_approx(((popup.size-panel.size)*.5).round()))
 				assert(popup.selected_stage==choice and popup.find_child("StageCardTitle",true,false).text==preload("res://KitchenUI.gd").text("Stage %02d")%choice)
-				assert(popup.find_child("StageCardStart",true,false).disabled==(choice>4))
+				assert(popup.find_child("StageCardStart",true,false).disabled==(choice>3))
 				assert(popup.find_child("StageCardStars",true,false).visible==(choice<=3))
-				if choice>4:
+				if choice>3:
 					popup.find_child("StageCardStart",true,false).pressed.emit()
 					assert(current_scene==game and paused)
 			popup.find_child("StagePopupChoice01",true,false).pressed.emit()
 			assert(popup.find_child("StageCardStars",true,false).get_meta("stars")==int(Rating.best(1).get("stars",0)))
 			assert(P.resume_stage()==stage and P.get_language()==language)
-			assert(P.drawing()==drawing and P.answer()==answer and P.stage4_selection()==selections)
+			assert(P.drawing()==drawing and P.answer()==answer)
 			await create_timer(.5).timeout
 			assert(absf(float(Rating.current(stage).get("elapsed",0))-elapsed)<.1)
 			popup.find_child("StagePickerReturn",true,false).pressed.emit();await settle()
 			assert(not paused and game.find_child("StageCardPicker",true,false)==null)
-			if stage==4:
-				retry.pressed.emit();await settle();game=current_scene;h=header(game)
-				assert(game.choices==[0,0,0,0] and game.confirmed==[false,false,false,false])
 			click_tile(h,2);await settle();popup=game.find_child("StageCardPicker",true,false)
 			popup.find_child("StageCardStart",true,false).pressed.emit();await settle()
 			assert(not paused and current_scene.get_script().resource_path=="res://Stage2.gd")
@@ -125,5 +127,5 @@ func run() -> void:
 			assert(not paused and current_scene.find_child("KitchenHomeScreen",true,false)!=null)
 			current_scene.find_child("ContinueGame",true,false).pressed.emit();await settle()
 			assert(current_scene.get_script().resource_path=="res://Stage2.gd" and current_scene.answer_input.text=="resume me")
-	print("HEADER_NAVIGATION_OK: compact tiles, Retry/Stage/read-only flag language, single-card popup, real stars, locked starts, pause/return, saved drafts, fresh start, Stage4 Retry and Home/Continue across three languages")
+	print("HEADER_NAVIGATION_OK: compact tiles, Retry/Stage/read-only flag language, single-card popup, real stars, locked starts, pause/return, saved drafts, fresh start, Home/Continue across three languages")
 	quit()

@@ -390,7 +390,7 @@ func _style(bg: String, border: String = "cbd5e1") -> StyleBoxFlat:
 	s.set_corner_radius_all(9)
 	s.anti_aliasing=true
 	s.anti_aliasing_size=1.0
-	s.corner_detail=32
+	s.corner_detail=20
 	s.content_margin_left = 12
 	s.content_margin_right = 12
 	s.content_margin_top = 10
@@ -477,7 +477,7 @@ func _stage1_surface(fill: Color, edge: Color, radius: int = 18, pad: int = 9) -
 	box.set_corner_radius_all(radius)
 	box.anti_aliasing=true
 	box.anti_aliasing_size=1.0
-	box.corner_detail=32
+	box.corner_detail=20
 	box.set_content_margin_all(pad)
 	box.shadow_color = Color(0.04, 0.15, 0.20, 0.035)
 	box.shadow_size = 2
@@ -570,29 +570,12 @@ func _stage1_toolbar_button(index: int, caption: String, action: Callable, activ
 
 
 func _build_ui() -> void:
-	UI.background(self,true)
-	var screen_layout := VBoxContainer.new()
-	add_child(screen_layout)
-	screen_layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	screen_layout.add_theme_constant_override("separation",0)
-	var hud := UI.header(1,"LDK Boundary Drawing",_open_game_menu,_switch_language,_on_again_pressed)
-	screen_layout.add_child(hud)
+	var page:=UI.page(self,1,"LDK Boundary Drawing",_open_game_menu,_switch_language,_on_again_pressed)
+	var screen_layout: VBoxContainer=page.get_meta("frame_root")
+	var hud=screen_layout.get_child(0)
 	_stage1_language_picker = hud.find_child("Stage1LanguagePicker",true,false)
-	var margin := MarginContainer.new()
-	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	margin.add_theme_constant_override("margin_left", 12)
-	margin.add_theme_constant_override("margin_right", 12)
-	margin.add_theme_constant_override("margin_top", 4)
-	margin.add_theme_constant_override("margin_bottom", 4)
-	screen_layout.add_child(margin)
-
-	var split := HBoxContainer.new()
-	split.name = "Stage1WorkspaceSplit"
-	split.add_theme_constant_override("separation", 14)
-	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	margin.add_child(split)
+	var split:=UI.workspace_split(page)
+	split.name="Stage1WorkspaceSplit"
 
 	# --- ဘယ်ဘက်ခြမ်း ---
 	var left_panel: PanelContainer = PanelContainer.new()
@@ -616,7 +599,7 @@ func _build_ui() -> void:
 	chat_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	chat_panel.size_flags_stretch_ratio = 0.92
 	chat_panel.custom_minimum_size.y = 285
-	var customer_surface=_stage1_glass("customer",10);customer_surface.content_margin_top=4;customer_surface.content_margin_bottom=12
+	var customer_surface=UI.frame_style("sidebar")
 	chat_panel.add_theme_stylebox_override("panel",customer_surface)
 	UI.Gloss.bind_panel(chat_panel,"panel",chat_panel.get_theme_stylebox("panel"))
 	left.add_child(chat_panel)
@@ -750,7 +733,7 @@ func _build_ui() -> void:
 	reference_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	reference_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	reference_card.name = "Stage1ReferenceCard"
-	var reference_surface=_stage1_glass("panel",10);reference_surface.content_margin_top=4;reference_surface.content_margin_bottom=12
+	var reference_surface=UI.frame_style("sidebar")
 	reference_card.add_theme_stylebox_override("panel",reference_surface)
 	UI.Gloss.bind_panel(reference_card,"panel",reference_card.get_theme_stylebox("panel"))
 	left.add_child(reference_card)
@@ -776,7 +759,7 @@ func _build_ui() -> void:
 	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right_panel.name = "Stage1DrawingCard"
-	var drawing_surface=_stage1_glass("panel",8);drawing_surface.content_margin_top=4;drawing_surface.content_margin_bottom=18
+	var drawing_surface=UI.frame_style("workspace")
 	right_panel.add_theme_stylebox_override("panel",drawing_surface)
 	UI.Gloss.bind_panel(right_panel,"panel",right_panel.get_theme_stylebox("panel"))
 	split.add_child(right_panel)
@@ -866,6 +849,8 @@ func _build_ui() -> void:
 	var footer: HBoxContainer = HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 10)
 	var footer_margin:=MarginContainer.new()
+	footer_margin.name="GameFooterBounds"
+	footer_margin.custom_minimum_size.y=62
 	footer_margin.add_theme_constant_override("margin_left",12)
 	footer_margin.add_theme_constant_override("margin_right",12)
 	footer_margin.add_theme_constant_override("margin_bottom",8)

@@ -133,7 +133,7 @@ func _run() -> void:
 		assert(screen!=null)
 		assert(screen.find_child("MissionBrief",true,false)==null)
 		var cards=screen.find_children("StageCard*","Button",true,false)
-		assert(cards.size()==10)
+		assert(cards.size()==9)
 		assert(screen.find_children("StageStars","Control",true,false).size()==3)
 		assert(screen.find_children("SelectedStageTag","Panel",true,false).size()==1)
 		assert(screen.find_child("LevelJourneyBestStars",true,false).get_meta("stars")==0)
@@ -142,7 +142,7 @@ func _run() -> void:
 		assert(screen.find_children("SelectedStageGlow","Panel",true,false).size()==1)
 		assert(screen.find_child("SelectedStageTag",true,false).z_index>screen.find_child("SelectedStageOutline",true,false).z_index)
 		for card in cards:
-			assert(card.disabled==(int(card.get_meta("stage"))>4))
+			assert(card.disabled==(int(card.get_meta("stage"))>3))
 			var title=card.find_child("StageTitle",true,false)
 			assert(card.find_child("StageSymbol",true,false)!=null)
 			assert((card.find_child("StageLock",true,false)!=null)==card.disabled)
@@ -240,15 +240,15 @@ func _run() -> void:
 		assert(reach.find_child("ReachNode01",true,false).get_global_rect().encloses(reach.find_child("CurrentStageLabel",true,false).get_global_rect()))
 		for heading in active_header.find_children("*","Label",true,false):assert(heading.text!=manager.text("LDK Boundary Drawing"))
 		var active_point=reach.find_child("ReachNode01",true,false)
-		var small_point=reach.find_child("ReachNode04",true,false)
+		var small_point=reach.find_child("ReachNode05",true,false)
 		assert(reach.find_child("RibbonLevelBadge",true,false).get_global_rect().end.x<active_point.get_global_rect().position.x)
 		assert(active_point.size.is_equal_approx(small_point.size))
-		for n in range(2,11):
+		for n in [2,3,5,6,7,8,9,10]:
 			var inactive_point=reach.find_child("ReachNode%02d"%n,true,false)
 			assert(absf(inactive_point.size.x-small_point.size.x)<=3)
 			assert(is_equal_approx(inactive_point.size.y,small_point.size.y))
-		assert(reach.find_children("ReachNode*","Control",true,false).size()==10)
-		for n in range(1,11):
+		assert(reach.find_children("ReachNode*","Control",true,false).size()==9)
+		for n in Progress.STAGE_IDS:
 			var point=reach.find_child("ReachNode%02d"%n,true,false)
 			assert(point.get_meta("locked")== (not Progress.is_level_unlocked(n)))
 			assert(point.get_meta("current")== (n==1))
@@ -429,7 +429,7 @@ func _run() -> void:
 		assert(game.find_child("Stage2QATitle",true,false).text==manager.text("Plan Q&A"))
 		assert(game.find_child("CustomerNamePlate",true,false).get_theme_stylebox("panel").texture.resource_path==customer_frame)
 		assert(game.find_child("CustomerRequestHeader",true,false).get_theme_stylebox("panel").texture.resource_path==request_frame)
-		assert(game.find_child("CustomerAnswerBadge",true,false).get_parent().get_parent()==game.find_child("CustomerConversation",true,false))
+		assert(game.find_child("CustomerConversation",true,false).is_ancestor_of(game.find_child("CustomerAnswerBadge",true,false)))
 		assert(game.get("answer_input").size.y/qa_card.size.y>0.6)
 		assert(game.get("submit_button").text=="OK")
 		assert(game.find_child("Stage2Retry",true,false)!=null and game.find_child("Stage2Retry",true,false).is_visible_in_tree())
@@ -437,7 +437,7 @@ func _run() -> void:
 		assert(qa_card.get_global_rect().encloses(game.get("submit_button").get_global_rect()))
 		assert(qa_card.get_global_rect().encloses(game.get("progress_card").get_global_rect()))
 		var finished_point=qa_reach.find_child("ReachNode01",true,false)
-		var locked_point=qa_reach.find_child("ReachNode04",true,false)
+		var locked_point=qa_reach.find_child("ReachNode05",true,false)
 		assert(finished_point.get_meta("completed"))
 		assert(absf(finished_point.size.x-locked_point.size.x)<=3)
 		assert(qa_reach.find_child("ReachNode02",true,false).size.is_equal_approx(finished_point.size))
@@ -505,7 +505,7 @@ func _run() -> void:
 		game=current_scene
 		assert(game.get("current_lang")==language)
 		assert(game.find_child("GameHeader",true,false).find_child("CurrentStageLabel",true,false).text=="03")
-		assert(game.find_child("CustomerAnswerBadge",true,false).get_parent().get_parent()==game.find_child("CustomerConversation",true,false))
+		assert(game.find_child("CustomerConversation",true,false).is_ancestor_of(game.find_child("CustomerAnswerBadge",true,false)))
 		_collect(game,"stage3-q1")
 		assert(not game.get("_speech_ready"))
 		game.call("_choose",2)
@@ -744,9 +744,9 @@ func _run() -> void:
 		await _wait()
 		assert(Progress.completed_count()==3)
 		if language=="jp":
-			# Continue after the three assessed stages now resumes Stage 4's layout.
-			assert(game.name=="Stage4" and Progress.resume_stage()==4)
-			assert(game.find_child("Stage4CheckAnswer",true,false).disabled)
+			# Continue preserves the completed final mission.
+			assert(game.get_script().resource_path=="res://Stage3.gd" and Progress.resume_stage()==3)
+			assert(Progress.kitchen_step()==preload("res://Stage3Assets/Model/JapaneseParts.gd").CHALLENGE_STEPS)
 		else:
 			assert(game.find_child("ResultsTitle",true,false).text==manager.text("Training complete!"))
 			assert(game.get_global_rect().encloses(game.find_child("ResultsCard",true,false).get_global_rect()))

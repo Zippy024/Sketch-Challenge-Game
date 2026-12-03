@@ -24,6 +24,7 @@ config/icon="res://Branding/SketchChallengeLogo.png"
 [autoload]
 
 LocaleManager="*res://LocaleManager.gd"
+UIRenderQuality="*res://UIRenderQuality.gd"
 
 [display]
 
@@ -49,4 +50,4 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 ; Keep layout transforms continuous; individual thin lines snap at draw time.
 2d/snap/snap_2d_transforms_to_pixel=false
-anti_aliasing/quality/msaa_2d=2
+2d/snap/snap_2d_vertices_to_pixel=false

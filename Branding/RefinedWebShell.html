@@ -44,7 +44,17 @@ $GODOT_HEAD_INCLUDE
       const track = document.querySelector('.loading-track');
       let lastProgress = 0;
       const loadingPrefix = '';
-      function fitLoading() { splash.style.setProperty('--loading-scale', Math.min(innerWidth / 1440, innerHeight / 810)); }
+      function fitLoading() {
+        const scale = Math.min(innerWidth / 1440, innerHeight / 810);
+        const dpr = devicePixelRatio || 1;
+        const snap = value => Math.round(value * dpr) / dpr;
+        splash.style.setProperty('--loading-scale', scale);
+        const ui = splash.querySelector('.loading-ui');
+        ui.style.left = snap((innerWidth - 1440 * scale) * 0.5) + 'px';
+        ui.style.top = snap((innerHeight - 810 * scale) * 0.5) + 'px';
+        ui.style.transformOrigin = 'top left';
+        ui.style.transform = 'scale(' + scale + ')';
+      }
       addEventListener('resize',fitLoading); fitLoading();
       caption.textContent = loadingPrefix + '0%';
       const canvas = document.getElementById('canvas');
