@@ -10,7 +10,8 @@ static func surface(fill: Color, border: Color, radius: int = 8) -> StyleBoxFlat
 	style.border_color = border
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(radius)
-	style.corner_detail = 24
+	style.corner_detail = 32
+	style.anti_aliasing = true
 	style.anti_aliasing_size = 1.0
 	style.set_content_margin_all(0)
 	return style
