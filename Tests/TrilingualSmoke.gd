@@ -5,6 +5,15 @@ var manager: Node
 var report: Dictionary = {}
 func _initialize() -> void:call_deferred("_run")
 func _wait() -> void:await create_timer(0.25).timeout
+func _wait_stage_scene(stage: int) -> void:
+	var expected: String=preload("res://GameProgress.gd").scene_for_stage(stage).replace(".tscn",".gd")
+	for frame in range(600):
+		if is_instance_valid(current_scene):
+			var script=current_scene.get_script()
+			if script!=null and script.resource_path==expected:return
+		await process_frame
+	assert(false,"Stage did not finish loading: "+str(stage))
+
 func _collect(scene: Node, label: String) -> void:
 	var values: Array[String] = []
 	for node in scene.find_children("*","Control",true,false):
@@ -413,9 +422,7 @@ func _run() -> void:
 		else:
 			complete.next_requested.emit()
 		await _wait()
-		for frame in range(240):
-			if current_scene!=null and current_scene.get_script().resource_path=="res://Stage3.gd":break
-			await process_frame
+		await _wait_stage_scene(3)
 		await _wait()
 		game=current_scene
 		assert(game.get("current_lang")==language)
@@ -506,9 +513,7 @@ func _run() -> void:
 		else:
 			second_popup.find_child("CompletionNext",true,false).pressed.emit()
 		await _wait()
-		for frame in range(240):
-			if current_scene!=null and current_scene.get_script().resource_path=="res://Stage3.gd":break
-			await process_frame
+		await _wait_stage_scene(3)
 		await _wait()
 		game=current_scene
 		assert(game.get("current_lang")==language)
@@ -743,6 +748,7 @@ func _run() -> void:
 			assert(current_scene.find_child("KitchenHomeScreen",true,false)!=null)
 			assert(Progress.completed_count()==3)
 			current_scene.find_child("ContinueGame",true,false).pressed.emit()
+			await _wait_stage_scene(4)
 			await _wait()
 			game=current_scene
 		else:
