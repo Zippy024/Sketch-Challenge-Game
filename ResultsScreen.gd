@@ -60,7 +60,7 @@ func _build() -> void:
 				var chosen:=choices[phase]
 				var correct: int=[2,1][phase]
 				var value: String=str(phase+1)+": "+(str(names[phase][chosen]) if chosen>=0 else "—")
-				value+="  ✓" if chosen==correct else "  ✕ → "+str(names[phase][correct])
+				if chosen>=0:value+="  ✓" if chosen==correct else "  ✕ → "+str(names[phase][correct])
 				var review:=UI.label(value,14,false,UI.INK)
 				review.name="KitchenChoiceResult%d"%phase
 				col.add_child(review)
