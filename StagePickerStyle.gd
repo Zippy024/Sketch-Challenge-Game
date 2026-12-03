@@ -42,7 +42,7 @@ static func symbol(kind: String) -> Texture2D:
 	return UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'+body+'</svg>')
 static func style_button(b: Button,kind: String) -> void:
 	UI.Gloss.disable_button(b)
-	var metrics=UI.font(true).duplicate();metrics.spacing_top=-6;metrics.spacing_bottom=-6
+	var metrics=UI.font(true).duplicate();metrics.spacing_top=0;metrics.spacing_bottom=0
 	b.add_theme_font_override("font",metrics)
 	for state in ["normal","hover","pressed","disabled"]:
 		var s=skin("locked" if state=="disabled" else kind,roundi(b.size.x),roundi(b.size.y))
@@ -59,7 +59,8 @@ static func center_content(b: Button,icon: Texture2D,color: Color) -> void:
 		var image=TextureRect.new();image.name="ActionIcon";image.custom_minimum_size=Vector2(18,18);image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;image.size_flags_vertical=Control.SIZE_SHRINK_CENTER;image.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(image)
 		var new_label=UI.inline_label("",b.get_theme_font_size("font_size"),true);new_label.name="ActionCaption";new_label.size_flags_vertical=Control.SIZE_SHRINK_CENTER;row.add_child(new_label)
 	# Center the group on the visible button face above its 3px shadow.
-	row.offset_top=-1.5;row.offset_bottom=-1.5
+	row.offset_left=8;row.offset_right=-8
+	row.offset_top=1;row.offset_bottom=-4
 	row.get_node("ActionIcon").texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;row.get_node("ActionIcon").texture=icon;row.get_node("ActionIcon").modulate=color
 	var label=row.get_node("ActionCaption");label.add_theme_font_size_override("font_size",b.get_theme_font_size("font_size"));label.text=b.text;label.add_theme_color_override("font_color",color)
 	b.icon=null
