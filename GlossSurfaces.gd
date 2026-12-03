@@ -71,6 +71,17 @@ static func refresh_panel(panel: PanelContainer) -> void:
 	if panel.size.x<1 or panel.size.y<1:return
 	var kind=str(panel.get_meta("gloss_kind",""))
 	if kind.is_empty():return
+	if kind in ["panel","reference"]:
+		var native_style:=StyleBoxFlat.new()
+		native_style.bg_color=Color("f4fbff")
+		native_style.border_color=Color("8bbce0")
+		native_style.set_border_width_all(1)
+		native_style.set_corner_radius_all(14)
+		native_style.anti_aliasing=true
+		var inset=panel.get_meta("gloss_margins")
+		for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:native_style.set_content_margin(side,inset[side])
+		panel.add_theme_stylebox_override("panel",native_style)
+		return
 	var style=StyleBoxTexture.new()
 	style.texture=surface(kind,maxi(24,roundi(panel.size.x)),maxi(24,roundi(panel.size.y)))
 	var margins=panel.get_meta("gloss_margins")
