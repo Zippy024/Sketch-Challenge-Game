@@ -303,6 +303,11 @@ func _run() -> void:
 		assert(not customer_card.get_global_rect().intersects(drawing_card.get_global_rect()))
 		for card_name in ["Stage1CustomerCard","Stage1ReferenceCard","Stage1DrawingCard"]:
 			assert(game.get_global_rect().encloses(game.find_child(card_name,true,false).get_global_rect()))
+		# The icon raster upgrade must not change the original logical size.
+		var undo_icon: Texture2D=game.find_child("Stage1ToolUndo",true,false).icon
+		assert(undo_icon!=null and undo_icon.get_size()==Vector2(32,32))
+		var plan=game.get("ref_viewer")
+		assert(plan.plan_texture!=null and plan.plan_texture.get_width()>0 and plan.plan_texture.get_height()>0)
 		# Exercise the toolbar Reset View and the relocated header Retry.
 		var drawing=game.get("canvas")
 		var live_retry=game.find_child("Stage1Retry",true,false)
