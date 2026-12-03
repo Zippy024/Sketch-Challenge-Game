@@ -42,7 +42,7 @@ static func symbol(kind: String) -> Texture2D:
 	return UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'+body+'</svg>')
 static func style_button(b: Button,kind: String) -> void:
 	UI.Gloss.disable_button(b)
-	var metrics=UI.font(true).duplicate();metrics.spacing_top=0 if preload("res://GameProgress.gd").get_language()=="mm" else -6;metrics.spacing_bottom=metrics.spacing_top
+	var metrics=UI.font(true).duplicate();metrics.spacing_top=0 if preload("res://GameProgress.gd").get_language() in ["mm","jp"] else -6;metrics.spacing_bottom=metrics.spacing_top
 	b.add_theme_font_override("font",metrics)
 	for state in ["normal","hover","pressed","disabled"]:
 		var s=skin("locked" if state=="disabled" else kind,roundi(b.size.x),roundi(b.size.y))

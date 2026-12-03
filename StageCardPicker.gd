@@ -9,7 +9,7 @@ const Decor=preload("res://MenuAssets/MissionDecor.gd")
 const Look=preload("res://CrystalAquaStyle.gd")
 const Symbols=preload("res://StagePickerStyle.gd")
 const Nav=preload("res://StageNavigationStyle.gd")
-const PANEL_SIZE=Vector2(520,386)
+const PANEL_SIZE=Vector2(600,432)
 var selected_stage: int=1
 var _panel: PanelContainer
 var _number: Label
@@ -97,8 +97,8 @@ func _ready() -> void:
 	var shade=ColorRect.new();shade.color=Color(.025,.13,.26,.43);add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_panel=face(self,"outer",Rect2(Vector2.ZERO,PANEL_SIZE));_panel.name="StagePickerPanel";_panel.resized.connect(_center)
 	var design=Control.new();design.mouse_filter=Control.MOUSE_FILTER_IGNORE;_panel.add_child(design)
-	var heading=face(design,"heading",Rect2(12,10,496,46));caption(heading,"Select a Level",Rect2(8,0,480,40),23,true)
-	var card=PanelContainer.new();card.name="StagePreviewCard";card.add_theme_stylebox_override("panel",StyleBoxEmpty.new());put(design,card,Rect2(18,64,484,146))
+	var heading=face(design,"heading",Rect2(12,10,576,46));caption(heading,"Select a Level",Rect2(8,0,560,40),23,true)
+	var card=PanelContainer.new();card.name="StagePreviewCard";card.add_theme_stylebox_override("panel",StyleBoxEmpty.new());put(design,card,Rect2(58,64,484,146))
 	var content=Control.new();content.mouse_filter=Control.MOUSE_FILTER_IGNORE;card.add_child(content)
 	var number_face=Panel.new();number_face.add_theme_stylebox_override("panel",Nav.skin("active",82,82));put(content,number_face,Rect2(44,10,82,82))
 	_number=caption(content,"",Rect2(44,10,82,78),32,true);_number.name="StageCardNumber"
@@ -107,17 +107,17 @@ func _ready() -> void:
 	_caption=caption(content,"",Rect2(146,40,332,44),29);_caption.name="StageCardCaption";_caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT;_caption.clip_text=true
 	_stars=Decor.new();_stars.jewel_stars=true;_stars.name="StageCardStars";put(content,_stars,Rect2(197,96,90,24))
 	_status=caption(content,"",Rect2(12,124,460,26),14);_status.name="StageCardStatus";_status.add_theme_color_override("font_color",Color("23754e"))
-	_start=action(design,"Start",Rect2(152,220,216,42),_start_selected,"green",18 if P.get_language()=="mm" else 21);_start.name="StageCardStart"
-	face(design,"bar",Rect2(12,272,496,64))
-	var rail=ColorRect.new();rail.color=Color("1499d9");rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(design,rail,Rect2(40,300,440,4))
+	_start=action(design,"Start",Rect2(192,226,216,44),_start_selected,"green",18 if P.get_language()=="mm" else 21);_start.name="StageCardStart"
+	face(design,"bar",Rect2(12,286,576,72))
+	var rail=ColorRect.new();rail.color=Color("1499d9");rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(design,rail,Rect2(40,322,520,4))
 	for i in P.STAGE_IDS:
-		var b=action(design,"%02d"%i,Rect2(19+P.STAGE_IDS.find(i)*(440.0/8.0),281,42,42),_select.bind(i));b.name="StagePopupChoice%02d"%i;b.set_meta("stage",i);_choices.append(b)
+		var b=action(design,"%02d"%i,Rect2(19+P.STAGE_IDS.find(i)*(520.0/8.0),301,42,42),_select.bind(i));b.name="StagePopupChoice%02d"%i;b.set_meta("stage",i);_choices.append(b)
 		var number=UI.inline_label("%02d"%i,18,true);number.name="StageChoiceNumber";number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;number.add_theme_font_override("font",UI.font(true,"en"));put(b,number,Rect2(0,0,42,38))
 		var lock=art(b,Nav.lock_icon(),Rect2(14,25,14,15));lock.name="StageChoiceLock"
 		_checks.append(art(design,Symbols.symbol("check"),Rect2(0,0,14,14)));_checks[-1].name="StagePopupCheck%02d"%i
 	_crown=art(design,Symbols.symbol("crown"),Rect2(0,0,22,18));_crown.name="SelectedStageCrown"
-	var back=action(design,"Return to Game",Rect2(18,342,231,34),func():resume_requested.emit(),"button",13 if P.get_language()=="mm" else 14);back.name="StagePickerReturn";Look.center_content(back,UI.icon("undo",16),UI.INK)
-	var home=action(design,"Main Menu",Rect2(271,342,231,34),func():main_menu_requested.emit(),"button",13 if P.get_language()=="mm" else 14);home.name="StagePickerMainMenu";Look.center_content(home,UI.icon("home",16),UI.INK)
+	var back=action(design,"Return to Game",Rect2(18,378,270,40),func():resume_requested.emit(),"button",13 if P.get_language()=="mm" else 14);back.name="StagePickerReturn";Look.center_content(back,UI.icon("undo",16),UI.INK)
+	var home=action(design,"Main Menu",Rect2(312,378,270,40),func():main_menu_requested.emit(),"button",13 if P.get_language()=="mm" else 14);home.name="StagePickerMainMenu";Look.center_content(home,UI.icon("home",16),UI.INK)
 	resized.connect(_fit);_select(selected_stage);_fit.call_deferred()
 
 func _process(_delta: float) -> void:
@@ -154,7 +154,7 @@ func _select(stage: int) -> void:
 	for b in _choices:
 		var n=int(b.get_meta("stage"));var locked=not P.is_level_unlocked(n);var active=n==stage;var done=P.is_completed(n)
 		var side=48 if active else 42
-		b.position=Vector2(40+P.STAGE_IDS.find(n)*(440.0/8.0)-side*.5,302-side*.5);b.size=Vector2.ONE*side
+		b.position=Vector2(40+P.STAGE_IDS.find(n)*(520.0/8.0)-side*.5,324-side*.5);b.size=Vector2.ONE*side
 		b.text="%02d"%n;b.icon=null
 		Nav.style_button(b,"active" if active else ("locked" if locked else ("done" if done else "available")))
 		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:b.add_theme_color_override(state,Color.TRANSPARENT)
@@ -164,7 +164,7 @@ func _select(stage: int) -> void:
 		var lock=b.get_node("StageChoiceLock");lock.visible=locked;lock.position=Vector2((side-13)*.5,side*.56);lock.size=Vector2(13,14)
 		b.set_meta("completed",done)
 		var check=_checks[P.STAGE_IDS.find(n)];check.visible=done and not active;check.position=b.position+Vector2(side-14,side-14)
-	_crown.visible=available;_crown.position=Vector2(40+P.STAGE_IDS.find(stage)*(440.0/8.0)-11,260)
+	_crown.visible=available;_crown.position=Vector2(40+P.STAGE_IDS.find(stage)*(520.0/8.0)-11,282)
 	_focus_selected.call_deferred();_fit.call_deferred()
 func _start_skin() -> void:
 	apply_popup_button(_start,"green")

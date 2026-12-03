@@ -29,7 +29,7 @@ static func _font_file(path: String) -> FontFile:
 		var file := load(path).duplicate() as FontFile
 		# MSDF keeps glyph edges sharp when panels and viewports scale.
 		# Keep font faces, fallback order and variation weights unchanged.
-		file.multichannel_signed_distance_field=not path.contains("Myanmar")
+		file.multichannel_signed_distance_field=not (path.contains("Myanmar") or path.contains("NotoSansJP") or path.contains("CJK"))
 		file.oversampling=0.0
 		file.antialiasing=TextServer.FONT_ANTIALIASING_GRAY
 		file.hinting=TextServer.HINTING_NORMAL
@@ -52,7 +52,7 @@ static func font(bold: bool = false, language: String = "") -> FontVariation:
 		}[lang]
 		f.base_font = _font_file(path)
 		f.fallbacks = [_font_file("res://Font/NotoSansCJKjp-Regular.otf"),_font_file("res://Font/NotoSansMyanmar.ttf")]
-		var weight: float = (550.0 if bold else 400.0) if lang=="mm" else (700.0 if bold else 500.0)
+		var weight: float = (550.0 if bold else 400.0) if lang=="mm" else (600.0 if bold else 400.0)
 		f.variation_opentype = {2003265652:weight}
 		f.variation_embolden = 0.0
 		_fonts[key] = f
@@ -370,7 +370,7 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	padding.content_margin_left=44
 	control.add_theme_stylebox_override("normal",padding)
 	control.add_theme_color_override("font_color",INK)
-	var title_font=font(true).duplicate();title_font.spacing_top=0 if Progress.get_language()=="mm" else -9;title_font.spacing_bottom=title_font.spacing_top;control.add_theme_font_override("font",title_font)
+	var title_font=font(true).duplicate();title_font.spacing_top=0;title_font.spacing_bottom=title_font.spacing_top;control.add_theme_font_override("font",title_font)
 
 	var decoration:=TextureRect.new()
 	decoration.name="HeadingAccent"
@@ -439,7 +439,7 @@ static func customer_heading(parent: VBoxContainer) -> void:
 	speech_icon.custom_minimum_size=Vector2(20,20)
 	header_row.add_child(speech_icon)
 	var request_title:=label("Customer Request",18 if Progress.get_language()=="mm" else 20,true,INK)
-	var request_font=font(true).duplicate();request_font.spacing_top=0 if Progress.get_language()=="mm" else -9;request_font.spacing_bottom=request_font.spacing_top;request_title.add_theme_font_override("font",request_font)
+	var request_font=font(true).duplicate();request_font.spacing_top=0;request_font.spacing_bottom=request_font.spacing_top;request_title.add_theme_font_override("font",request_font)
 	request_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_row.add_child(request_title)
 
@@ -467,7 +467,7 @@ static func customer(parent: Control) -> Dictionary:
 	Gloss.bind_panel(plate,"name",plate.get_theme_stylebox("panel"))
 	identity.add_child(plate)
 	var customer_name := label("Ms. Hosokawa",14 if Progress.get_language()=="jp" else 18,true)
-	var name_font=font(true).duplicate();name_font.spacing_top=0 if Progress.get_language()=="mm" else -5;name_font.spacing_bottom=name_font.spacing_top;customer_name.add_theme_font_override("font",name_font)
+	var name_font=font(true).duplicate();name_font.spacing_top=0;name_font.spacing_bottom=name_font.spacing_top;customer_name.add_theme_font_override("font",name_font)
 	customer_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	plate.add_child(customer_name)
 	var talk := VBoxContainer.new()
@@ -492,7 +492,7 @@ static func customer(parent: Control) -> Dictionary:
 	scroller.add_child(dialogue)
 	add_customer_feedback(bubble,dialogue)
 	var question := label("",14 if Progress.get_language()=="mm" else 15,false,Color("15335e"))
-	question.add_theme_constant_override("line_spacing",4 if Progress.get_language()=="mm" else 3)
+	question.add_theme_constant_override("line_spacing",6 if Progress.get_language()=="mm" else 5)
 	question.set_meta("locale_ignore",true)
 	dialogue.add_child(question)
 	var voice := HBoxContainer.new()

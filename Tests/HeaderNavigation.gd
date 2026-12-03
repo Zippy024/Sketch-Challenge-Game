@@ -73,9 +73,9 @@ func run() -> void:
 			assert(paused and popup!=null and popup.selected_stage==stage)
 			assert(popup.find_child("StagePopupChoice04",true,false)==null)
 			var panel=popup.find_child("StagePickerPanel",true,false)
-			assert(panel.size.is_equal_approx(Vector2(520,386)), "Popup size %s (%s, stage %d), minimum %s"%[panel.size,language,stage,panel.get_combined_minimum_size()])
+			assert(panel.size.is_equal_approx(Vector2(600,432)), "Popup size %s (%s, stage %d), minimum %s"%[panel.size,language,stage,panel.get_combined_minimum_size()])
 			assert(panel.position.is_equal_approx(((popup.size-panel.size)*.5).round()))
-			assert(panel.size.x<=520 and panel.size.y<=386)
+			assert(panel.size.x<=600 and panel.size.y<=432)
 			for item in ["StageCardTitle","StageCardCaption","StageCardStart","StagePickerReturn","StagePickerMainMenu"]:
 				assert(panel.get_global_rect().encloses(popup.find_child(item,true,false).get_global_rect()), item+" extends outside compact popup")
 			for button_name in ["StageCardStart","StagePickerReturn","StagePickerMainMenu"]:
@@ -101,7 +101,7 @@ func run() -> void:
 
 			for choice in [1,2,3,5,6,7,8,9,10]:
 				popup.find_child("StagePopupChoice%02d"%choice,true,false).pressed.emit();await process_frame
-				assert(panel.size.is_equal_approx(Vector2(520,386)), "Popup size %s (%s, stage %d), minimum %s"%[panel.size,language,stage,panel.get_combined_minimum_size()])
+				assert(panel.size.is_equal_approx(Vector2(600,432)), "Popup size %s (%s, stage %d), minimum %s"%[panel.size,language,stage,panel.get_combined_minimum_size()])
 				assert(panel.position.is_equal_approx(((popup.size-panel.size)*.5).round()))
 				assert(popup.selected_stage==choice and popup.find_child("StageCardTitle",true,false).text==preload("res://KitchenUI.gd").text("Stage %02d")%choice)
 				assert(popup.find_child("StageCardStart",true,false).disabled==(choice>3))
