@@ -905,6 +905,8 @@ func _style_request_text() -> void:
 	var dialogue_font:=UI.font(current_lang!="en",current_lang).duplicate() as FontVariation
 	dialogue_font.spacing_top=-3 if current_lang=="mm" else (-4 if current_lang=="jp" else -1)
 	dialogue_font.spacing_bottom=dialogue_font.spacing_top
+	if current_lang == "en":
+		dialogue_font.variation_opentype = {2003265652: 550.0}
 	request_label.add_theme_font_override("normal_font",dialogue_font)
 	request_label.add_theme_font_size_override("normal_font_size",14 if current_lang=="mm" else 16)
 	request_label.add_theme_constant_override("line_separation",3 if current_lang=="en" else 5)

@@ -1,7 +1,7 @@
 extends RefCounted
 const Gloss=preload("res://GlossSurfaces.gd")
 const Progress = preload("res://GameProgress.gd")
-const INK := Color("061a4f")
+const INK := Color("071633")
 const MUTED := Color("315678")
 const TEAL := Color("008fe8")
 const PANEL := Color("ffffff")
@@ -9,7 +9,7 @@ const SPEECH := Color("eaf9ff")
 const INPUT := Color("f4fcff")
 const CANVAS := Color("fbfdff")
 const EDGE := Color("62a8d6")
-const INPUT_EDGE := Color("4889bf")
+const INPUT_EDGE := Color("3677ad")
 const SUCCESS := Color("2da36b")
 const FAILURE := Color("cd4c5e")
 const FEEDBACK_TINT := 0.055
@@ -32,7 +32,10 @@ static func _font_file(path: String) -> FontFile:
 		file.oversampling=0.0
 		file.antialiasing=TextServer.FONT_ANTIALIASING_GRAY
 		file.hinting=TextServer.HINTING_NORMAL
-		file.subpixel_positioning=TextServer.SUBPIXEL_POSITIONING_ONE_QUARTER
+		file.subpixel_positioning = (
+			TextServer.SUBPIXEL_POSITIONING_DISABLED if path.ends_with("NotoSans-Latin.ttf")
+			else TextServer.SUBPIXEL_POSITIONING_AUTO
+		)
 		_font_files[path]=file
 	return _font_files[path]
 

@@ -427,6 +427,9 @@ func _draw_dynamic_grid() -> void:
 	var major_mm: float = 1000.0
 	var minor_px: float = minor_mm / BASE_MM_PER_PX * zoom_level
 	var major_px: float = major_mm / BASE_MM_PER_PX * zoom_level
+	var render_transform := get_viewport_transform() * get_global_transform()
+	var pixel_size := Vector2.ONE / render_transform.get_scale()
+	var origin := render_transform.origin
 
 	if minor_px >= 8.0:
 		var sub_mm: float = 10.0 if minor_px >= 80.0 else 100.0
@@ -436,24 +439,36 @@ func _draw_dynamic_grid() -> void:
 		while x < size.x:
 			var offset := (x - pan.x) / major_px
 			if absf(offset-roundf(offset))>0.0001:
-				draw_line(Vector2(x, 0), Vector2(x, size.y), Color("dceefa"), 1.0, true)
+				_draw_grid_stripe(x, true, pixel_size, origin, Color("d4e8f8"), 1.0)
 			x += sub_px
 
 		var y: float = fposmod(pan.y, sub_px)
 		while y < size.y:
 			var offset := (y - pan.y) / major_px
 			if absf(offset-roundf(offset))>0.0001:
-				draw_line(Vector2(0, y), Vector2(size.x, y), Color("dceefa"), 1.0, true)
+				_draw_grid_stripe(y, false, pixel_size, origin, Color("d4e8f8"), 1.0)
 			y += sub_px
 
 	var mx: float = fposmod(pan.x, major_px)
 	while mx < size.x:
-		draw_line(Vector2(mx, 0), Vector2(mx, size.y), Color("77baf1"), 1.2, true)
+		_draw_grid_stripe(mx, true, pixel_size, origin, Color("65a9df"), 1.2)
 		mx += major_px
 	var my: float = fposmod(pan.y, major_px)
 	while my < size.y:
-		draw_line(Vector2(0, my), Vector2(size.x, my), Color("77baf1"), 1.2, true)
+		_draw_grid_stripe(my, false, pixel_size, origin, Color("65a9df"), 1.2)
 		my += major_px
+
+# Align decorative grid edges to backing-buffer pixels. Gameplay coordinates
+# stay exact, including the grid origin, pan offset and zoom calculations.
+func _draw_grid_stripe(coordinate: float, vertical: bool, pixel_size: Vector2, origin: Vector2, color: Color, width: float) -> void:
+	var pixel := pixel_size.x if vertical else pixel_size.y
+	var offset := origin.x if vertical else origin.y
+	var pixel_width := maxf(1.0, roundf(width / pixel))
+	var edge := (roundf(coordinate / pixel + offset - pixel_width * 0.5) - offset) * pixel
+	if vertical:
+		draw_rect(Rect2(edge, 0, pixel_width * pixel, size.y), color)
+	else:
+		draw_rect(Rect2(0, edge, size.x, pixel_width * pixel), color)
 
 func _draw_solid_wall(a_mm: Vector2, b_mm: Vector2, highlight: bool, v_state: int, is_selected: bool) -> void:
 	var a: Vector2 = _to_screen(a_mm)

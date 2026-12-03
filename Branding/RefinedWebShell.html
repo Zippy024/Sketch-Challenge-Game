@@ -47,6 +47,26 @@ $GODOT_HEAD_INCLUDE
       function fitLoading() { splash.style.setProperty('--loading-scale', Math.min(innerWidth / 1440, innerHeight / 810)); }
       addEventListener('resize',fitLoading); fitLoading();
       caption.textContent = loadingPrefix + '0%';
+      const canvas = document.getElementById('canvas');
+      // Match the backing buffer to the browser's physical content box without
+      // rounding the CSS dimensions at fractional display scaling.
+      function fitCanvas(deviceBox) {
+        const bounds = canvas.getBoundingClientRect();
+        const width = deviceBox?.inlineSize ?? Math.round(bounds.width * devicePixelRatio);
+        const height = deviceBox?.blockSize ?? Math.round(bounds.height * devicePixelRatio);
+        if (width > 0 && canvas.width !== width) canvas.width = width;
+        if (height > 0 && canvas.height !== height) canvas.height = height;
+      }
+      const canvasResize = new ResizeObserver(([entry]) => fitCanvas(entry.devicePixelContentBoxSize?.[0]));
+      canvasResize.observe(canvas, {box: 'device-pixel-content-box'});
+      function watchDisplayScale() {
+        matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => {
+          fitCanvas();
+          watchDisplayScale();
+        }, {once: true});
+      }
+      fitCanvas();
+      watchDisplayScale();
       const engine = new Engine($GODOT_CONFIG);
       function setProgress(current, total) {
         if (total > 0) {
@@ -80,7 +100,7 @@ $GODOT_HEAD_INCLUDE
           setTimeout(() => { removeEventListener('resize',fitLoading); splash.remove(); },450);
         }));
       }
-      engine.startGame({canvas: document.getElementById('canvas'), onProgress: setProgress})
+      engine.startGame({canvas, onProgress: setProgress})
         .then(revealWhenReady)
         .catch(showError);
     })();
