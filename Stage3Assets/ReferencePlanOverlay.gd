@@ -18,7 +18,9 @@ class PlanView extends Control:
   mouse_filter=Control.MOUSE_FILTER_IGNORE if passive else Control.MOUSE_FILTER_STOP
   mouse_default_cursor_shape=Control.CURSOR_ARROW if passive else Control.CURSOR_DRAG
   clip_contents=true
+  texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
   resized.connect(queue_redraw)
+  get_viewport().size_changed.connect(queue_redraw)
   play_boundary_hint()
  func play_boundary_hint() -> void:
   _hint_elapsed=0.0
@@ -64,10 +66,14 @@ class PlanView extends Control:
    accept_event()
  func _draw() -> void:
   draw_rect(Rect2(Vector2.ZERO,size),Color.WHITE)
+  if texture==null or texture.get_width()<=0 or texture.get_height()<=0:return
   var fit: float=minf(size.x/texture.get_width(),size.y/texture.get_height())
   var drawn: Vector2=texture.get_size()*fit*zoom
   var pos: Vector2=(size-drawn)*0.5+pan
-  draw_texture_rect(texture,Rect2(pos,drawn),false)
+  var pixel_aligned:=UI.Gloss.pixel_rect(self,Rect2(pos,drawn))
+  pos=pixel_aligned.position
+  drawn=pixel_aligned.size
+  draw_texture_rect(UI.Gloss.mipped_plan(texture),pixel_aligned,false)
   # Only a thin line is overlaid. Preserve the supplied reference image.
   var alpha: float=0.75
   if _hint_active:alpha=0.15+0.85*maxf(0.0,sin(fposmod(_hint_elapsed,0.82)/0.82*PI))
