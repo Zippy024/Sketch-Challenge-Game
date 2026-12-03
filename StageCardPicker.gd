@@ -21,12 +21,53 @@ var _start: Button
 var _choices: Array[Button]=[]
 var _crown: TextureRect
 var _checks: Array[TextureRect]=[]
+# Dedicated stage-picker artwork. Keep the original 520x386 layout and native controls.
+static func popup_skin(kind: String,w: int,h: int) -> StyleBoxTexture:
+	var top: String="#e8f8ff"
+	var bottom: String="#bce6fa"
+	var edge: String="#75b9d6"
+	var radius: float=14.0
+	match kind:
+		"outer":
+			top="#eaf8ff";bottom="#b5e3f9";edge="#63bedf";radius=30.0
+		"heading":
+			top="#19d0f8";bottom="#0757b5";edge="#0872ca";radius=h*.5-3.0
+		"green":
+			top="#3ee477";bottom="#008632";edge="#087b38";radius=h*.5-3.0
+		"bar":
+			top="#f1fbff";bottom="#cdeefb";edge="#74bbd9";radius=19.0
+		"button":
+			top="#f8fdff";bottom="#c6e8fa";edge="#75b9d6";radius=h*.5-3.0
+		"locked":
+			top="#e1ebf2";bottom="#a9c4d8";edge="#8aa9bf";radius=h*.5-3.0
+	var defs: String='<defs><linearGradient id="face" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>'%[top,bottom]
+	var body: String='<rect x="2" y="3" width="%d" height="%d" rx="%s" fill="#154e79" opacity=".15"/><rect x="1.5" y="1.5" width="%d" height="%d" rx="%s" fill="url(#face)" stroke="%s" stroke-width="1.5"/>'%[w-4,h-4,str(radius),w-3,h-5,str(radius),edge]
+	if kind=="outer":
+		body+='<rect x="4" y="4" width="%d" height="%d" rx="26" fill="none" stroke="#ffffff" stroke-width="3"/>'%[w-8,h-10]
+	elif kind in ["heading","green"]:
+		body+='<rect x="3.5" y="3.5" width="%d" height="%d" rx="%s" fill="none" stroke="#e9fcff" stroke-width="1.2" opacity=".85"/>'%[w-7,h-9,str(radius-2.0)]
+	var result:=StyleBoxTexture.new()
+	result.texture=UI.Gloss.vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+body+'</svg>',2.0)
+	result.set_content_margin_all(0)
+	return result
+
+static func apply_popup_button(button: Button,kind: String) -> void:
+	Look.style_button(button,kind)
+	for state in ["normal","hover","pressed","disabled"]:
+		var old: StyleBox=button.get_theme_stylebox(state)
+		var skin:=popup_skin("locked" if state=="disabled" else kind,roundi(button.size.x),roundi(button.size.y))
+		for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:
+			skin.set_content_margin(side,old.get_content_margin(side))
+		if state=="hover":skin.modulate_color=Color(1.03,1.03,1.03)
+		elif state=="pressed":skin.modulate_color=Color("d9eaff")
+		button.add_theme_stylebox_override(state,skin)
+
 func put(parent: Node,node: Control,rect: Rect2) -> void:
 	parent.add_child(node);node.position=rect.position;node.size=rect.size
 func art(parent: Node,image: Texture2D,rect: Rect2) -> TextureRect:
-	var n=TextureRect.new();n.texture=image;n.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;n.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;n.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(parent,n,rect);return n
+	var n=TextureRect.new();n.texture=image;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;n.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;n.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;n.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(parent,n,rect);return n
 func face(parent: Node,kind: String,rect: Rect2) -> PanelContainer:
-	var n=PanelContainer.new();n.add_theme_stylebox_override("panel",Look.skin(kind,roundi(rect.size.x),roundi(rect.size.y),roundi(rect.size.y*.5) if kind=="blue" and rect.size.x==rect.size.y else -1));put(parent,n,rect);return n
+	var n=PanelContainer.new();n.add_theme_stylebox_override("panel",popup_skin(kind,roundi(rect.size.x),roundi(rect.size.y)));put(parent,n,rect);return n
 func caption(parent: Node,value: String,rect: Rect2,font_size: int=16,white: bool=false) -> Label:
 	var n=UI.inline_label(value,font_size,true);n.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;n.add_theme_color_override("font_color",Color.WHITE if white else UI.INK);put(parent,n,rect)
 	# Bundled multilingual fallback metrics can make a Label taller than its
@@ -36,9 +77,9 @@ func caption(parent: Node,value: String,rect: Rect2,font_size: int=16,white: boo
 		n.resized.connect(align_caption);align_caption.call()
 	return n
 func action(parent: Node,value: String,rect: Rect2,callback: Callable,kind: String="button",font_size: int=15) -> Button:
-	var n=UI.button(value,callback,false,0,font_size);n.custom_minimum_size=Vector2.ZERO;put(parent,n,rect);n.alignment=HORIZONTAL_ALIGNMENT_CENTER;n.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER;Look.style_button(n,kind);return n
+	var n=UI.button(value,callback,false,0,font_size);n.custom_minimum_size=Vector2.ZERO;put(parent,n,rect);n.alignment=HORIZONTAL_ALIGNMENT_CENTER;n.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER;apply_popup_button(n,kind);return n
 func _ready() -> void:
-	name="StageCardPicker";theme=UI.make_theme();mouse_filter=Control.MOUSE_FILTER_STOP;set_meta("locale_ignore",true)
+	name="StageCardPicker";texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;theme=UI.make_theme();mouse_filter=Control.MOUSE_FILTER_STOP;set_meta("locale_ignore",true)
 	var shade=ColorRect.new();shade.color=Color(.025,.13,.26,.43);add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_panel=face(self,"outer",Rect2(Vector2.ZERO,PANEL_SIZE));_panel.name="StagePickerPanel";_panel.resized.connect(_center)
 	var design=Control.new();design.mouse_filter=Control.MOUSE_FILTER_IGNORE;_panel.add_child(design)
@@ -54,7 +95,7 @@ func _ready() -> void:
 	_status=caption(content,"",Rect2(12,124,460,26),14);_status.name="StageCardStatus";_status.add_theme_color_override("font_color",Color("23754e"))
 	_start=action(design,"Start",Rect2(152,220,216,42),_start_selected,"green",18 if P.get_language()=="mm" else 21);_start.name="StageCardStart"
 	face(design,"bar",Rect2(12,272,496,64))
-	var rail=ColorRect.new();rail.color=Color("6acdf0");rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(design,rail,Rect2(40,300,440,4))
+	var rail=ColorRect.new();rail.color=Color("1499d9");rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(design,rail,Rect2(40,300,440,4))
 	for i in range(1,11):
 		var b=action(design,"%02d"%i,Rect2(19+(i-1)*(440.0/9.0),281,42,42),_select.bind(i));b.name="StagePopupChoice%02d"%i;b.set_meta("stage",i);_choices.append(b)
 		var number=UI.inline_label("%02d"%i,18,true);number.name="StageChoiceNumber";number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;number.add_theme_font_override("font",UI.font(true,"en"));put(b,number,Rect2(0,0,42,38))
@@ -112,7 +153,7 @@ func _select(stage: int) -> void:
 	_crown.visible=available;_crown.position=Vector2(40+(stage-1)*(440.0/9.0)-11,260)
 	_focus_selected.call_deferred();_fit.call_deferred()
 func _start_skin() -> void:
-	Look.style_button(_start,"green")
+	apply_popup_button(_start,"green")
 	Look.center_content(_start,UI.icon("play",20),Color("526c83") if _start.disabled else Color.WHITE)
 func _start_selected() -> void:
 	if P.is_level_unlocked(selected_stage):stage_requested.emit(selected_stage)
