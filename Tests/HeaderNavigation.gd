@@ -27,6 +27,16 @@ func run() -> void:
 			var status=h.find_child("GameLanguageStatus",true,false)
 			assert(retry.global_position.x<stages.global_position.x and stages.get_global_rect().end.x<status.global_position.x)
 			assert(h.find_child("ReachNode01",true,false).size.x<60)
+			assert(h.find_child("HeaderBrandTitle",true,false).text=="Kitchen Decoration Game")
+			for n in range(1,11):
+				var tile=h.find_child("ReachNode%02d"%n,true,false)
+				var number=tile.get_child(0)
+				assert(number.visible and number.text=="%02d"%n)
+				if tile.get_meta("locked"):
+					var lock=tile.get_node("LockedStageCorner")
+					assert(lock.visible and number.get_global_rect().end.y<=lock.get_global_rect().position.y+2)
+				if n<10:
+					assert(tile.get_global_rect().end.x<h.find_child("ReachNode%02d"%(n+1),true,false).global_position.x)
 			assert(h.get_global_rect().encloses(retry.get_global_rect()) and h.get_global_rect().encloses(stages.get_global_rect()))
 			if stage==1:
 				var customer=game.find_child("Stage1CustomerCard",true,false)
