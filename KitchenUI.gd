@@ -27,8 +27,8 @@ static func text(value: String) -> String:
 static func _font_file(path: String) -> FontFile:
 	if not _font_files.has(path):
 		var file := load(path).duplicate() as FontFile
-		# MSDF keeps glyph edges sharp when panels and viewports scale.
-		# Keep font faces, fallback order and variation weights unchanged.
+		# Hinted grayscale glyphs avoid MSDF edge artifacts at small UI sizes.
+		# Automatic viewport oversampling retains HiDPI detail across all languages.
 		file.multichannel_signed_distance_field=false
 		file.oversampling=0.0
 		file.antialiasing=TextServer.FONT_ANTIALIASING_GRAY
@@ -316,7 +316,7 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	control.set_meta("heading_decoration",true)
 	heading_rule(control)
 	control.add_theme_font_size_override("font_size",18 if Progress.get_language()=="mm" else 20)
-	control.custom_minimum_size.y=40 if Progress.get_language()=="mm" else 36
+	control.custom_minimum_size.y=40
 	var padding:=StyleBoxEmpty.new()
 	padding.content_margin_left=44
 	padding.content_margin_bottom=5
@@ -375,7 +375,7 @@ static func customer_heading(parent: VBoxContainer) -> void:
 	tag.name="CustomerRequestHeader"
 	heading_rule(tag)
 	tag.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	tag.custom_minimum_size=Vector2(0,40 if Progress.get_language()=="mm" else 36)
+	tag.custom_minimum_size=Vector2(0,40)
 	tag.add_theme_stylebox_override("panel",request_plate())
 	Gloss.bind_panel(tag,"caption",tag.get_theme_stylebox("panel"))
 	parent.add_child(tag)
@@ -398,6 +398,7 @@ static func customer_heading(parent: VBoxContainer) -> void:
 static func customer(parent: Control) -> Dictionary:
 	var stack := card_stack(parent)
 	stack.get_parent().name = "CustomerCard"
+	stack.get_parent().custom_minimum_size.y=285
 	stack.add_theme_constant_override("separation",6)
 	customer_heading(stack)
 	var row := HBoxContainer.new()
