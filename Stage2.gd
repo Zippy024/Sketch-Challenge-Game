@@ -282,13 +282,13 @@ func _btn(t: String, min_width: float = 85.0) -> Button:
 func _build_ui() -> void:
 	var page := UI.page(self,2,"Pipe Shaft Q&A",_open_game_menu,_change_language,_replay_stage_two)
 	var split := HBoxContainer.new()
-	split.add_theme_constant_override("separation",18)
+	split.add_theme_constant_override("separation",UI.WORKSPACE_GAP)
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.add_child(split)
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 7
-	left.add_theme_constant_override("separation",12)
+	left.size_flags_stretch_ratio = UI.SIDEBAR_RATIO
+	left.add_theme_constant_override("separation",UI.SIDEBAR_GAP)
 	split.add_child(left)
 	var customer := UI.customer(left)
 	name_label = customer.name
@@ -319,8 +319,8 @@ func _build_ui() -> void:
 	var right_panel := PanelContainer.new()
 	right_panel.name="Stage2AnswerCard"
 	right_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	right_panel.size_flags_stretch_ratio=13
-	right_panel.add_theme_stylebox_override("panel",UI.box(UI.PANEL,UI.EDGE,24,18))
+	right_panel.size_flags_stretch_ratio=UI.WORKSPACE_RATIO
+	right_panel.add_theme_stylebox_override("panel",UI.workspace_surface(8,18))
 	UI.Gloss.bind_panel(right_panel,"panel",right_panel.get_theme_stylebox("panel"))
 	split.add_child(right_panel)
 	var right := VBoxContainer.new()
