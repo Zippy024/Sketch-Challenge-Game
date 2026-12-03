@@ -3,6 +3,7 @@ extends Control
 enum Kind { NUMBER, STARS, JOURNEY, SPARKLES, LINK, TOTAL_STAR }
 var kind: Kind=Kind.STARS
 var earned: int=0
+var jewel_stars: bool=false
 var available: bool=true
 var completed: Array[bool]=[]
 var current_stage: int=0
@@ -16,9 +17,9 @@ func _star(center: Vector2, radius: float, filled: bool) -> void:
 	for i in range(10):
 		var angle: float=-PI/2+float(i)*PI/5
 		points.append(center+Vector2(cos(angle),sin(angle))*(radius if i%2==0 else radius*0.45))
-	draw_colored_polygon(points,Color("f2c55e") if filled else Color("fffdf0"))
+	draw_colored_polygon(points,(Color("ffd34c") if jewel_stars else Color("f2c55e")) if filled else Color("fffdf0"))
 	points.append(points[0])
-	draw_polyline(points,Color("bd9040") if filled else Color("9d9b7c"),1.2,true)
+	draw_polyline(points,(Color("e79518") if jewel_stars else Color("bd9040")) if filled else Color("9d9b7c"),1.2,true)
 
 func _draw() -> void:
 	match kind:
@@ -34,7 +35,7 @@ func _draw() -> void:
 			draw_polygon(points,colors)
 			draw_polyline(PackedVector2Array([Vector2(2,36),Vector2(2,2),Vector2(51,2)]),Color(1,1,0.91,0.8),1.5,true)
 		Kind.STARS:
-			for i in range(3):_star(Vector2(size.x*0.5+(i-1)*26,size.y*0.5),8.5,i<earned)
+			for i in range(3):_star(Vector2(size.x*0.5+(i-1)*26,size.y*0.5),10.0 if jewel_stars else 8.5,i<earned)
 		Kind.TOTAL_STAR:
 			_star(size*0.5,10,true)
 		Kind.JOURNEY:

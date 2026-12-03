@@ -8,7 +8,8 @@ static func skin(kind: String,w: int,h: int) -> StyleBoxTexture:
  if _cache.has(key):return _cache[key].duplicate()
  var top="#ffffff";var middle="#edf8ff";var bottom="#cbe5ff"
  var edge="#e8f6ff"
- if kind=="active":edge="#ffd05d"
+ if kind=="active":
+  top="#b9e9ff";middle="#59b8ed";bottom="#1681d2";edge="#e9ae24"
  if kind=="done":top="#d4ff8a";middle="#90e349";bottom="#51c62d"
  elif kind=="locked":top="#b6d0e6";middle="#7c9ec3";bottom="#547598"
  elif kind=="available":top="#f0fdff";middle="#d3ebff";bottom="#a4cfff"
@@ -16,7 +17,8 @@ static func skin(kind: String,w: int,h: int) -> StyleBoxTexture:
  var defs='<defs><linearGradient id="face" x2="0" y2="1"><stop stop-color="%s"/><stop offset=".48" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient><linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".48"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'%[top,middle,bottom]
  var body='<circle cx="%s" cy="%s" r="%s" fill="#006d99" opacity=".2"/><circle cx="%s" cy="%s" r="%s" fill="url(#face)" stroke="%s" stroke-width="1.7"/>'%[cx,cy+2.5,r,cx,cy,r,edge]
  body+='<path d="M%s %sQ%s %s %s %sQ%s %s %s %sZ" fill="url(#shine)"/>'%[cx-r*.86,cy-r*.44,cx,cy-r*1.34,cx+r*.86,cy-r*.44,cx,cy-r*.12,cx-r*.86,cy-r*.44]
- var s=StyleBoxTexture.new();s.texture=UI.Gloss.vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+body+'</svg>');s.set_content_margin_all(0)
+ if kind=="active":body+='<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#fff5c9" stroke-width="1.1"/>'%[cx,cy,r-2.2]
+ var s=StyleBoxTexture.new();s.texture=UI.Gloss.vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+body+'</svg>',3.0);s.set_content_margin_all(0)
  if _cache.size()>128:_cache.clear()
  _cache[key]=s;return s.duplicate()
 static func style_button(b: Button,kind: String) -> void:
