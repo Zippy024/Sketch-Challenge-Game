@@ -495,6 +495,8 @@ static func customer(parent: Control) -> Dictionary:
 	add_customer_feedback(bubble,dialogue)
 	var question := label("",14 if Progress.get_language()=="mm" else 15,false,Color("15335e"))
 	question.add_theme_constant_override("line_spacing",6 if Progress.get_language()=="mm" else 5)
+	question.language={"jp":"ja","mm":"my","en":"en"}[Progress.get_language()]
+	if Progress.get_language()=="jp":question.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY
 	question.set_meta("locale_ignore",true)
 	dialogue.add_child(question)
 	var voice := HBoxContainer.new()

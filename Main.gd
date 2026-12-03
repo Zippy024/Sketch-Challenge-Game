@@ -902,11 +902,11 @@ func _build_ui() -> void:
 	_build_reference_popup(loaded_tex)
 
 func _style_request_text() -> void:
-	var dialogue_font:=UI.font(current_lang=="jp",current_lang).duplicate() as FontVariation
+	request_label.language={"jp":"ja","mm":"my","en":"en"}[current_lang]
+	request_label.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY if current_lang=="jp" else TextServer.AUTOWRAP_WORD_SMART
+	var dialogue_font:=UI.font(false,current_lang).duplicate() as FontVariation
 	dialogue_font.spacing_top=0
 	dialogue_font.spacing_bottom=dialogue_font.spacing_top
-	if current_lang == "en":
-		dialogue_font.variation_opentype = {2003265652: 550.0}
 	request_label.add_theme_font_override("normal_font",dialogue_font)
 	request_label.add_theme_font_size_override("normal_font_size",14 if current_lang=="mm" else 16)
 	request_label.add_theme_constant_override("line_separation",7 if current_lang=="mm" else 6)
