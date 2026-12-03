@@ -46,8 +46,8 @@ func _draw() -> void:
 				if completed[i]:draw_line(points[i],points[i+1],Color("00bfff"),6,true)
 			for i in range(3):
 				var point: Vector2=points[i]
-				draw_circle(point+Vector2(0,2),15,Color(0.19,0.32,0.26,0.12))
-				draw_circle(point,14,Color("fffdf0"))
+				draw_circle(point+Vector2(0,2),15,Color(0.19,0.32,0.26,0.12),true,-1.0,true)
+				draw_circle(point,14,Color("fffdf0"),true,-1.0,true)
 				draw_arc(point,14,0,TAU,48,Color("67c8ec") if i+1==current_stage else Color("b3d9e9"),1.2,true)
 				_star(point,8.5,completed[i])
 		Kind.SPARKLES:
@@ -57,6 +57,6 @@ func _draw() -> void:
 					var angle: float=float(i)*PI/4
 					sparkle.append(point+Vector2(cos(angle),sin(angle))*(8 if i%2==0 else 2))
 				draw_colored_polygon(sparkle,Color("fff7cd"))
-				draw_circle(point,1.8,Color("fffefa"))
+				draw_circle(point,1.8,Color("fffefa"),true,-1.0,true)
 		Kind.LINK:
-			for i in range(3):draw_circle(Vector2(2+i*5,size.y*0.5),1.5,Color(1,1,0.96,0.75))
+			for i in range(3):draw_circle(Vector2(2+i*5,size.y*0.5),1.5,Color(1,1,0.96,0.75),true,-1.0,true)
