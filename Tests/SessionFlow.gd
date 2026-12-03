@@ -69,8 +69,8 @@ func _run() -> void:
 	legacy.set_value("session","step",4)
 	legacy.save(Progress.SAVE_PATH)
 	Progress._loaded=false
-	assert(Progress.kitchen_step()==4)
-	assert(Progress.kitchen_parts().solved==[true,true,false,false,false,false,false,false])
+	assert(Progress.kitchen_step()==3)
+	assert(Progress.kitchen_parts().solved==[true,false,false,false,false,false,false,false])
 	assert(Progress.kitchen_parts().answers[0]=="カウンター")
 	Progress.reset_progress()
 	Progress.set_language("en")
@@ -246,7 +246,7 @@ func _win(stage: int) -> void:
 		await _continue_phase()
 		game.get("_speech").player.stop()
 		game.get("_speech").call("_finished")
-		for i in range(8):_write_part(game,i,["カウンター","キッチンボード","フード","取っ手","シンク","水栓","IHクッキングヒーター","引き出し"][i])
+		for i in range(8):_write_part(game,i,preload("res://Stage3Assets/Model/JapaneseParts.gd").NAMES[i])
 	if stage<3:
 		game.call("_stop_voice")
 		game.call("_on_voice_finished")

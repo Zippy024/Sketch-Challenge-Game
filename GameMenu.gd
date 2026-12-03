@@ -31,9 +31,11 @@ var _home_overlay: Control
 var _volume_value: float = 0.85
 var _reset_armed: bool = false
 var _stats_reset_armed: bool = false
+var _launch_pending: bool=false
 
 
 func _ready() -> void:
+	StageWarmup.request.call_deferred(Progress.scene_for_stage(1))
 	theme = UI.make_theme()
 	_volume_value = Extras.volume()
 	Extras.apply_audio()
@@ -452,7 +454,14 @@ func _start_new_game() -> void:
 	_show_levels()
 
 func _start_level(level: int, resume: bool = false) -> void:
-	if not Progress.is_level_unlocked(level):
+	if _launch_pending or not Progress.is_level_unlocked(level):
+		return
+	_launch_pending=true
+	var target: String=Progress.scene_for_stage(level)
+	var scene: PackedScene=await StageWarmup.obtain(target)
+	if scene==null:
+		_launch_pending=false
+		push_error("Failed to load level: "+target)
 		return
 	var current := get_tree().current_scene
 	if current.has_method("_save_session"): current.call("_save_session")
@@ -461,11 +470,11 @@ func _start_level(level: int, resume: bool = false) -> void:
 	Progress.launch_from_level_menu = (level == 1)
 	if is_pause_overlay:
 		get_tree().paused = false
-	var target: String = Progress.scene_for_stage(level)
-	var result: Error = get_tree().change_scene_to_file(target)
+	var result: Error = get_tree().change_scene_to_packed(scene)
 	if result == OK:
 		Extras.record_launch(level)
 	if result != OK:
+		_launch_pending=false
 		Progress.launch_from_level_menu = false
 		if is_pause_overlay:
 			get_tree().paused = true

@@ -60,7 +60,7 @@ static func _ensure_loaded() -> void:
 			_stage3_choices.assign([clampi(int(saved_choices[0]),-1,4),clampi(int(saved_choices[1]),-1,3)])
 		_stage3_choices_scored=bool(config.get_value("session","kitchen_choices_scored",false))
 		var version: int=int(config.get_value("session","parts_version",0))
-		if version in [1,2,3]:
+		if version in [1,2,3,4]:
 			var answers: Variant=config.get_value("session","parts_answers",[])
 			var solved: Variant=config.get_value("session","parts_solved",[])
 			if answers is Array and solved is Array and answers.size()==solved.size() and answers.size() in [5,Parts.COUNT]:
@@ -78,10 +78,18 @@ static func _ensure_loaded() -> void:
 		if version<3:
 			_stage3_answers[3]=""
 			_stage3_solved[3]=false
+		if version<4:
+			# The former board is replaced by the handle; the former handle slot is now floor.
+			var handle_answer: String=_stage3_answers[3]
+			var handle_solved: bool=_stage3_solved[3]
+			_stage3_answers[1]=handle_answer if version>=3 else ""
+			_stage3_solved[1]=handle_solved if version>=3 else false
+			_stage3_answers[3]=""
+			_stage3_solved[3]=false
 		# Completed old attempts retain their results; partial attempts keep verified answers.
 		if version<2 and _stage3_cleared and _stage3_step==7:
 			_stage3_step=Parts.CHALLENGE_STEPS
-		elif _stage3_step>=2 and (_stage3_step<Parts.CHALLENGE_STEPS or (version<3 and not _stage3_cleared)):
+		elif _stage3_step>=2 and (_stage3_step<Parts.CHALLENGE_STEPS or (version<4 and not _stage3_cleared)):
 			_stage3_step=2+_stage3_solved.count(true)
 		# Existing verified saves remain resumable after this update.
 		if _resume_stage==0 and (_stage1_cleared or _stage2_cleared or _stage3_cleared):
@@ -106,7 +114,7 @@ static func _save() -> void:
 	config.set_value("session","step",_stage3_step)
 	config.set_value("session","kitchen_choices",_stage3_choices)
 	config.set_value("session","kitchen_choices_scored",_stage3_choices_scored)
-	config.set_value("session","parts_version",3)
+	config.set_value("session","parts_version",4)
 	config.set_value("session","parts_answers",_stage3_answers)
 	config.set_value("session","parts_solved",_stage3_solved)
 	var result := config.save(SAVE_PATH)

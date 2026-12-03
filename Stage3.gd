@@ -162,24 +162,36 @@ func _refresh() -> void:
 	var reference := UI.card_stack(left,true)
 	UI.frame_card(reference,"sidebar")
 	reference.get_parent().name="Stage3ReferenceCard"
-	reference.add_theme_constant_override("separation",8)
+	reference.add_theme_constant_override("separation",5)
 	_reference_tile(reference)
 	if step>=2:
 		var checklist:=GridContainer.new()
-		checklist.columns=2
-		checklist.add_theme_constant_override("h_separation",12)
-		checklist.add_theme_constant_override("v_separation",2)
+		checklist.columns=4
+		checklist.name="Stage3PartChecklist"
+		checklist.add_theme_constant_override("h_separation",8)
+		checklist.add_theme_constant_override("v_separation",3)
 		reference.add_child(checklist)
 		for i in range(Parts.COUNT):
 			var caption:=str(i+1)+" · "+(_parts_answers[i] if _parts_solved[i] else UI.text("Not answered"))
-			var item:=UI.button("",_select_part.bind(i),false,0,12)
-			item.text=caption
-			item.custom_minimum_size=Vector2(0,30)
+			var item:=Button.new()
+			item.pressed.connect(_select_part.bind(i))
+			item.add_theme_font_override("font",UI.font(false))
+			item.add_theme_font_size_override("font_size",11)
+			for state in ["normal","hover","pressed","disabled"]:
+				var frame:=UI.box(UI.INPUT,UI.EDGE,8,0)
+				frame.content_margin_left=7
+				frame.content_margin_right=7
+				frame.content_margin_top=0
+				frame.content_margin_bottom=0
+				item.add_theme_stylebox_override(state,frame)
+			item.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+			item.text=str(i+1)+" · "+("✓" if _parts_solved[i] else "—")
+			item.custom_minimum_size=Vector2(0,24)
 			item.alignment=HORIZONTAL_ALIGNMENT_LEFT
 			item.clip_text=true
 			item.toggle_mode=true
 			item.disabled=not _speech_ready or _parts_solved[i]
-			item.tooltip_text=UI.text("Part %d")%(i+1)
+			item.tooltip_text=caption
 			item.add_theme_color_override("font_color",UI.TEAL if _parts_solved[i] else UI.MUTED)
 			item.add_theme_color_override("font_disabled_color",UI.TEAL if _parts_solved[i] else UI.MUTED)
 			item.mouse_entered.connect(_hover_checklist_part.bind(i))
@@ -222,14 +234,17 @@ func _refresh() -> void:
 	for i in range(3):
 		var chip:=PanelContainer.new()
 		chip.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		chip.add_theme_stylebox_override("panel",UI.box(UI.TEAL if i==phase else UI.INPUT,UI.TEAL if i==phase else UI.EDGE,12,6))
+		chip.custom_minimum_size.y=38
+		chip.add_theme_stylebox_override("panel",UI.box(UI.TEAL if i==phase else UI.INPUT,UI.TEAL if i==phase else UI.EDGE,12,3))
 		UI.Gloss.bind_panel(chip,"primary" if i==phase else "button",chip.get_theme_stylebox("panel"))
 		phases.add_child(chip)
-		var caption:=UI.label(str(i+1)+" · "+_phase_name(i),12,i==phase)
+		var caption:=UI.label(str(i+1)+" · "+_phase_name(i),14,true)
+		caption.name="Stage3SectionCaption%d"%i
+		caption.autowrap_mode=TextServer.AUTOWRAP_OFF
+		caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 		caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		if i==phase:caption.add_theme_color_override("font_color",Color.WHITE)
 		chip.add_child(caption)
-	if step<2:right.add_child(UI.label(_tr("Section %d of 3","အပိုင်း ၃ ပိုင်းမှ %d","全3項目中 %d項目")%(phase+1),14,false,UI.MUTED))
 	_answer_area = VBoxContainer.new()
 	_answer_area.add_theme_constant_override("separation",14)
 	_answer_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -335,53 +350,12 @@ func _retry_stage() -> void:
 	_refresh()
 
 func _enter_phase(card: Control) -> void:
-	# A visible centered section announcement, rather than a near-invisible 3px line.
-	var reduced:=OS.has_feature("web") and bool(JavaScriptBridge.eval("window.matchMedia('(prefers-reduced-motion: reduce)').matches",true))
+	# Keep the workspace visible; no blocking section announcement or extra labels.
 	_transitioning=true
-	var veil:=ColorRect.new()
-	veil.name="Stage3TransitionShield"
-	veil.color=Color(0.04,0.16,0.19,0.36)
-	veil.mouse_filter=Control.MOUSE_FILTER_STOP
-	add_child(veil)
-	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var center:=CenterContainer.new()
-	center.name="Stage3PhaseAnnouncement"
-	center.mouse_filter=Control.MOUSE_FILTER_STOP
-	veil.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var toast:=PanelContainer.new()
-	toast.custom_minimum_size=Vector2(455,148)
-	var frame:=UI.box(Color("f2fbfc"),Color("6ec9c7"),22,14)
-	frame.set_border_width_all(2)
-	frame.shadow_color=Color(0.0,0.16,0.19,0.25)
-	frame.shadow_size=10
-	toast.add_theme_stylebox_override("panel",frame)
-	center.add_child(toast)
-	var content:=VBoxContainer.new()
-	content.add_theme_constant_override("separation",9)
-	toast.add_child(content)
-	var chapter:=UI.label(_tr("SECTION %d OF 3","အပိုင်း %d / ၃","セクション %d / 3")%(_last_phase+2),17,true,UI.TEAL)
-	chapter.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(chapter)
-	var headline:=UI.label(_phase_name(mini(step,2)),25,true,UI.INK)
-	headline.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(headline)
-	var hint:=UI.label(_tr("Your next challenge is coming up","နောက်မစ်ရှင်ကို ဆက်သွားပါမယ်","次の課題へ進みます"),13,false,UI.MUTED)
-	hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(hint)
-	toast.pivot_offset=toast.custom_minimum_size*0.5
-	toast.modulate.a=0.0
-	toast.scale=Vector2.ONE if reduced else Vector2(0.96,0.96)
+	card.modulate.a=0.65
 	_transition_tween=create_tween()
-	_transition_tween.tween_property(toast,"modulate:a",1.0,0.20 if reduced else 0.35)
-	if not reduced:
-		_transition_tween.parallel().tween_property(toast,"scale",Vector2.ONE,0.40).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_transition_tween.tween_interval(1.25)
-	_transition_tween.tween_property(veil,"modulate:a",0.0,0.20 if reduced else 0.40).set_trans(Tween.TRANS_SINE)
-	_transition_tween.finished.connect(func():
-		_transitioning=false
-		if is_instance_valid(veil):veil.queue_free()
-	)
+	_transition_tween.tween_property(card,"modulate:a",1.0,0.18)
+	_transition_tween.finished.connect(func():_transitioning=false)
 
 
 func _question_text() -> String:
@@ -410,7 +384,6 @@ func _card_texture_for_screen(source: Texture2D) -> Texture2D:
 
 
 func _draw_choices() -> void:
-	_answer_area.add_child(_label("S-classのキッチンタイプを選んでください。" if step == 0 else "プランレイアウト詳細を選択してください。", 18, TEXT))
 	# Use the original source illustrations in the supplied reference order.
 	var labels: Array[String] = []
 	var textures: Array[Texture2D] = []
@@ -515,7 +488,6 @@ func _draw_choices() -> void:
 		_stage_choice_buttons.append(option)
 		option.pressed.connect(_choose.bind(i))
 
-	_answer_area.add_child(_label(_tr("Choose once. These two results will be shown at the end.","တစ်ကြိမ်ရွေးပါ။ ရွေးချယ်မှုနှစ်ခု၏ ရလဒ်ကို နောက်ဆုံးမှ ပြပါမယ်။","一度選択してください。この2問の結果は最後に表示します。"), 13, SUBTEXT))
 
 func _choose(index: int) -> void:
 	if not _speech_ready or _transitioning or step>=2:return
@@ -667,7 +639,8 @@ func _submit_part_answer(value: String) -> void:
 		step=2+_parts_solved.count(true)
 		Progress.save_kitchen_parts(_parts_answers,_parts_solved)
 		_parts_model.set_solved(_parts_solved)
-		_part_checklist[index].text=str(index+1)+" · "+value
+		_part_checklist[index].text=str(index+1)+" · ✓"
+		_part_checklist[index].tooltip_text=str(index+1)+" · "+value
 		_part_checklist[index].add_theme_color_override("font_color",UI.TEAL)
 		_part_checklist[index].add_theme_color_override("font_disabled_color",UI.TEAL)
 		_part_checklist[index].disabled=true
