@@ -18,7 +18,7 @@ func _build_pointers() -> void:
   Vector3(HOOD_CENTER_X,HOOD_BOTTOM+0.10,0.01)+INSTALL_OFFSET,
   Vector3(-0.25,0.0,1.18),
   Vector3(SINK_CENTER_X,0.79,0.02)+INSTALL_OFFSET,
-  Vector3(SINK_CENTER_X,1.12,-0.15)+INSTALL_OFFSET,
+  _groups[5].to_global(_faucet_mount()+Vector3(0,0.11,0.08)),
   Vector3(COOKTOP_CENTER_X,0.865,-0.02)+INSTALL_OFFSET,
   Vector3(0.70,0.44,0.323)+INSTALL_OFFSET
  ]

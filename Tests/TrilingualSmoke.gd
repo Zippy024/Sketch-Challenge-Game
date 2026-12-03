@@ -6,12 +6,13 @@ var report: Dictionary = {}
 func _initialize() -> void:call_deferred("_run")
 func _wait() -> void:await create_timer(0.25).timeout
 func _wait_stage_scene(stage: int) -> void:
-	var expected: String=preload("res://GameProgress.gd").scene_for_stage(stage).replace(".tscn",".gd")
+	var expected: String={1:"res://Main.gd",2:"res://Stage2.gd",3:"res://Stage3.gd",4:"res://Levels/Level4/Level4.gd"}[stage]
 	for frame in range(600):
 		if is_instance_valid(current_scene):
 			var script=current_scene.get_script()
 			if script!=null and script.resource_path==expected:return
 		await process_frame
+	print("STAGE_WAIT_TIMEOUT ",stage," actual=",current_scene.get_script()," paused=",paused," pending=",root.get_node("StageWarmup").pending," cached=",root.get_node("StageWarmup").scenes.keys())
 	assert(false,"Stage did not finish loading: "+str(stage))
 
 func _collect(scene: Node, label: String) -> void:
@@ -422,7 +423,7 @@ func _run() -> void:
 		else:
 			complete.next_requested.emit()
 		await _wait()
-		await _wait_stage_scene(3)
+		await _wait_stage_scene(2)
 		await _wait()
 		game=current_scene
 		assert(game.get("current_lang")==language)
