@@ -1,162 +1,66 @@
-extends Control
-signal resume_requested
-signal stage_requested(stage: int)
-signal main_menu_requested
+extends RefCounted
+# Scoped aqua navigation surfaces. All text remains native and accessible.
 const UI=preload("res://KitchenUI.gd")
-const P=preload("res://GameProgress.gd")
-const Rating=preload("res://StageRating.gd")
-const Decor=preload("res://MenuAssets/MissionDecor.gd")
-const Look=preload("res://CrystalAquaStyle.gd")
-const Symbols=preload("res://StagePickerStyle.gd")
-const Nav=preload("res://StageNavigationStyle.gd")
-const PANEL_SIZE=Vector2(520,386)
-var selected_stage: int=1
-var _panel: PanelContainer
-var _number: Label
-var _title: Label
-var _caption: Label
-var _stars: Control
-var _status: Label
-var _start: Button
-var _choices: Array[Button]=[]
-var _crown: TextureRect
-var _checks: Array[TextureRect]=[]
-# Dedicated stage-picker artwork. Keep the original 520x386 layout and native controls.
-static func popup_skin(kind: String,w: int,h: int) -> StyleBoxTexture:
-	var top: String="#e8f8ff"
-	var bottom: String="#bce6fa"
-	var edge: String="#75b9d6"
-	var radius: float=14.0
-	match kind:
-		"outer":
-			top="#eaf8ff";bottom="#b5e3f9";edge="#63bedf";radius=30.0
-		"heading":
-			top="#19d0f8";bottom="#0757b5";edge="#0872ca";radius=h*.5-3.0
-		"green":
-			top="#3ee477";bottom="#008632";edge="#087b38";radius=h*.5-3.0
-		"bar":
-			top="#f1fbff";bottom="#cdeefb";edge="#74bbd9";radius=19.0
-		"button":
-			top="#f8fdff";bottom="#c6e8fa";edge="#75b9d6";radius=h*.5-3.0
-		"locked":
-			top="#e1ebf2";bottom="#a9c4d8";edge="#8aa9bf";radius=h*.5-3.0
-	var defs: String='<defs><linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>'%[top,bottom]
-	var body: String='<rect x="2" y="3" width="%d" height="%d" rx="%s" fill="#154e79" opacity=".15"/><rect x="1.5" y="1.5" width="%d" height="%d" rx="%s" fill="url(#face)" stroke="%s" stroke-width="1.5"/>'%[w-4,h-4,str(radius),w-3,h-5,str(radius),edge]
-	if kind=="outer":
-		body+='<rect x="4" y="4" width="%d" height="%d" rx="26" fill="none" stroke="#ffffff" stroke-width="3"/>'%[w-8,h-10]
-	elif kind in ["heading","green"]:
-		body+='<rect x="3.5" y="3.5" width="%d" height="%d" rx="%s" fill="none" stroke="#e9fcff" stroke-width="1.2" opacity=".85"/>'%[w-7,h-9,str(radius-2.0)]
-	var result:=StyleBoxTexture.new()
-	result.texture=UI.Gloss.vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+body+'</svg>',2.0)
-	result.set_content_margin_all(0)
-	return result
-
-static func apply_popup_button(button: Button,kind: String) -> void:
-	Look.style_button(button,kind)
+static var _cache: Dictionary={}
+static func texture(kind: String,w: int,h: int) -> Texture2D:
+	w=maxi(w,24);h=maxi(h,24)
+	var key="%s/%d/%d"%[kind,w,h]
+	if _cache.has(key):return _cache[key]
+	var top="#e5f8ff";var bottom="#afdff8";var edge="#69c9ed"
+	if kind=="blue":top="#03d1f7";bottom="#0089e8";edge="#00baff"
+	elif kind=="heading":top="#20d9f9";bottom="#0089e8";edge="#00baff"
+	elif kind=="green":top="#42f382";bottom="#00b94f";edge="#19c76a"
+	elif kind=="done":top="#e5ffd4";bottom="#88dc60";edge="#64ca38"
+	elif kind=="locked":top="#c8e2f1";bottom="#9bc1d8";edge="#95bfd9"
+	elif kind in ["card","outer","home","loading"]:top="#c9efff";bottom="#b7e5fa"
+	elif kind=="photo":top="#fafcff";bottom="#edf7ff";edge="#badcf0"
+	elif kind=="title":top="#e4f5ff";bottom="#c2edff";edge="#d8f2ff"
+	var round=kind in ["blue","green","done","locked","button","heading","title","bar"]
+	var radius=(h-8)*.5 if round else minf(26,(h-8)*.5)
+	var middle="#00aeef" if kind=="blue" else ("#09d05b" if kind=="green" else top)
+	var defs='<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="%s"/><stop offset=".48" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient><linearGradient id="s" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'%[top,middle,bottom]
+	var body='<rect x="3" y="6" width="%d" height="%d" rx="%s" fill="#1c7eb6" opacity=".23"/><rect x="2" y="2" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="%s" stroke-width="1.4"/><rect x="4" y="4" width="%d" height="%d" rx="%s" fill="none" stroke="#fff" stroke-width="1.3" opacity=".95"/>'%[w-6,h-9,str(radius),w-4,h-7,str(radius),edge,w-8,h-11,str(maxf(3,radius-2))]
+	if round:
+		body+='<rect x="6" y="4" width="%d" height="%s" rx="%s" fill="url(#s)" opacity=".18"/>'%[w-12,str(maxf(6,h*.43)),str(maxf(3,radius-4))]
+	if kind in ["outer","bar"]:
+		body+='<path d="M5 65Q38 50 58 5H106Q76 47 5 93Z" fill="#79ddf4" opacity=".18"/><path d="M%d %dQ%d %d %d %dH%dZ" fill="#59d3ee" opacity=".24"/>'%[w-5,h-74,w-47,h-55,w-73,h-6,w-123]
+	if kind in ["outer","home","loading"]:
+		# Cyan frame with a pale blue reading surface; keep text native.
+		body='<rect x="2" y="4" width="%d" height="%d" rx="%s" fill="#075789" opacity=".18"/><rect x="1" y="1" width="%d" height="%d" rx="%s" fill="#08b8eb" stroke="#008fc7" stroke-width="1.5"/><rect x="5" y="5" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="#c7f7ff" stroke-width="1"/>'%[w-4,h-6,str(radius),w-2,h-5,str(radius),w-10,h-13,str(maxf(3,radius-4))]
+	if _cache.size()>120:_cache.clear()
+	var result=UI.Gloss.vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+body+'</svg>')
+	_cache[key]=result;return result
+static func skin(kind: String,w: int,h: int) -> StyleBoxTexture:
+	var s=StyleBoxTexture.new();s.texture=texture(kind,w,h);s.set_content_margin_all(6 if kind=="photo" else 0);return s
+static func symbol(kind: String) -> Texture2D:
+	var body=''
+	if kind=="crown":body='<path d="M3 9L9 14L16 3L23 14L29 9L25 25H7Z" fill="#ffdb38" stroke="#ed9a00" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 23H23" stroke="#fff6a4" stroke-width="2"/>'
+	elif kind=="check":body='<circle cx="16" cy="16" r="14" fill="#51cc23" stroke="#eaffc8" stroke-width="2"/><path d="M9 16L14 21L23 11" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+	elif kind=="play":body='<circle cx="16" cy="16" r="14" fill="#008de6" stroke="#b5faff" stroke-width="2"/><path d="M12 8L24 16L12 24Z" fill="white"/>'
+	elif kind=="layers":body='<path d="M3 10L16 3L29 10L16 17Z M3 17L16 24L29 17 M3 23L16 30L29 23" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round"/>'
+	else:body='<path d="M6 5L10 12M18 2L16 11M28 8L22 15" stroke="#ffcf20" stroke-width="3" stroke-linecap="round"/>'
+	return UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'+body+'</svg>')
+static func style_button(b: Button,kind: String) -> void:
+	UI.Gloss.disable_button(b)
+	var metrics=UI.font(true).duplicate();metrics.spacing_top=-6;metrics.spacing_bottom=-6
+	b.add_theme_font_override("font",metrics)
 	for state in ["normal","hover","pressed","disabled"]:
-		var old: StyleBox=button.get_theme_stylebox(state)
-		var skin:=popup_skin("locked" if state=="disabled" else kind,roundi(button.size.x),roundi(button.size.y))
-		for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:
-			skin.set_content_margin(side,old.get_content_margin(side))
-		if state=="hover":skin.modulate_color=Color(1.03,1.03,1.03)
-		elif state=="pressed":skin.modulate_color=Color("d9eaff")
-		button.add_theme_stylebox_override(state,skin)
+		var s=skin("locked" if state=="disabled" else kind,roundi(b.size.x),roundi(b.size.y))
+		if state=="hover":s.modulate_color=Color(1.04,1.04,1.04)
+		elif state=="pressed":s.modulate_color=Color(.88,.94,.99)
+		b.add_theme_stylebox_override(state,s)
+	var focus=UI.box(Color.TRANSPARENT,Color("0076d8"),30,0);focus.set_border_width_all(2);focus.shadow_size=0;b.add_theme_stylebox_override("focus",focus)
 
-func put(parent: Node,node: Control,rect: Rect2) -> void:
-	parent.add_child(node);node.position=rect.position;node.size=rect.size
-func art(parent: Node,image: Texture2D,rect: Rect2) -> TextureRect:
-	var n=TextureRect.new();n.texture=image;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;n.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;n.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;n.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(parent,n,rect);return n
-func face(parent: Node,kind: String,rect: Rect2) -> PanelContainer:
-	var n=PanelContainer.new();n.add_theme_stylebox_override("panel",popup_skin(kind,roundi(rect.size.x),roundi(rect.size.y)));put(parent,n,rect);return n
-func caption(parent: Node,value: String,rect: Rect2,font_size: int=16,white: bool=false) -> Label:
-	var n=UI.inline_label(value,font_size,true);n.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;n.add_theme_color_override("font_color",Color.WHITE if white else UI.INK);put(parent,n,rect)
-	# Bundled multilingual fallback metrics can make a Label taller than its
-	# requested slot. Keep the actual line box centered after text/font changes.
-	if not parent is Container:
-		var align_caption=func():n.position=(rect.get_center()-n.size*.5).round()
-		n.resized.connect(align_caption);align_caption.call()
-	return n
-func action(parent: Node,value: String,rect: Rect2,callback: Callable,kind: String="button",font_size: int=15) -> Button:
-	var n=UI.button(value,callback,false,0,font_size);n.custom_minimum_size=Vector2.ZERO;put(parent,n,rect);n.alignment=HORIZONTAL_ALIGNMENT_CENTER;n.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER;apply_popup_button(n,kind);return n
-func _ready() -> void:
-	name="StageCardPicker";texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;theme=UI.make_theme();mouse_filter=Control.MOUSE_FILTER_STOP;set_meta("locale_ignore",true)
-	var shade=ColorRect.new();shade.color=Color(.025,.13,.26,.43);add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_panel=face(self,"outer",Rect2(Vector2.ZERO,PANEL_SIZE));_panel.name="StagePickerPanel";_panel.resized.connect(_center)
-	var design=Control.new();design.mouse_filter=Control.MOUSE_FILTER_IGNORE;_panel.add_child(design)
-	var heading=face(design,"heading",Rect2(12,10,496,46));caption(heading,"Select a Level",Rect2(8,0,480,40),23,true)
-	var card=PanelContainer.new();card.name="StagePreviewCard";card.add_theme_stylebox_override("panel",StyleBoxEmpty.new());put(design,card,Rect2(18,64,484,146))
-	var content=Control.new();content.mouse_filter=Control.MOUSE_FILTER_IGNORE;card.add_child(content)
-	var number_face=Panel.new();number_face.add_theme_stylebox_override("panel",Nav.skin("active",82,82));put(content,number_face,Rect2(44,10,82,82))
-	_number=caption(content,"",Rect2(44,10,82,78),32,true);_number.name="StageCardNumber"
-	var number_font=UI.font(true,"en").duplicate();number_font.spacing_top=-10;number_font.spacing_bottom=-10;_number.add_theme_font_override("font",number_font)
-	_title=caption(content,"",Rect2(146,8,332,28),16);_title.name="StageCardTitle";_title.add_theme_color_override("font_color",UI.MUTED);_title.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
-	_caption=caption(content,"",Rect2(146,40,332,44),29);_caption.name="StageCardCaption";_caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT;_caption.clip_text=true
-	_stars=Decor.new();_stars.jewel_stars=true;_stars.name="StageCardStars";put(content,_stars,Rect2(197,96,90,24))
-	_status=caption(content,"",Rect2(12,124,460,26),14);_status.name="StageCardStatus";_status.add_theme_color_override("font_color",Color("23754e"))
-	_start=action(design,"Start",Rect2(152,220,216,42),_start_selected,"green",18 if P.get_language()=="mm" else 21);_start.name="StageCardStart"
-	face(design,"bar",Rect2(12,272,496,64))
-	var rail=ColorRect.new();rail.color=Color("1499d9");rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(design,rail,Rect2(40,300,440,4))
-	for i in range(1,11):
-		var b=action(design,"%02d"%i,Rect2(19+(i-1)*(440.0/9.0),281,42,42),_select.bind(i));b.name="StagePopupChoice%02d"%i;b.set_meta("stage",i);_choices.append(b)
-		var number=UI.inline_label("%02d"%i,18,true);number.name="StageChoiceNumber";number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;number.add_theme_font_override("font",UI.font(true,"en"));put(b,number,Rect2(0,0,42,38))
-		var lock=art(b,Nav.lock_icon(),Rect2(14,25,14,15));lock.name="StageChoiceLock"
-		_checks.append(art(design,Symbols.symbol("check"),Rect2(0,0,14,14)));_checks[-1].name="StagePopupCheck%02d"%i
-	_crown=art(design,Symbols.symbol("crown"),Rect2(0,0,22,18));_crown.name="SelectedStageCrown"
-	var back=action(design,"Return to Game",Rect2(18,342,231,34),func():resume_requested.emit(),"button",13 if P.get_language()=="mm" else 14);back.name="StagePickerReturn";Look.center_content(back,UI.icon("undo",16),UI.INK)
-	var home=action(design,"Main Menu",Rect2(271,342,231,34),func():main_menu_requested.emit(),"button",13 if P.get_language()=="mm" else 14);home.name="StagePickerMainMenu";Look.center_content(home,UI.icon("home",16),UI.INK)
-	resized.connect(_fit);_select(selected_stage);_fit.call_deferred()
-
-func _process(_delta: float) -> void:
-	if not get_tree().paused:return
-	var focus=get_viewport().gui_get_focus_owner()
-	if focus==null or not is_ancestor_of(focus):
-		_focus_selected()
-
-func _focus_selected() -> void:
-	# A scene change can remove the popup before its deferred focus runs.
-	if not is_inside_tree() or is_queued_for_deletion():return
-	var target=_start if not _start.disabled else find_child("StagePickerReturn",true,false)
-	if is_instance_valid(target) and target.is_inside_tree() and not target.is_queued_for_deletion():target.grab_focus()
-
-func _center() -> void:
-	_panel.position=((size-_panel.size*_panel.scale)*.5).round()
-
-func _fit() -> void:
-	if not is_instance_valid(_panel):return
-	_panel.custom_minimum_size=Vector2.ZERO;_panel.size=PANEL_SIZE
-	var factor=minf(1.0,minf(maxf(24,size.x-24)/PANEL_SIZE.x,maxf(24,size.y-24)/PANEL_SIZE.y));_panel.scale=Vector2.ONE*factor;_center()
-
-func _select(stage: int) -> void:
-	selected_stage=stage;set_meta("selected_stage",stage)
-	var available=P.is_level_unlocked(stage)
-	_number.text="%02d"%stage;_title.text=UI.text("Stage %02d")%stage
-	_caption.text=UI.text(["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1]) if stage<=3 else (preload("res://Stage4Assets/ProductCatalog.gd").text("Kitchen parts") if stage==4 else UI.text("Coming soon"))
-	var caption_size=23 if P.get_language()=="mm" else (25 if P.get_language()=="jp" else 29)
-	while caption_size>13 and UI.font(true).get_string_size(_caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x>332:caption_size-=1
-	_caption.add_theme_font_size_override("font_size",caption_size)
-	_stars.visible=stage<=3;_stars.earned=int(Rating.best(stage).get("stars",0));_stars.set_meta("stars",_stars.earned);_stars.queue_redraw()
-	_status.text=UI.text("Completed") if P.is_completed(stage) else (UI.text("Ready") if available else UI.text("Coming soon"))
-	_start.disabled=not available;_start.text=UI.text("Start") if available else UI.text("Coming soon");_start_skin()
-	for b in _choices:
-		var n=int(b.get_meta("stage"));var locked=not P.is_level_unlocked(n);var active=n==stage;var done=P.is_completed(n)
-		var side=48 if active else 42
-		b.position=Vector2(40+(n-1)*(440.0/9.0)-side*.5,302-side*.5);b.size=Vector2.ONE*side
-		b.text="%02d"%n;b.icon=null
-		Nav.style_button(b,"active" if active else ("locked" if locked else ("done" if done else "available")))
-		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:b.add_theme_color_override(state,Color.TRANSPARENT)
-		var number=b.get_node("StageChoiceNumber");number.add_theme_font_size_override("font_size",20 if active else (15 if locked else 18));number.add_theme_color_override("font_color",Color.WHITE if active or locked else UI.INK)
-		var number_font=UI.font(true,"en").duplicate();number_font.spacing_top=-7;number_font.spacing_bottom=-7;number.add_theme_font_override("font",number_font)
-		number.size=Vector2(side,number.get_minimum_size().y);number.position=Vector2(0,roundf((side-4-number.size.y)*.5-(8 if locked else 0)))
-		var lock=b.get_node("StageChoiceLock");lock.visible=locked;lock.position=Vector2((side-13)*.5,side*.56);lock.size=Vector2(13,14)
-		b.set_meta("completed",done)
-		var check=_checks[n-1];check.visible=done and not active;check.position=b.position+Vector2(side-14,side-14)
-	_crown.visible=available;_crown.position=Vector2(40+(stage-1)*(440.0/9.0)-11,260)
-	_focus_selected.call_deferred();_fit.call_deferred()
-func _start_skin() -> void:
-	apply_popup_button(_start,"green")
-	Look.center_content(_start,UI.icon("play",20),Color("526c83") if _start.disabled else Color.WHITE)
-func _start_selected() -> void:
-	if P.is_level_unlocked(selected_stage):stage_requested.emit(selected_stage)
-
-func _unhandled_key_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):resume_requested.emit();get_viewport().set_input_as_handled()
+static func center_content(b: Button,icon: Texture2D,color: Color) -> void:
+	# Keep the native button text for accessibility; draw its icon/text as one group.
+	var row=b.get_node_or_null("CenteredButtonContent") as HBoxContainer
+	if row==null:
+		row=HBoxContainer.new();row.name="CenteredButtonContent";row.alignment=BoxContainer.ALIGNMENT_CENTER;row.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_theme_constant_override("separation",8);b.add_child(row);row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var image=TextureRect.new();image.name="ActionIcon";image.custom_minimum_size=Vector2(18,18);image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;image.size_flags_vertical=Control.SIZE_SHRINK_CENTER;image.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(image)
+		var new_label=UI.inline_label("",b.get_theme_font_size("font_size"),true);new_label.name="ActionCaption";new_label.size_flags_vertical=Control.SIZE_SHRINK_CENTER;row.add_child(new_label)
+	# Center the group on the visible button face above its 3px shadow.
+	row.offset_top=-1.5;row.offset_bottom=-1.5
+	row.get_node("ActionIcon").texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;row.get_node("ActionIcon").texture=icon;row.get_node("ActionIcon").modulate=color
+	var label=row.get_node("ActionCaption");label.add_theme_font_size_override("font_size",b.get_theme_font_size("font_size"));label.text=b.text;label.add_theme_color_override("font_color",color)
+	b.icon=null
+	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_disabled_color","font_outline_color","font_shadow_color"]:b.add_theme_color_override(state,Color.TRANSPARENT)
