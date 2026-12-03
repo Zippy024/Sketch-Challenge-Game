@@ -544,6 +544,15 @@ func _card(stage: int, rect: Rect2) -> void:
 		var play:=_button("Play",true,15)
 		play.name="SelectedPlayButton"
 		play.icon=preload("res://MenuAssets/level-play.svg")
+		# Preserve the 42px slot and 12px bottom clearance with the real
+		# ascent/descent of each language's font, not negative line spacing.
+		play.expand_icon=true
+		play.add_theme_constant_override("icon_max_width",20)
+		var play_font: Font=play.get_theme_font("font")
+		var play_size: int=play.get_theme_font_size("font_size")
+		while play_size>8 and play_font.get_height(play_size)>32.0:
+			play_size-=1
+		play.add_theme_font_size_override("font_size",play_size)
 		play.pressed.connect(func():stage_requested.emit(stage))
 		_put(card,play,Rect2(28,194,188,42))
 	else:
