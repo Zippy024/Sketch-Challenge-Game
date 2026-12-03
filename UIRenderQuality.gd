@@ -14,6 +14,8 @@ func _ready() -> void:
 func _refresh_all() -> void:
 	for node in get_tree().root.find_children("*", "Control", true, false):
 		_watch(node)
+		# Cached custom divider/grid commands also depend on the physical scale.
+		(node as Control).queue_redraw()
 
 func _watch(node: Node) -> void:
 	if not node is Control: return
