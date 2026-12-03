@@ -31,4 +31,4 @@ static func style_button(b: Button,kind: String) -> void:
  var w=roundi(b.size.x);var h=roundi(b.size.y);var focus=StyleBoxTexture.new()
  focus.texture=UI.Gloss.vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d"><circle cx="%s" cy="%s" r="%s" fill="none" stroke="#0076b8" stroke-width="2.5"/></svg>'%[w,h,w*.5,(h-4)*.5,minf(w-5,h-7)*.5]);focus.set_content_margin_all(0);b.add_theme_stylebox_override("focus",focus)
 static func lock_icon() -> Texture2D:
- return UI.Gloss.vector('<svg xmlns="http://www.w3.org/2000/svg" width="18" height="20" viewBox="0 0 18 20"><path d="M5 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2"/><rect x="2" y="8" width="14" height="11" rx="2" fill="#fff"/><path d="M9 11v5" stroke="#5f8fa9" stroke-width="2" stroke-linecap="round"/></svg>')
+ return UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="18" height="20" viewBox="0 0 18 20"><path d="M5 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2"/><rect x="2" y="8" width="14" height="11" rx="2" fill="#fff"/><path d="M9 11v5" stroke="#5f8fa9" stroke-width="2" stroke-linecap="round"/></svg>')
