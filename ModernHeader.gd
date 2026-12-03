@@ -165,10 +165,10 @@ func _fit() -> void:
 			icon.custom_minimum_size=Vector2.ONE*roundi(14*factor)
 			var caption:=row.get_node("ActionCaption") as Label
 			caption.add_theme_color_override("font_color",UI.INK)
-			caption.clip_text=true
+			caption.clip_text=false
 			var caption_size:=button.get_theme_font_size("font_size")
-			var available_width:=button.size.x-icon.custom_minimum_size.x-18*factor
-			while caption_size>roundi(9*factor) and UI.font(true).get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x>available_width:
+			var available_width:=maxf(1.0,button.size.x-icon.custom_minimum_size.x-24*factor)
+			while caption_size>8 and (UI.font(true).get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x>available_width or UI.font(true).get_height(caption_size)>button.size.y-6):
 				caption_size-=1
 			caption.add_theme_font_size_override("font_size",caption_size)
 			caption.custom_minimum_size.x=minf(available_width,ceilf(UI.font(true).get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x))
