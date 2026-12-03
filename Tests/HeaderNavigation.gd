@@ -29,7 +29,7 @@ func run() -> void:
 			P.open_stage(stage);P.launch_from_level_menu=stage==1
 			change_scene_to_file(P.scene_for_stage(stage));await settle()
 			var game=current_scene;var h=header(game)
-			assert(h.find_child("ReachNode04",true,false)==null)
+			assert(h.find_child("ReachNode04",true,false)!=null)
 			assert(h!=null and h.find_child("GameHomeButton",true,false)==null)
 			assert(h.find_children("*","MenuButton",true,false).is_empty())
 			assert(h.find_child("LanguageCaption",true,false).text=={"en":"English","jp":"Japan","mm":"Myanmar"}[language])
@@ -41,7 +41,7 @@ func run() -> void:
 			assert(retry.global_position.x<stages.global_position.x and stages.get_global_rect().end.x<status.global_position.x)
 			assert(h.find_child("ReachNode01",true,false).size.x<60)
 			assert(h.find_child("HeaderBrandTitle",true,false).text=="Kitchen Decoration Game")
-			for n in [1,2,3,5,6,7,8,9,10]:
+			for n in P.STAGE_IDS:
 				var tile=h.find_child("ReachNode%02d"%n,true,false)
 				var number=tile.get_child(0)
 				assert(number.visible==not tile.get_meta("locked") and number.text=="%02d"%n)
@@ -71,7 +71,7 @@ func run() -> void:
 			click_tile(h,stage);await settle()
 			var popup=game.find_child("StageCardPicker",true,false)
 			assert(paused and popup!=null and popup.selected_stage==stage)
-			assert(popup.find_child("StagePopupChoice04",true,false)==null)
+			assert(popup.find_child("StagePopupChoice04",true,false)!=null)
 			var panel=popup.find_child("StagePickerPanel",true,false)
 			assert(panel.size.is_equal_approx(Vector2(600,452)), "Popup size %s (%s, stage %d), minimum %s"%[panel.size,language,stage,panel.get_combined_minimum_size()])
 			assert(panel.position.is_equal_approx(((popup.size-panel.size)*.5).round()))
@@ -99,14 +99,14 @@ func run() -> void:
 			assert(popup.find_child("StagePopupChoice01",true,false).get_meta("completed"))
 			assert(popup.find_child("StagePopupCheck01",true,false).visible)
 
-			for choice in [1,2,3,5,6,7,8,9,10]:
+			for choice in P.STAGE_IDS:
 				popup.find_child("StagePopupChoice%02d"%choice,true,false).pressed.emit();await process_frame
 				assert(panel.size.is_equal_approx(Vector2(600,452)), "Popup size %s (%s, stage %d), minimum %s"%[panel.size,language,stage,panel.get_combined_minimum_size()])
 				assert(panel.position.is_equal_approx(((popup.size-panel.size)*.5).round()))
 				assert(popup.selected_stage==choice and popup.find_child("StageCardTitle",true,false).text==preload("res://KitchenUI.gd").text("Stage %02d")%choice)
-				assert(popup.find_child("StageCardStart",true,false).disabled==(choice>3))
-				assert(popup.find_child("StageCardStars",true,false).visible==(choice<=3))
-				if choice>3:
+				assert(popup.find_child("StageCardStart",true,false).disabled==(not P.is_level_unlocked(choice)))
+				assert(popup.find_child("StageCardStars",true,false).visible==P.is_level_unlocked(choice))
+				if not P.is_level_unlocked(choice):
 					popup.find_child("StageCardStart",true,false).pressed.emit()
 					assert(current_scene==game and paused)
 			popup.find_child("StagePopupChoice01",true,false).pressed.emit()
