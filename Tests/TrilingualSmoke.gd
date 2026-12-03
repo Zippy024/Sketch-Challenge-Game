@@ -5,6 +5,16 @@ var manager: Node
 var report: Dictionary = {}
 func _initialize() -> void:call_deferred("_run")
 func _wait() -> void:await create_timer(0.25).timeout
+func _wait_stage_scene(stage: int) -> void:
+	var expected: String={1:"res://Main.gd",2:"res://Stage2.gd",3:"res://Stage3.gd",4:"res://Levels/Level4/Level4.gd"}[stage]
+	for frame in range(600):
+		if is_instance_valid(current_scene):
+			var script=current_scene.get_script()
+			if script!=null and script.resource_path==expected:return
+		await process_frame
+	print("STAGE_WAIT_TIMEOUT ",stage," actual=",current_scene.get_script()," paused=",paused," pending=",root.get_node("StageWarmup").pending," cached=",root.get_node("StageWarmup").scenes.keys())
+	assert(false,"Stage did not finish loading: "+str(stage))
+
 func _collect(scene: Node, label: String) -> void:
 	var values: Array[String] = []
 	for node in scene.find_children("*","Control",true,false):
@@ -15,11 +25,11 @@ func _collect(scene: Node, label: String) -> void:
 func _run() -> void:
 	var parts=preload("res://Stage3Assets/Model/JapaneseParts.gd")
 	assert(parts.is_correct(0," かうんたー　"))
-	assert(parts.is_correct(1,"ｷｯﾁﾝﾎﾞｰﾄﾞ"))
-	assert(parts.is_correct(1,"ｷｯﾁﾝﾊﾟﾈﾙ"))
+	assert(parts.is_correct(1,"ﾊﾝﾄﾞﾙ"))
+	assert(parts.is_correct(3,"床"))
 	assert(parts.is_correct(0,"ﾜｰｸﾄｯﾌﾟ"))
 	assert(parts.is_correct(2,"ﾚﾝｼﾞﾌｰﾄﾞ"))
-	assert(parts.is_correct(3,"とって"))
+	assert(parts.is_correct(1,"とって"))
 	assert(parts.is_correct(4,"流し台"))
 	assert(parts.NAMES.size()==8)
 	assert(parts.is_correct(5,"すいせん") and parts.is_correct(5,"蛇口"))
@@ -413,6 +423,8 @@ func _run() -> void:
 		else:
 			complete.next_requested.emit()
 		await _wait()
+		await _wait_stage_scene(2)
+		await _wait()
 		game=current_scene
 		assert(game.get("current_lang")==language)
 		game.call("_stop_voice")
@@ -502,6 +514,8 @@ func _run() -> void:
 		else:
 			second_popup.find_child("CompletionNext",true,false).pressed.emit()
 		await _wait()
+		await _wait_stage_scene(3)
+		await _wait()
 		game=current_scene
 		assert(game.get("current_lang")==language)
 		assert(game.find_child("GameHeader",true,false).find_child("CurrentStageLabel",true,false).text=="03")
@@ -551,7 +565,7 @@ func _run() -> void:
 		assert(game.find_children("DiagramFrame","Panel",true,false).size()==4)
 		await create_timer(0.6).timeout
 		assert(not game.find_child("CustomerAnswerBadge",true,false).visible)
-		assert(game.get("_transitioning") and not game.get("_speech").player.playing)
+		assert(not game.get("_speech_ready") and game.get("_speech").player.playing)
 		assert(game.find_child("Stage3PhaseContinue",true,false)==null)
 		while game.get("_transitioning"):await create_timer(0.1).timeout
 		await create_timer(0.1).timeout
@@ -613,9 +627,9 @@ func _run() -> void:
 		await create_timer(0.30).timeout
 		# Hover opens a contextual editor. Conversion is based on the typed reading.
 		var model=game.find_child("KitchenPartsDiagram",true,false)
-		game.find_child("Stage3PartProgress4",true,false).pressed.emit()
+		game.find_child("Stage3PartProgress2",true,false).pressed.emit()
 		var editor=game.get("_answer_popover")
-		assert(editor.visible and editor.part_index==3)
+		assert(editor.visible and editor.part_index==1)
 		editor.input.text="とって"
 		editor.input.text_changed.emit("とって")
 		game.call("_submit_part_answer","とって")
@@ -623,12 +637,12 @@ func _run() -> void:
 		assert(editor.find_child("JapaneseConversionCandidates",true,false).get_child(0).text=="取っ手")
 		editor.choose_candidate("取っ手")
 		editor.find_child("CheckPartAnswer",true,false).pressed.emit()
-		assert(game.step==3 and game.get("_parts_solved")[3])
-		assert(not model._pointers[3].visible and model._pointers[3].disabled)
-		assert(game.find_child("Stage3PartProgress4",true,false).disabled)
+		assert(game.step==3 and game.get("_parts_solved")[1])
+		assert(not model._pointers[1].visible and model._pointers[1].disabled)
+		assert(game.find_child("Stage3PartProgress2",true,false).disabled)
 		game.call("_set_speech_ready",false)
 		game.call("_set_speech_ready",true)
-		assert(game.find_child("Stage3PartProgress4",true,false).disabled)
+		assert(game.find_child("Stage3PartProgress2",true,false).disabled)
 		assert(not game.find_child("Stage3AnswerFeedback",true,false).visible)
 		assert(editor.find_child("PartResultCard",true,false).is_visible_in_tree())
 		assert(editor.find_child("PartResultStatusIcon",true,false) is TextureRect)
@@ -670,9 +684,9 @@ func _run() -> void:
 		assert(editor.is_showing_result() and not editor.input.editable)
 		game.call("_popover_draft_changed","changed")
 		assert(game.get("_parts_answers")[0]=="カウンター")
-		game.call("_open_answer",1,true)
+		game.call("_open_answer",3,true)
 		await create_timer(2.15).timeout
-		assert(editor.visible and editor.part_index==1) # Old success timer cannot close a newer answer.
+		assert(editor.visible and editor.part_index==3) # Old success timer cannot close a newer answer.
 		var original_yaw: float=model.yaw
 		var press:=InputEventMouseButton.new()
 		press.button_index=MOUSE_BUTTON_LEFT
@@ -686,7 +700,7 @@ func _run() -> void:
 		model.call("_gui_input",press)
 		assert(not editor.visible and not is_equal_approx(model.yaw,original_yaw))
 		model.set_view("perspective")
-		var point: Vector2=model.camera.unproject_position(model.installation.to_global(Vector3(-0.84,1.98,0.18)))*model.size/Vector2(model.viewport.size)
+		var point: Vector2=model.part_center(2)
 		press.position=point
 		press.pressed=true
 		model.call("_gui_input",press)
@@ -694,10 +708,10 @@ func _run() -> void:
 		model.call("_gui_input",press)
 		await create_timer(0.1).timeout
 		assert(model.selected==2 and editor.part_index==2)
-		for i in [1,2,4]:
+		for i in [3,2,4]:
 			game.call("_open_answer",i,true)
 			assert(editor.input.has_focus())
-			editor.input.text={1:"きっちんぼーど",2:"ふーど",4:"ながしだい"}[i]
+			editor.input.text={3:"ゆか",2:"ふーど",4:"ながしだい"}[i]
 			editor.input.text_changed.emit(editor.input.text)
 			editor.request_conversion()
 			var candidate=editor.find_child("JapaneseConversionCandidates",true,false).get_child(0)
@@ -735,6 +749,7 @@ func _run() -> void:
 			assert(current_scene.find_child("KitchenHomeScreen",true,false)!=null)
 			assert(Progress.completed_count()==3)
 			current_scene.find_child("ContinueGame",true,false).pressed.emit()
+			await _wait_stage_scene(4)
 			await _wait()
 			game=current_scene
 		else:

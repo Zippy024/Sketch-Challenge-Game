@@ -415,6 +415,7 @@ func _card(stage: int, rect: Rect2) -> void:
 	card.add_theme_stylebox_override("focus",focus)
 	card.pressed.connect(func():
 		selected_stage=stage
+		StageWarmup.request(Progress.scene_for_stage(stage))
 		_build()
 	)
 	card.mouse_entered.connect(_hover_card.bind(card,rect.position.y,true))

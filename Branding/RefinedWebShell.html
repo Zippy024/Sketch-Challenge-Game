@@ -59,17 +59,39 @@ $GODOT_HEAD_INCLUDE
       addEventListener('resize',fitLoading); fitLoading();
       caption.textContent = loadingPrefix + '0%';
       const canvas = document.getElementById('canvas');
-      // Godot's Adaptive policy owns CSS and backing-buffer dimensions, including
-      // devicePixelRatio. Do not resize a running WebGL canvas from a second loop.
-      // Read-only diagnostics for checking real backing resolution on desktop
-      // and high-DPI phones; Godot remains the sole owner of WebGL canvas sizing.
+      // One sizing owner: the browser supplies exact physical canvas pixels.
+      // Godot's manual policy consumes this buffer without flooring/re-scaling it.
+      let pixelSource = 'devicePixelRatio';
+      function resizeCanvas(entry) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        let width = Math.max(1, Math.round(rect.width * dpr));
+        let height = Math.max(1, Math.round(rect.height * dpr));
+        const box = entry?.devicePixelContentBoxSize;
+        const physical = Array.isArray(box) ? box[0] : box;
+        if (physical && Math.abs(physical.inlineSize-width)<=2 && Math.abs(physical.blockSize-height)<=2) {
+          width = physical.inlineSize; height = physical.blockSize;
+          pixelSource = 'device-pixel-content-box';
+        } else { pixelSource = 'devicePixelRatio'; }
+        if (canvas.width !== width) canvas.width = width;
+        if (canvas.height !== height) canvas.height = height;
+      }
+      resizeCanvas();
+      const observer = new ResizeObserver(entries => resizeCanvas(entries[0]));
+      try { observer.observe(canvas, {box:'device-pixel-content-box'}); }
+      catch (_) { observer.observe(canvas); }
+      addEventListener('resize', () => resizeCanvas());
+      function watchPixelRatio() {
+        const query = matchMedia('(resolution: ' + (devicePixelRatio || 1) + 'dppx)');
+        query.addEventListener('change', () => { resizeCanvas(); watchPixelRatio(); }, {once:true});
+      }
+      watchPixelRatio();
       window.kitchenRenderMetrics = () => {
         const bounds = canvas.getBoundingClientRect();
-        const dpr = window.devicePixelRatio || 1;
         return {
           cssWidth: bounds.width, cssHeight: bounds.height,
           bufferWidth: canvas.width, bufferHeight: canvas.height,
-          devicePixelRatio: dpr,
+          devicePixelRatio: devicePixelRatio || 1, pixelSource,
           effectiveScaleX: bounds.width ? canvas.width / bounds.width : 0,
           effectiveScaleY: bounds.height ? canvas.height / bounds.height : 0
         };
@@ -107,7 +129,7 @@ $GODOT_HEAD_INCLUDE
           setTimeout(() => { removeEventListener('resize',fitLoading); splash.remove(); },450);
         }));
       }
-      engine.startGame({canvas, onProgress: setProgress})
+      engine.startGame({canvas, canvasResizePolicy: 0, onProgress: setProgress})
         .then(revealWhenReady)
         .catch(showError);
     })();
