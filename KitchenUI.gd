@@ -68,6 +68,9 @@ static func box(fill: Color = Color(0.80,0.93,1.0,0.95), edge: Color = Color(1,1
 	s.border_color = edge
 	s.set_border_width_all(1)
 	s.set_corner_radius_all(radius)
+	s.anti_aliasing=true
+	s.anti_aliasing_size=1.0
+	s.corner_detail=32
 	s.set_content_margin_all(pad)
 	s.shadow_color = Color(0.06,0.24,0.32,0.06)
 	s.shadow_size = 2
@@ -289,11 +292,13 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	var decoration:=TextureRect.new()
 	decoration.name="HeadingAccent"
 	decoration.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	decoration.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	decoration.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	decoration.show_behind_parent=true
 	control.add_child(decoration)
 	var mark:=TextureRect.new()
-	mark.texture=icon(glyph,96)
+	mark.texture=icon(glyph,20)
+	mark.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	mark.modulate=INK
 	mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -306,7 +311,7 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 		if decoration.size.x>1 and decoration.size.y>1:
 			decoration.texture=Gloss.surface("caption",roundi(decoration.size.x),roundi(decoration.size.y))
 		mark.size=Vector2(20,20)
-		mark.position=Vector2(9,(control.size.y-mark.size.y)*0.5)
+		mark.position=Vector2(9,roundf((control.size.y-mark.size.y)*0.5))
 	control.resized.connect(refresh)
 	if control is Label:control.minimum_size_changed.connect(refresh)
 	refresh.call_deferred()
@@ -342,7 +347,8 @@ static func customer_heading(parent: VBoxContainer) -> void:
 	header_row.add_theme_constant_override("separation",15)
 	tag.add_child(header_row)
 	var speech_icon:=TextureRect.new()
-	speech_icon.texture=icon("chat",96)
+	speech_icon.texture=icon("chat",20)
+	speech_icon.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	speech_icon.modulate=INK
 	speech_icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	speech_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -550,9 +556,7 @@ static func icon(kind: String,logical_size: int=32) -> Texture2D:
 	}
 	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+str(shapes.get(kind,shapes["layers"])).replace("currentColor","#ffffff")+'</g></svg>'
 	if logical_size!=32:return Gloss.vector(svg.replace('width="32" height="32"','width="%d" height="%d"'%[logical_size,logical_size]))
-	var texture:=DPITexture.create_from_string(svg,2.0)
-	texture.set_size_override(Vector2i(32,32))
-	return texture
+	return Gloss.vector(svg,2.0)
 
 static func _refresh_primary(button: Button) -> void:
 	if not bool(button.get_meta("uses_primary_gloss",false)): return
