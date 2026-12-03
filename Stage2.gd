@@ -244,6 +244,9 @@ func _style(bg: String, edge: String = "cad7e8", radius: int = 10) -> StyleBoxFl
 	st.border_color = Color(edge)
 	st.set_border_width_all(1)
 	st.set_corner_radius_all(radius)
+	st.anti_aliasing=true
+	st.anti_aliasing_size=1.0
+	st.corner_detail=32
 	st.content_margin_left = 12
 	st.content_margin_right = 12
 	st.content_margin_top = 10
