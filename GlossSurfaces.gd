@@ -1,13 +1,53 @@
 extends RefCounted
 # Shared, size-aware vector surfaces. Text remains native Godot controls.
 static var _surfaces: Dictionary={}
+static var _icons: Dictionary={}
+static var _mipped_plans: Dictionary={}
+
+# Small, fixed-size icons need real mip levels when drawn below their SVG size.
+# Keep the logical dimensions so Button minimum sizes and alignment do not change.
+static func icon(source: String) -> Texture2D:
+	if _icons.has(source):return _icons[source]
+	var image:=Image.new()
+	if image.load_svg_from_string(source,3.0)!=OK:return vector(source,3.0)
+	var logical_size:=Vector2i(roundi(image.get_width()/3.0),roundi(image.get_height()/3.0))
+	image.fix_alpha_edges()
+	image.generate_mipmaps()
+	var texture:=ImageTexture.create_from_image(image)
+	texture.set_size_override(logical_size)
+	if _icons.size()>=128:_icons.clear()
+	_icons[source]=texture
+	return texture
+
+# The source remains intact; cache a full-resolution mip chain for plan viewers.
+static func mipped_plan(source: Texture2D) -> Texture2D:
+	if source==null:return null
+	if _mipped_plans.has(source):return _mipped_plans[source]
+	var image:=source.get_image()
+	if image==null or image.is_empty():return source
+	if image.is_compressed() and image.decompress()!=OK:return source
+	if image.has_mipmaps():return source
+	if image.generate_mipmaps()!=OK:return source
+	var result:=ImageTexture.create_from_image(image)
+	_mipped_plans[source]=result
+	return result
+
+# Align only the rendered image, not its logical zoom/pan or control size.
+static func pixel_rect(item: CanvasItem, rect: Rect2) -> Rect2:
+	var transform:=item.get_viewport_transform()*item.get_global_transform()
+	if absf(transform.determinant())<0.000001:return rect
+	var inverse:=transform.affine_inverse()
+	var start:=inverse*((transform*rect.position).round())
+	var finish:=inverse*((transform*rect.end).round())
+	return Rect2(start,finish-start)
 
 static func vector(source: String, sample_scale: float = 1.0) -> Texture2D:
 	var texture=DPITexture.create_from_string(source,1.0)
 	var logical_size:=Vector2i(texture.get_size())
 	texture.set_size_override(logical_size)
+	texture.fix_alpha_border=true
 	# Supersample small UI assets; keep large surfaces DPI-aware without oversized buffers.
-	var minimum_scale:=2.0 if maxi(logical_size.x,logical_size.y)<=512 else 1.0
+	var minimum_scale:=3.0 if maxi(logical_size.x,logical_size.y)<=512 else 1.0
 	texture.base_scale=maxf(sample_scale,minimum_scale)
 	return texture
 
@@ -108,7 +148,7 @@ static func disable_button(button: Button) -> void:button.set_meta("gloss_button
 static func refresh_button(button: Button) -> void:
 	if not bool(button.get_meta("gloss_button",false)) or bool(button.get_meta("gloss_button_busy",false)):return
 	button.set_meta("gloss_button_busy",true)
-	button.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	button.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var primary=bool(button.get_meta("gloss_primary"));var warning=bool(button.get_meta("gloss_warning"))
 	var texture=surface("primary" if primary else ("danger" if warning else "button"),maxi(24,roundi(button.size.x)),maxi(24,roundi(button.size.y)))
 	for state in ["normal","hover","pressed","disabled"]:

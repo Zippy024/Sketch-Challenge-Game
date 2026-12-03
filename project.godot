@@ -32,9 +32,13 @@ window/size/viewport_width=1440
 window/size/viewport_height=810
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/stretch/scale_mode="fractional"
 
 [gui]
 
+fonts/dynamic_fonts/use_oversampling=true
+theme/default_font_antialiasing=1
+theme/default_font_subpixel_positioning=1
 theme/custom="res://WebBilingualTheme.tres"
 
 [rendering]

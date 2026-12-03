@@ -9,7 +9,7 @@ static func artwork(path: String, fallback: Texture2D) -> Texture2D:
 
 static func _svg(key: String, source: String) -> Texture2D:
 	if not _textures.has(key):
-		_textures[key] = Gloss.vector(source, 2.0)
+		_textures[key] = Gloss.vector(source, 3.0)
 	return _textures[key]
 
 static func surface(primary: bool = false, card: bool = false, button_height: int = 80, gold: bool = false) -> StyleBoxTexture:

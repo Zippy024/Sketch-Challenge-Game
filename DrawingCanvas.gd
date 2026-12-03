@@ -35,13 +35,20 @@ var zoom_level: float = 1.0
 var pan: Vector2 = Vector2(72, 60)
 var middle_down: bool = false
 var last_mouse: Vector2 = Vector2.ZERO
+var _render_transform := Transform2D.IDENTITY
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
 	focus_mode = Control.FOCUS_ALL
 	resized.connect(queue_redraw)
+	get_viewport().size_changed.connect(queue_redraw)
+	set_notify_transform(true)
 	# Numeric entry is drawn beside the cursor; no separate input control.
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED and is_inside_tree():
+		queue_redraw()
 
 func _commit_typed_length() -> void:
 	if not drawing or typed_length.is_empty():
@@ -397,6 +404,8 @@ func _format_num(n: int) -> String:
 	return res
 
 func _draw() -> void:
+	# Local coordinates to framebuffer pixels, including window stretch and canvas scale.
+	_render_transform = get_viewport_transform() * get_global_transform()
 	draw_rect(Rect2(Vector2.ZERO, size), Color("fbfdff"), true)
 	_draw_dynamic_grid()
 
@@ -427,9 +436,8 @@ func _draw_dynamic_grid() -> void:
 	var major_mm: float = 1000.0
 	var minor_px: float = minor_mm / BASE_MM_PER_PX * zoom_level
 	var major_px: float = major_mm / BASE_MM_PER_PX * zoom_level
-	var render_transform := get_viewport_transform() * get_global_transform()
-	var pixel_size := Vector2.ONE / render_transform.get_scale()
-	var origin := render_transform.origin
+	var pixel_size := Vector2.ONE / _render_transform.get_scale().abs().max(Vector2(0.0001,0.0001))
+	var origin := _render_transform.origin
 
 	if minor_px >= 8.0:
 		var sub_mm: float = 10.0 if minor_px >= 80.0 else 100.0
@@ -470,6 +478,25 @@ func _draw_grid_stripe(coordinate: float, vertical: bool, pixel_size: Vector2, o
 	else:
 		draw_rect(Rect2(0, edge, size.x, pixel_width * pixel), color)
 
+func _draw_crisp_stroke(a: Vector2, b: Vector2, color: Color, width: float) -> void:
+	var scale := _render_transform.get_scale().abs().max(Vector2(0.0001,0.0001))
+	var origin := _render_transform.origin
+	if is_equal_approx(a.y,b.y):
+		var pixels := maxf(1.0,roundf(width*scale.y))
+		var edge := (roundf(a.y*scale.y+origin.y-pixels*0.5)-origin.y)/scale.y
+		var left := (roundf(minf(a.x,b.x)*scale.x+origin.x)-origin.x)/scale.x
+		var right := (roundf(maxf(a.x,b.x)*scale.x+origin.x)-origin.x)/scale.x
+		draw_rect(Rect2(left,edge,right-left,pixels/scale.y),color)
+	elif is_equal_approx(a.x,b.x):
+		var pixels := maxf(1.0,roundf(width*scale.x))
+		var edge := (roundf(a.x*scale.x+origin.x-pixels*0.5)-origin.x)/scale.x
+		var top := (roundf(minf(a.y,b.y)*scale.y+origin.y)-origin.y)/scale.y
+		var bottom := (roundf(maxf(a.y,b.y)*scale.y+origin.y)-origin.y)/scale.y
+		draw_rect(Rect2(edge,top,pixels/scale.x,bottom-top),color)
+	else:
+		# Diagonals stay geometrically accurate and antialiased.
+		draw_line(a,b,color,width,true)
+
 func _draw_solid_wall(a_mm: Vector2, b_mm: Vector2, highlight: bool, v_state: int, is_selected: bool) -> void:
 	var a: Vector2 = _to_screen(a_mm)
 	var b: Vector2 = _to_screen(b_mm)
@@ -487,10 +514,10 @@ func _draw_solid_wall(a_mm: Vector2, b_mm: Vector2, highlight: bool, v_state: in
 		line_col = Color("16a34a")
 		text_col = Color("15803d")
 
-	draw_line(a, b, glow_col, 9.0 if is_selected else 8.0, true)
-	draw_line(a, b, line_col, 4.2 if is_selected else 3.8, true)
-	draw_circle(a, 5.0 if is_selected else 4.2, line_col)
-	draw_circle(b, 5.0 if is_selected else 4.2, line_col)
+	_draw_crisp_stroke(a, b, glow_col, 9.0 if is_selected else 8.0)
+	_draw_crisp_stroke(a, b, line_col, 4.2 if is_selected else 3.8)
+	draw_circle(a, 5.0 if is_selected else 4.2, line_col, true, -1.0, true)
+	draw_circle(b, 5.0 if is_selected else 4.2, line_col, true, -1.0, true)
 
 	var length: int = _get_calibrated_length_mm(a_mm, b_mm)
 	if length <= 0:
@@ -536,10 +563,10 @@ func _draw_preview_wall(a_mm: Vector2, b_mm: Vector2) -> void:
 	var a: Vector2 = _to_screen(a_mm)
 	var b: Vector2 = _to_screen(b_mm)
 	var preview_col: Color = Color("1f2937")
-	draw_line(a, b, Color(0.12, 0.16, 0.22, 0.15), 7.0, true)
-	draw_line(a, b, preview_col, 3.4, true)
-	draw_circle(a, 4.0, preview_col)
-	draw_circle(b, 4.5, preview_col)
+	_draw_crisp_stroke(a, b, Color(0.12, 0.16, 0.22, 0.15), 7.0)
+	_draw_crisp_stroke(a, b, preview_col, 3.4)
+	draw_circle(a, 4.0, preview_col, true, -1.0, true)
+	draw_circle(b, 4.5, preview_col, true, -1.0, true)
 
 	var length: int = _get_calibrated_length_mm(a_mm, b_mm)
 	if length <= 0:

@@ -65,7 +65,7 @@ static func apply_popup_button(button: Button,kind: String) -> void:
 func put(parent: Node,node: Control,rect: Rect2) -> void:
 	parent.add_child(node);node.position=rect.position;node.size=rect.size
 func art(parent: Node,image: Texture2D,rect: Rect2) -> TextureRect:
-	var n=TextureRect.new();n.texture=image;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;n.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;n.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;n.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(parent,n,rect);return n
+	var n=TextureRect.new();n.texture=image;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;n.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;n.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;n.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(parent,n,rect);return n
 func face(parent: Node,kind: String,rect: Rect2) -> PanelContainer:
 	var n=PanelContainer.new();n.add_theme_stylebox_override("panel",popup_skin(kind,roundi(rect.size.x),roundi(rect.size.y)));put(parent,n,rect);return n
 func caption(parent: Node,value: String,rect: Rect2,font_size: int=16,white: bool=false) -> Label:

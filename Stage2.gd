@@ -77,6 +77,8 @@ class PlanViewer extends Control:
 	var _ps_hint_active: bool = false
 
 	func _ready() -> void:
+		resized.connect(queue_redraw)
+		get_viewport().size_changed.connect(queue_redraw)
 		play_ps_hint()
 
 	# The PS rings remain printed on the image after the short overlay motion.
@@ -113,7 +115,10 @@ class PlanViewer extends Control:
 		var scale_factor: float = minf(size.x / img_size.x, size.y / img_size.y) * zoom
 		var drawn_size := img_size * scale_factor
 		var pos := (size - drawn_size) * 0.5 + offset
-		draw_texture_rect(plan_texture, Rect2(pos, drawn_size), false)
+		var pixel_aligned := UI.Gloss.pixel_rect(self,Rect2(pos,drawn_size))
+		pos = pixel_aligned.position
+		drawn_size = pixel_aligned.size
+		draw_texture_rect(plan_texture, pixel_aligned, false)
 		# Animated rings are drawn in the same coordinate space as the texture.
 		# The background already contains the stationary red PS circles.
 		if _ps_hint_active:

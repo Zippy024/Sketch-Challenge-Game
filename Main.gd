@@ -38,6 +38,7 @@ class ReferencePlanViewer extends Control:
 		_outline_material = ShaderMaterial.new()
 		_outline_material.shader = preload("res://Stage1Assets/reference-outline.gdshader")
 		material = _outline_material
+		get_viewport().size_changed.connect(queue_redraw)
 		set_process(false)
 
 	func play_boundary_hint() -> void:
@@ -161,7 +162,10 @@ class ReferencePlanViewer extends Control:
 
 		var final_size: Vector2 = base_size * ref_zoom
 		var final_pos: Vector2 = base_offset * ref_zoom + ref_pan
-		draw_texture_rect(plan_texture, Rect2(final_pos, final_size), false)
+		var pixel_aligned := UI.Gloss.pixel_rect(self,Rect2(final_pos,final_size))
+		final_pos = pixel_aligned.position
+		final_size = pixel_aligned.size
+		draw_texture_rect(plan_texture, pixel_aligned, false)
 
 		if _hint_active and _hint_line_visible():
 			var outline:=PackedVector2Array()
@@ -441,13 +445,8 @@ func _button(value: String, action: Callable, min_w: float = 80.0) -> Button:
 
 
 func _load_reference_texture() -> Texture2D:
-	var image_path: String = "res://reference_sketch.png"
-
-	if ResourceLoader.exists(image_path):
-		return load(image_path) as Texture2D
-
-	push_error("Reference image not found: " + image_path)
-	return null
+	# A direct dependency is included in the Web export and cannot silently fail a path lookup.
+	return preload("res://reference_sketch.png")
 
 
 func _try_load_image_file(path: String) -> Texture2D:
@@ -825,6 +824,7 @@ func _build_ui() -> void:
 		_compact_button_style(button, warning)
 		var kind: String = {"Undo":"undo","Redo":"redo","Delete Last":"trash","Delete":"trash","Zoom In":"zoom","Zoom Out":"zoomout"}[label_text]
 		button.icon = UI.icon(kind)
+		button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		button.add_theme_color_override("icon_normal_color",Color("0751a8") if warning else Color("006dff"))
 		button.add_theme_color_override("icon_hover_color",UI.INK)
 		button.add_theme_constant_override("icon_max_width",22)

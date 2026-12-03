@@ -35,7 +35,7 @@ static func flag(language: String) -> Texture2D:
 		for row in range(9):
 			for column in range(6 if row%2==0 else 5):body+='<circle cx="%s" cy="%s" r=".28" fill="white"/>'%[str(1.1+column*2.0+(1.0 if row%2 else 0.0)),str(.7+row*1.15)]
 
-	return svg('<svg xmlns="http://www.w3.org/2000/svg" width="30" height="20">'+body+'<rect x=".5" y=".5" width="29" height="19" fill="none" stroke="#6d9bbd" stroke-width=".7"/></svg>')
+	return UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="30" height="20">'+body+'<rect x=".5" y=".5" width="29" height="19" fill="none" stroke="#6d9bbd" stroke-width=".7"/></svg>')
 
 static func skin(kind: String,w: int,h: int) -> StyleBoxTexture:
 	var result=StyleBoxTexture.new()
@@ -44,17 +44,17 @@ static func skin(kind: String,w: int,h: int) -> StyleBoxTexture:
 	return result
 
 static func award_icon() -> Texture2D:
-	return svg('<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.4" fill="#ffd34c" stroke="#b77911" stroke-width="1.2"/><path d="M12 3L14.7 8.4L20.7 9.3L16.35 13.55L17.38 19.6L12 16.8L6.62 19.6L7.65 13.55L3.3 9.3L9.3 8.4Z" fill="#fff8df" stroke="#d79420" stroke-width=".8"/></svg>')
+	return UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.4" fill="#ffd34c" stroke="#b77911" stroke-width="1.2"/><path d="M12 3L14.7 8.4L20.7 9.3L16.35 13.55L17.38 19.6L12 16.8L6.62 19.6L7.65 13.55L3.3 9.3L9.3 8.4Z" fill="#fff8df" stroke="#d79420" stroke-width=".8"/></svg>')
 
 static func crown_icon() -> Texture2D:
-	return svg('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="38" viewBox="0 0 48 38"><path d="M4 11L15 17L24 4L33 17L44 11L39 31H9Z" fill="#ffd33d" stroke="#e58e0e" stroke-width="2" stroke-linejoin="round"/><path d="M10 29H38" stroke="#fff0a2" stroke-width="2" stroke-linecap="round"/><g fill="#ffcf31"><circle cx="4" cy="10" r="3"/><circle cx="24" cy="4" r="3"/><circle cx="44" cy="10" r="3"/></g></svg>')
+	return UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="38" viewBox="0 0 48 38"><path d="M4 11L15 17L24 4L33 17L44 11L39 31H9Z" fill="#ffd33d" stroke="#e58e0e" stroke-width="2" stroke-linejoin="round"/><path d="M10 29H38" stroke="#fff0a2" stroke-width="2" stroke-linecap="round"/><g fill="#ffcf31"><circle cx="4" cy="10" r="3"/><circle cx="24" cy="4" r="3"/><circle cx="44" cy="10" r="3"/></g></svg>')
 
 static func clear_lock_icon() -> Texture2D:
-	return svg('<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><path d="M4 5V3.2a2 2 0 0 1 4 0V5" fill="none" stroke="white" stroke-width="1.5"/><rect x="2.8" y="5" width="6.4" height="5.8" rx="1.1" fill="white"/><circle cx="6" cy="7.5" r=".65" fill="#164d72"/><path d="M5.6 7.6h.8v1.7h-.8z" fill="#164d72"/></svg>')
+	return UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><path d="M4 5V3.2a2 2 0 0 1 4 0V5" fill="none" stroke="white" stroke-width="1.5"/><rect x="2.8" y="5" width="6.4" height="5.8" rx="1.1" fill="white"/><circle cx="6" cy="7.5" r=".65" fill="#164d72"/><path d="M5.6 7.6h.8v1.7h-.8z" fill="#164d72"/></svg>')
 
 static func command_icon(kind: String) -> Texture2D:
 	var shape='<path d="M18.3 6.4A8 8 0 1 0 20 14" fill="none" stroke="white" stroke-width="3.3" stroke-linecap="round"/><path d="M14 3L22 5L19 12Z" fill="white"/>' if kind=="retry" else '<path fill="white" d="M3 5H21V8H3ZM3 11H21V14H3ZM3 17H21V20H3Z"/>'
-	return svg('<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">'+shape+'</svg>')
+	return UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">'+shape+'</svg>')
 
 static func kitchen_mark() -> Texture2D:
 	return svg('<svg xmlns="http://www.w3.org/2000/svg" width="46" height="44" viewBox="0 0 46 44"><rect x="1" y="1" width="44" height="42" rx="7" fill="#084b98" stroke="#ecfaff" stroke-width="1.6"/><g fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"><path d="M6 9H18V23H6ZM28 9H40V23H28ZM20 8H26V14L30 19H16L20 14ZM6 26H40V37H6ZM17 26V37M29 26V37M6 31H40M9 12H15V20H9ZM31 12H37V20H31Z"/><path d="M10 28H13M21 28H25M33 28H37M10 34H13M21 34H25M33 34H37M19 23H27"/></g></svg>')
@@ -227,12 +227,12 @@ func _refresh() -> void:
 	_fit.call_deferred()
 
 func _node_art(parent: Control,title: String,texture: Texture2D,rect: Rect2) -> void:
-	var icon=TextureRect.new();icon.name=title;icon.texture=texture;icon.set_meta("decoration_rect",rect);icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.mouse_filter=Control.MOUSE_FILTER_IGNORE;parent.add_child(icon)
+	var icon=TextureRect.new();icon.name=title;icon.texture=texture;icon.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;icon.set_meta("decoration_rect",rect);icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.mouse_filter=Control.MOUSE_FILTER_IGNORE;parent.add_child(icon)
 
 func _build_controls() -> void:
 	var rail=TextureRect.new();rail.name="StageRibbonTrack";rail.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;rail.set_meta("ribbon_surface","track");rail.position=Vector2(418,27);rail.size=Vector2(396,10);rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;design.add_child(rail);design.move_child(rail,1)
 	var badge=TextureRect.new();badge.name="RibbonLevelBadge";badge.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;badge.set_meta("ribbon_surface","label");badge.position=Vector2(318,18);badge.size=Vector2(76,28);badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;design.add_child(badge)
-	var star=TextureRect.new();star.name="RibbonLevelStar";star.texture=Look.symbol("layers");star.modulate=Color.WHITE;star.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;star.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge.add_child(star)
+	var star=TextureRect.new();star.name="RibbonLevelStar";star.texture=Look.symbol("layers");star.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;star.modulate=Color.WHITE;star.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;star.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge.add_child(star)
 	var level=UI.inline_label("LEVEL",20,true);level.name="RibbonLevelLabel";level.set_meta("locale_ignore",true);level.clip_text=true;level.add_theme_color_override("font_color",Color.WHITE);badge.add_child(level)
 	var mark=TextureRect.new();mark.texture=kitchen_mark();mark.name="Stage1Logo" if stage==1 else "GameLogo";mark.position=Vector2(15,10);mark.size=Vector2(48,44);mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;mark.mouse_filter=Control.MOUSE_FILTER_IGNORE;mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;design.add_child(mark)
 	var title_back=TextureRect.new();title_back.name="HeaderBrandSurface";title_back.position=Vector2(73,15);title_back.size=Vector2(235,34);title_back.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;title_back.mouse_filter=Control.MOUSE_FILTER_IGNORE;title_back.set_meta("ribbon_surface","brand");design.add_child(title_back)
@@ -241,11 +241,12 @@ func _build_controls() -> void:
 	_add_command("Stage1MenuButton" if stage==1 else "GameMenuButton","Menu","stage",menu_action,Rect2(938,18,83,28))
 	var status=PanelContainer.new();status.name="GameLanguageStatus";status.set_meta("locale_ignore",true);status.set_meta("language",P.get_language());status.mouse_filter=Control.MOUSE_FILTER_IGNORE;status.position=Vector2(1029,18);status.size=Vector2(128,28);design.add_child(status)
 	var row=HBoxContainer.new();row.alignment=BoxContainer.ALIGNMENT_CENTER;row.mouse_filter=Control.MOUSE_FILTER_IGNORE;status.add_child(row)
-	var emblem=TextureRect.new();emblem.name="LanguageFlag";emblem.texture=flag(P.get_language());emblem.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;emblem.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;emblem.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(emblem)
+	var emblem=TextureRect.new();emblem.name="LanguageFlag";emblem.texture=flag(P.get_language());emblem.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;emblem.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;emblem.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;emblem.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(emblem)
 	var caption=UI.inline_label("",12,true);caption.name="LanguageCaption";caption.text={"jp":"Japan","mm":"Myanmar","en":"English"}[P.get_language()];caption.add_theme_font_override("font",UI.font(true,"en"));caption.set_meta("locale_ignore",true);var slot=Control.new();slot.name="LanguageTextSlot";slot.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(slot);slot.add_child(caption)
 	var chevron:=TextureRect.new()
 	chevron.name="LanguageChevron"
 	chevron.texture=UI.icon("chevron_down",96)
+	chevron.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	chevron.modulate=UI.INK
 	chevron.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	chevron.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
