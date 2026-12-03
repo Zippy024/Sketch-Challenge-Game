@@ -58,7 +58,7 @@ static func command_icon(kind: String) -> Texture2D:
 
 static func ribbon_texture(kind: String,w: int,h: int) -> Texture2D:
 	if kind=="header":
-		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1172 66"><defs><linearGradient id="n" x2="0" y2="1"><stop stop-color="#075ac5"/><stop offset="1" stop-color="#00368d"/></linearGradient></defs><rect x="1" y="1" width="1170" height="64" rx="12" fill="url(#n)"/><path d="M231 14V52M876 14V52M1064 14V52" stroke="#bcefff"/></svg>'%[w,h])
+		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1172 66"><defs><linearGradient id="n" x2="0" y2="1"><stop stop-color="#1689df"/><stop offset="1" stop-color="#0961bc"/></linearGradient></defs><rect x="1" y="1" width="1170" height="64" rx="12" fill="url(#n)"/><path d="M231 14V52M876 14V52M1064 14V52" stroke="#bcefff"/></svg>'%[w,h])
 
 	if kind=="track":
 		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M1 6H99" stroke="#71b8ec" stroke-width="1.2" stroke-linecap="round"/></svg>'%[w,h])
