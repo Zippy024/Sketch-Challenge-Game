@@ -52,6 +52,7 @@ var _answer_popover: Control
 var _feedback_revision: int=0
 var _popup_revision: int=0
 var _hover_block_until: int=0
+var _hover_revision: int=0
 var _parts_count_label: Label
 var _part_checklist: Array[Button]=[]
 var _challenge_count: Label
@@ -118,6 +119,7 @@ func _clear() -> void:
 	_part_checklist.clear()
 	_feedback_revision+=1
 	_popup_revision+=1
+	_hover_revision+=1
 	_answer_state="neutral"
 	last_wrong=false
 	if _transition_tween and _transition_tween.is_valid():_transition_tween.kill()
@@ -190,7 +192,7 @@ func _refresh() -> void:
 			item.alignment=HORIZONTAL_ALIGNMENT_LEFT
 			item.clip_text=true
 			item.toggle_mode=true
-			item.disabled=not _speech_ready or _parts_solved[i]
+			item.disabled=not _speech_ready
 			item.tooltip_text=caption
 			item.add_theme_color_override("font_color",UI.TEAL if _parts_solved[i] else UI.MUTED)
 			item.add_theme_color_override("font_disabled_color",UI.TEAL if _parts_solved[i] else UI.MUTED)
@@ -277,10 +279,38 @@ func _set_speech_ready(ready: bool) -> void:
 		if is_instance_valid(button):button.disabled=not ready
 	for i in range(_part_checklist.size()):
 		var button:=_part_checklist[i]
-		if is_instance_valid(button):button.disabled=not ready or _parts_solved[i]
+		if is_instance_valid(button):button.disabled=not ready
 
 func _hover_checklist_part(which: int) -> void:
-	if is_instance_valid(_parts_model) and _speech_ready:_parts_model.set_hovered(which)
+	if not is_instance_valid(_parts_model) or not _speech_ready:return
+	if which<0:
+		_hover_revision+=1
+		_parts_model.review_part(-1)
+		_parts_model.set_hovered(-1)
+		if not is_instance_valid(_answer_popover) or not _answer_popover.visible:_sync_checklist_selection(-1)
+	elif _parts_solved[which]:
+		_review_part_location(which)
+	else:
+		_parts_model.review_part(-1)
+		var same: bool=_parts_model.hovered==which
+		_parts_model.set_hovered(which)
+		if same:_hover_model_part(which)
+
+func _hover_model_part(which: int) -> void:
+	_hover_revision+=1
+	if which<0 or which>=Parts.COUNT or _parts_solved[which]:return
+	if not _speech_ready or _transitioning or Time.get_ticks_msec()<_hover_block_until:return
+	if not is_instance_valid(_parts_model) or _parts_model._pressed or _parts_model._panning or _parts_model.reviewed_part>=0:return
+	var revision:=_hover_revision
+	get_tree().create_timer(0.15,false).timeout.connect(func():
+		if revision==_hover_revision and _speech_ready and not _transitioning:_open_answer(which,true)
+	)
+
+func _review_part_location(which: int) -> void:
+	if not _speech_ready or _transitioning or not is_instance_valid(_parts_model):return
+	_close_answer()
+	_parts_model.review_part(which)
+	_sync_checklist_selection(which)
 
 func _sync_checklist_selection(which: int) -> void:
 	for i in range(_part_checklist.size()):
@@ -563,6 +593,7 @@ func _draw_parts() -> void:
 	_parts_count_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	toolbar.add_child(_parts_count_label)
 	model.part_selected.connect(_select_part)
+	model.part_hovered.connect(_hover_model_part)
 	model.interaction_started.connect(_close_answer)
 	_answer_area.add_child(model)
 	_parts_model=model
@@ -584,7 +615,12 @@ func _select_part(which: int) -> void:
 
 func _open_answer(which: int, focus_input: bool=true) -> void:
 	if not _speech_ready or _transitioning or step<2 or step>=Parts.CHALLENGE_STEPS or which<0 or which>=Parts.COUNT:return
-	if _parts_solved[which] or not is_instance_valid(_answer_popover):return
+	if _parts_solved[which]:
+		_review_part_location(which)
+		return
+	if not is_instance_valid(_answer_popover):return
+	_hover_revision+=1
+	_parts_model.review_part(-1)
 	_parts_selected=which
 	_popup_revision+=1
 	_feedback_revision+=1
@@ -607,12 +643,15 @@ func _position_answer() -> void:
 	_answer_popover.queue_redraw()
 
 func _close_answer() -> void:
+	_hover_revision+=1
 	_popup_revision+=1
 	_hover_block_until=Time.get_ticks_msec()+250
 	if is_instance_valid(_answer_popover):
 		_answer_popover.hide()
 		_answer_popover.input.release_focus()
-	if is_instance_valid(_parts_model):_parts_model.set_selected(-1)
+	if is_instance_valid(_parts_model):
+		_parts_model.review_part(-1)
+		_parts_model.set_selected(-1)
 	_sync_checklist_selection(-1)
 
 func _popover_draft_changed(value: String) -> void:
@@ -643,7 +682,7 @@ func _submit_part_answer(value: String) -> void:
 		_part_checklist[index].tooltip_text=str(index+1)+" · "+value
 		_part_checklist[index].add_theme_color_override("font_color",UI.TEAL)
 		_part_checklist[index].add_theme_color_override("font_disabled_color",UI.TEAL)
-		_part_checklist[index].disabled=true
+		_part_checklist[index].disabled=not _speech_ready
 		_part_checklist[index].set_pressed_no_signal(false)
 		_answer_popover.show_result("correct")
 		_show_verdict("correct")

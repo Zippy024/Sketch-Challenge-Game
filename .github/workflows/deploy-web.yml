@@ -70,6 +70,11 @@ jobs:
           grep -q "DIRECT_KITCHEN_PARTS_OK" /tmp/direct-kitchen.log
           if grep -q "SCRIPT ERROR" /tmp/direct-kitchen.log; then exit 1; fi
 
+      - name: Verify hover answers, solved reviews and crisp dialogue lines
+        run: |
+          timeout 120s godot --headless --audio-driver Dummy --path . --script res://Tests/HoverReview.gd --max-fps 120 --quit-after 14400 2>&1 | tee /tmp/hover-review.log
+          grep -q "HOVER_REVIEW_OK" /tmp/hover-review.log
+          if grep -q "SCRIPT ERROR" /tmp/hover-review.log; then exit 1; fi
       - name: Verify refined Stage 3 workspace and scene warmup
         run: |
           timeout 120s godot --headless --audio-driver Dummy --path . --script res://Tests/Stage3Refinement.gd --max-fps 120 --quit-after 14400 2>&1 | tee /tmp/stage3-refinement.log

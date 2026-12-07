@@ -2,6 +2,7 @@ extends "res://Levels/Level4/EquipmentKitchenModel.gd"
 # Stage 3 assesses the very same installed equipment geometry as Stage 4.
 # Only quiz picking, numbered pointers and answer highlights are added here.
 const Quiz = preload("res://Stage3Assets/Model/JapaneseParts.gd")
+var reviewed_part: int=-1
 
 func _ready() -> void:
  super._ready()
@@ -105,6 +106,7 @@ func _unhandled_input(event: InputEvent) -> void:
  super._unhandled_input(event)
 
 func set_solved(values: Array[bool]) -> void:
+ reviewed_part=-1
  _solved=values.duplicate()
  if selected>=0 and _solved[selected]:selected=-1
  if hovered>=0 and _solved[hovered]:hovered=-1
@@ -121,10 +123,16 @@ func _choose(index: int) -> void:
  super._choose(index)
 
 func _update_materials() -> void:
+ var answer_selection:=selected
+ if reviewed_part>=0:selected=reviewed_part
  super._update_materials()
+ selected=answer_selection
  for i in range(_pointers.size()):
-  _pointers[i].visible=not _solved[i]
+  _pointers[i].visible=not _solved[i] or i==reviewed_part
   _pointers[i].disabled=_solved[i]
+  if i==reviewed_part:
+   _pointers[i].add_theme_stylebox_override("disabled",UI.box(Color("e7f5ea"),UI.TEAL,16,0))
+   _pointers[i].get_node("PointerNumber").add_theme_color_override("font_color",UI.INK)
 
 func _draw() -> void:
  if not is_instance_valid(camera) or not camera.is_inside_tree():return
@@ -132,3 +140,14 @@ func _draw() -> void:
   if not _pointers[i].visible:continue
   draw_line(part_center(i),_pointers[i].position+Vector2(16,16),Color("549d94"),1.3,true)
   draw_circle(part_center(i),2.3,Color("549d94"))
+
+func review_part(index: int) -> void:
+ if index<0 or index>=Quiz.COUNT or not _solved[index]:
+  reviewed_part=-1
+ else:
+  if reviewed_part!=index:set_view("perspective")
+  reviewed_part=index
+  _pending_hover=Vector2(-1,-1)
+  _pending_pick=Vector2(-1,-1)
+ _update_materials()
+ queue_redraw()
