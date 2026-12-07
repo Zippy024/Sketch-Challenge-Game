@@ -27,7 +27,7 @@ func _ready() -> void:
   var color: Color=Color("23754e") if status[i] else Color("b63b50")
   row.add_theme_stylebox_override("panel",UI.box(Color("edf9f1") if status[i] else Color("fff1f3"),color,10,10));stack.add_child(row)
   var column:=VBoxContainer.new();column.add_theme_constant_override("separation",4);row.add_child(column)
-  var caption:=UI.label(("✓ " if status[i] else "✕ ")+str(i+1)+" · "+titles[i],18,true,color);column.add_child(caption)
+  var caption:=UI.label(("✓ " if status[i] else "× ")+str(i+1)+" · "+titles[i],18,true,color);column.add_child(caption)
   if i<2:
    var selected: String=UI.text(OPTIONS[i][choices[i]]) if choices[i]>=0 else "—"
    var correct: String=UI.text(OPTIONS[i][P.KITCHEN_CORRECT[i]])
