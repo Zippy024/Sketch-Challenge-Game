@@ -50,8 +50,8 @@ func run() -> void:
   assert(caption._ranges.size()>=2)
   for row in caption._lines:
    if not row.visible:continue
-   var origin: Vector2=(row.get_viewport_transform()*row.get_global_transform()).origin
-   assert(origin.distance_to(origin.round())<.01,"Fractional dialogue line origin: "+str(origin))
+   var origin: Vector2=(row.get_viewport_transform()*row.get_global_transform())*Vector2(0,float(row.get_meta("crisp_baseline")))
+   assert(origin.distance_to(origin.round())<.01,"Fractional dialogue baseline: "+str(origin))
   caption.visible_characters=12;await settle(.1)
   assert(caption._lines[0].visible_characters==12 and caption._lines[1].visible_characters==0)
  print("HOVER_REVIEW_OK: hover answers from both locations, solved location review without editing/scoring, cancelled hover and crisp dialogue baselines")

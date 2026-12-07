@@ -1,12 +1,13 @@
 extends Label
 # Keep native Label layout/reveal semantics. Each shaped visual line gets its
-# own Label with a pixel-aligned origin, so successive baselines do not drift
+# own Label with a pixel-aligned baseline, so successive baselines do not drift
 # onto different fractional physical pixels at desktop scaling/zoom.
 const Pixels=preload("res://GlossSurfaces.gd")
 var _ink: Color
 var _signature: Array=[]
 var _lines: Array[Label]=[]
 var _ranges: Array[Vector2i]=[]
+var _baselines: Array[float]=[]
 var _paragraph: TextParagraph
 
 func _ready() -> void:
@@ -34,8 +35,14 @@ func _update_lines() -> void:
    _paragraph.break_flags=TextServer.BREAK_MANDATORY|TextServer.BREAK_GRAPHEME_BOUND
   _paragraph.add_string(text,font,font_size,language)
   _ranges.clear()
+  _baselines.clear()
   for i in range(_paragraph.get_line_count()):
    _ranges.append(_paragraph.get_line_range(i))
+   var ascent:=_paragraph.get_line_ascent(i)
+   var descent:=_paragraph.get_line_descent(i)
+   var native_height:=int(font.get_height(font_size))
+   if ascent+descent<native_height:ascent+=(native_height-ascent-descent)*0.5
+   _baselines.append(ascent)
    if i>=_lines.size():
     var row:=Label.new()
     row.name="CrispDialogueLine%d"%i
@@ -63,7 +70,9 @@ func _update_lines() -> void:
  for i in range(_ranges.size()):
   var row:=_lines[i]
   var h:=float(get_line_height(i))
-  row.position=Pixels.pixel_rect(self,Rect2(Vector2(0,y),Vector2(size.x,h))).position
+  var baseline:=Vector2(0,y+_baselines[i])
+  row.position=Pixels.pixel_rect(self,Rect2(baseline,Vector2.ZERO)).position-Vector2(0,_baselines[i])
+  row.set_meta("crisp_baseline",_baselines[i])
   row.size=Vector2(size.x,maxf(h,row.get_minimum_size().y))
   row.visible_characters=-1 if visible_characters<0 else clampi(visible_characters-_ranges[i].x,0,_ranges[i].y-_ranges[i].x)
   y+=h+spacing
