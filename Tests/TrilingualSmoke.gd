@@ -730,13 +730,25 @@ func _run() -> void:
 		assert(Progress.kitchen_parts().solved.size()==8)
 
 		assert(game.get("step")==10)
-		assert(Progress.is_completed(3))
+		assert(not Progress.is_completed(3) and not Progress.is_level_unlocked(4))
 		if language=="en":
 			game.call("_open_game_menu")
 			await create_timer(0.85).timeout
 			assert(paused and game.find_child("Stage3CompleteOverlay",true,false)==null)
 			game.get("_pause_menu").resume_requested.emit()
 		await create_timer(2.15).timeout
+		var failed=game.find_child("Stage3AttemptReview",true,false)
+		assert(failed!=null and failed.find_child("Stage3BlockedContinue",true,false).disabled)
+		assert(not failed.find_child("SectionResult0",true,false).get_meta("passed") and not failed.find_child("SectionResult1",true,false).get_meta("passed"))
+		assert(game.find_child("Stage3CompleteOverlay",true,false)==null)
+		failed.find_child("RetryIncorrectSections",true,false).pressed.emit()
+		await _wait()
+		assert(game.step==0 and Progress.kitchen_parts().solved.count(true)==8)
+		game._speech.player.stop();game._speech._finished();game._choose(2)
+		await create_timer(1.1).timeout
+		game._speech.player.stop();game._speech._finished();game._choose(1)
+		await create_timer(1.1).timeout
+		assert(Progress.is_completed(3) and Progress.is_level_unlocked(4))
 		_collect(game,"stage3-complete")
 		var third_popup=game.find_child("Stage3CompleteOverlay",true,false)
 		assert(third_popup!=null and third_popup.stage_index==3)
@@ -754,26 +766,20 @@ func _run() -> void:
 			game=current_scene
 		else:
 			third_popup.find_child("CompletionNext",true,false).pressed.emit()
+		await _wait_stage_scene(4)
 		await _wait()
+		game=current_scene
 		assert(Progress.completed_count()==3)
 		if language=="jp":
 			# Continue follows the newly available equipment mission.
 			assert(game.get_script().resource_path==Progress.scene_for_stage(4).replace(".tscn",".gd") and Progress.resume_stage()==4)
 			assert(Progress.kitchen_step()==preload("res://Stage3Assets/Model/JapaneseParts.gd").CHALLENGE_STEPS)
 		else:
-			assert(game.find_child("ResultsTitle",true,false).text==manager.text("Training complete!"))
-			assert(game.get_global_rect().encloses(game.find_child("ResultsCard",true,false).get_global_rect()))
-	# Reload persisted flags; directly clearing Stage 3 must not claim all missions complete.
+			assert(game.get_script().resource_path==Progress.scene_for_stage(4).replace(".tscn",".gd"))
+		assert(game.find_child("TrainingResults",true,false)==null)
 	Progress.reset_progress()
 	Progress.complete(3)
-	Progress._loaded=false
-	assert(Progress.completed_count()==1 and Progress.next_stage()==1)
-	assert(not Progress.is_completed(1) and not Progress.is_completed(2) and Progress.is_completed(3))
-	var partial=load("res://ResultsScreen.gd").new()
-	root.add_child(partial)
-	await _wait()
-	assert(partial.find_child("ResultsTitle",true,false).text==manager.text("Stage 3 complete!"))
-	partial.queue_free()
+	assert(Progress.completed_count()==0 and not Progress.is_level_unlocked(4))
 	var file=FileAccess.open("user://translation-audit.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(report,"\t"))
 	print("TRILINGUAL_SMOKE_OK: three languages across all menu pages and Stage 1/2/3; ten cards, preserved answer validation and player input")

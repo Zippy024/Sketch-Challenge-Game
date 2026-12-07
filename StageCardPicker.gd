@@ -155,8 +155,8 @@ func _select(stage: int) -> void:
 	_number.visible=available
 	_preview_lock.visible=not available
 	_stars.visible=available;_stars.earned=int(Rating.best(stage).get("stars",0));_stars.set_meta("stars",_stars.earned);_stars.queue_redraw()
-	_status.text=UI.text("Completed") if P.is_completed(stage) else (UI.text("Ready") if available else UI.text("Kitchen Parts") if stage==4 else UI.text("Coming soon"))
-	_start.disabled=not available;_start.text=UI.text("Start") if available else UI.text("Kitchen Parts") if stage==4 else UI.text("Coming soon");_start_skin()
+	_status.text=UI.text("Completed") if P.is_completed(stage) else (UI.text("Ready") if available else UI.text("Pass Stage 3") if stage==4 else UI.text("Coming soon"))
+	_start.disabled=not available;_start.text=UI.text("Start") if available else UI.text("Pass Stage 3") if stage==4 else UI.text("Coming soon");_start_skin()
 	for b in _choices:
 		var n=int(b.get_meta("stage"));var locked=not P.is_level_unlocked(n);var active=n==stage;var done=P.is_completed(n)
 		var side=48 if active else 42

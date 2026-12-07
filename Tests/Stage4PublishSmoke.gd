@@ -16,6 +16,7 @@ func run() -> void:
  config.set_value("progress","stage1_cleared",true)
  config.set_value("progress","stage2_cleared",false)
  config.set_value("progress","stage3_cleared",true)
+ config.set_value("progress","stage3_verified_pass",true)
  config.set_value("settings","language","mm")
  config.set_value("session","answer","preserve-stage2-draft")
  config.set_value("session","parts_version",3)

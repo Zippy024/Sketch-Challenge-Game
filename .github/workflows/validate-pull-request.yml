@@ -27,6 +27,7 @@ jobs:
         run: |
           import subprocess
           checks = {
+              "Stage3Validation": "STAGE3_VALIDATION_OK",
               "HoverReview": "HOVER_REVIEW_OK",
               "Stage3Refinement": "STAGE3_REFINEMENT_OK",
               "DeferredChoices": "DEFERRED_CHOICES_OK",
