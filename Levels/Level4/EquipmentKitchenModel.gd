@@ -16,7 +16,7 @@ const COOKTOP_PROFILES := {
  "gs0004":{"zones":3,"gas":true,"wide":true,"color":"b3aa98"},
 }
 
-const SINK_SIZES := [Vector2(0.78,0.50),Vector2(0.78,0.50),Vector2(0.64,0.46),Vector2(0.76,0.50),Vector2(0.78,0.50),Vector2(0.78,0.50)]
+const SINK_SIZES := [Vector2(0.78,0.50),Vector2(0.773,0.497),Vector2(0.64,0.46),Vector2(0.76,0.50),Vector2(0.773,0.497),Vector2(0.773,0.497)]
 
 const MIN_ZOOM := 0.70
 const MAX_ZOOM := 6.5
@@ -386,12 +386,12 @@ func _build_sink(v: int) -> void:
   _pipe(sink,edge[i],edge[(i+1)%edge.size()],0.0011,color.darkened(0.13))
  var drain := Vector3(0.75,0.686,-0.120 if v == 3 else -0.145)
  if v == 3:
-  _cylinder(sink,drain,0.075,0.005,Color("48565c"))
+  _cylinder(sink,drain,0.052,0.004,Color("48565c"))
   var ring_mesh := MeshInstance3D.new()
   ring_mesh.name = "G76DrainRim"
   var ring := TorusMesh.new()
-  ring.inner_radius = 0.071
-  ring.outer_radius = 0.080
+  ring.inner_radius = 0.050
+  ring.outer_radius = 0.057
   ring.rings = 64
   ring.ring_segments = 16
   ring_mesh.mesh = ring
@@ -399,7 +399,7 @@ func _build_sink(v: int) -> void:
   ring_mesh.material_override = _material(Color("d1d9dc"),0.7,0.18)
   sink.add_child(ring_mesh)
   # G sink photo: two recessed slots around a vertical central strainer grip.
-  _cylinder(sink,drain+Vector3(0,0.006,0),0.069,0.003,Color("b8c2c6"))
+  _cylinder(sink,drain+Vector3(0,0.006,0),0.049,0.003,Color("b8c2c6"))
   for side in [-1,1]:
    var slot := MeshInstance3D.new()
    slot.name = "G76StrainerSlot"
@@ -407,26 +407,47 @@ func _build_sink(v: int) -> void:
    oval.radius = 1.0;oval.height = 2.0
    oval.radial_segments = 48;oval.rings = 24
    slot.mesh = oval
-   slot.scale = Vector3(0.019,0.0015,0.051)
-   slot.position = drain+Vector3(side*0.030,0.009,0)
+   slot.scale = Vector3(0.014,0.0015,0.036)
+   slot.position = drain+Vector3(side*0.022,0.009,0)
    slot.material_override = _material(Color("263034"),0.2,0.32)
    sink.add_child(slot)
-  _box(sink,Vector3(0.014,0.010,0.107),drain+Vector3(0,0.010,0),Color("d1d9dc"),-1,0.8,false)
+  _box(sink,Vector3(0.012,0.008,0.075),drain+Vector3(0,0.010,0),Color("d1d9dc"),-1,0.8,false)
 
- elif v in [0,2]:
+ elif v == 0:
+  drain.z = -0.120
+  _cylinder(sink,drain,0.051,0.002,Color("364045"))
+  var rim := MeshInstance3D.new();rim.name="StainlessDrainRim"
+  var torus := TorusMesh.new();torus.inner_radius=.048;torus.outer_radius=.053;torus.rings=64;torus.ring_segments=16
+  rim.mesh=torus;rim.position=drain+Vector3(0,.002,0);rim.material_override=_material(Color("dce2e4"),.85,.19);sink.add_child(rim)
+  var cap_vertices:=PackedVector3Array([Vector3.ZERO]);var cap_indices:=PackedInt32Array()
+  for i in range(33):
+   var angle: float=PI*float(i)/32.0
+   cap_vertices.append(Vector3(cos(angle)*.047,0,sin(angle)*.047))
+  for i in range(32):cap_indices.append_array([0,i+1,i+2])
+  var cap_arrays: Array=[];cap_arrays.resize(Mesh.ARRAY_MAX);cap_arrays[Mesh.ARRAY_VERTEX]=cap_vertices;cap_arrays[Mesh.ARRAY_INDEX]=cap_indices
+  var cap_normals:=PackedVector3Array();cap_normals.resize(cap_vertices.size());cap_normals.fill(Vector3.UP);cap_arrays[Mesh.ARRAY_NORMAL]=cap_normals
+  var cap_mesh:=ArrayMesh.new();cap_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,cap_arrays)
+  var cap:=MeshInstance3D.new();cap.mesh=cap_mesh;cap.position=drain+Vector3(0,.003,0)
+  var cap_material:=_material(Color("ced5d8"),.8,.22);cap_material.cull_mode=BaseMaterial3D.CULL_DISABLED;cap.material_override=cap_material;sink.add_child(cap)
+ elif v == 2:
   _cylinder(sink,drain,0.045,0.006,Color("d6dfe2"))
   _cylinder(sink,drain+Vector3(0,0.004,0),0.038,0.003,Color("344147"))
   _cylinder(sink,drain+Vector3(0,0.006,-0.006),0.031,0.003,Color("bdc7cb"))
+ elif v in [1,4,5]:
+  _move_rack_drain(sink,color)
  else:
   _box(sink,Vector3(0.115,0.006,0.038),Vector3(0.75,0.688,-0.147),Color("b1b7b4"),-1,0.4,false)
   _box(sink,Vector3(0.091,0.002,0.022),Vector3(0.75,0.692,-0.147),Color("313632"),-1,0.0,false)
- # Match accessory placement in the existing six reference cards:
- # stainless M = left basket; composites = rear basket; S/G = no basket.
- # New stainless references do not include the old side basket.
+ # Stainless baskets sit directly above their rear-offset drains.
+ if v in [0,2,3]:
+  _stainless_drain_rack(sink,v)
  if v in [1,4,5]:
-  # The rear tap deck is part of the bowl mesh, with a central accessory recess.
-  _sink_rack(sink,Vector2(0.75,-0.147),Vector2(0.29,0.085),0.805)
-
+  var rack := Node3D.new()
+  rack.name = "SK004MoveRack" if v == 4 else "CompositeMoveRack"
+  sink.add_child(rack)
+  _sk004_square_rack(rack)
+  rack.set_meta("rim_height",0.875)
+  rack.set_meta("basket_floor_height",0.805)
 
 func _sink_rack(parent: Node3D, center: Vector2, dimensions: Vector2, height: float) -> void:
  var color := Color("b5c0c4")
@@ -456,9 +477,10 @@ func _sink_outline(width: float, depth: float, radius: float, height: float, var
  var points := PackedVector3Array()
  # Straight rear edges need vertices too: the former corner-only mesh had no
  # centre vertices to form the G76's distinctive raised rear shoulder.
+ var subdivisions: int = 128 if variant in [0,3] else 32
  for i in range(corners.size()):
-  for sub in range(32):
-   var point: Vector3 = corners[i].lerp(corners[(i+1)%corners.size()],float(sub)/32.0)
+  for sub in range(subdivisions):
+   var point: Vector3 = corners[i].lerp(corners[(i+1)%corners.size()],float(sub)/float(subdivisions))
    if variant in [0,2,3] and shaped:
     var t: float = clampf(absf(point.x-0.75)/(0.145 if variant == 3 else 0.125),0.0,1.0)
     # The outer flange stays rectangular. The rear shoulders of the inner
@@ -469,7 +491,11 @@ func _sink_outline(width: float, depth: float, radius: float, height: float, var
     var rear_weight: float = smoothstep(0.22,0.44,(0.02-point.z)/depth)
     var pocket: float = 1.0-smoothstep(0.11,0.17,absf(point.x-SINK_CENTER_X))
     # Broad continuous tap ledge at both sides, central recessed rack pocket.
-    point.z += (0.070-0.035*pocket)*rear_weight
+    if variant == 4:
+     var channel: float = 1.0-smoothstep(0.130,0.145,absf(point.x-SINK_CENTER_X))
+     point.z += (0.095-0.095*channel)*rear_weight
+    else:
+     point.z += (0.070-0.035*pocket)*rear_weight
    points.append(point)
  return points
 
@@ -528,6 +554,12 @@ func _rebuild_worktop(variant: int) -> void:
   _box(group,Vector3(0.004,0.036,WORKTOP_DEPTH),Vector3(x,0.828,0),Color("f7f7f3"),0,0.0,false)
 
 func _basin_bowl(parent: Node3D, color: Color, steel: bool, variant: int) -> void:
+ if variant in [0,3]:
+  _build_stainless_m_basin(parent,color,variant)
+  return
+ if variant in [1,4,5]:
+  _build_move_rack_basin(parent,color,variant)
+  return
  # Rounded lip, vertical-to-sloping walls and a genuinely recessed floor.
  var bowl_width: float = 0.600
  var bowl_depth: float = 0.420
@@ -537,6 +569,17 @@ func _basin_bowl(parent: Node3D, color: Color, steel: bool, variant: int) -> voi
   _sink_outline(bowl_width,bowl_depth,0.047,0.858,variant),
   _sink_outline(bowl_width-0.025,bowl_depth-0.025,0.053,0.718,variant),
   _sink_outline(bowl_width-0.060,bowl_depth-0.060,0.060,0.684,variant)]
+ if variant == 4:
+  # Outer rim, recessed rear shelf, then the main bowl. The rack sits above
+  # the shelf; only its narrow centre notch continues down to the drain.
+  rings = [
+   _sink_outline(0.640,0.460,0.040,0.875,variant,false),
+   _sink_outline(0.612,0.430,0.027,0.868,variant,false),
+   _sink_outline(0.600,0.418,0.025,0.858,variant,false),
+   _sink_outline(0.600,0.418,0.025,0.855,variant),
+   _sink_outline(0.590,0.408,0.025,0.836,variant),
+   _sink_outline(0.578,0.392,0.025,0.714,variant),
+   _sink_outline(0.560,0.380,0.025,0.684,variant)]
  var vertices := PackedVector3Array()
  var normals := PackedVector3Array()
  var colors := PackedColorArray()
@@ -549,18 +592,46 @@ func _basin_bowl(parent: Node3D, color: Color, steel: bool, variant: int) -> voi
    vertices.append(point)
    var tangent: Vector3 = rings[row][(i+1)%count]-rings[row][(i-1+count)%count]
    var slope: Vector3 = rings[mini(row+1,rings.size()-1)][i]-rings[maxi(row-1,0)][i]
-   normals.append(Vector3.UP if row in [0,1,4] else Vector3((0.75-point.x)*4.0,0.40 if row == 2 else 0.18,(0.02-point.z)*4.0).normalized())
-   colors.append(Color(color.r*shades[row],color.g*shades[row],color.b*shades[row]))
+   var surface_normal: Vector3 = tangent.cross(slope).normalized()
+   if surface_normal.y < 0.0: surface_normal = -surface_normal
+   normals.append(surface_normal if variant == 4 else Vector3.UP if row in [0,1,4] else Vector3((0.75-point.x)*4.0,0.40 if row == 2 else 0.18,(0.02-point.z)*4.0).normalized())
+   colors.append(color)
  for row in range(rings.size()-1):
   for i in range(count):
    var next: int = (i+1)%count
    indices.append_array([row*count+i,row*count+next,(row+1)*count+i,row*count+next,(row+1)*count+next,(row+1)*count+i])
- var center: int = vertices.size()
- vertices.append(Vector3(0.75,0.684,-0.12))
- normals.append(Vector3.UP)
- colors.append(color)
- for i in range(count):
-  indices.append_array([center,(rings.size()-1)*count+i,(rings.size()-1)*count+(i+1)%count])
+ if variant == 4:
+  # The rear notch is open to the bowl all the way down. Its floor slopes
+  # continuously to the low drain: no front wall, curb or raised platform.
+  var previous: int = (rings.size()-1)*count
+  for layer in range(2):
+   var start: int = vertices.size()
+   var half := Vector2(0.084,0.027) if layer == 0 else Vector2(0.074,0.024)
+   var radius: float = 0.002
+   for i in range(count):
+    var outer: Vector3 = rings[-1][i]
+    var direction := Vector2(outer.x-0.75,outer.z+0.065)
+    var low: float=0.0;var high: float=1.0
+    for iteration in range(24):
+     var t: float=(low+high)*0.5
+     var q: Vector2=(direction*t).abs()-(half-Vector2.ONE*radius)
+     var distance: float=q.max(Vector2.ZERO).length()+minf(maxf(q.x,q.y),0.0)-radius
+     if distance>0:high=t
+     else:low=t
+    var factor: float=(low+high)*0.5
+    vertices.append(Vector3(0.75+direction.x*factor,0.674 if layer==0 else 0.666,-0.065+direction.y*factor))
+    normals.append(Vector3.UP);colors.append(color)
+   for i in range(count):
+    var next: int=(i+1)%count
+    indices.append_array([previous+i,previous+next,start+i,previous+next,start+next,start+i])
+   previous=start
+  var center: int=vertices.size()
+  vertices.append(Vector3(0.75,0.666,-0.065));normals.append(Vector3.UP);colors.append(color)
+  for i in range(count):indices.append_array([center,previous+i,previous+(i+1)%count])
+ else:
+  var center: int=vertices.size()
+  vertices.append(Vector3(0.75,0.684,-0.12));normals.append(Vector3.UP);colors.append(color)
+  for i in range(count):indices.append_array([center,(rings.size()-1)*count+i,(rings.size()-1)*count+(i+1)%count])
  var arrays: Array = []
  arrays.resize(Mesh.ARRAY_MAX)
  arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -730,85 +801,85 @@ func _build_faucet(option: int) -> void:
   if option == 1: _detail(faucet,Vector3(0.008,0.002,0.014),base+Vector3(0,0.118,reach-0.035),Color("53636a"))
 
 func _build_hood(v: int) -> void:
+ # Dimensions follow the six user-supplied reference drawings (metres).
  var hood: Node3D = _groups[2]
- hood.set_meta("mount_wall_front",MOUNT_WALL_FRONT)
- hood.set_meta("mount_top",MOUNT_TOP)
- hood.set_meta("mount_center_x",HOOD_CENTER_X)
+ var widths: Array[float]=[.900,.900,.900,.900,.750,.900]
+ var depths: Array[float]=[.600,.600,.600,.600,.600,.650]
+ var thicknesses: Array[float]=[.063,.060,.070,.060,.060,.060]
+ var heights: Array[float]=[.600,.600,.600,.400,.540,.600]
+ var width: float=widths[v];var depth: float=depths[v];var thickness: float=thicknesses[v]
+ var height: float=heights[v];var x: float=HOOD_CENTER_X;var bottom: float=HOOD_BOTTOM
+ var rear: float=MOUNT_WALL_FRONT;var z: float=rear+depth*.5
+ var color:=Color("252b2e") if v==1 else Color("c4cdd0")
+ hood.set_meta("mount_wall_front",rear);hood.set_meta("mount_top",MOUNT_TOP);hood.set_meta("mount_center_x",x)
  hood.set_meta("construction",["hotto_clean","smart","stylish","thin","boot_sirocco","side"][v])
- var color := Color("292f33") if v == 1 else Color("c4cdd0")
- var x: float = HOOD_CENTER_X
- var bottom: float = HOOD_BOTTOM
- var z: float = MOUNT_WALL_FRONT+0.300
- var body_height: float = MOUNT_TOP-bottom
- var canopy_thickness: float = 0.032 if v == 3 else 0.040
- var canopy := _box(hood,Vector3(0.900,canopy_thickness,0.600),Vector3(x,bottom-canopy_thickness*0.5,z),color,2,0.65)
- canopy.name = "MountedHoodCanopy"
- if v in [0,1]:
-  var cover_width: float = 0.82 if v == 0 else 0.78
-  # Wall-mounted broad folded cover, directly against the tall backing.
-  var face := _box(hood,Vector3(0.82 if v == 0 else 0.78,body_height,0.012),Vector3(x,bottom+body_height*0.5,MOUNT_WALL_FRONT+0.370),color,2,0.65)
-  face.name = "WallHoodBroadCover"
-  for side in [-1,1]:
-   _box(hood,Vector3(0.012,body_height,0.370),Vector3(x+side*(cover_width*0.5-0.006),bottom+body_height*0.5,MOUNT_WALL_FRONT+0.185),color,2,0.65)
-  _box(hood,Vector3(0.82 if v == 0 else 0.78,0.012,0.370),Vector3(x,MOUNT_TOP,MOUNT_WALL_FRONT+0.185),color,2,0.65)
-  if v == 0:
-   _detail(hood,Vector3(0.18,0.018,0.004),Vector3(x,bottom+0.025,MOUNT_WALL_FRONT+0.378),Color("547487"))
- elif v == 2:
-  # Center type: slim vertical chimney and a floating-looking broad canopy,
-  # structurally connected by a shallow extraction plenum.
-  var chimney := _box(hood,Vector3(0.300,body_height,0.270),Vector3(x,bottom+body_height*0.5,MOUNT_WALL_FRONT+0.135),color,2,0.65)
-  chimney.name = "CenterHoodNarrowChimney"
-  _box(hood,Vector3(0.56,0.080,0.40),Vector3(x,bottom+0.040,MOUNT_WALL_FRONT+0.200),color,2,0.65)
- elif v == 3:
-  # Single slim canopy and rear cover meet directly at the backing wall.
-  var cover := _box(hood,Vector3(0.74,body_height,0.075),Vector3(x,bottom+body_height*0.5,MOUNT_WALL_FRONT+0.0375),color,2,0.65)
-  cover.name = "ThinHoodShallowCover"
+ hood.set_meta("canopy_thickness",thickness)
+ hood.set_meta("reference_dimensions",Vector3(width,height+thickness,depth))
+ _hood_piece(hood,"MountedHoodCanopy",Vector3(width,thickness,depth),Vector3(x,bottom-thickness*.5,z),color,.003)
+ if v in [0,1,3]:
+  var cover_depth: float=.350 if v==3 else .375
+  var cover_width: float=width-.040
+  _hood_piece(hood,"ThinHoodShallowCover" if v==3 else "WallHoodBroadCover",Vector3(cover_width,height,cover_depth),Vector3(x,bottom+height*.5,rear+cover_depth*.5),color,.002)
   hood.set_meta("single_canopy",true)
- elif v == 4:
-  _hood_boot_body(hood,x,bottom,color)
+ elif v in [2,5]:
+  var duct_width: float=.300 if v==2 else .420
+  var duct_depth: float=.320 if v==2 else .330
+  _hood_piece(hood,"CenterHoodNarrowChimney" if v==2 else "SideHoodFullDuct",Vector3(duct_width,height,duct_depth),Vector3(x,bottom+height*.5,rear+duct_depth*.5),color,.002)
+  # Flush seam marks the telescoping sleeve without a second bulky box.
+  _detail(hood,Vector3(duct_width-.006,.002,.001),Vector3(x,bottom+height-.110,rear+duct_depth+.001),color.darkened(.22),.5)
+  if v==2:
+   for side in [-1,1]:
+    for row in range(3):
+     _detail(hood,Vector3(.082,.004,.001),Vector3(x+side*.085,bottom+height-.040-row*.012,rear+duct_depth+.001),Color("485356"),.2)
  else:
-  # The source side hood has a broad telescoping duct, not a narrow side post.
-  var duct_x: float = x-0.085
-  var support := _box(hood,Vector3(0.52,body_height,0.34),Vector3(duct_x,bottom+body_height*0.5,MOUNT_WALL_FRONT+0.17),color,2,0.65)
-  support.name = "SideHoodFullDuct"
-  _box(hood,Vector3(0.51,body_height*0.48,0.332),Vector3(duct_x,bottom+body_height*0.76,MOUNT_WALL_FRONT+0.166),color.lightened(0.035),2,0.65)
-  _detail(hood,Vector3(0.52,0.003,0.003),Vector3(duct_x,bottom+body_height*0.52,MOUNT_WALL_FRONT+0.342),color.darkened(0.10),0.6)
-  _box(hood,Vector3(0.70,0.040,0.43),Vector3(x,bottom+0.020,MOUNT_WALL_FRONT+0.215),color,2,0.65)
- _detail(hood,Vector3(0.900,0.012,0.018),Vector3(x,bottom-0.043,z+0.291),color,0.6)
- _detail(hood,Vector3(0.78,0.018,0.48),Vector3(x,bottom-0.044,z),Color("343c3e"),0.35)
- for panel_x in [x-0.19,x+0.19]:
-  _detail(hood,Vector3(0.34,0.010,0.34),Vector3(panel_x,bottom-0.057,z),Color("899498"),0.55)
-  for i in range(10):
-   _detail(hood,Vector3(0.31,0.002,0.004),Vector3(panel_x,bottom-0.063,z-0.14+i*0.031),Color("485356"),0.3)
+  _hood_boot_body(hood,x,bottom,color)
+ var underside: float=bottom-thickness
+ _hood_piece(hood,"HoodIntakeRecess",Vector3(width-.065,.006,depth-.070),Vector3(x,underside-.001,z),Color("20292e"),.001)
+ # Two recessed filters, their surrounding frame and release tabs.
+ var filter_width: float=(width-.120)*.5
+ var filter_depth: float=depth-.180
+ for side in [-1,1]:
+  var px: float=x+side*(filter_width*.5+.008)
+  _hood_piece(hood,"HoodFilterFrame",Vector3(filter_width,.010,filter_depth),Vector3(px,underside-.006,z+.025),Color("aeb9bc"),.002)
+  _hood_piece(hood,"HoodFilterMesh",Vector3(filter_width-.018,.003,filter_depth-.018),Vector3(px,underside-.012,z+.025),Color("59676d"),.001)
+  for row in range(22):
+   _detail(hood,Vector3(filter_width-.024,.0015,.002),Vector3(px,underside-.014,z+.025-filter_depth*.45+row*filter_depth*.90/21.0),Color("bac3c6"),.45)
+  for column in range(14):
+   _detail(hood,Vector3(.0015,.0015,filter_depth-.024),Vector3(px-filter_width*.44+column*filter_width*.88/13.0,underside-.015,z+.025),Color("87969c"),.45)
+  _hood_piece(hood,"FilterReleaseTab",Vector3(.035,.006,.012),Vector3(px,underside-.015,z+filter_depth*.5+.010),color,.001)
+ for px in [-width*.5+.014,width*.5-.014]:
+  _hood_piece(hood,"IntakeSideRail",Vector3(.028,.016,depth),Vector3(x+px,underside-.004,z),color,.002)
+ for pz in [-depth*.5+.014,depth*.5-.014]:
+  _hood_piece(hood,"IntakeEdgeRail",Vector3(width-.056,.016,.028),Vector3(x,underside-.004,z+pz),color,.002)
+ var control_position:=Vector3(x,bottom-thickness*.5,rear+depth+.002)
+ if v==4:control_position=Vector3(x+.190,bottom+.060,rear+.535)
+ var control:=_hood_piece(hood,"HoodControlPanel",Vector3(.160,.022,.003),control_position,Color("18272e"),.001)
+ if v==4:control.rotation.x=-.75
  for i in range(5):
-  _detail(hood,Vector3(0.012,0.004,0.002),Vector3(x+0.20+i*0.025,bottom-0.018,z+0.302),Color("d7dfdc"))
+  var dot:=_hood_piece(hood,"HoodControlKey",Vector3(.007,.005,.002),Vector3.ZERO,Color("e4edf0"),.0005)
+  dot.reparent(control,false);dot.position=Vector3(-.052+i*.026,0,.003)
+ for side in [-1,1]:
+  var pos:=Vector3(x+side*width*.33,underside-.015,rear+.075)
+  var lamp: MeshInstance3D
+  if v in [2,5]:
+   lamp=MeshInstance3D.new();lamp.name="HoodTaskLight";var disc:=CylinderMesh.new();disc.top_radius=.026;disc.bottom_radius=.026;disc.height=.004;disc.radial_segments=32;lamp.mesh=disc;lamp.position=pos;hood.add_child(lamp)
+  else:lamp=_hood_piece(hood,"HoodTaskLight",Vector3(.075,.004,.032),pos,Color("fff0cb"),.002)
+  lamp.name="HoodTaskLightLeft" if side<0 else "HoodTaskLightRight"
+  var light_material:=_material(Color("fff0cb"),0.0,.3);light_material.emission_enabled=true;light_material.emission=Color("fff0cb");light_material.emission_energy_multiplier=.4;lamp.material_override=light_material
 
 func _hood_boot_body(parent: Node3D, x: float, bottom: float, color: Color) -> void:
- # Folded trapezoidal shell: inclined front, deep lower opening, rear vent box.
- var z: float = MOUNT_WALL_FRONT
- var points := PackedVector3Array([
-  Vector3(x-0.44,bottom,z),Vector3(x+0.44,bottom,z),
-  Vector3(x+0.44,bottom,z+0.56),Vector3(x-0.44,bottom,z+0.56),
-  Vector3(x-0.44,bottom+0.34,z),Vector3(x+0.44,bottom+0.34,z),
-  Vector3(x+0.44,bottom+0.34,z+0.22),Vector3(x-0.44,bottom+0.34,z+0.22)])
- var surface := SurfaceTool.new()
- surface.begin(Mesh.PRIMITIVE_TRIANGLES)
- surface.set_smooth_group(-1)
- for index in [0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,3,7,6,3,6,2,0,4,7,0,7,3,1,2,6,1,6,5]:
-  surface.add_vertex(points[index])
+ var z: float=MOUNT_WALL_FRONT
+ var points:=PackedVector3Array([
+  Vector3(x-.375,bottom,z),Vector3(x+.375,bottom,z),Vector3(x+.375,bottom,z+.600),Vector3(x-.375,bottom,z+.600),
+  Vector3(x-.360,bottom+.380,z),Vector3(x+.360,bottom+.380,z),Vector3(x+.360,bottom+.380,z+.190),Vector3(x-.360,bottom+.380,z+.190)])
+ var surface:=SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES);surface.set_smooth_group(-1)
+ for index in [0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,3,7,6,3,6,2,0,4,7,0,7,3,1,2,6,1,6,5]:surface.add_vertex(points[index])
  surface.generate_normals()
- var body := MeshInstance3D.new()
- body.name = "BootHoodSlopingBody"
- body.mesh = surface.commit()
- var material := _material(color,0.65,0.30)
- material.cull_mode = BaseMaterial3D.CULL_DISABLED
- body.material_override = material
- parent.add_child(body)
- _materials[2].append({"material":material,"color":color})
- _box(parent,Vector3(0.86,0.16,0.12),Vector3(x,bottom+0.42,z+0.06),color,2,0.65)
- for row in range(3):
-  for slot in range(15):
-   _detail(parent,Vector3(0.035,0.007,0.003),Vector3(x-0.37+slot*0.053,bottom+0.38+row*0.03,z+0.122),Color("485356"))
+ var body:=MeshInstance3D.new();body.name="BootHoodSlopingBody";body.mesh=surface.commit()
+ var material:=_material(color,.65,.30);material.cull_mode=BaseMaterial3D.CULL_DISABLED;body.material_override=material;parent.add_child(body);_materials[2].append({"material":material,"color":color})
+ _hood_piece(parent,"BootHoodVentHousing",Vector3(.720,.160,.190),Vector3(x,bottom+.460,z+.095),color,.002)
+ for slot in range(6):
+  for row in range(2):_detail(parent,Vector3(.060,.005,.002),Vector3(x-.285+slot*.114,bottom+.510-row*.015,z+.192),Color("485356"),.2)
 
 func _ring(parent: Node3D, point: Vector3, radius: float, gas: bool, mark_color: Color = Color("555e61")) -> void:
  var mesh := MeshInstance3D.new()
@@ -922,3 +993,191 @@ func set_error_categories(categories: Array) -> void:
  _error_tween = create_tween().set_loops()
  _error_tween.tween_property(red,"albedo_color",Color(1.0,0.04,0.03,0.95),0.5)
  _error_tween.tween_property(red,"albedo_color",Color(1.0,0.04,0.03,0.18),0.5)
+
+func _stainless_drain_rack(parent: Node3D, variant: int) -> void:
+ var rack := Node3D.new();rack.name="StainlessDrainRack";parent.add_child(rack)
+ var center := Vector2(.75,-.120 if variant in [0,3] else -.145)
+ var half := Vector2(.090,.035)
+ var bottom: float=.813;var top: float=.860
+ var color := Color("c1cbce")
+ for y in [bottom,(bottom+top)*.5,top]:
+  var contour: Array[Vector3]=[]
+  var radius: float=.009
+  for corner in range(4):
+   var pivot := Vector2(half.x-radius,half.y-radius)*Vector2(1.0 if corner in [0,3] else -1.0,1.0 if corner in [0,1] else -1.0)
+   for segment in range(9):
+    var theta: float=float(corner)*PI*.5+float(segment)*PI/16.0
+    var point := pivot+Vector2(cos(theta),sin(theta))*radius
+    contour.append(Vector3(center.x+point.x,y,center.y+point.y))
+  for i in range(contour.size()):_pipe(rack,contour[i],contour[(i+1)%contour.size()],.0015,color)
+ for i in range(9):
+  var z: float=center.y-half.y+float(i)*half.y*2.0/8.0
+  _pipe(rack,Vector3(center.x-half.x,bottom,z),Vector3(center.x+half.x,bottom,z),.0011,color)
+  if i%2==0:
+   for side in [-1,1]:_pipe(rack,Vector3(center.x+side*half.x,bottom,z),Vector3(center.x+side*half.x,top,z),.0011,color)
+ for x in [-.045,0.0,.045]:
+  _pipe(rack,Vector3(center.x+x,bottom,center.y-half.y),Vector3(center.x+x,bottom,center.y+half.y),.0011,color)
+ for x in [center.x-.072,center.x+.072]:
+  var hook := Vector3(x,top,center.y-half.y)
+  var rim := Vector3(x,.877,.02-SINK_SIZES[variant].y*.5+.012)
+  _pipe(rack,hook,Vector3(x,.877,hook.z),.0016,color)
+  _pipe(rack,Vector3(x,.877,hook.z),rim,.0016,color)
+ rack.set_meta("basket_bounds",AABB(Vector3(center.x-half.x,bottom,center.y-half.y),Vector3(half.x*2,top-bottom,half.y*2)))
+
+
+func _sink_flat_plate(parent: Node3D, title: String, dimensions: Vector2, radius: float, center: Vector3, color: Color) -> MeshInstance3D:
+ var contour: PackedVector3Array = _rounded_ring(dimensions.x,dimensions.y,radius,0.0)
+ var vertices := PackedVector3Array([Vector3.ZERO])
+ for point in contour: vertices.append(Vector3(point.x-0.75,0,point.z-0.02))
+ var indices := PackedInt32Array()
+ for i in range(contour.size()):indices.append_array([0,i+1,(i+1)%contour.size()+1])
+ var arrays: Array=[];arrays.resize(Mesh.ARRAY_MAX)
+ arrays[Mesh.ARRAY_VERTEX]=vertices
+ var normals := PackedVector3Array();normals.resize(vertices.size());normals.fill(Vector3.UP)
+ arrays[Mesh.ARRAY_NORMAL]=normals;arrays[Mesh.ARRAY_INDEX]=indices
+ var mesh := ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+ var plate := MeshInstance3D.new();plate.name=title;plate.mesh=mesh;plate.position=center
+ var material := _material(color,0.0,0.32);material.cull_mode=BaseMaterial3D.CULL_DISABLED
+ plate.material_override=material;parent.add_child(plate)
+ return plate
+
+
+func _move_rack_drain(parent: Node3D, color: Color) -> void:
+ _sink_flat_plate(parent,"SK004CoverShadow",Vector2(0.132,0.070),0.002,Vector3(0.75,0.6882,-0.160),color.darkened(0.30))
+ var cover := _sink_flat_plate(parent,"SK004FlushDrainCover",Vector2(0.128,0.066),0.0015,Vector3(0.75,0.6886,-0.160),color.darkened(0.10))
+ cover.set_meta("flush_height",0.6886)
+ _sink_flat_plate(parent,"SK004DrainGripSlot",Vector2(0.088,0.012),0.001,Vector3(0.75,0.689,-0.160),Color("424740"))
+ for x in [-0.054,0.054]:
+  for z in [-0.022,0.022]:
+   _cylinder(parent,Vector3(0.75+x,0.689,-0.160+z),0.0026,0.001,Color("89908a"))
+ parent.set_meta("drain_floor_height",0.688)
+ parent.set_meta("main_floor_height",0.695)
+
+
+func _sk004_square_rack(parent: Node3D) -> void:
+ # Narrower than the recess at every height: no wire passes through the sink.
+ var center := Vector2(0.75,-0.150)
+ var half := Vector2(0.120,0.027)
+ var bottom: float=0.805
+ var top: float=0.865
+ var color := Color("b5c0c4")
+ for y in [bottom,(bottom+top)*0.5,top]:
+  var contour: Array[Vector3] = []
+  var radius: float = 0.008
+  for corner in range(4):
+   var angle: float = float(corner)*PI*0.5
+   var pivot := Vector2(half.x-radius,half.y-radius)*Vector2(1.0 if corner in [0,3] else -1.0,1.0 if corner in [0,1] else -1.0)
+   for segment in range(9):
+    var theta: float = angle+float(segment)*PI/16.0
+    var point := pivot+Vector2(cos(theta),sin(theta))*radius
+    contour.append(Vector3(center.x+point.x,y,center.y+point.y))
+  for i in range(contour.size()):
+   _pipe(parent,contour[i],contour[(i+1)%contour.size()],0.0015,color)
+ for z in [-0.013,0.0,0.013]:
+  _pipe(parent,Vector3(center.x-half.x,bottom,center.y+z),Vector3(center.x+half.x,bottom,center.y+z),0.0011,color)
+ for i in range(13):
+  var x: float=center.x-half.x+float(i)*half.x*2.0/12.0
+  _pipe(parent,Vector3(x,bottom,center.y-half.y),Vector3(x,bottom,center.y+half.y),0.0012,color)
+  if i%2 == 0:
+   for z in [-half.y,half.y]:
+    _pipe(parent,Vector3(x,bottom,center.y+z),Vector3(x,top,center.y+z),0.0012,color)
+ for side in [-1,1]:
+  for z in [-0.172,-0.128]:
+   _pipe(parent,Vector3(center.x+side*0.118,top,z),Vector3(center.x+side*0.118,0.873,z),0.0012,color)
+   _pipe(parent,Vector3(center.x+side*0.118,0.873,z),Vector3(center.x+side*0.135,0.873,z),0.0012,color)
+ parent.set_meta("basket_bounds",AABB(Vector3(center.x-half.x,bottom,center.y-half.y),Vector3(half.x*2,top-bottom,half.y*2)))
+
+
+func _build_move_rack_basin(parent: Node3D, color: Color, variant: int = 4) -> void:
+ # Independent shell: the raised rear shoulders end at the bowl wall, not
+ # at the floor. A plain rectangular floor prevents false pillars/creases.
+ var rings: Array[PackedVector3Array] = []
+ for spec in [Vector4(.640,.460,.035,.875),Vector4(.616,.436,.026,.871),Vector4(.602,.422,.024,.854),Vector4(.592,.412,.025,.831),Vector4(.590,.410,.030,.710),Vector4(.586,.406,.034,.697),Vector4(.580,.400,.038,.688)]:
+  var contour: PackedVector3Array = _sink_outline(spec.x,spec.y,spec.z,spec.w,variant,false)
+  var row: int = rings.size()
+  if row >= 2:
+   for i in range(contour.size()):
+    var point: Vector3 = contour[i]
+    var rear: float = smoothstep(.18,.42,(.02-point.z)/(spec.y*SINK_SIZES[variant].y/.46))
+    var shoulder: float = smoothstep(.126,.147,absf(point.x-.75))
+    point.z += .095*shoulder*rear
+    contour[i] = point
+  rings.append(contour)
+ var vertices := PackedVector3Array()
+ var normals := PackedVector3Array()
+ var indices := PackedInt32Array()
+ var count: int = rings[0].size()
+ for row in range(rings.size()):
+  for i in range(count):
+   var tangent: Vector3 = rings[row][(i+1)%count]-rings[row][(i+count-1)%count]
+   var slope: Vector3 = rings[mini(row+1,rings.size()-1)][i]-rings[maxi(row-1,0)][i]
+   var normal: Vector3 = tangent.cross(slope).normalized()
+   if normal.y < 0: normal = -normal
+   vertices.append(rings[row][i]);normals.append(Vector3.UP if row == rings.size()-1 else normal)
+ for row in range(rings.size()-1):
+  for i in range(count):
+   var j: int = (i+1)%count
+   indices.append_array([row*count+i,row*count+j,(row+1)*count+i,row*count+j,(row+1)*count+j,(row+1)*count+i])
+ # Triangulate the concave floor in its own plane. A centre fan over a
+ # concave outline creates overlapping triangles and false diagonal ridges.
+ var floor_outline := PackedVector2Array()
+ var floor_start: int = vertices.size()
+ for point in rings[-1]:
+  floor_outline.append(Vector2(point.x,point.z))
+  vertices.append(point);normals.append(Vector3.UP)
+ var floor_indices: PackedInt32Array = Geometry2D.triangulate_polygon(floor_outline)
+ for index in floor_indices: indices.append(floor_start+index)
+ var arrays: Array = [];arrays.resize(Mesh.ARRAY_MAX)
+ arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_NORMAL]=normals;arrays[Mesh.ARRAY_INDEX]=indices
+ var mesh := ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+ var bowl := MeshInstance3D.new();bowl.name="RecessedBasinBowl";bowl.mesh=mesh
+ var material := _material(color,0.0,.38);material.cull_mode=BaseMaterial3D.CULL_DISABLED
+ bowl.material_override=material;parent.add_child(bowl)
+ _materials[4].append({"material":material,"color":color})
+
+
+func _build_stainless_m_basin(parent: Node3D, color: Color, variant: int = 0) -> void:
+ var rings: Array[PackedVector3Array] = []
+ for spec in [Vector4(.640,.460,.045,.875),Vector4(.628,.448,.043,.874),Vector4(.610,.430,.040,.862),Vector4(.604,.424,.039,.850),Vector4(.598,.418,.039,.825),Vector4(.589,.409,.039,.745),Vector4(.585,.405,.038,.720),Vector4(.580,.400,.040,.702),Vector4(.570,.390,.044,.690),Vector4(.558,.378,.048,.684)]:
+  var contour: PackedVector3Array = _sink_outline(spec.x,spec.y,spec.z,spec.w,variant,false)
+  if rings.size() >= 2:
+   for i in range(contour.size()):
+    var point: Vector3 = contour[i]
+    var t: float = clampf((absf(point.x-.75)-(.025 if variant == 3 else .065))/(.110 if variant == 3 else .090),0.0,1.0)
+    var shoulder: float = t*t*t*(t*(t*6.0-15.0)+10.0)
+    var rear: float = smoothstep(.22,.44,(.02-point.z)/(spec.y*SINK_SIZES[variant].y/.46))
+    point.z += (.065 if variant == 3 else .058)*shoulder*rear
+    contour[i]=point
+  rings.append(contour)
+ var vertices:=PackedVector3Array();var normals:=PackedVector3Array();var indices:=PackedInt32Array()
+ var count: int=rings[0].size()
+ for row in range(rings.size()):
+  for i in range(count):
+   var tangent: Vector3=rings[row][(i+1)%count]-rings[row][(i+count-1)%count]
+   var slope: Vector3=rings[mini(row+1,rings.size()-1)][i]-rings[maxi(row-1,0)][i]
+   var normal: Vector3=tangent.cross(slope).normalized()
+   if normal.y<0:normal=-normal
+   vertices.append(rings[row][i]);normals.append(Vector3.UP if row==rings.size()-1 else normal)
+ for row in range(rings.size()-1):
+  for i in range(count):
+   var j: int=(i+1)%count
+   indices.append_array([row*count+i,row*count+j,(row+1)*count+i,row*count+j,(row+1)*count+j,(row+1)*count+i])
+ var start: int=vertices.size();var outline:=PackedVector2Array()
+ for point in rings[-1]:
+  vertices.append(point);normals.append(Vector3.UP);outline.append(Vector2(point.x,point.z))
+ for index in Geometry2D.triangulate_polygon(outline):indices.append(start+index)
+ var arrays: Array=[];arrays.resize(Mesh.ARRAY_MAX)
+ arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_NORMAL]=normals;arrays[Mesh.ARRAY_INDEX]=indices
+ var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+ var bowl:=MeshInstance3D.new();bowl.name="RecessedBasinBowl";bowl.mesh=mesh
+ var material:=_material(color,0.82,.27);material.cull_mode=BaseMaterial3D.CULL_DISABLED
+ bowl.material_override=material;parent.add_child(bowl)
+ _materials[4].append({"material":material,"color":color})
+
+
+func _hood_piece(parent: Node3D, title: String, dim: Vector3, pos: Vector3, color: Color, bevel: float = 0.004) -> MeshInstance3D:
+ var piece := _box(parent,dim,pos,color,2,0.65,false)
+ piece.name = title
+ piece.mesh = BeveledBox.create(dim,minf(bevel,minf(dim.x,minf(dim.y,dim.z))*0.2))
+ return piece
+
