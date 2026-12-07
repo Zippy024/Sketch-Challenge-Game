@@ -493,6 +493,7 @@ static func customer(parent: Control) -> Dictionary:
 	scroller.add_child(dialogue)
 	add_customer_feedback(bubble,dialogue)
 	var question := label("",16 if Progress.get_language()=="mm" else 15,false,Color("15335e"))
+	question.set_script(preload("res://SharpDialogueLabel.gd"))
 	question.add_theme_constant_override("line_spacing",6 if Progress.get_language()=="mm" else 5)
 	question.language={"jp":"ja","mm":"my","en":"en"}[Progress.get_language()]
 	if Progress.get_language()=="jp":question.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY
