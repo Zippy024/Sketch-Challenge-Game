@@ -10,6 +10,8 @@ static var _loaded: bool = false
 static var _stage1_cleared: bool = false
 static var _stage2_cleared: bool = false
 static var _stage3_cleared: bool = false
+static var _stage3_verified_pass: bool = false
+const KITCHEN_CORRECT: Array[int]=[2,1]
 static var _stage4_cleared: bool = false
 static var _equipment_choices: Array[String] = Equipment.empty_choices()
 static var _equipment_step: int = 0
@@ -38,6 +40,7 @@ static func _ensure_loaded() -> void:
 		_stage1_cleared = bool(config.get_value("progress", "stage1_cleared", false))
 		_stage2_cleared = bool(config.get_value("progress", "stage2_cleared", false))
 		_stage3_cleared = bool(config.get_value("progress", "stage3_cleared", false))
+		_stage3_verified_pass=bool(config.get_value("progress","stage3_verified_pass",false))
 		_stage4_cleared = bool(config.get_value("progress","stage4_cleared",false))
 		var equipment: Variant = config.get_value("equipment","choices",[])
 		if equipment is Array: _equipment_choices.assign(Equipment.migrate_choices(equipment,int(config.get_value("equipment","version",1))))
@@ -86,6 +89,8 @@ static func _ensure_loaded() -> void:
 			_stage3_solved[1]=handle_solved if version>=3 else false
 			_stage3_answers[3]=""
 			_stage3_solved[3]=false
+		for i in range(Parts.COUNT):
+			if _stage3_solved[i] and not Parts.is_correct(i,_stage3_answers[i]):_stage3_solved[i]=false
 		# Completed old attempts retain their results; partial attempts keep verified answers.
 		if version<2 and _stage3_cleared and _stage3_step==7:
 			_stage3_step=Parts.CHALLENGE_STEPS
@@ -96,11 +101,19 @@ static func _ensure_loaded() -> void:
 			_resume_stage = next_stage()
 			if _stage3_cleared and completed_count()==3: _stage3_step=Parts.CHALLENGE_STEPS
 
+		if _stage3_step>=2 and _stage3_solved.count(true)<Parts.COUNT:_stage3_step=2+_stage3_solved.count(true)
+		# Previous versions completed Stage 3 even with wrong picture choices.
+		# A verified pass persists across replays; unverified old completions must qualify.
+		if not _stage3_verified_pass:_stage3_verified_pass=_stage3_cleared and kitchen_attempt_passed()
+		_stage3_cleared=_stage3_verified_pass
+		if _resume_stage==4 and not _stage3_verified_pass:_resume_stage=3
+
 static func _save() -> void:
 	var config := ConfigFile.new()
 	config.set_value("progress", "stage1_cleared", _stage1_cleared)
 	config.set_value("progress", "stage2_cleared", _stage2_cleared)
 	config.set_value("progress", "stage3_cleared", _stage3_cleared)
+	config.set_value("progress","stage3_verified_pass",_stage3_verified_pass)
 	config.set_value("progress","stage4_cleared",_stage4_cleared)
 	config.set_value("equipment","choices",_equipment_choices)
 	config.set_value("equipment","step",_equipment_step)
@@ -140,26 +153,29 @@ static func set_language(lang: String) -> void:
 
 static func is_level_unlocked(level: int) -> bool:
 	_ensure_loaded()
-	return level >= 1 and level <= 4
+	return level >= 1 and level <= 3 or (level==4 and _stage3_verified_pass)
 
 static func unlock_level(level: int) -> void:
 	if level==2: complete(1)
 
 static func get_highest_unlocked() -> int:
 	_ensure_loaded()
-	return 4
+	return 4 if _stage3_verified_pass else 3
 
 static func is_completed(stage: int) -> bool:
 	_ensure_loaded()
-	return _stage1_cleared if stage == 1 else (_stage2_cleared if stage == 2 else (_stage3_cleared if stage == 3 else (_stage4_cleared if stage == 4 else false)))
+	return _stage1_cleared if stage == 1 else (_stage2_cleared if stage == 2 else (_stage3_cleared if stage == 3 else (_stage4_cleared and _stage3_verified_pass if stage == 4 else false)))
 
 static func complete(stage: int) -> void:
 	_ensure_loaded()
 	if stage == 1: _stage1_cleared = true
 	elif stage == 2: _stage2_cleared = true
-	elif stage == 3: _stage3_cleared = true
+	elif stage == 3:
+		if not kitchen_attempt_passed():return
+		_stage3_cleared = true
+		_stage3_verified_pass = true
 	elif stage == 4:
-		if not EquipmentRequest.evaluate(_equipment_choices).correct: return
+		if not _stage3_verified_pass or not EquipmentRequest.evaluate(_equipment_choices).correct: return
 		_stage4_cleared = true
 	else: return
 	_resume_stage = mini(stage+1,4)
@@ -175,7 +191,7 @@ static func complete(stage: int) -> void:
 
 static func completed_count() -> int:
 	_ensure_loaded()
-	return int(_stage1_cleared)+int(_stage2_cleared)+int(_stage3_cleared)+int(_stage4_cleared)
+	return int(_stage1_cleared)+int(_stage2_cleared)+int(_stage3_cleared)+int(_stage4_cleared and _stage3_verified_pass)
 
 static func next_stage() -> int:
 	for stage in range(1,5):
@@ -189,6 +205,7 @@ static func reset_progress(keep_best_scores: bool=false) -> void:
 	_stage1_cleared = false
 	_stage2_cleared = false
 	_stage3_cleared = false
+	_stage3_verified_pass = false
 	_stage4_cleared = false
 	_equipment_choices.assign(Equipment.empty_choices())
 	_equipment_step = 0
@@ -215,7 +232,7 @@ static func start_new_game() -> void:
 
 static func open_stage(stage: int, resume: bool = false) -> void:
 	_ensure_loaded()
-	if stage not in [1,2,3,4]: return
+	if stage not in [1,2,3,4] or not is_level_unlocked(stage): return
 	_resume_stage=stage
 	if not resume:
 		Rating.begin(stage,true)
@@ -324,6 +341,39 @@ static func score_kitchen_choices() -> void:
 	_ensure_loaded()
 	if _stage3_choices_scored:return
 	for i in range(2):
-		if _stage3_choices[i]>=0 and _stage3_choices[i]!=[2,1][i]:Rating.mistake(3)
+		if _stage3_choices[i]>=0 and _stage3_choices[i]!=KITCHEN_CORRECT[i]:Rating.mistake(3)
 	_stage3_choices_scored=true
 	_save()
+
+static func kitchen_section_status() -> Array[bool]:
+	_ensure_loaded()
+	var components: bool=_stage3_solved.size()==Parts.COUNT and _stage3_solved.count(true)==Parts.COUNT
+	for i in range(Parts.COUNT):
+		if not Parts.is_correct(i,_stage3_answers[i]):components=false
+	return [_stage3_choices[0]==KITCHEN_CORRECT[0],_stage3_choices[1]==KITCHEN_CORRECT[1],components]
+
+static func kitchen_attempt_passed() -> bool:
+	return kitchen_section_status().count(true)==3
+
+static func next_kitchen_step() -> int:
+	_ensure_loaded()
+	for phase in range(2):
+		if _stage3_choices[phase]<0:return phase
+	return 2+_stage3_solved.count(true)
+
+static func retry_failed_kitchen_sections() -> int:
+	_ensure_loaded()
+	score_kitchen_choices()
+	for phase in range(2):
+		if _stage3_choices[phase]!=KITCHEN_CORRECT[phase]:_stage3_choices[phase]=-1
+	_stage3_choices_scored=false
+	for i in range(Parts.COUNT):
+		if _stage3_solved[i] and not Parts.is_correct(i,_stage3_answers[i]):_stage3_solved[i]=false
+	_stage3_step=next_kitchen_step()
+	_resume_stage=3
+	_save()
+	return _stage3_step
+
+static func kitchen_answered_count() -> int:
+	_ensure_loaded()
+	return int(_stage3_choices[0]>=0)+int(_stage3_choices[1]>=0)+_stage3_solved.count(true)

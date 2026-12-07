@@ -554,7 +554,7 @@ func _card(stage: int, rect: Rect2) -> void:
 		badge_style.shadow_size=2
 		badge.add_theme_stylebox_override("panel",badge_style)
 		_put(card,badge,Rect2(28,200,188,32))
-		_level_label(badge,("Completed" if Progress.is_completed(stage) else "Ready") if available else "Coming soon",Rect2(4,0,180,32),12,Color("246d82"),true,true)
+		_level_label(badge,("Completed" if Progress.is_completed(stage) else "Ready") if available else ("Pass Stage 3" if stage==4 else "Coming soon"),Rect2(4,0,180,32),12,Color("246d82"),true,true)
 
 func _fit() -> void:
 	if not is_instance_valid(_design):return

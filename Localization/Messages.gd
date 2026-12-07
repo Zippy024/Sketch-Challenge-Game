@@ -1,5 +1,6 @@
 extends RefCounted
 const MESSAGES = [
+	{"en":"Pass Stage 3","mm":"အဆင့် ၃ အောင်ပါ","jp":"ステージ3をクリア","aliases":[]},
 	{"en":"Stage","mm":"အဆင့်","jp":"ステージ","aliases":[]},
 	{"en":"Start","mm":"စတင်မည်","jp":"スタート","aliases":[]},
 	{"en":"Return to Game","mm":"ဂိမ်းသို့ ပြန်မည်","jp":"ゲームに戻る","aliases":[]},

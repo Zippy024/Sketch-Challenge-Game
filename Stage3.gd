@@ -31,7 +31,7 @@ const QUESTIONS := {
 var current_lang: String = "jp"
 var step: int = 0 # 0 = S-Class type, 1 = wall layout, 2..9 = identify eight components, 10 = completed
 var last_wrong: bool = false
-var _completion_acknowledged: bool = false
+var _launching_next: bool = false
 var _session_save_suspended: bool = false
 var _left_dialogue: VBoxContainer
 var _answer_area: VBoxContainer
@@ -81,7 +81,6 @@ func _ready() -> void:
 	for i in range(Parts.COUNT):
 		if _parts_solved[i]:_parts_states[i]="correct"
 	if step<Parts.CHALLENGE_STEPS:StageRating.begin(3)
-	_completion_acknowledged=step>=Parts.CHALLENGE_STEPS
 	_refresh()
 
 
@@ -131,16 +130,11 @@ func _clear() -> void:
 
 func _refresh() -> void:
 	_clear()
-	if step >= Parts.CHALLENGE_STEPS and not _completion_acknowledged:
-		UI.background(self,true)
-		_show_completion()
-		return
 	if step >= Parts.CHALLENGE_STEPS:
-		var results := preload("res://ResultsScreen.gd").new()
-		results.levels_requested.connect(_go_levels)
-		results.replay_requested.connect(_retry_stage)
-		results.home_requested.connect(func(): get_tree().change_scene_to_file("res://GameMenu.tscn"))
-		add_child(results)
+		_settle_attempt()
+		UI.background(self,true)
+		if Progress.kitchen_attempt_passed():_show_completion()
+		else:_show_attempt_review()
 		return
 	var page := UI.page(self,3,"S-Class Kitchen Selection",_open_game_menu,_change_lang,_retry_stage)
 	var split:=UI.workspace_split(page)
@@ -262,13 +256,13 @@ func _refresh() -> void:
 	_progress_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_progress_bar.custom_minimum_size.y = 10
 	_progress_bar.max_value = Parts.CHALLENGE_STEPS
-	_progress_bar.value = maxi(0,step-1) if _answer_state=="correct" else step
+	_progress_bar.value = maxi(0,Progress.kitchen_answered_count()-1) if _answer_state=="correct" else Progress.kitchen_answered_count()
 	_progress_bar.show_percentage = false
 	_progress_bar.add_theme_stylebox_override("background",UI.box(Color("aeddf1"),Color.TRANSPARENT,5,0))
 	_progress_bar.add_theme_stylebox_override("fill",UI.box(UI.TEAL,Color.TRANSPARENT,5,0))
 	progress.add_child(_progress_bar)
 	if _answer_state=="correct":create_tween().tween_property(_progress_bar,"value",step,0.42).set_trans(Tween.TRANS_SINE)
-	_challenge_count=UI.inline_label("%d / %d"%[step,Parts.CHALLENGE_STEPS],14,true)
+	_challenge_count=UI.inline_label("%d / %d"%[Progress.kitchen_answered_count(),Parts.CHALLENGE_STEPS],14,true)
 	progress.add_child(_challenge_count)
 	if _last_phase>=0 and _last_phase!=phase:_enter_phase(right.get_parent())
 	_last_phase=phase
@@ -367,7 +361,6 @@ func _retry_stage() -> void:
 	StageRating.begin(3,true)
 	Progress.open_stage(3)
 	step=0
-	_completion_acknowledged=false
 	last_wrong=false
 	_answer_state="neutral"
 	_last_phase=-1
@@ -522,7 +515,7 @@ func _draw_choices() -> void:
 func _choose(index: int) -> void:
 	if not _speech_ready or _transitioning or step>=2:return
 	if not Progress.record_kitchen_choice(step,index):return
-	step+=1
+	step=Progress.next_kitchen_step()
 	Progress.save_kitchen_step(step)
 	# Store one answer without a correctness cue or a second guessing opportunity.
 	_answer_state="neutral"
@@ -690,9 +683,7 @@ func _submit_part_answer(value: String) -> void:
 		_progress_bar.value=step
 		_challenge_count.text="%d / %d"%[step,Parts.CHALLENGE_STEPS]
 		if step==Parts.CHALLENGE_STEPS:
-			Progress.score_kitchen_choices()
-			StageRating.finish(3)
-			Progress.complete(3)
+			_settle_attempt()
 		if step==Parts.CHALLENGE_STEPS:get_tree().create_timer(AnswerPopover.RESULT_SECONDS,false).timeout.connect(_finish_written_parts)
 		else:get_tree().create_timer(AnswerPopover.RESULT_SECONDS,false).timeout.connect(_after_part_correct.bind(_popup_revision))
 	else:
@@ -747,15 +738,35 @@ func _resume_from_game_menu() -> void:
 	elif is_instance_valid(_speech):_speech.resume_from_menu()
 
 
+func _settle_attempt() -> void:
+	Progress.score_kitchen_choices()
+	if Progress.kitchen_attempt_passed():
+		StageRating.finish(3)
+		Progress.complete(3)
+	else:StageRating.checkpoint(true)
+
+func _show_attempt_review() -> void:
+	var review:=preload("res://Stage3AttemptReview.gd").new()
+	review.retry_requested.connect(_retry_failed_sections)
+	review.levels_requested.connect(_go_levels)
+	add_child(review)
+
+func _retry_failed_sections() -> void:
+	step=Progress.retry_failed_kitchen_sections()
+	_parts_answers.assign(Progress.kitchen_parts().answers)
+	_parts_solved.assign(Progress.kitchen_parts().solved)
+	_last_phase=-1
+	_refresh()
+
 func _show_completion() -> void:
+	if not Progress.kitchen_attempt_passed():
+		_show_attempt_review()
+		return
 	var popup := preload("res://StageCompleteOverlay.gd").new()
 	popup.name="Stage3CompleteOverlay"
 	popup.stage_index=3
-	popup.configure("","","View Results","View Levels")
-	popup.next_requested.connect(func():
-		_completion_acknowledged=true
-		_refresh()
-	)
+	popup.configure("","",_tr("Continue to Stage 4","အဆင့် ၄ သို့ ဆက်သွားမည်","ステージ4へ進む"),"View Levels")
+	popup.next_requested.connect(_go_stage_four)
 	popup.home_requested.connect(func():
 		Progress.show_home_on_open=true
 		Progress.show_levels_on_open=false
@@ -764,6 +775,21 @@ func _show_completion() -> void:
 	popup.levels_requested.connect(_go_levels)
 	popup.retry_requested.connect(_retry_stage)
 	add_child(popup)
+
+func _go_stage_four() -> void:
+	if _launching_next or not Progress.kitchen_attempt_passed() or not Progress.is_level_unlocked(4):return
+	_launching_next=true
+	var next_button=find_child("CompletionNext",true,false)
+	if next_button!=null:next_button.disabled=true
+	var scene: PackedScene=await StageWarmup.obtain(Progress.scene_for_stage(4))
+	if scene==null:
+		_launching_next=false
+		if next_button!=null:next_button.disabled=false
+		return
+	_session_save_suspended=true
+	Progress.open_stage(4)
+	get_tree().change_scene_to_packed(scene)
+
 
 func _save_session() -> void:
 	if _session_save_suspended or Progress.resume_stage()!=3:return
