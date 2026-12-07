@@ -801,85 +801,85 @@ func _build_faucet(option: int) -> void:
   if option == 1: _detail(faucet,Vector3(0.008,0.002,0.014),base+Vector3(0,0.118,reach-0.035),Color("53636a"))
 
 func _build_hood(v: int) -> void:
+ # Dimensions follow the six user-supplied reference drawings (metres).
  var hood: Node3D = _groups[2]
- hood.set_meta("mount_wall_front",MOUNT_WALL_FRONT)
- hood.set_meta("mount_top",MOUNT_TOP)
- hood.set_meta("mount_center_x",HOOD_CENTER_X)
+ var widths: Array[float]=[.900,.900,.900,.900,.750,.900]
+ var depths: Array[float]=[.600,.600,.600,.600,.600,.650]
+ var thicknesses: Array[float]=[.063,.060,.070,.060,.060,.060]
+ var heights: Array[float]=[.600,.600,.600,.400,.540,.600]
+ var width: float=widths[v];var depth: float=depths[v];var thickness: float=thicknesses[v]
+ var height: float=heights[v];var x: float=HOOD_CENTER_X;var bottom: float=HOOD_BOTTOM
+ var rear: float=MOUNT_WALL_FRONT;var z: float=rear+depth*.5
+ var color:=Color("252b2e") if v==1 else Color("c4cdd0")
+ hood.set_meta("mount_wall_front",rear);hood.set_meta("mount_top",MOUNT_TOP);hood.set_meta("mount_center_x",x)
  hood.set_meta("construction",["hotto_clean","smart","stylish","thin","boot_sirocco","side"][v])
- var color := Color("292f33") if v == 1 else Color("c4cdd0")
- var x: float = HOOD_CENTER_X
- var bottom: float = HOOD_BOTTOM
- var z: float = MOUNT_WALL_FRONT+0.300
- var body_height: float = MOUNT_TOP-bottom
- var canopy_thickness: float = 0.032 if v == 3 else 0.040
- var canopy := _box(hood,Vector3(0.900,canopy_thickness,0.600),Vector3(x,bottom-canopy_thickness*0.5,z),color,2,0.65)
- canopy.name = "MountedHoodCanopy"
- if v in [0,1]:
-  var cover_width: float = 0.82 if v == 0 else 0.78
-  # Wall-mounted broad folded cover, directly against the tall backing.
-  var face := _box(hood,Vector3(0.82 if v == 0 else 0.78,body_height,0.012),Vector3(x,bottom+body_height*0.5,MOUNT_WALL_FRONT+0.370),color,2,0.65)
-  face.name = "WallHoodBroadCover"
-  for side in [-1,1]:
-   _box(hood,Vector3(0.012,body_height,0.370),Vector3(x+side*(cover_width*0.5-0.006),bottom+body_height*0.5,MOUNT_WALL_FRONT+0.185),color,2,0.65)
-  _box(hood,Vector3(0.82 if v == 0 else 0.78,0.012,0.370),Vector3(x,MOUNT_TOP,MOUNT_WALL_FRONT+0.185),color,2,0.65)
-  if v == 0:
-   _detail(hood,Vector3(0.18,0.018,0.004),Vector3(x,bottom+0.025,MOUNT_WALL_FRONT+0.378),Color("547487"))
- elif v == 2:
-  # Center type: slim vertical chimney and a floating-looking broad canopy,
-  # structurally connected by a shallow extraction plenum.
-  var chimney := _box(hood,Vector3(0.300,body_height,0.270),Vector3(x,bottom+body_height*0.5,MOUNT_WALL_FRONT+0.135),color,2,0.65)
-  chimney.name = "CenterHoodNarrowChimney"
-  _box(hood,Vector3(0.56,0.080,0.40),Vector3(x,bottom+0.040,MOUNT_WALL_FRONT+0.200),color,2,0.65)
- elif v == 3:
-  # Single slim canopy and rear cover meet directly at the backing wall.
-  var cover := _box(hood,Vector3(0.74,body_height,0.075),Vector3(x,bottom+body_height*0.5,MOUNT_WALL_FRONT+0.0375),color,2,0.65)
-  cover.name = "ThinHoodShallowCover"
+ hood.set_meta("canopy_thickness",thickness)
+ hood.set_meta("reference_dimensions",Vector3(width,height+thickness,depth))
+ _hood_piece(hood,"MountedHoodCanopy",Vector3(width,thickness,depth),Vector3(x,bottom-thickness*.5,z),color,.003)
+ if v in [0,1,3]:
+  var cover_depth: float=.350 if v==3 else .375
+  var cover_width: float=width-.040
+  _hood_piece(hood,"ThinHoodShallowCover" if v==3 else "WallHoodBroadCover",Vector3(cover_width,height,cover_depth),Vector3(x,bottom+height*.5,rear+cover_depth*.5),color,.002)
   hood.set_meta("single_canopy",true)
- elif v == 4:
-  _hood_boot_body(hood,x,bottom,color)
+ elif v in [2,5]:
+  var duct_width: float=.300 if v==2 else .420
+  var duct_depth: float=.320 if v==2 else .330
+  _hood_piece(hood,"CenterHoodNarrowChimney" if v==2 else "SideHoodFullDuct",Vector3(duct_width,height,duct_depth),Vector3(x,bottom+height*.5,rear+duct_depth*.5),color,.002)
+  # Flush seam marks the telescoping sleeve without a second bulky box.
+  _detail(hood,Vector3(duct_width-.006,.002,.001),Vector3(x,bottom+height-.110,rear+duct_depth+.001),color.darkened(.22),.5)
+  if v==2:
+   for side in [-1,1]:
+    for row in range(3):
+     _detail(hood,Vector3(.082,.004,.001),Vector3(x+side*.085,bottom+height-.040-row*.012,rear+duct_depth+.001),Color("485356"),.2)
  else:
-  # The source side hood has a broad telescoping duct, not a narrow side post.
-  var duct_x: float = x-0.085
-  var support := _box(hood,Vector3(0.52,body_height,0.34),Vector3(duct_x,bottom+body_height*0.5,MOUNT_WALL_FRONT+0.17),color,2,0.65)
-  support.name = "SideHoodFullDuct"
-  _box(hood,Vector3(0.51,body_height*0.48,0.332),Vector3(duct_x,bottom+body_height*0.76,MOUNT_WALL_FRONT+0.166),color.lightened(0.035),2,0.65)
-  _detail(hood,Vector3(0.52,0.003,0.003),Vector3(duct_x,bottom+body_height*0.52,MOUNT_WALL_FRONT+0.342),color.darkened(0.10),0.6)
-  _box(hood,Vector3(0.70,0.040,0.43),Vector3(x,bottom+0.020,MOUNT_WALL_FRONT+0.215),color,2,0.65)
- _detail(hood,Vector3(0.900,0.012,0.018),Vector3(x,bottom-0.043,z+0.291),color,0.6)
- _detail(hood,Vector3(0.78,0.018,0.48),Vector3(x,bottom-0.044,z),Color("343c3e"),0.35)
- for panel_x in [x-0.19,x+0.19]:
-  _detail(hood,Vector3(0.34,0.010,0.34),Vector3(panel_x,bottom-0.057,z),Color("899498"),0.55)
-  for i in range(10):
-   _detail(hood,Vector3(0.31,0.002,0.004),Vector3(panel_x,bottom-0.063,z-0.14+i*0.031),Color("485356"),0.3)
+  _hood_boot_body(hood,x,bottom,color)
+ var underside: float=bottom-thickness
+ _hood_piece(hood,"HoodIntakeRecess",Vector3(width-.065,.006,depth-.070),Vector3(x,underside-.001,z),Color("20292e"),.001)
+ # Two recessed filters, their surrounding frame and release tabs.
+ var filter_width: float=(width-.120)*.5
+ var filter_depth: float=depth-.180
+ for side in [-1,1]:
+  var px: float=x+side*(filter_width*.5+.008)
+  _hood_piece(hood,"HoodFilterFrame",Vector3(filter_width,.010,filter_depth),Vector3(px,underside-.006,z+.025),Color("aeb9bc"),.002)
+  _hood_piece(hood,"HoodFilterMesh",Vector3(filter_width-.018,.003,filter_depth-.018),Vector3(px,underside-.012,z+.025),Color("59676d"),.001)
+  for row in range(22):
+   _detail(hood,Vector3(filter_width-.024,.0015,.002),Vector3(px,underside-.014,z+.025-filter_depth*.45+row*filter_depth*.90/21.0),Color("bac3c6"),.45)
+  for column in range(14):
+   _detail(hood,Vector3(.0015,.0015,filter_depth-.024),Vector3(px-filter_width*.44+column*filter_width*.88/13.0,underside-.015,z+.025),Color("87969c"),.45)
+  _hood_piece(hood,"FilterReleaseTab",Vector3(.035,.006,.012),Vector3(px,underside-.015,z+filter_depth*.5+.010),color,.001)
+ for px in [-width*.5+.014,width*.5-.014]:
+  _hood_piece(hood,"IntakeSideRail",Vector3(.028,.016,depth),Vector3(x+px,underside-.004,z),color,.002)
+ for pz in [-depth*.5+.014,depth*.5-.014]:
+  _hood_piece(hood,"IntakeEdgeRail",Vector3(width-.056,.016,.028),Vector3(x,underside-.004,z+pz),color,.002)
+ var control_position:=Vector3(x,bottom-thickness*.5,rear+depth+.002)
+ if v==4:control_position=Vector3(x+.190,bottom+.060,rear+.535)
+ var control:=_hood_piece(hood,"HoodControlPanel",Vector3(.160,.022,.003),control_position,Color("18272e"),.001)
+ if v==4:control.rotation.x=-.75
  for i in range(5):
-  _detail(hood,Vector3(0.012,0.004,0.002),Vector3(x+0.20+i*0.025,bottom-0.018,z+0.302),Color("d7dfdc"))
+  var dot:=_hood_piece(hood,"HoodControlKey",Vector3(.007,.005,.002),Vector3.ZERO,Color("e4edf0"),.0005)
+  dot.reparent(control,false);dot.position=Vector3(-.052+i*.026,0,.003)
+ for side in [-1,1]:
+  var pos:=Vector3(x+side*width*.33,underside-.015,rear+.075)
+  var lamp: MeshInstance3D
+  if v in [2,5]:
+   lamp=MeshInstance3D.new();lamp.name="HoodTaskLight";var disc:=CylinderMesh.new();disc.top_radius=.026;disc.bottom_radius=.026;disc.height=.004;disc.radial_segments=32;lamp.mesh=disc;lamp.position=pos;hood.add_child(lamp)
+  else:lamp=_hood_piece(hood,"HoodTaskLight",Vector3(.075,.004,.032),pos,Color("fff0cb"),.002)
+  lamp.name="HoodTaskLightLeft" if side<0 else "HoodTaskLightRight"
+  var light_material:=_material(Color("fff0cb"),0.0,.3);light_material.emission_enabled=true;light_material.emission=Color("fff0cb");light_material.emission_energy_multiplier=.4;lamp.material_override=light_material
 
 func _hood_boot_body(parent: Node3D, x: float, bottom: float, color: Color) -> void:
- # Folded trapezoidal shell: inclined front, deep lower opening, rear vent box.
- var z: float = MOUNT_WALL_FRONT
- var points := PackedVector3Array([
-  Vector3(x-0.44,bottom,z),Vector3(x+0.44,bottom,z),
-  Vector3(x+0.44,bottom,z+0.56),Vector3(x-0.44,bottom,z+0.56),
-  Vector3(x-0.44,bottom+0.34,z),Vector3(x+0.44,bottom+0.34,z),
-  Vector3(x+0.44,bottom+0.34,z+0.22),Vector3(x-0.44,bottom+0.34,z+0.22)])
- var surface := SurfaceTool.new()
- surface.begin(Mesh.PRIMITIVE_TRIANGLES)
- surface.set_smooth_group(-1)
- for index in [0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,3,7,6,3,6,2,0,4,7,0,7,3,1,2,6,1,6,5]:
-  surface.add_vertex(points[index])
+ var z: float=MOUNT_WALL_FRONT
+ var points:=PackedVector3Array([
+  Vector3(x-.375,bottom,z),Vector3(x+.375,bottom,z),Vector3(x+.375,bottom,z+.600),Vector3(x-.375,bottom,z+.600),
+  Vector3(x-.360,bottom+.380,z),Vector3(x+.360,bottom+.380,z),Vector3(x+.360,bottom+.380,z+.190),Vector3(x-.360,bottom+.380,z+.190)])
+ var surface:=SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES);surface.set_smooth_group(-1)
+ for index in [0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,3,7,6,3,6,2,0,4,7,0,7,3,1,2,6,1,6,5]:surface.add_vertex(points[index])
  surface.generate_normals()
- var body := MeshInstance3D.new()
- body.name = "BootHoodSlopingBody"
- body.mesh = surface.commit()
- var material := _material(color,0.65,0.30)
- material.cull_mode = BaseMaterial3D.CULL_DISABLED
- body.material_override = material
- parent.add_child(body)
- _materials[2].append({"material":material,"color":color})
- _box(parent,Vector3(0.86,0.16,0.12),Vector3(x,bottom+0.42,z+0.06),color,2,0.65)
- for row in range(3):
-  for slot in range(15):
-   _detail(parent,Vector3(0.035,0.007,0.003),Vector3(x-0.37+slot*0.053,bottom+0.38+row*0.03,z+0.122),Color("485356"))
+ var body:=MeshInstance3D.new();body.name="BootHoodSlopingBody";body.mesh=surface.commit()
+ var material:=_material(color,.65,.30);material.cull_mode=BaseMaterial3D.CULL_DISABLED;body.material_override=material;parent.add_child(body);_materials[2].append({"material":material,"color":color})
+ _hood_piece(parent,"BootHoodVentHousing",Vector3(.720,.160,.190),Vector3(x,bottom+.460,z+.095),color,.002)
+ for slot in range(6):
+  for row in range(2):_detail(parent,Vector3(.060,.005,.002),Vector3(x-.285+slot*.114,bottom+.510-row*.015,z+.192),Color("485356"),.2)
 
 func _ring(parent: Node3D, point: Vector3, radius: float, gas: bool, mark_color: Color = Color("555e61")) -> void:
  var mesh := MeshInstance3D.new()
@@ -1173,4 +1173,11 @@ func _build_stainless_m_basin(parent: Node3D, color: Color, variant: int = 0) ->
  var material:=_material(color,0.82,.27);material.cull_mode=BaseMaterial3D.CULL_DISABLED
  bowl.material_override=material;parent.add_child(bowl)
  _materials[4].append({"material":material,"color":color})
+
+
+func _hood_piece(parent: Node3D, title: String, dim: Vector3, pos: Vector3, color: Color, bevel: float = 0.004) -> MeshInstance3D:
+ var piece := _box(parent,dim,pos,color,2,0.65,false)
+ piece.name = title
+ piece.mesh = BeveledBox.create(dim,minf(bevel,minf(dim.x,minf(dim.y,dim.z))*0.2))
+ return piece
 
