@@ -20,26 +20,30 @@ const SINK_SIZES := [Vector2(0.78,0.50),Vector2(0.773,0.497),Vector2(0.64,0.46),
 
 const MIN_ZOOM := 0.70
 const MAX_ZOOM := 6.5
-const COOKTOP_WIDTH := 0.840
-const COOKTOP_CENTER_X := -WORKTOP_WIDTH*0.5+0.015+COOKTOP_WIDTH*0.5
+const COOKTOP_WIDTH := 0.750
+const COOKTOP_CENTER_X := -WORKTOP_WIDTH*0.5+COOKTOP_WIDTH*0.5
 var flat_view: bool = false
+var elevation_side: int = 0
 var _pan_offset := Vector2.ZERO
 var _panning: bool = false
 # Original black drawing dimensions (metres), arranged as the latest room reference.
 # Red-added upper cupboards are excluded; fixture choices and save IDs stay stable.
-const WORKTOP_WIDTH := 2.565
+const WORKTOP_WIDTH := 2.550
 const WORKTOP_DEPTH := 0.652
-const WORKTOP_HEIGHT := 0.846
+const WORKTOP_HEIGHT := 0.850
+const COUNTER_THICKNESS := 0.040
+const CABINET_HEIGHT := 0.810
+const LOW_WALL_HEIGHT := 0.349
 const SINK_CENTER_X := 0.750
 const SINK_SHIFT_X := SINK_CENTER_X-0.75
 const APPLIANCE_CENTER_X := -0.9675
-const HOOD_CENTER_X := -0.8325
-const DRAWING_TOP := 2.500
+const HOOD_CENTER_X := -0.825
+const DRAWING_TOP := 2.400
 const UPPER_WIDTHS := []
-const LOWER_WIDTHS := [COOKTOP_WIDTH,0.600,1.110]
+const LOWER_WIDTHS := [0.750,0.750,1.050]
 const MOUNT_WALL_FRONT := -0.326
 const MOUNT_TOP := DRAWING_TOP
-const HOOD_BOTTOM := MOUNT_TOP-0.645
+const HOOD_BOTTOM := 1.650
 # Peninsula: hood-side end meets the left room wall; rear boards stand free.
 const ROOM_LEFT_X := -2.515
 const ROOM_BACK_Z := -1.135
@@ -63,7 +67,7 @@ func set_view(which: String) -> void:
  flat_view = which == "2d"
  super.set_view("front" if flat_view else "perspective")
  if flat_view:
-  yaw = 0.0
+  yaw = elevation_side*PI*0.5
   pitch = 0.0
  else:
   yaw = 0.65
@@ -71,6 +75,14 @@ func set_view(which: String) -> void:
  for child in scene.get_children():
   if child is Node3D and not child is Light3D: child.visible = not flat_view or child == _installation
  _update_camera()
+
+func turn_elevation(direction: int) -> void:
+ elevation_side = posmod(elevation_side+direction,4)
+ if flat_view:
+  yaw = elevation_side*PI*0.5
+  pitch = 0.0
+  _pan_offset = Vector2.ZERO
+  _update_camera()
 
 func _update_camera() -> void:
  if not is_instance_valid(camera): return
@@ -99,6 +111,7 @@ func _update_camera() -> void:
 func view_state() -> Dictionary:
  var state: Dictionary = super.view_state()
  state["flat_view"] = flat_view
+ state["elevation_side"] = elevation_side
  state["pan"] = _pan_offset
  return state
 
@@ -109,13 +122,16 @@ func zoom_by(amount: float) -> void:
 
 func apply_view_state(state: Dictionary) -> void:
  flat_view = bool(state.get("flat_view",false))
+ elevation_side = int(state.get("elevation_side",0))%4
  _pan_offset = state.get("pan",Vector2.ZERO)
  yaw = float(state.get("yaw",yaw))
  pitch = clampf(float(state.get("pitch",pitch)),0.08,1.2)
  if flat_view:
-  yaw = 0.0
+  yaw = elevation_side*PI*0.5
   pitch = 0.0
  zoom = clampf(float(state.get("zoom",zoom)),MIN_ZOOM,MAX_ZOOM)
+ for child in scene.get_children():
+  if child is Node3D and not child is Light3D: child.visible = not flat_view or child == _installation
  _update_camera()
 
 func _gui_input(event: InputEvent) -> void:
@@ -284,7 +300,7 @@ func _build_drawing_cabinets() -> void:
  _materials[3][-1] = {"material":wood,"color":Catalog.FLOOR_COLORS[1]}
  _box(scene,Vector3(WORKTOP_WIDTH-0.025,0.08,0.59),Vector3(0,0.04,0),Color("354044"),-1,0.0,false)
  _box(_groups[7],Vector3(WORKTOP_WIDTH-0.025,0.018,0.60),Vector3(0,0.09,0),white,7,0.0,false)
- var start: float = -WORKTOP_WIDTH*0.5+0.015
+ var start: float = -WORKTOP_WIDTH*0.5
  for width: float in LOWER_WIDTHS:
   _box(_groups[7],Vector3(0.016,0.73,0.637),Vector3(start+0.008,0.445,0),white,7,0.0,false)
   var center: float = start+width*0.5
@@ -301,10 +317,12 @@ func _build_drawing_cabinets() -> void:
  var hood_width: float = 0.900
  var low_width: float = WORKTOP_WIDTH-hood_width
  var low_x: float = hood_width*0.5
- var low_top: float = WORKTOP_HEIGHT+0.349
- _box(scene,Vector3(low_width,0.349,0.055),Vector3(low_x,WORKTOP_HEIGHT+0.349*0.5,MOUNT_WALL_FRONT-0.0275),white,-1,0.0,false)
+ var low_top: float = WORKTOP_HEIGHT+LOW_WALL_HEIGHT
+ _box(scene,Vector3(low_width,LOW_WALL_HEIGHT,0.055),Vector3(low_x,WORKTOP_HEIGHT+LOW_WALL_HEIGHT*0.5,MOUNT_WALL_FRONT-0.0275),white,-1,0.0,false)
  _box(scene,Vector3(low_width+0.025,0.022,0.105),Vector3(low_x,low_top+0.011,MOUNT_WALL_FRONT-0.0275),white,-1,0.0,false)
- _box(scene,Vector3(hood_width,DRAWING_TOP,0.055),Vector3(HOOD_CENTER_X,DRAWING_TOP*0.5,MOUNT_WALL_FRONT-0.0275),white,-1,0.0,false)
+ var hood_top: float = HOOD_BOTTOM+[.600,.600,.600,.400,.540,.600][_variant(2)]
+ var hood_wall := _box(scene,Vector3(hood_width,hood_top,0.055),Vector3(HOOD_CENTER_X,hood_top*.5,MOUNT_WALL_FRONT-0.0275),white,-1,0.0,false)
+ hood_wall.name = "HoodMountWall"
  # No upper cupboard meshes: those appeared only in the rejected red markup.
  _groups[7].set_meta("upper_widths",UPPER_WIDTHS)
  _groups[7].set_meta("lower_widths",LOWER_WIDTHS)
@@ -315,7 +333,7 @@ func _build_front_reveals() -> void:
  var color := Color("f7f7f3")
  var backing := _box(_groups[0],Vector3(WORKTOP_WIDTH-0.016,0.730,0.014),Vector3(0,0.445,0.286),color,0,0.0,false)
  backing.name = "CounterRevealBacking"
- var edge: float = -WORKTOP_WIDTH*0.5+0.015
+ var edge: float = -WORKTOP_WIDTH*0.5
  for column in range(LOWER_WIDTHS.size()+1):
   var stile := _box(_groups[0],Vector3(0.006,0.730,0.012),Vector3(edge,0.445,0.302),color,0,0.0,false)
   stile.name = "CounterRevealStile%d"%column
@@ -449,6 +467,98 @@ func _build_sink(v: int) -> void:
   rack.set_meta("rim_height",0.875)
   rack.set_meta("basket_floor_height",0.805)
 
+
+
+func _stainless_drain_rack(parent: Node3D, variant: int) -> void:
+ var rack := Node3D.new();rack.name="StainlessDrainRack";parent.add_child(rack)
+ var center := Vector2(.75,-.120 if variant in [0,3] else -.145)
+ var half := Vector2(.090,.035)
+ var bottom: float=.813;var top: float=.860
+ var color := Color("c1cbce")
+ for y in [bottom,(bottom+top)*.5,top]:
+  var contour: Array[Vector3]=[]
+  var radius: float=.009
+  for corner in range(4):
+   var pivot := Vector2(half.x-radius,half.y-radius)*Vector2(1.0 if corner in [0,3] else -1.0,1.0 if corner in [0,1] else -1.0)
+   for segment in range(9):
+    var theta: float=float(corner)*PI*.5+float(segment)*PI/16.0
+    var point := pivot+Vector2(cos(theta),sin(theta))*radius
+    contour.append(Vector3(center.x+point.x,y,center.y+point.y))
+  for i in range(contour.size()):_pipe(rack,contour[i],contour[(i+1)%contour.size()],.0015,color)
+ for i in range(9):
+  var z: float=center.y-half.y+float(i)*half.y*2.0/8.0
+  _pipe(rack,Vector3(center.x-half.x,bottom,z),Vector3(center.x+half.x,bottom,z),.0011,color)
+  if i%2==0:
+   for side in [-1,1]:_pipe(rack,Vector3(center.x+side*half.x,bottom,z),Vector3(center.x+side*half.x,top,z),.0011,color)
+ for x in [-.045,0.0,.045]:
+  _pipe(rack,Vector3(center.x+x,bottom,center.y-half.y),Vector3(center.x+x,bottom,center.y+half.y),.0011,color)
+ for x in [center.x-.072,center.x+.072]:
+  var hook := Vector3(x,top,center.y-half.y)
+  var rim := Vector3(x,.877,.02-SINK_SIZES[variant].y*.5+.012)
+  _pipe(rack,hook,Vector3(x,.877,hook.z),.0016,color)
+  _pipe(rack,Vector3(x,.877,hook.z),rim,.0016,color)
+ rack.set_meta("basket_bounds",AABB(Vector3(center.x-half.x,bottom,center.y-half.y),Vector3(half.x*2,top-bottom,half.y*2)))
+
+func _sink_flat_plate(parent: Node3D, title: String, dimensions: Vector2, radius: float, center: Vector3, color: Color) -> MeshInstance3D:
+ var contour: PackedVector3Array = _rounded_ring(dimensions.x,dimensions.y,radius,0.0)
+ var vertices := PackedVector3Array([Vector3.ZERO])
+ for point in contour: vertices.append(Vector3(point.x-0.75,0,point.z-0.02))
+ var indices := PackedInt32Array()
+ for i in range(contour.size()):indices.append_array([0,i+1,(i+1)%contour.size()+1])
+ var arrays: Array=[];arrays.resize(Mesh.ARRAY_MAX)
+ arrays[Mesh.ARRAY_VERTEX]=vertices
+ var normals := PackedVector3Array();normals.resize(vertices.size());normals.fill(Vector3.UP)
+ arrays[Mesh.ARRAY_NORMAL]=normals;arrays[Mesh.ARRAY_INDEX]=indices
+ var mesh := ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+ var plate := MeshInstance3D.new();plate.name=title;plate.mesh=mesh;plate.position=center
+ var material := _material(color,0.0,0.32);material.cull_mode=BaseMaterial3D.CULL_DISABLED
+ plate.material_override=material;parent.add_child(plate)
+ return plate
+
+func _move_rack_drain(parent: Node3D, color: Color) -> void:
+ _sink_flat_plate(parent,"SK004CoverShadow",Vector2(0.132,0.070),0.002,Vector3(0.75,0.6882,-0.160),color.darkened(0.30))
+ var cover := _sink_flat_plate(parent,"SK004FlushDrainCover",Vector2(0.128,0.066),0.0015,Vector3(0.75,0.6886,-0.160),color.darkened(0.10))
+ cover.set_meta("flush_height",0.6886)
+ _sink_flat_plate(parent,"SK004DrainGripSlot",Vector2(0.088,0.012),0.001,Vector3(0.75,0.689,-0.160),Color("424740"))
+ for x in [-0.054,0.054]:
+  for z in [-0.022,0.022]:
+   _cylinder(parent,Vector3(0.75+x,0.689,-0.160+z),0.0026,0.001,Color("89908a"))
+ parent.set_meta("drain_floor_height",0.688)
+ parent.set_meta("main_floor_height",0.695)
+
+func _sk004_square_rack(parent: Node3D) -> void:
+ # Narrower than the recess at every height: no wire passes through the sink.
+ var center := Vector2(0.75,-0.150)
+ var half := Vector2(0.120,0.027)
+ var bottom: float=0.805
+ var top: float=0.865
+ var color := Color("b5c0c4")
+ for y in [bottom,(bottom+top)*0.5,top]:
+  var contour: Array[Vector3] = []
+  var radius: float = 0.008
+  for corner in range(4):
+   var angle: float = float(corner)*PI*0.5
+   var pivot := Vector2(half.x-radius,half.y-radius)*Vector2(1.0 if corner in [0,3] else -1.0,1.0 if corner in [0,1] else -1.0)
+   for segment in range(9):
+    var theta: float = angle+float(segment)*PI/16.0
+    var point := pivot+Vector2(cos(theta),sin(theta))*radius
+    contour.append(Vector3(center.x+point.x,y,center.y+point.y))
+  for i in range(contour.size()):
+   _pipe(parent,contour[i],contour[(i+1)%contour.size()],0.0015,color)
+ for z in [-0.013,0.0,0.013]:
+  _pipe(parent,Vector3(center.x-half.x,bottom,center.y+z),Vector3(center.x+half.x,bottom,center.y+z),0.0011,color)
+ for i in range(13):
+  var x: float=center.x-half.x+float(i)*half.x*2.0/12.0
+  _pipe(parent,Vector3(x,bottom,center.y-half.y),Vector3(x,bottom,center.y+half.y),0.0012,color)
+  if i%2 == 0:
+   for z in [-half.y,half.y]:
+    _pipe(parent,Vector3(x,bottom,center.y+z),Vector3(x,top,center.y+z),0.0012,color)
+ for side in [-1,1]:
+  for z in [-0.172,-0.128]:
+   _pipe(parent,Vector3(center.x+side*0.118,top,z),Vector3(center.x+side*0.118,0.873,z),0.0012,color)
+   _pipe(parent,Vector3(center.x+side*0.118,0.873,z),Vector3(center.x+side*0.135,0.873,z),0.0012,color)
+ parent.set_meta("basket_bounds",AABB(Vector3(center.x-half.x,bottom,center.y-half.y),Vector3(half.x*2,top-bottom,half.y*2)))
+
 func _sink_rack(parent: Node3D, center: Vector2, dimensions: Vector2, height: float) -> void:
  var color := Color("b5c0c4")
  for x in [-0.5,0.5]:
@@ -549,9 +659,94 @@ func _rebuild_worktop(variant: int) -> void:
  group.add_child(top)
  _materials[0].append({"material":material,"color":Color("f7f7f3")})
  for z in [-0.324,0.324]:
-  _box(group,Vector3(WORKTOP_WIDTH,0.036,0.004),Vector3(0,0.828,z),Color("f7f7f3"),0,0.0,false)
+  _box(group,Vector3(WORKTOP_WIDTH,COUNTER_THICKNESS,0.004),Vector3(0,WORKTOP_HEIGHT-COUNTER_THICKNESS*0.5,z),Color("f7f7f3"),0,0.0,false)
  for x in [-WORKTOP_WIDTH*0.5+0.002,WORKTOP_WIDTH*0.5-0.002]:
-  _box(group,Vector3(0.004,0.036,WORKTOP_DEPTH),Vector3(x,0.828,0),Color("f7f7f3"),0,0.0,false)
+  _box(group,Vector3(0.004,COUNTER_THICKNESS,WORKTOP_DEPTH),Vector3(x,WORKTOP_HEIGHT-COUNTER_THICKNESS*0.5,0),Color("f7f7f3"),0,0.0,false)
+
+func _build_move_rack_basin(parent: Node3D, color: Color, variant: int = 4) -> void:
+ # Independent shell: the raised rear shoulders end at the bowl wall, not
+ # at the floor. A plain rectangular floor prevents false pillars/creases.
+ var rings: Array[PackedVector3Array] = []
+ for spec in [Vector4(.640,.460,.035,.875),Vector4(.616,.436,.026,.871),Vector4(.602,.422,.024,.854),Vector4(.592,.412,.025,.831),Vector4(.590,.410,.030,.710),Vector4(.586,.406,.034,.697),Vector4(.580,.400,.038,.688)]:
+  var contour: PackedVector3Array = _sink_outline(spec.x,spec.y,spec.z,spec.w,variant,false)
+  var row: int = rings.size()
+  if row >= 2:
+   for i in range(contour.size()):
+    var point: Vector3 = contour[i]
+    var rear: float = smoothstep(.18,.42,(.02-point.z)/(spec.y*SINK_SIZES[variant].y/.46))
+    var shoulder: float = smoothstep(.126,.147,absf(point.x-.75))
+    point.z += .095*shoulder*rear
+    contour[i] = point
+  rings.append(contour)
+ var vertices := PackedVector3Array()
+ var normals := PackedVector3Array()
+ var indices := PackedInt32Array()
+ var count: int = rings[0].size()
+ for row in range(rings.size()):
+  for i in range(count):
+   var tangent: Vector3 = rings[row][(i+1)%count]-rings[row][(i+count-1)%count]
+   var slope: Vector3 = rings[mini(row+1,rings.size()-1)][i]-rings[maxi(row-1,0)][i]
+   var normal: Vector3 = tangent.cross(slope).normalized()
+   if normal.y < 0: normal = -normal
+   vertices.append(rings[row][i]);normals.append(Vector3.UP if row == rings.size()-1 else normal)
+ for row in range(rings.size()-1):
+  for i in range(count):
+   var j: int = (i+1)%count
+   indices.append_array([row*count+i,row*count+j,(row+1)*count+i,row*count+j,(row+1)*count+j,(row+1)*count+i])
+ # Triangulate the concave floor in its own plane. A centre fan over a
+ # concave outline creates overlapping triangles and false diagonal ridges.
+ var floor_outline := PackedVector2Array()
+ var floor_start: int = vertices.size()
+ for point in rings[-1]:
+  floor_outline.append(Vector2(point.x,point.z))
+  vertices.append(point);normals.append(Vector3.UP)
+ var floor_indices: PackedInt32Array = Geometry2D.triangulate_polygon(floor_outline)
+ for index in floor_indices: indices.append(floor_start+index)
+ var arrays: Array = [];arrays.resize(Mesh.ARRAY_MAX)
+ arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_NORMAL]=normals;arrays[Mesh.ARRAY_INDEX]=indices
+ var mesh := ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+ var bowl := MeshInstance3D.new();bowl.name="RecessedBasinBowl";bowl.mesh=mesh
+ var material := _material(color,0.0,.38);material.cull_mode=BaseMaterial3D.CULL_DISABLED
+ bowl.material_override=material;parent.add_child(bowl)
+ _materials[4].append({"material":material,"color":color})
+
+func _build_stainless_m_basin(parent: Node3D, color: Color, variant: int = 0) -> void:
+ var rings: Array[PackedVector3Array] = []
+ for spec in [Vector4(.640,.460,.045,.875),Vector4(.628,.448,.043,.874),Vector4(.610,.430,.040,.862),Vector4(.604,.424,.039,.850),Vector4(.598,.418,.039,.825),Vector4(.589,.409,.039,.745),Vector4(.585,.405,.038,.720),Vector4(.580,.400,.040,.702),Vector4(.570,.390,.044,.690),Vector4(.558,.378,.048,.684)]:
+  var contour: PackedVector3Array = _sink_outline(spec.x,spec.y,spec.z,spec.w,variant,false)
+  if rings.size() >= 2:
+   for i in range(contour.size()):
+    var point: Vector3 = contour[i]
+    var t: float = clampf((absf(point.x-.75)-(.025 if variant == 3 else .065))/(.110 if variant == 3 else .090),0.0,1.0)
+    var shoulder: float = t*t*t*(t*(t*6.0-15.0)+10.0)
+    var rear: float = smoothstep(.22,.44,(.02-point.z)/(spec.y*SINK_SIZES[variant].y/.46))
+    point.z += (.065 if variant == 3 else .058)*shoulder*rear
+    contour[i]=point
+  rings.append(contour)
+ var vertices:=PackedVector3Array();var normals:=PackedVector3Array();var indices:=PackedInt32Array()
+ var count: int=rings[0].size()
+ for row in range(rings.size()):
+  for i in range(count):
+   var tangent: Vector3=rings[row][(i+1)%count]-rings[row][(i+count-1)%count]
+   var slope: Vector3=rings[mini(row+1,rings.size()-1)][i]-rings[maxi(row-1,0)][i]
+   var normal: Vector3=tangent.cross(slope).normalized()
+   if normal.y<0:normal=-normal
+   vertices.append(rings[row][i]);normals.append(Vector3.UP if row==rings.size()-1 else normal)
+ for row in range(rings.size()-1):
+  for i in range(count):
+   var j: int=(i+1)%count
+   indices.append_array([row*count+i,row*count+j,(row+1)*count+i,row*count+j,(row+1)*count+j,(row+1)*count+i])
+ var start: int=vertices.size();var outline:=PackedVector2Array()
+ for point in rings[-1]:
+  vertices.append(point);normals.append(Vector3.UP);outline.append(Vector2(point.x,point.z))
+ for index in Geometry2D.triangulate_polygon(outline):indices.append(start+index)
+ var arrays: Array=[];arrays.resize(Mesh.ARRAY_MAX)
+ arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_NORMAL]=normals;arrays[Mesh.ARRAY_INDEX]=indices
+ var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+ var bowl:=MeshInstance3D.new();bowl.name="RecessedBasinBowl";bowl.mesh=mesh
+ var material:=_material(color,0.82,.27);material.cull_mode=BaseMaterial3D.CULL_DISABLED
+ bowl.material_override=material;parent.add_child(bowl)
+ _materials[4].append({"material":material,"color":color})
 
 func _basin_bowl(parent: Node3D, color: Color, steel: bool, variant: int) -> void:
  if variant in [0,3]:
@@ -800,6 +995,12 @@ func _build_faucet(option: int) -> void:
   _pipe(faucet,nozzle+Vector3(0,-0.008,0),nozzle+Vector3(0,-0.009,0),0.0065,Color("172126"))
   if option == 1: _detail(faucet,Vector3(0.008,0.002,0.014),base+Vector3(0,0.118,reach-0.035),Color("53636a"))
 
+func _hood_piece(parent: Node3D, title: String, dim: Vector3, pos: Vector3, color: Color, bevel: float = 0.004) -> MeshInstance3D:
+ var piece := _box(parent,dim,pos,color,2,0.65,false)
+ piece.name = title
+ piece.mesh = BeveledBox.create(dim,minf(bevel,minf(dim.x,minf(dim.y,dim.z))*0.2))
+ return piece
+
 func _build_hood(v: int) -> void:
  # Dimensions follow the six user-supplied reference drawings (metres).
  var hood: Node3D = _groups[2]
@@ -811,7 +1012,7 @@ func _build_hood(v: int) -> void:
  var height: float=heights[v];var x: float=HOOD_CENTER_X;var bottom: float=HOOD_BOTTOM
  var rear: float=MOUNT_WALL_FRONT;var z: float=rear+depth*.5
  var color:=Color("252b2e") if v==1 else Color("c4cdd0")
- hood.set_meta("mount_wall_front",rear);hood.set_meta("mount_top",MOUNT_TOP);hood.set_meta("mount_center_x",x)
+ hood.set_meta("mount_wall_front",rear);hood.set_meta("mount_top",bottom+height);hood.set_meta("mount_center_x",x)
  hood.set_meta("construction",["hotto_clean","smart","stylish","thin","boot_sirocco","side"][v])
  hood.set_meta("canopy_thickness",thickness)
  hood.set_meta("reference_dimensions",Vector3(width,height+thickness,depth))
@@ -993,191 +1194,3 @@ func set_error_categories(categories: Array) -> void:
  _error_tween = create_tween().set_loops()
  _error_tween.tween_property(red,"albedo_color",Color(1.0,0.04,0.03,0.95),0.5)
  _error_tween.tween_property(red,"albedo_color",Color(1.0,0.04,0.03,0.18),0.5)
-
-func _stainless_drain_rack(parent: Node3D, variant: int) -> void:
- var rack := Node3D.new();rack.name="StainlessDrainRack";parent.add_child(rack)
- var center := Vector2(.75,-.120 if variant in [0,3] else -.145)
- var half := Vector2(.090,.035)
- var bottom: float=.813;var top: float=.860
- var color := Color("c1cbce")
- for y in [bottom,(bottom+top)*.5,top]:
-  var contour: Array[Vector3]=[]
-  var radius: float=.009
-  for corner in range(4):
-   var pivot := Vector2(half.x-radius,half.y-radius)*Vector2(1.0 if corner in [0,3] else -1.0,1.0 if corner in [0,1] else -1.0)
-   for segment in range(9):
-    var theta: float=float(corner)*PI*.5+float(segment)*PI/16.0
-    var point := pivot+Vector2(cos(theta),sin(theta))*radius
-    contour.append(Vector3(center.x+point.x,y,center.y+point.y))
-  for i in range(contour.size()):_pipe(rack,contour[i],contour[(i+1)%contour.size()],.0015,color)
- for i in range(9):
-  var z: float=center.y-half.y+float(i)*half.y*2.0/8.0
-  _pipe(rack,Vector3(center.x-half.x,bottom,z),Vector3(center.x+half.x,bottom,z),.0011,color)
-  if i%2==0:
-   for side in [-1,1]:_pipe(rack,Vector3(center.x+side*half.x,bottom,z),Vector3(center.x+side*half.x,top,z),.0011,color)
- for x in [-.045,0.0,.045]:
-  _pipe(rack,Vector3(center.x+x,bottom,center.y-half.y),Vector3(center.x+x,bottom,center.y+half.y),.0011,color)
- for x in [center.x-.072,center.x+.072]:
-  var hook := Vector3(x,top,center.y-half.y)
-  var rim := Vector3(x,.877,.02-SINK_SIZES[variant].y*.5+.012)
-  _pipe(rack,hook,Vector3(x,.877,hook.z),.0016,color)
-  _pipe(rack,Vector3(x,.877,hook.z),rim,.0016,color)
- rack.set_meta("basket_bounds",AABB(Vector3(center.x-half.x,bottom,center.y-half.y),Vector3(half.x*2,top-bottom,half.y*2)))
-
-
-func _sink_flat_plate(parent: Node3D, title: String, dimensions: Vector2, radius: float, center: Vector3, color: Color) -> MeshInstance3D:
- var contour: PackedVector3Array = _rounded_ring(dimensions.x,dimensions.y,radius,0.0)
- var vertices := PackedVector3Array([Vector3.ZERO])
- for point in contour: vertices.append(Vector3(point.x-0.75,0,point.z-0.02))
- var indices := PackedInt32Array()
- for i in range(contour.size()):indices.append_array([0,i+1,(i+1)%contour.size()+1])
- var arrays: Array=[];arrays.resize(Mesh.ARRAY_MAX)
- arrays[Mesh.ARRAY_VERTEX]=vertices
- var normals := PackedVector3Array();normals.resize(vertices.size());normals.fill(Vector3.UP)
- arrays[Mesh.ARRAY_NORMAL]=normals;arrays[Mesh.ARRAY_INDEX]=indices
- var mesh := ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
- var plate := MeshInstance3D.new();plate.name=title;plate.mesh=mesh;plate.position=center
- var material := _material(color,0.0,0.32);material.cull_mode=BaseMaterial3D.CULL_DISABLED
- plate.material_override=material;parent.add_child(plate)
- return plate
-
-
-func _move_rack_drain(parent: Node3D, color: Color) -> void:
- _sink_flat_plate(parent,"SK004CoverShadow",Vector2(0.132,0.070),0.002,Vector3(0.75,0.6882,-0.160),color.darkened(0.30))
- var cover := _sink_flat_plate(parent,"SK004FlushDrainCover",Vector2(0.128,0.066),0.0015,Vector3(0.75,0.6886,-0.160),color.darkened(0.10))
- cover.set_meta("flush_height",0.6886)
- _sink_flat_plate(parent,"SK004DrainGripSlot",Vector2(0.088,0.012),0.001,Vector3(0.75,0.689,-0.160),Color("424740"))
- for x in [-0.054,0.054]:
-  for z in [-0.022,0.022]:
-   _cylinder(parent,Vector3(0.75+x,0.689,-0.160+z),0.0026,0.001,Color("89908a"))
- parent.set_meta("drain_floor_height",0.688)
- parent.set_meta("main_floor_height",0.695)
-
-
-func _sk004_square_rack(parent: Node3D) -> void:
- # Narrower than the recess at every height: no wire passes through the sink.
- var center := Vector2(0.75,-0.150)
- var half := Vector2(0.120,0.027)
- var bottom: float=0.805
- var top: float=0.865
- var color := Color("b5c0c4")
- for y in [bottom,(bottom+top)*0.5,top]:
-  var contour: Array[Vector3] = []
-  var radius: float = 0.008
-  for corner in range(4):
-   var angle: float = float(corner)*PI*0.5
-   var pivot := Vector2(half.x-radius,half.y-radius)*Vector2(1.0 if corner in [0,3] else -1.0,1.0 if corner in [0,1] else -1.0)
-   for segment in range(9):
-    var theta: float = angle+float(segment)*PI/16.0
-    var point := pivot+Vector2(cos(theta),sin(theta))*radius
-    contour.append(Vector3(center.x+point.x,y,center.y+point.y))
-  for i in range(contour.size()):
-   _pipe(parent,contour[i],contour[(i+1)%contour.size()],0.0015,color)
- for z in [-0.013,0.0,0.013]:
-  _pipe(parent,Vector3(center.x-half.x,bottom,center.y+z),Vector3(center.x+half.x,bottom,center.y+z),0.0011,color)
- for i in range(13):
-  var x: float=center.x-half.x+float(i)*half.x*2.0/12.0
-  _pipe(parent,Vector3(x,bottom,center.y-half.y),Vector3(x,bottom,center.y+half.y),0.0012,color)
-  if i%2 == 0:
-   for z in [-half.y,half.y]:
-    _pipe(parent,Vector3(x,bottom,center.y+z),Vector3(x,top,center.y+z),0.0012,color)
- for side in [-1,1]:
-  for z in [-0.172,-0.128]:
-   _pipe(parent,Vector3(center.x+side*0.118,top,z),Vector3(center.x+side*0.118,0.873,z),0.0012,color)
-   _pipe(parent,Vector3(center.x+side*0.118,0.873,z),Vector3(center.x+side*0.135,0.873,z),0.0012,color)
- parent.set_meta("basket_bounds",AABB(Vector3(center.x-half.x,bottom,center.y-half.y),Vector3(half.x*2,top-bottom,half.y*2)))
-
-
-func _build_move_rack_basin(parent: Node3D, color: Color, variant: int = 4) -> void:
- # Independent shell: the raised rear shoulders end at the bowl wall, not
- # at the floor. A plain rectangular floor prevents false pillars/creases.
- var rings: Array[PackedVector3Array] = []
- for spec in [Vector4(.640,.460,.035,.875),Vector4(.616,.436,.026,.871),Vector4(.602,.422,.024,.854),Vector4(.592,.412,.025,.831),Vector4(.590,.410,.030,.710),Vector4(.586,.406,.034,.697),Vector4(.580,.400,.038,.688)]:
-  var contour: PackedVector3Array = _sink_outline(spec.x,spec.y,spec.z,spec.w,variant,false)
-  var row: int = rings.size()
-  if row >= 2:
-   for i in range(contour.size()):
-    var point: Vector3 = contour[i]
-    var rear: float = smoothstep(.18,.42,(.02-point.z)/(spec.y*SINK_SIZES[variant].y/.46))
-    var shoulder: float = smoothstep(.126,.147,absf(point.x-.75))
-    point.z += .095*shoulder*rear
-    contour[i] = point
-  rings.append(contour)
- var vertices := PackedVector3Array()
- var normals := PackedVector3Array()
- var indices := PackedInt32Array()
- var count: int = rings[0].size()
- for row in range(rings.size()):
-  for i in range(count):
-   var tangent: Vector3 = rings[row][(i+1)%count]-rings[row][(i+count-1)%count]
-   var slope: Vector3 = rings[mini(row+1,rings.size()-1)][i]-rings[maxi(row-1,0)][i]
-   var normal: Vector3 = tangent.cross(slope).normalized()
-   if normal.y < 0: normal = -normal
-   vertices.append(rings[row][i]);normals.append(Vector3.UP if row == rings.size()-1 else normal)
- for row in range(rings.size()-1):
-  for i in range(count):
-   var j: int = (i+1)%count
-   indices.append_array([row*count+i,row*count+j,(row+1)*count+i,row*count+j,(row+1)*count+j,(row+1)*count+i])
- # Triangulate the concave floor in its own plane. A centre fan over a
- # concave outline creates overlapping triangles and false diagonal ridges.
- var floor_outline := PackedVector2Array()
- var floor_start: int = vertices.size()
- for point in rings[-1]:
-  floor_outline.append(Vector2(point.x,point.z))
-  vertices.append(point);normals.append(Vector3.UP)
- var floor_indices: PackedInt32Array = Geometry2D.triangulate_polygon(floor_outline)
- for index in floor_indices: indices.append(floor_start+index)
- var arrays: Array = [];arrays.resize(Mesh.ARRAY_MAX)
- arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_NORMAL]=normals;arrays[Mesh.ARRAY_INDEX]=indices
- var mesh := ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
- var bowl := MeshInstance3D.new();bowl.name="RecessedBasinBowl";bowl.mesh=mesh
- var material := _material(color,0.0,.38);material.cull_mode=BaseMaterial3D.CULL_DISABLED
- bowl.material_override=material;parent.add_child(bowl)
- _materials[4].append({"material":material,"color":color})
-
-
-func _build_stainless_m_basin(parent: Node3D, color: Color, variant: int = 0) -> void:
- var rings: Array[PackedVector3Array] = []
- for spec in [Vector4(.640,.460,.045,.875),Vector4(.628,.448,.043,.874),Vector4(.610,.430,.040,.862),Vector4(.604,.424,.039,.850),Vector4(.598,.418,.039,.825),Vector4(.589,.409,.039,.745),Vector4(.585,.405,.038,.720),Vector4(.580,.400,.040,.702),Vector4(.570,.390,.044,.690),Vector4(.558,.378,.048,.684)]:
-  var contour: PackedVector3Array = _sink_outline(spec.x,spec.y,spec.z,spec.w,variant,false)
-  if rings.size() >= 2:
-   for i in range(contour.size()):
-    var point: Vector3 = contour[i]
-    var t: float = clampf((absf(point.x-.75)-(.025 if variant == 3 else .065))/(.110 if variant == 3 else .090),0.0,1.0)
-    var shoulder: float = t*t*t*(t*(t*6.0-15.0)+10.0)
-    var rear: float = smoothstep(.22,.44,(.02-point.z)/(spec.y*SINK_SIZES[variant].y/.46))
-    point.z += (.065 if variant == 3 else .058)*shoulder*rear
-    contour[i]=point
-  rings.append(contour)
- var vertices:=PackedVector3Array();var normals:=PackedVector3Array();var indices:=PackedInt32Array()
- var count: int=rings[0].size()
- for row in range(rings.size()):
-  for i in range(count):
-   var tangent: Vector3=rings[row][(i+1)%count]-rings[row][(i+count-1)%count]
-   var slope: Vector3=rings[mini(row+1,rings.size()-1)][i]-rings[maxi(row-1,0)][i]
-   var normal: Vector3=tangent.cross(slope).normalized()
-   if normal.y<0:normal=-normal
-   vertices.append(rings[row][i]);normals.append(Vector3.UP if row==rings.size()-1 else normal)
- for row in range(rings.size()-1):
-  for i in range(count):
-   var j: int=(i+1)%count
-   indices.append_array([row*count+i,row*count+j,(row+1)*count+i,row*count+j,(row+1)*count+j,(row+1)*count+i])
- var start: int=vertices.size();var outline:=PackedVector2Array()
- for point in rings[-1]:
-  vertices.append(point);normals.append(Vector3.UP);outline.append(Vector2(point.x,point.z))
- for index in Geometry2D.triangulate_polygon(outline):indices.append(start+index)
- var arrays: Array=[];arrays.resize(Mesh.ARRAY_MAX)
- arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_NORMAL]=normals;arrays[Mesh.ARRAY_INDEX]=indices
- var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
- var bowl:=MeshInstance3D.new();bowl.name="RecessedBasinBowl";bowl.mesh=mesh
- var material:=_material(color,0.82,.27);material.cull_mode=BaseMaterial3D.CULL_DISABLED
- bowl.material_override=material;parent.add_child(bowl)
- _materials[4].append({"material":material,"color":color})
-
-
-func _hood_piece(parent: Node3D, title: String, dim: Vector3, pos: Vector3, color: Color, bevel: float = 0.004) -> MeshInstance3D:
- var piece := _box(parent,dim,pos,color,2,0.65,false)
- piece.name = title
- piece.mesh = BeveledBox.create(dim,minf(bevel,minf(dim.x,minf(dim.y,dim.z))*0.2))
- return piece
-
