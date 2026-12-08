@@ -39,6 +39,18 @@ func run() -> void:
    await process_frame
    assert(feature.visible and plan.feature_highlighted)
    assert(game.find_child("AwarenessWorkspace",true,false)!=null)
+   assert(game.find_child("AwarenessImageHotspot",true,false)!=null)
+   game.find_child("AwarenessCompareButton",true,false).pressed.emit()
+   await process_frame
+   var comparison=game.find_child("AwarenessCompareDiagram",true,false)
+   assert(comparison!=null and comparison.lesson==i and not comparison.alternate)
+   game.find_child("AwarenessCompareAlternate",true,false).pressed.emit()
+   assert(comparison.alternate and not game.find_child("AwarenessCompareStatus",true,false).text.is_empty())
+   game.find_child("AwarenessCompareOriginal",true,false).pressed.emit()
+   assert(not comparison.alternate)
+   game.find_child("AwarenessCompareOverlay",true,false).queue_free()
+   await process_frame
+   await process_frame
   assert(not game.find_child("Stage7QuizTab",true,false).disabled)
  assert(P.awareness_state().visited.count(true)==8)
  # Check imported vector pixels: dark diagram edges were specifically requested blue.
