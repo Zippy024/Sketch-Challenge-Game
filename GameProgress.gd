@@ -116,7 +116,7 @@ static func _ensure_loaded() -> void:
 			_stage3_answers[3]=""
 			_stage3_solved[3]=false
 		for i in range(Parts.COUNT):
-			if _stage3_solved[i] and not Parts.is_correct(i,_stage3_answers[i]):_stage3_solved[i]=false
+			if _stage3_solved[i] and Parts.normalize(_stage3_answers[i]).is_empty():_stage3_solved[i]=false
 		# Completed old attempts retain their results; partial attempts keep verified answers.
 		if version<2 and _stage3_cleared and _stage3_step==7:
 			_stage3_step=Parts.CHALLENGE_STEPS
