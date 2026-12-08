@@ -661,7 +661,7 @@ func _submit_part_answer(value: String) -> void:
 	if not _speech_ready or _transitioning or step<2 or step>=Parts.CHALLENGE_STEPS:return
 	var index: int=_parts_selected
 	if index<0 or index>=Parts.COUNT or _parts_submitted[index] or Parts.normalize(value).is_empty():return
-	if Parts.needs_conversion(value):
+	if Parts.needs_conversion(value) and not Parts.conversion_candidates(value).is_empty():
 		_answer_popover.request_conversion()
 		return
 	_parts_answers[index]=value

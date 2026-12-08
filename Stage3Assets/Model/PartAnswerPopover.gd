@@ -61,7 +61,7 @@ func _ready() -> void:
  input.add_theme_color_override("font_placeholder_color",Color("728a8e"))
  input.text_changed.connect(_text_changed)
  input.text_submitted.connect(func(_value: String):
-  if Parts.needs_conversion(input.text):request_conversion()
+  if Parts.needs_conversion(input.text) and not Parts.conversion_candidates(input.text).is_empty():request_conversion()
   elif input.editable:answer_submitted.emit(input.text)
  )
  stack.add_child(input)
@@ -179,6 +179,7 @@ func configure(index: int, draft: String, solved: bool) -> void:
  _request_fit()
 
 func _text_changed(value: String) -> void:
+ _title.text=UI.text("Part %d")%(part_index+1)
  _notice_revision+=1
  _clear_candidates()
  _notice.text=""
@@ -189,7 +190,7 @@ func _text_changed(value: String) -> void:
 
 func _sync_buttons() -> void:
  _convert.disabled=not input.editable or input.text.strip_edges().is_empty()
- _check.disabled=not input.editable or Parts.normalize(input.text).is_empty() or Parts.needs_conversion(input.text)
+ _check.disabled=not input.editable or Parts.normalize(input.text).is_empty() or (Parts.needs_conversion(input.text) and not Parts.conversion_candidates(input.text).is_empty())
 
 func _clear_candidates() -> void:
  for child in _candidates.get_children():
@@ -205,8 +206,8 @@ func request_conversion() -> void:
  _clear_candidates()
  var values:=Parts.conversion_candidates(input.text)
  if values.is_empty():
-  _notice.show()
-  _notice.text=UI.text("No candidates. Check the full hiragana reading.")
+  _notice.hide()
+  _title.text={"en":"No conversion found","mm":"စာလုံးမတွေ့ပါ","jp":"変換候補なし"}[preload("res://GameProgress.gd").get_language()]
   return
  _notice.hide()
  _actions.hide()
