@@ -730,7 +730,7 @@ func _run() -> void:
 		assert(Progress.kitchen_parts().solved.size()==8)
 
 		assert(game.get("step")==10)
-		assert(not Progress.is_completed(3) and not Progress.is_level_unlocked(4))
+		assert(not Progress.is_completed(3) and Progress.is_level_unlocked(4))
 		if language=="en":
 			game.call("_open_game_menu")
 			await create_timer(0.85).timeout
@@ -779,7 +779,7 @@ func _run() -> void:
 		assert(game.find_child("TrainingResults",true,false)==null)
 	Progress.reset_progress()
 	Progress.complete(3)
-	assert(Progress.completed_count()==0 and not Progress.is_level_unlocked(4))
+	assert(Progress.completed_count()==0 and Progress.is_level_unlocked(4))
 	var file=FileAccess.open("user://translation-audit.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(report,"\t"))
 	print("TRILINGUAL_SMOKE_OK: three languages across all menu pages and Stage 1/2/3; ten cards, preserved answer validation and player input")

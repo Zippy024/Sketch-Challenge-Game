@@ -106,7 +106,6 @@ static func _ensure_loaded() -> void:
 		# A verified pass persists across replays; unverified old completions must qualify.
 		if not _stage3_verified_pass:_stage3_verified_pass=_stage3_cleared and kitchen_attempt_passed()
 		_stage3_cleared=_stage3_verified_pass
-		if _resume_stage==4 and not _stage3_verified_pass:_resume_stage=3
 
 static func _save() -> void:
 	var config := ConfigFile.new()
@@ -153,18 +152,18 @@ static func set_language(lang: String) -> void:
 
 static func is_level_unlocked(level: int) -> bool:
 	_ensure_loaded()
-	return level >= 1 and level <= 3 or (level==4 and _stage3_verified_pass)
+	return level >= 1 and level <= 4
 
 static func unlock_level(level: int) -> void:
 	if level==2: complete(1)
 
 static func get_highest_unlocked() -> int:
 	_ensure_loaded()
-	return 4 if _stage3_verified_pass else 3
+	return 4
 
 static func is_completed(stage: int) -> bool:
 	_ensure_loaded()
-	return _stage1_cleared if stage == 1 else (_stage2_cleared if stage == 2 else (_stage3_cleared if stage == 3 else (_stage4_cleared and _stage3_verified_pass if stage == 4 else false)))
+	return _stage1_cleared if stage == 1 else (_stage2_cleared if stage == 2 else (_stage3_cleared if stage == 3 else (_stage4_cleared if stage == 4 else false)))
 
 static func complete(stage: int) -> void:
 	_ensure_loaded()
@@ -175,7 +174,7 @@ static func complete(stage: int) -> void:
 		_stage3_cleared = true
 		_stage3_verified_pass = true
 	elif stage == 4:
-		if not _stage3_verified_pass or not EquipmentRequest.evaluate(_equipment_choices).correct: return
+		if not EquipmentRequest.evaluate(_equipment_choices).correct: return
 		_stage4_cleared = true
 	else: return
 	_resume_stage = mini(stage+1,4)
@@ -191,7 +190,7 @@ static func complete(stage: int) -> void:
 
 static func completed_count() -> int:
 	_ensure_loaded()
-	return int(_stage1_cleared)+int(_stage2_cleared)+int(_stage3_cleared)+int(_stage4_cleared and _stage3_verified_pass)
+	return int(_stage1_cleared)+int(_stage2_cleared)+int(_stage3_cleared)+int(_stage4_cleared)
 
 static func next_stage() -> int:
 	for stage in range(1,5):
