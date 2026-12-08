@@ -40,8 +40,16 @@ func run() -> void:
    assert(photo.texture.atlas.get_width()>=1000)
    var note=game.find_child("AwarenessLessonNote",true,false)
    assert(note.text==Data.text(Data.LESSONS[i].note,lang) and bool(note.get_meta("pending"))==(i>=6))
-   assert(game.find_child("AwarenessCompareButton",true,false)==null)
-   assert(game.find_child("AwarenessCompareOverlay",true,false)==null)
+   var explanation: Control=game.find_child("AwarenessExplanationCard",true,false)
+   var heading: Label=game.find_child("AwarenessExplanationHeading",true,false)
+   var visuals: Control=game.find_child("AwarenessVisuals",true,false)
+   assert(heading.is_visible_in_tree() and note.is_visible_in_tree())
+   assert(explanation.get_global_rect().position.y>=visuals.get_global_rect().end.y-1.0)
+   if i==0:
+    var first_headings: Dictionary={"en":"Why is this a wall-backed kitchen?","mm":"ဘာကြောင့် နံရံကပ်ပုံစံ ဖြစ်တာလဲ။","jp":"なぜ壁付けキッチンなの？"}
+    assert(heading.text==first_headings[lang])
+   for removed in ["AwarenessCompareButton","AwarenessCompareOverlay","AwarenessPhotoHotspot","AwarenessImageHotspot","AwarenessFeatureDetail"]:
+    assert(game.find_child(removed,true,false)==null)
    assert(game.find_child("AwarenessWorkspace",true,false)!=null)
    assert(game.find_child("AwarenessLessons",true,false).get_child_count()==8)
    assert(game.find_child("AwarenessPhotoCard",true,false).size.y==game.find_child("AwarenessPlanCard",true,false).size.y)
