@@ -4,6 +4,7 @@ const P=preload("res://GameProgress.gd")
 const Rating=preload("res://StageRating.gd")
 const Data=preload("res://Stage7/Stage7Data.gd")
 const Diagram=preload("res://Stage7/Stage7View.gd")
+const Compare=preload("res://Stage7/Stage7LayoutCompare.gd")
 var language: String="en"
 var state: Dictionary={}
 var _pause_menu: Control
@@ -56,23 +57,45 @@ func _card(parent: Node,title: String) -> VBoxContainer:
  var text:=label(title,17,true);UI.decorate_heading(text);UI.inset_text(text)
  stack.add_child(text)
  return stack
+# Awareness focuses on enclosure, wall connections and kitchen layout, not appliance names.
+func _layout_insight(index: int) -> String:
+ match index:
+  0:return tr_text("A full-height rear wall makes this a wall-backed arrangement. Removing that wall opens the kitchen to the adjoining space.","ကျောဘက်တွင် နံရံအပြည့်ရှိလို့ နံရံကပ်ပုံစံ ဖြစ်ပါတယ်။ ထိုနံရံမရှိရင် အနီးရှိနေရာဘက်ကို ပိုပွင့်သွားပါတယ်။","背面全体に壁があるため壁付けの構成になります。その壁がなくなると隣接空間に開放されます。")
+  1:return tr_text("Full walls enclose the stove area, while a low partition keeps the sink side visually open.","မီးဖိုဘက်ကို နံရံအပြည့်က ကာထားပြီး ရေဆေးကန်ဘက် နံရံအနိမ့်ကြောင့် အပေါ်ပိုင်း မြင်ကွင်းပွင့်နေပါတယ်။","コンロ側は壁で囲まれ、シンク側は腰壁なので上部の視界が開けています。")
+  2:return tr_text("A side wall remains beside the stove. The low partition elsewhere gives a more open view than a full-height wall.","မီးဖိုဘေးမှာ နံရံအပြည့်ရှိပြီး ကျန်နေရာမှာ နံရံအနိမ့်ရှိလို့ နံရံအပြည့်ထက် မြင်ကွင်းပိုပွင့်ပါတယ်။","コンロ横には壁が残り、その他は腰壁なので全面が壁の場合より視界が開けます。")
+  3:return tr_text("Low partitions surround the counter without enclosing the upper space. The hood is centered over the counter.","ကောင်တာပတ်လည်မှာ နံရံအနိမ့်ရှိလို့ အပေါ်ပိုင်း ပွင့်နေပါတယ်။ အငွေ့စုပ်စက်ကို ကောင်တာအလယ်ဘက်မှာ တပ်ထားပါတယ်။","カウンター周囲は腰壁で、上部空間は開放されています。フードはカウンター中央側に配置されています。")
+  4:return tr_text("One counter end connects to a wall: this is a peninsula. If the counter stands clear of every wall with circulation around it, it becomes an island arrangement.","ကောင်တာတစ်ဖက် နံရံနဲ့ဆက်နေလို့ Peninsula ပုံစံဖြစ်ပါတယ်။ နံရံအားလုံးနဲ့ ကင်းပြီး ပတ်လည်သွားလာနိုင်ရင် Island ပုံစံဖြစ်ပါတယ်။","カウンターの片側が壁につながるためペニンシュラ型です。全ての壁から離れ、周囲を通れる配置ならアイランド型になります。")
+  5:return tr_text("The counter is independent of the room walls and accessible around all sides. Connecting one end to a wall changes it toward a peninsula arrangement.","ကောင်တာက နံရံနဲ့မဆက်ဘဲ ပတ်လည်သွားလာနိုင်လို့ Island ပုံစံဖြစ်ပါတယ်။ တစ်ဖက်ကို နံရံနဲ့ဆက်လိုက်ရင် Peninsula ပုံစံဘက် ပြောင်းသွားပါတယ်။","カウンターが壁から独立し、四方を通れるためアイランド型です。片側を壁につなぐとペニンシュラ型の構成になります。")
+  6:return tr_text("Two opposing counter runs define a parallel layout. Wall presence alone does not determine this type.","မျက်နှာချင်းဆိုင် ကောင်တာနှစ်တန်းရှိလို့ II ပုံစံဖြစ်ပါတယ်။ နံရံရှိခြင်း၊ မရှိခြင်းတစ်ခုတည်းနဲ့ ဒီအမျိုးအစားကို မသတ်မှတ်ပါဘူး။","向かい合う2列のカウンターでⅡ型になります。壁の有無だけでこの型は決まりません。")
+  7:return tr_text("Two connected counter runs meet at a right angle to form an L. The counter geometry, rather than wall presence alone, defines the type.","ကောင်တာနှစ်ဖက် ထောင့်မှန်ဆက်နေလို့ L ပုံစံဖြစ်ပါတယ်။ နံရံရှိမရှိထက် ကောင်တာဖွဲ့စည်းပုံက ဒီအမျိုးအစားကို သတ်မှတ်ပါတယ်။","2列のカウンターが直角につながるためL型になります。壁の有無だけでなく、カウンターの形状が型を決めます。")
+ return ""
+
 func _learning(parent: VBoxContainer) -> void:
  var index: int=int(state.lesson)
- var tabs:=HBoxContainer.new();tabs.name="AwarenessLessons";tabs.add_theme_constant_override("separation",8);parent.add_child(tabs)
+ var workspace:=HBoxContainer.new();workspace.name="AwarenessWorkspace";workspace.size_flags_vertical=Control.SIZE_EXPAND_FILL;workspace.add_theme_constant_override("separation",12);parent.add_child(workspace)
+ var sidebar:=PanelContainer.new();sidebar.custom_minimum_size.x=220
+ sidebar.add_theme_stylebox_override("panel",UI.box(Color("f8fcff"),Color("a9cce0"),10,8));workspace.add_child(sidebar)
+ var side:=VBoxContainer.new();side.add_theme_constant_override("separation",5);sidebar.add_child(side)
+ side.add_child(label(tr_text("8 lessons","သင်ခန်းစာ ၈ ခု","8つのレッスン"),18,true))
+ var scroll:=ScrollContainer.new();scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;side.add_child(scroll)
+ var tabs:=VBoxContainer.new();tabs.name="AwarenessLessons";tabs.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tabs.add_theme_constant_override("separation",5);scroll.add_child(tabs)
  for i in range(8):
-  var text: String="%02d"%(i+1)+(" ✓" if state.visited[i] else "")
-  var button:=UI.button(text,_visit_lesson.bind(i),i==index,0,14)
+  var caption: String="%02d  "%(i+1)+Data.text(Data.LESSONS[i].title,language)+(" ✓" if state.visited[i] else "")
+  var button:=UI.button(caption,_visit_lesson.bind(i),i==index,0,15)
   button.name="AwarenessLesson%02d"%(i+1);button.tooltip_text=Data.text(Data.LESSONS[i].title,language)
-  button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;button.custom_minimum_size.y=34
-  tabs.add_child(button)
- var line:=HBoxContainer.new();line.add_theme_constant_override("separation",10);parent.add_child(line)
+  button.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;button.alignment=HORIZONTAL_ALIGNMENT_LEFT
+  button.custom_minimum_size.y=44;button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tabs.add_child(button)
+ var main:=VBoxContainer.new();main.size_flags_horizontal=Control.SIZE_EXPAND_FILL;main.add_theme_constant_override("separation",8);workspace.add_child(main)
+ var line:=HBoxContainer.new();line.add_theme_constant_override("separation",10);main.add_child(line)
  var title:=label("%02d · "%[index+1]+Data.text(Data.LESSONS[index].title,language),21,true)
  title.name="AwarenessLessonTitle";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;line.add_child(title)
  var count:=label(tr_text("Lesson %d of 8","သင်ခန်းစာ %d / ၈","レッスン %d / 8")%[index+1],14,false,UI.MUTED)
  count.autowrap_mode=TextServer.AUTOWRAP_OFF;line.add_child(count)
- var split:=HBoxContainer.new();split.name="AwarenessVisuals";split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",14);parent.add_child(split)
+ main.add_child(label(tr_text("Compare wall placement, openness and counter layout.","နံရံရှိပုံ၊ ပွင့်နေသည့်နေရာနှင့် ကောင်တာပုံစံကို နှိုင်းယှဉ်ပါ။","壁の位置・開放性・カウンター配置を比較しましょう。"),15,false,UI.MUTED))
+ var split:=HBoxContainer.new();split.name="AwarenessVisuals";split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",10);main.add_child(split)
  var photo_card:=_card(split,tr_text("Installation example","တပ်ဆင်ပုံ ဥပမာ","設置例"))
  photo_card.get_parent().name="AwarenessPhotoCard"
+ photo_card.get_parent().size_flags_stretch_ratio=1.35
  var original: Texture2D=Diagram.texture(Data.LESSONS[index].photo)
  var crop: Array=Data.LESSONS[index].crop
  var atlas:=AtlasTexture.new();atlas.atlas=original
@@ -85,11 +108,69 @@ func _learning(parent: VBoxContainer) -> void:
  var plan_card:=_card(split,tr_text("Plan view","အပေါ်စီးပုံ","平面図"));plan_card.get_parent().name="AwarenessPlanCard"
  var drawing:=Diagram.new();drawing.name="AwarenessOriginalPlan";drawing.lesson=index;drawing.language=language
  drawing.custom_minimum_size=Vector2(240,170);drawing.size_flags_vertical=Control.SIZE_EXPAND_FILL;plan_card.add_child(drawing)
- var note:=PanelContainer.new();note.add_theme_stylebox_override("panel",UI.box(Color("e3f1ff"),UI.EDGE,12,10));parent.add_child(note)
- var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",3);note.add_child(stack)
- stack.add_child(label(tr_text("What to notice","သတိပြုလေ့လာရန်","注目するポイント"),15,true))
+ var note:=PanelContainer.new();note.add_theme_stylebox_override("panel",UI.box(Color("fff8e5"),Color("d9c88c"),10,9));main.add_child(note)
+ var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",4);note.add_child(stack)
+ var key:=label(tr_text("Key point","သတိပြုလေ့လာရန်","注目するポイント"),16,true);stack.add_child(key)
  var body:=label(Data.text(Data.LESSONS[index].note,language),15)
  body.name="AwarenessLessonNote";stack.add_child(body)
+ var detail:=label(_layout_insight(index),15,true,UI.TEAL)
+ detail.name="AwarenessFeatureDetail";detail.hide();stack.add_child(detail)
+ var explore:=UI.button(tr_text("① Why this layout?","① ဘာကြောင့် ဒီပုံစံဖြစ်တာလဲ","① この配置になる理由"),Callable(),true,0,15)
+ explore.name="AwarenessPhotoHotspot";photo_card.add_child(explore)
+ var reveal:=func():
+  detail.show()
+  drawing.feature_highlighted=true
+  drawing.queue_redraw()
+  explore.text=tr_text("① Layout explained ✓","① ပုံစံဖြစ်ရသည့်အကြောင်း ✓","① 配置の理由を表示 ✓")
+ explore.pressed.connect(reveal)
+ drawing.open_requested.connect(reveal)
+ # The original photo remains unchanged; its overlay is a general explore affordance,
+ # not a guessed coordinate for a particular wall or appliance.
+ photo.mouse_filter=Control.MOUSE_FILTER_STOP
+ photo.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+ var hotspot:=Button.new();hotspot.name="AwarenessImageHotspot";hotspot.text="①";hotspot.tooltip_text=explore.text
+ UI.style_button(hotspot,true,18);hotspot.custom_minimum_size=Vector2(44,38)
+ photo.add_child(hotspot);hotspot.position=Vector2(12,12);hotspot.pressed.connect(reveal)
+ photo.gui_input.connect(func(event: InputEvent):
+  if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+   reveal.call()
+  elif event is InputEventScreenTouch and event.pressed:
+   reveal.call()
+ )
+ var compare_button:=UI.button(tr_text("Compare wall / layout","နံရံနှင့် ပုံစံ နှိုင်းယှဉ်မယ်","壁と配置を比較"),_open_layout_compare.bind(index),false,0,15)
+ compare_button.name="AwarenessCompareButton";plan_card.add_child(compare_button)
+
+func _open_layout_compare(index: int) -> void:
+ if is_instance_valid(_zoom_overlay):return
+ var overlay:=Control.new();overlay.name="AwarenessCompareOverlay";overlay.z_index=100;add_child(overlay);overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);_zoom_overlay=overlay
+ var shade:=ColorRect.new();shade.color=Color(0.03,0.10,0.17,0.64);overlay.add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ var margin:=MarginContainer.new();overlay.add_child(margin);margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ for side in ["left","right"]:margin.add_theme_constant_override("margin_"+side,45)
+ for side in ["top","bottom"]:margin.add_theme_constant_override("margin_"+side,32)
+ var card:=PanelContainer.new();card.add_theme_stylebox_override("panel",UI.box(Color("f8fcff"),UI.EDGE,12,16));margin.add_child(card)
+ var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",10);card.add_child(stack)
+ var heading:=HBoxContainer.new();stack.add_child(heading)
+ var title:=label(tr_text("Compare kitchen layouts","မီးဖိုချောင်ပုံစံ နှိုင်းယှဉ်ခြင်း","キッチン配置の比較"),22,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;heading.add_child(title)
+ heading.add_child(UI.button(tr_text("Close","ပိတ်မယ်","閉じる"),overlay.queue_free,false,90,15))
+ stack.add_child(label(tr_text("Concept diagram · not a construction plan","နားလည်ရန် နမူနာပုံ · ဆောက်လုပ်ရေးပုံမဟုတ်ပါ","学習用模式図・施工図ではありません"),14,false,UI.MUTED))
+ var view:=Compare.new();view.name="AwarenessCompareDiagram";view.lesson=index;view.size_flags_vertical=Control.SIZE_EXPAND_FILL;view.custom_minimum_size.y=180;stack.add_child(view)
+ var status:=label("",18,true,UI.INK);status.name="AwarenessCompareStatus";stack.add_child(status)
+ var controls:=HBoxContainer.new();stack.add_child(controls)
+ var original:=UI.button(tr_text("Original concept","မူလပုံစံ","元の構成"),Callable(),false,0,15);original.name="AwarenessCompareOriginal";original.size_flags_horizontal=Control.SIZE_EXPAND_FILL;controls.add_child(original)
+ var alternate:=UI.button(tr_text("Change wall / connection","နံရံ / ဆက်သွယ်ပုံ ပြောင်းမယ်","壁・接続を変更"),Callable(),true,0,15);alternate.name="AwarenessCompareAlternate";alternate.size_flags_horizontal=Control.SIZE_EXPAND_FILL;controls.add_child(alternate)
+ var update:=func(value: bool):
+  view.set_alternate(value)
+  if index in [4,5]:
+   var connected: bool=(index==4)!=value
+   status.text=tr_text("Peninsula · one end connected","Peninsula · တစ်ဖက်နံရံနှင့်ဆက်","ペニンシュラ・片側が壁に接続") if connected else tr_text("Island · open circulation on all sides","Island · ပတ်လည်သွားလာနိုင်","アイランド・四方を通行可能")
+  elif index in [6,7]:
+   status.text=Data.text(Data.LESSONS[index].title,language)+" · "+tr_text("counter geometry unchanged","ကောင်တာပုံစံ မပြောင်းပါ","カウンター形状は同じ")
+  else:
+   status.text=tr_text("Partitions removed · more open space","အကာနံရံဖယ်ထား၍ နေရာပိုပွင့်သည်","間仕切りなし・より開放的") if value else Data.text(Data.LESSONS[index].title,language)
+ original.pressed.connect(update.bind(false));alternate.pressed.connect(update.bind(true));update.call(false)
+ stack.add_child(label(tr_text("Dark solid = full wall · light dashed = low partition · arrows = open direction","အပြာရင့် = နံရံအပြည့် · အပြာဖျော့ပြတ်လိုင်း = နံရံအနိမ့် · မြား = ပွင့်နေသည့်ဘက်","濃色実線＝壁・淡色破線＝腰壁・矢印＝開放方向"),14,false,UI.MUTED))
+ stack.add_child(label(_layout_insight(index),16,true))
+
 
 func _quiz(parent: VBoxContainer) -> void:
  var index: int=int(state.question)
