@@ -14,7 +14,7 @@ func run() -> void:
  P.reset_progress();P.complete(3)
  assert(not P.is_completed(3) and P.is_level_unlocked(4))
  P.open_stage(4);assert(P.resume_stage()==4)
- assert(P.get_highest_unlocked()==4)
+ assert(P.get_highest_unlocked()==7 and P.is_level_unlocked(7) and not P.is_level_unlocked(5))
  var equipment=preload("res://Levels/Level4/EquipmentRequest.gd")
  P.save_equipment_choices(equipment.CHOICES,8);P.complete(4)
  assert(P.is_completed(4) and not P.is_completed(3) and P.completed_count()==1)

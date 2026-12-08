@@ -2,6 +2,8 @@ extends RefCounted
 const Equipment=preload("res://Levels/Level4/EquipmentCatalog.gd")
 const EquipmentRequest=preload("res://Levels/Level4/EquipmentRequest.gd")
 const Rating=preload("res://StageRating.gd")
+const Awareness=preload("res://Stage7/Stage7Data.gd")
+const AVAILABLE_STAGE_IDS: Array[int]=[1,2,3,4,7]
 const Parts=preload("res://Stage3Assets/Model/JapaneseParts.gd")
 # Shared language and level progress. Works in desktop builds and in Web user:// storage.
 const STAGE_IDS: Array[int] = [1,2,3,4,5,6,7,8,9,10]
@@ -13,6 +15,13 @@ static var _stage3_cleared: bool = false
 static var _stage3_verified_pass: bool = false
 const KITCHEN_CORRECT: Array[int]=[2,1]
 static var _stage4_cleared: bool = false
+static var _stage7_cleared: bool=false
+static var _stage7_visited: Array[bool]=[false,false,false,false,false,false,false,false]
+static var _stage7_lesson: int=0
+static var _stage7_phase: int=0
+static var _stage7_question: int=0
+static var _stage7_answers: Array[int]=[-1,-1,-1]
+static var _stage7_scored: bool=false
 static var _equipment_choices: Array[String] = Equipment.empty_choices()
 static var _equipment_step: int = 0
 static var _resume_stage: int = 0
@@ -35,6 +44,7 @@ static func _ensure_loaded() -> void:
 	if _loaded:
 		return
 	_loaded = true
+	_reset_awareness_attempt()
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) == OK:
 		_stage1_cleared = bool(config.get_value("progress", "stage1_cleared", false))
@@ -42,6 +52,21 @@ static func _ensure_loaded() -> void:
 		_stage3_cleared = bool(config.get_value("progress", "stage3_cleared", false))
 		_stage3_verified_pass=bool(config.get_value("progress","stage3_verified_pass",false))
 		_stage4_cleared = bool(config.get_value("progress","stage4_cleared",false))
+		_stage7_cleared = bool(config.get_value("progress","stage7_cleared",false))
+		var viewed: Variant=config.get_value("awareness","visited",[])
+		if viewed is Array and viewed.size()==8:
+			for i in range(8):_stage7_visited[i]=bool(viewed[i])
+		_stage7_lesson=clampi(int(config.get_value("awareness","lesson",0)),0,7)
+		_stage7_phase=clampi(int(config.get_value("awareness","phase",0)),0,2)
+		_stage7_question=clampi(int(config.get_value("awareness","question",0)),0,2)
+		var quiz: Variant=config.get_value("awareness","answers",[])
+		if quiz is Array and quiz.size()==3:
+			for i in range(3):
+				var answer: int=int(quiz[i])
+				_stage7_answers[i]=answer if answer in Awareness.QUIZ_OPTIONS[i] else -1
+		_stage7_scored=bool(config.get_value("awareness","scored",false))
+		if _stage7_visited.count(true)<8:_stage7_phase=0
+		elif _stage7_phase==2 and _stage7_answers.has(-1):_stage7_phase=1
 		var equipment: Variant = config.get_value("equipment","choices",[])
 		if equipment is Array: _equipment_choices.assign(Equipment.migrate_choices(equipment,int(config.get_value("equipment","version",1))))
 		_equipment_step = clampi(int(config.get_value("equipment","step",0)),0,Equipment.COUNT)
@@ -49,7 +74,8 @@ static func _ensure_loaded() -> void:
 		var saved_lang: String = str(config.get_value("settings", "language", "jp"))
 		_language = saved_lang if saved_lang in ["jp", "mm", "en"] else "jp"
 		# Migrate a removed-stage session without losing completed missions or drafts.
-		_resume_stage = clampi(int(config.get_value("session","stage",0)),0,4)
+		_resume_stage = int(config.get_value("session","stage",0))
+		if _resume_stage not in AVAILABLE_STAGE_IDS:_resume_stage=0
 		_stage1_draft.clear()
 		for segment in config.get_value("session","drawing",[]):
 			if segment is PackedVector2Array and segment.size()==2: _stage1_draft.append(segment)
@@ -114,6 +140,13 @@ static func _save() -> void:
 	config.set_value("progress", "stage3_cleared", _stage3_cleared)
 	config.set_value("progress","stage3_verified_pass",_stage3_verified_pass)
 	config.set_value("progress","stage4_cleared",_stage4_cleared)
+	config.set_value("progress","stage7_cleared",_stage7_cleared)
+	config.set_value("awareness","visited",_stage7_visited)
+	config.set_value("awareness","lesson",_stage7_lesson)
+	config.set_value("awareness","phase",_stage7_phase)
+	config.set_value("awareness","question",_stage7_question)
+	config.set_value("awareness","answers",_stage7_answers)
+	config.set_value("awareness","scored",_stage7_scored)
 	config.set_value("equipment","choices",_equipment_choices)
 	config.set_value("equipment","step",_equipment_step)
 	config.set_value("equipment","version",Equipment.SCHEMA_VERSION)
@@ -152,18 +185,21 @@ static func set_language(lang: String) -> void:
 
 static func is_level_unlocked(level: int) -> bool:
 	_ensure_loaded()
-	return level >= 1 and level <= 4
+	return level in AVAILABLE_STAGE_IDS
 
 static func unlock_level(level: int) -> void:
 	if level==2: complete(1)
 
+static func available_stage_ids() -> Array[int]:
+	return AVAILABLE_STAGE_IDS.duplicate()
+
 static func get_highest_unlocked() -> int:
 	_ensure_loaded()
-	return 4
+	return 7
 
 static func is_completed(stage: int) -> bool:
 	_ensure_loaded()
-	return _stage1_cleared if stage == 1 else (_stage2_cleared if stage == 2 else (_stage3_cleared if stage == 3 else (_stage4_cleared if stage == 4 else false)))
+	return _stage1_cleared if stage == 1 else (_stage2_cleared if stage == 2 else (_stage3_cleared if stage == 3 else (_stage4_cleared if stage == 4 else (_stage7_cleared if stage==7 else false))))
 
 static func complete(stage: int) -> void:
 	_ensure_loaded()
@@ -176,8 +212,11 @@ static func complete(stage: int) -> void:
 	elif stage == 4:
 		if not EquipmentRequest.evaluate(_equipment_choices).correct: return
 		_stage4_cleared = true
+	elif stage == 7:
+		if not awareness_passed():return
+		_stage7_cleared=true
 	else: return
-	_resume_stage = mini(stage+1,4)
+	_resume_stage = {1:2,2:3,3:4,4:7,7:7}[stage]
 	if stage==1:
 		_stage1_draft.clear()
 		_stage2_draft=""
@@ -190,12 +229,12 @@ static func complete(stage: int) -> void:
 
 static func completed_count() -> int:
 	_ensure_loaded()
-	return int(_stage1_cleared)+int(_stage2_cleared)+int(_stage3_cleared)+int(_stage4_cleared)
+	return int(_stage1_cleared)+int(_stage2_cleared)+int(_stage3_cleared)+int(_stage4_cleared)+int(_stage7_cleared)
 
 static func next_stage() -> int:
-	for stage in range(1,5):
+	for stage in AVAILABLE_STAGE_IDS:
 		if not is_completed(stage): return stage
-	return 4
+	return 7
 
 # Testing option: reset level unlocks, keeping the chosen language.
 static func reset_progress(keep_best_scores: bool=false) -> void:
@@ -206,6 +245,8 @@ static func reset_progress(keep_best_scores: bool=false) -> void:
 	_stage3_cleared = false
 	_stage3_verified_pass = false
 	_stage4_cleared = false
+	_stage7_cleared = false
+	_reset_awareness_attempt()
 	_equipment_choices.assign(Equipment.empty_choices())
 	_equipment_step = 0
 	_resume_stage = 0
@@ -219,7 +260,7 @@ static func reset_progress(keep_best_scores: bool=false) -> void:
 
 static func has_session() -> bool:
 	_ensure_loaded()
-	return _resume_stage in [1,2,3,4]
+	return _resume_stage in AVAILABLE_STAGE_IDS
 
 static func resume_stage() -> int:
 	_ensure_loaded()
@@ -231,7 +272,7 @@ static func start_new_game() -> void:
 
 static func open_stage(stage: int, resume: bool = false) -> void:
 	_ensure_loaded()
-	if stage not in [1,2,3,4] or not is_level_unlocked(stage): return
+	if stage not in AVAILABLE_STAGE_IDS or not is_level_unlocked(stage): return
 	_resume_stage=stage
 	if not resume:
 		Rating.begin(stage,true)
@@ -240,6 +281,7 @@ static func open_stage(stage: int, resume: bool = false) -> void:
 			_stage1_zoom=1.0
 			_stage1_pan=Vector2(72,60)
 		if stage==2: _stage2_draft=""
+		if stage==7:_reset_awareness_attempt()
 		if stage==4:
 			_equipment_choices.assign(Equipment.empty_choices())
 			_equipment_step = 0
@@ -306,7 +348,7 @@ static func save_kitchen_parts(answers: Array[String], solved: Array[bool]) -> v
 
 
 static func scene_for_stage(stage: int) -> String:
-	return {1:"res://main.tscn",2:"res://stage_2.tscn",3:"res://stage_3.tscn",4:"res://Levels/Level4/Level4.tscn"}.get(stage,"")
+	return {1:"res://main.tscn",2:"res://stage_2.tscn",3:"res://stage_3.tscn",4:"res://Levels/Level4/Level4.tscn",7:"res://Stage7/Stage7.tscn"}.get(stage,"")
 
 
 static func equipment_choices() -> Dictionary:
@@ -376,3 +418,62 @@ static func retry_failed_kitchen_sections() -> int:
 static func kitchen_answered_count() -> int:
 	_ensure_loaded()
 	return int(_stage3_choices[0]>=0)+int(_stage3_choices[1]>=0)+_stage3_solved.count(true)
+
+
+static func _reset_awareness_attempt() -> void:
+	_stage7_visited.assign([false,false,false,false,false,false,false,false])
+	_stage7_lesson=0;_stage7_phase=0;_stage7_question=0
+	_stage7_answers.assign([-1,-1,-1]);_stage7_scored=false
+
+static func awareness_state() -> Dictionary:
+	_ensure_loaded()
+	return {"visited":_stage7_visited.duplicate(),"lesson":_stage7_lesson,"phase":_stage7_phase,"question":_stage7_question,"answers":_stage7_answers.duplicate(),"scored":_stage7_scored}
+
+static func awareness_visit(index: int) -> void:
+	_ensure_loaded()
+	if index<0 or index>=8:return
+	_stage7_lesson=index;_stage7_visited[index]=true
+	_save()
+
+static func awareness_show_lessons() -> void:
+	_ensure_loaded();_stage7_phase=0;_save()
+
+static func awareness_begin_quiz() -> bool:
+	_ensure_loaded()
+	if _stage7_visited.count(true)!=8:return false
+	_stage7_phase=1
+	var unanswered: int=_stage7_answers.find(-1)
+	_stage7_question=maxi(0,unanswered)
+	_save();return true
+
+static func awareness_set_question(index: int) -> void:
+	_ensure_loaded()
+	if index<0 or index>2 or _stage7_phase!=1:return
+	_stage7_question=index;_save()
+
+static func awareness_answer(index: int, value: int) -> bool:
+	_ensure_loaded()
+	if _stage7_phase!=1 or _stage7_visited.count(true)!=8 or index!=_stage7_question:return false
+	if value not in Awareness.QUIZ_OPTIONS[index] or _stage7_answers[index]>=0:return false
+	_stage7_answers[index]=value;_save();return true
+
+static func awareness_passed() -> bool:
+	_ensure_loaded()
+	return _stage7_visited.count(true)==8 and _stage7_answers==Awareness.CORRECT
+
+static func awareness_submit() -> bool:
+	_ensure_loaded()
+	if _stage7_phase!=1 or _stage7_visited.count(true)!=8 or _stage7_answers.has(-1):return false
+	if not _stage7_scored:
+		for i in range(3):
+			if _stage7_answers[i]!=Awareness.CORRECT[i]:Rating.mistake(7)
+		_stage7_scored=true
+	_stage7_phase=2;_save();return true
+
+static func awareness_retry_incorrect() -> bool:
+	_ensure_loaded()
+	if _stage7_phase!=2 or awareness_passed():return false
+	for i in range(3):
+		if _stage7_answers[i]!=Awareness.CORRECT[i]:_stage7_answers[i]=-1
+	_stage7_scored=false;_stage7_phase=1
+	_stage7_question=maxi(0,_stage7_answers.find(-1));_save();return true

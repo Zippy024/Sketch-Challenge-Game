@@ -1,7 +1,7 @@
 extends RefCounted
 # A stage attempt gets 1–3 stars; best results persist separately from level unlocks.
 const SAVE_PATH := "user://stage_rating_v1.cfg"
-const TARGET_SECONDS := {1: 300, 2: 180, 3: 360}
+const TARGET_SECONDS := {1: 300, 2: 180, 3: 360, 7: 600}
 static var sessions: Dictionary = {}
 static var latest: Dictionary = {}
 static var _loaded: bool=false

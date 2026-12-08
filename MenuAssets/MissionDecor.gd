@@ -40,11 +40,12 @@ func _draw() -> void:
 			_star(size*0.5,10,true)
 		Kind.JOURNEY:
 			var points: Array[Vector2]=[]
-			for i in range(3):points.append(Vector2(size.x*(0.15+i*0.35),size.y*0.5))
+			var count: int=maxi(1,completed.size())
+			for i in range(count):points.append(Vector2(size.x*(0.08+float(i)*0.84/maxi(1,count-1)),size.y*0.5))
 			draw_line(Vector2(0,size.y*0.5),Vector2(size.x,size.y*0.5),Color("a4d8ed"),6,true)
-			for i in range(2):
+			for i in range(count-1):
 				if completed[i]:draw_line(points[i],points[i+1],Color("00bfff"),6,true)
-			for i in range(3):
+			for i in range(count):
 				var point: Vector2=points[i]
 				draw_circle(point+Vector2(0,2),15,Color(0.19,0.32,0.26,0.12),true,-1.0,true)
 				draw_circle(point,14,Color("fffdf0"),true,-1.0,true)

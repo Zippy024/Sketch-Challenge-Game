@@ -282,7 +282,7 @@ static func progress_strip(compact: bool = false) -> PanelContainer:
 	row.add_theme_constant_override("separation",10)
 	strip.add_child(row)
 	row.add_child(ribbon("Your progress",13))
-	for n in range(1,5):
+	for n in Progress.available_stage_ids():
 		var segment := PanelContainer.new()
 		segment.name = "MissionSegment%d" % n
 		segment.custom_minimum_size = Vector2(65,12)
@@ -298,10 +298,10 @@ static func progress_strip(compact: bool = false) -> PanelContainer:
 	return strip
 
 static func update_progress(strip: Control) -> void:
-	for n in range(1,5):
+	for n in Progress.available_stage_ids():
 		var segment := strip.find_child("MissionSegment%d" % n,true,false) as PanelContainer
 		segment.add_theme_stylebox_override("panel",box(TEAL if Progress.is_completed(n) else Color("c1d3dc"),Color.TRANSPARENT,6,0))
-	strip.find_child("OverallProgressCaption",true,false).text = text("%d of 4 missions complete") % Progress.completed_count()
+	strip.find_child("OverallProgressCaption",true,false).text = {"en":"%d of %d missions complete","mm":"အဆင့် %d / %d ပြီးဆုံးပါပြီ။","jp":"%d / %d ミッションクリア"}.get(Progress.get_language(),"%d of %d missions complete") % [Progress.completed_count(),Progress.available_stage_ids().size()]
 
 static func portrait() -> TextureRect:
 	return preload("res://CustomerPortrait.gd").new()
@@ -388,14 +388,19 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	decoration.add_child(mark)
+	var control_ref: WeakRef=weakref(control)
+	var decoration_ref: WeakRef=weakref(decoration)
+	var mark_ref: WeakRef=weakref(mark)
 	var refresh=func():
-		var typeface:=control.get_theme_font("font")
-		var text_width:=typeface.get_string_size(control.text,HORIZONTAL_ALIGNMENT_LEFT,-1,control.get_theme_font_size("font_size")).x
-		decoration.size=Vector2(control.size.x,control.size.y)
-		if decoration.size.x>1 and decoration.size.y>1:
-			decoration.texture=Gloss.surface("caption",roundi(decoration.size.x),roundi(decoration.size.y))
-		mark.size=Vector2(20,20)
-		mark.position=Vector2(9,roundf((control.size.y-mark.size.y)*0.5))
+		var target=control_ref.get_ref()
+		var background=decoration_ref.get_ref()
+		var symbol=mark_ref.get_ref()
+		if not is_instance_valid(target) or not is_instance_valid(background) or not is_instance_valid(symbol):return
+		background.size=Vector2(target.size.x,target.size.y)
+		if background.size.x>1 and background.size.y>1:
+			background.texture=Gloss.surface("caption",roundi(background.size.x),roundi(background.size.y))
+		symbol.size=Vector2(20,20)
+		symbol.position=Vector2(9,roundf((target.size.y-symbol.size.y)*0.5))
 	control.resized.connect(refresh)
 	if control is Label:control.minimum_size_changed.connect(refresh)
 	refresh.call_deferred()
