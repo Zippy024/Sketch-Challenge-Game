@@ -13,6 +13,8 @@ var _feedback: Label
 var _feedback_history: Array[bool] = []
 var _feedback_rows: VBoxContainer
 var _feedback_scroll: ScrollContainer
+var _question_reveal: Tween
+var _result_reveal: Tween
 var _blink: Tween
 var step: int = 0
 var selections: Array[String] = Catalog.empty_choices()
@@ -28,6 +30,8 @@ var _choice_content: VBoxContainer
 var _model_host: VBoxContainer
 var _progress_label: Label
 var _view_mode: String = "3d"
+var _elevation_controls: HBoxContainer
+var _elevation_label: Label
 var _finish_button: Button
 
 func _ready() -> void:
@@ -58,6 +62,10 @@ func _option_label(option: Array) -> String:
 	return str(option[3])
 
 func _build() -> void:
+	var previous_text: String = _customer_question.text if is_instance_valid(_customer_question) else ""
+	var previous_shown: int = _customer_question.visible_characters if is_instance_valid(_customer_question) else 0
+	if _question_reveal != null: _question_reveal.kill()
+	if _result_reveal != null: _result_reveal.kill()
 	if is_instance_valid(_review_model): _review_pose = _review_model.view_state()
 	_review_model = null
 	for child in get_children():
@@ -90,6 +98,8 @@ func _build() -> void:
 	_feedback_scroll.add_child(_feedback_rows)
 
 	customer.question.text = UI.bullet_text(_tr("Please follow the request sheet to choose the sink, faucet, stove, hood, cabinet color, handles, counter color and floor color.","ကျွန်မရဲ့ မီးဖိုချောင်အတွက် လိုအပ်တဲ့ ပစ္စည်း စာရင်းပေးပါ့မယ်၊ ဒီဇိုင်းလေး မှန်မှန်ကန်ကန်ဆွဲပြီး ပြပေးနိုင်လားရှင့်။","仕様シートを参考に、シンク、水栓、加熱機器、フード、扉カラー、取っ手、カウンターカラー、床カラーを選んでください。"))
+	_question_reveal = _reveal_caption(_customer_question,previous_shown if previous_text == _customer_question.text else 0)
+
 	var brief := UI.card_stack(left,true)
 	brief.get_parent().name = "EquipmentReferenceCard"
 	brief.add_child(UI.label(_tr("Stage 4 Request","Stage 4 Request","ステージ4 仕様シート"),18,true))
@@ -185,12 +195,28 @@ func _build() -> void:
 		var view_button := UI.button(mode.to_upper(),func():
 			_view_mode = choice
 			_review_model.set_view(choice)
+			_update_elevation_controls()
 		,false,52,12)
 		view_button.name = "KitchenView"+mode.to_upper()
 		view_button.toggle_mode = true
 		view_button.button_group = views
 		view_button.button_pressed = mode == _view_mode
 		toolbar.add_child(view_button)
+	_elevation_controls = HBoxContainer.new()
+	_elevation_controls.add_theme_constant_override("separation",4)
+	toolbar.add_child(_elevation_controls)
+	_elevation_controls.add_child(UI.button("‹",func():
+		_review_model.turn_elevation(-1)
+		_update_elevation_controls()
+	,false,32,14))
+	_elevation_label = UI.label("",12)
+	_elevation_label.custom_minimum_size.x = 64
+	_elevation_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_elevation_controls.add_child(_elevation_label)
+	_elevation_controls.add_child(UI.button("›",func():
+		_review_model.turn_elevation(1)
+		_update_elevation_controls()
+	,false,32,14))
 	_model_host = VBoxContainer.new()
 	_model_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	kitchen.add_child(_model_host)
@@ -241,8 +267,15 @@ func _refresh_model() -> void:
 	_model_host.add_child(model)
 	_review_model = model
 	model.apply_view_state(_review_pose)
+	_update_elevation_controls()
 	if model.flat_view != (_view_mode == "2d"): model.set_view(_view_mode)
 	if not _last_result.is_empty(): model.set_error_categories(_last_result.mismatches)
+
+func _update_elevation_controls() -> void:
+	if not is_instance_valid(_elevation_controls) or not is_instance_valid(_review_model): return
+	_elevation_controls.visible = _view_mode == "2d"
+	var sides: Array = [_tr("Front","ရှေ့","正面"),_tr("Right","ညာ","右側面"),_tr("Rear","နောက်","背面"),_tr("Left","ဘယ်","左側面")]
+	_elevation_label.text = sides[_review_model.elevation_side]
 
 func _update_completion() -> void:
 	_progress_label.text = "%d / %d"%[Catalog.COUNT-selections.count(""),Catalog.COUNT]
@@ -357,16 +390,18 @@ func _finish() -> void:
 	elif _last_result.correct:
 		Progress.complete(4)
 	_update_completion()
-	_show_result()
+	_show_result(true)
 
-func _show_result() -> void:
+func _show_result(animate_new: bool = false) -> void:
 	var correct: bool = _last_result.correct
 	_customer_question.visible = not correct
 	_feedback_scroll.visible = not _feedback_history.is_empty()
 	for child in _feedback_rows.get_children():
 		_feedback_rows.remove_child(child)
 		child.queue_free()
-	for verdict in _feedback_history:
+	if _result_reveal != null: _result_reveal.kill()
+	for row in range(_feedback_history.size()):
+		var verdict: bool = _feedback_history[row]
 		_feedback = UI.label(_tr("You understood it well!","ကောင်းကောင်းနားလည်သွားပါပြီ။","よく理解できました。") if verdict else _tr("Something is a little different.","နည်းနည်းလေးလွဲနေသလိုပဲ နော်။","少し違うところがありますね。"),14,false)
 		_feedback.name = "EquipmentResultMessage"
 		_feedback.custom_minimum_size.y = 32
@@ -375,6 +410,8 @@ func _show_result() -> void:
 		_feedback.add_theme_font_override("font",_customer_question.get_theme_font("font"))
 		_feedback.add_theme_color_override("font_color",Color("14532d") if verdict else Color("b91c1c"))
 		_feedback_rows.add_child(_feedback)
+		if animate_new and row == _feedback_history.size()-1:
+			_result_reveal = _reveal_caption(_feedback)
 	_feedback_scroll.custom_minimum_size.y = mini(3,_feedback_history.size())*32+maxi(0,mini(3,_feedback_history.size())-1)*6
 	_feedback_scroll.set_deferred("scroll_vertical",100000)
 	_review_model.set_error_categories(_last_result.mismatches)
@@ -385,6 +422,21 @@ func _show_result() -> void:
 	else:
 		_go_step(int(_last_result.mismatches[0]))
 	_apply_error_blink()
+
+func _reveal_caption(caption: Label, shown: int = 0) -> Tween:
+	# Reveal the shaped text without changing wrapping or Burmese glyph layout.
+	caption.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+	var total: int = caption.get_total_character_count()
+	if shown < 0 or shown >= total:
+		caption.visible_characters = -1
+		return null
+	caption.visible_characters = shown
+	var reveal := create_tween().bind_node(caption)
+	reveal.tween_property(caption,"visible_characters",total,clampf(float(total-shown)/34.0,0.25,6.0))
+	reveal.tween_callback(func():
+		if is_instance_valid(caption): caption.visible_characters = -1
+	)
+	return reveal
 
 func _apply_error_blink() -> void:
 	if _blink != null: _blink.kill()
