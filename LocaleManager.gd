@@ -148,7 +148,7 @@ func _sync_typography(node: Node) -> void:
 	if node is Label or node is Button:
 		var control := node as Control
 		var current := control.get_theme_font("font")
-		var managed := not control.has_theme_font_override("font") or current == control.get_meta("locale_managed_font",null)
+		var managed: bool = not control.has_theme_font_override("font") or current == control.get_meta("locale_managed_font",null)
 		if not managed:
 			for lang in ["en","jp","mm"]:
 				if current == UI.font(node is Button,lang):
