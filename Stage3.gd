@@ -22,9 +22,9 @@ const AnswerPopover = preload("res://Stage3Assets/Model/PartAnswerPopover.gd")
 const Speech = preload("res://CustomerSpeech.gd")
 const PlanOverlay=preload("res://Stage3Assets/ReferencePlanOverlay.gd")
 const QUESTIONS := {
-	"jp":["現在のキッチンと同じ場所に設置するとすれば、S-classではどのタイプになりますか？","現行のキッチンの後ろの壁も残すとすれば、どうなりますか？","それぞれのパーツの名前を教えてもらえますか？"],
-	"mm":["လက်ရှိမီးဖိုချောင်နဲ့ တစ်နေရာတည်းမှာ တပ်ဆင်မယ်ဆိုရင် ဘယ် S-Class မော်ဒယ်က သင့်တော်မလဲ။","လက်ရှိမီးဖိုအနောက်မှာ နံရံရှိမယ်ဆိုရင် ဘာဖြစ်မလဲ။","အစိတ်အပိုင်းတစ်ခုချင်းစီရဲ့ နာမည်တွေကို ပြောပြပေးနိုင်မလား။"],
-	"en":["If I were to install it in the same location as my current kitchen, which model in the S-class series would be the right choice?","What would happen if we were to keep the wall behind the existing kitchen?","Could you tell me the names of the individual parts?"]
+	"jp":["図面のとおりにキッチンを設置する場合、どのレイアウトが適していますか？","コンロの後ろに壁がある場合、レンジフードはどのように設置されますか？","それぞれのパーツの名前を教えてもらえますか？"],
+	"mm":["Drawing ထဲကအတိုင်း မီးဖိုချောင်တပ်ဆင်မယ်ဆိုရင် ဘယ်ပုံစံက သင့်တော်မလဲ။","မီးဖိုအနောက်မှာ နံရံရှိမယ်ဆိုရင် အငွေ့စုပ်စက်က ဘယ်လိုအနေအထားရှိမလဲ။","အစိတ်အပိုင်းတစ်ခုချင်းစီရဲ့ နာမည်တွေကို ပြောပြပေးနိုင်မလား။"],
+	"en":["If we install the kitchen as shown in the drawing, which kitchen layout would be suitable?","If there is a wall behind the stove, how would the range hood be positioned?","Could you tell me the names of the individual parts?"]
 }
 
 

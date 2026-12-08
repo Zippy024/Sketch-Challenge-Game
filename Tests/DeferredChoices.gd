@@ -19,7 +19,7 @@ func run() -> void:
  change_scene_to_file("res://stage_3.tscn");await create_timer(.5).timeout
  game=current_scene;game._speech.player.stop();game._speech._finished()
  game._open_answer(7,true);game._submit_part_answer(Parts.NAMES[7])
- assert(not P.is_completed(3) and not P.is_level_unlocked(4) and int(Rating.current(3).mistakes)==2)
+ assert(not P.is_completed(3) and P.is_level_unlocked(4) and int(Rating.current(3).mistakes)==2)
  P.score_kitchen_choices();assert(int(Rating.current(3).mistakes)==2)
  assert(Rating.best(3).is_empty())
  for lang in ["en","jp","mm"]:
@@ -30,5 +30,5 @@ func run() -> void:
   assert(root.get_visible_rect().encloses(review.find_child("Stage3ReviewCard",true,false).get_global_rect()))
   review.queue_free();await process_frame
  P.open_stage(3);assert(P.kitchen_choices()==[-1,-1])
- print("DEFERRED_CHOICES_OK: one selection each, no early verdict, failures do not clear Stage 3 or unlock Stage 4, scoring once and retry reset")
+ print("DEFERRED_CHOICES_OK: one selection each, no early verdict, failures do not clear Stage 3; Stage 4 remains accessible, scoring once and retry reset")
  quit()

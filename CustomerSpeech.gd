@@ -11,14 +11,17 @@ var _reveal_cues: Array[Dictionary]=[]
 # Measured speech windows in the supplied recordings, excluding silent tails.
 # Clause breaks follow the recordings' pauses (seconds, -32dB / 180ms silence scan).
 const SPEECH_SPANS={
- "eng":[Vector2(0.0,3.405),Vector2(3.652,6.433)],
- "eng2":[Vector2(0.0,3.257)],"eng3":[Vector2(0.0,2.288)],
- "jp":[Vector2(0.0,3.292),Vector2(3.578,5.917)],
- "jp2":[Vector2(0.0,3.160),Vector2(3.386,4.317)],"jp3":[Vector2(0.0,3.021)],
- "mm":[Vector2(0.0,6.497)],
- "mm2":[Vector2(0.0,3.562)],"mm3":[Vector2(0.0,3.751)]
+ "part1_en":[Vector2(0.0,2.297),Vector2(2.502,4.090)],
+ "part2_en":[Vector2(0.0,1.698),Vector2(2.004,3.501)],
+ "part1_jp":[Vector2(0.0,2.720),Vector2(3.017,5.004)],
+ "part2_jp":[Vector2(0.0,2.068),Vector2(2.399,4.907)],
+ "part1_mm":[Vector2(0.184,4.724)],
+ "part2_mm":[Vector2(0.0,4.558)],
+ "eng3":[Vector2(0.0,2.288)],
+ "jp3":[Vector2(0.0,3.021)],
+ "mm3":[Vector2(0.0,3.751)]
 }
-const CLAUSE_END={"eng":",","jp":"、","jp2":"、","mm":"မော်ဒယ်က"}
+const CLAUSE_END={"part1_en":",","part2_en":",","part1_jp":"、","part2_jp":"、"}
 
 func _ready() -> void:
 	name="CustomerSpeech"
@@ -31,8 +34,9 @@ func _ready() -> void:
 	add_child(_meter)
 
 static func voice_path(language: String, phase: int) -> String:
-	var suffix: String="" if phase==0 else str(phase+1)
-	return "res://Stage 3 %s%s.mp3"%[{"en":"eng","mm":"mm","jp":"jp"}.get(language,"jp"),suffix]
+	var lang: String=language if language in ["en","mm","jp"] else "jp"
+	if phase<2:return "res://Stage3Assets/Audio/part%d_%s.mp3"%[phase+1,lang]
+	return "res://Stage 3 %s3.mp3"%[{"en":"eng","mm":"mm","jp":"jp"}[lang]]
 
 func start(target: Label, path: String) -> void:
 	caption=target
