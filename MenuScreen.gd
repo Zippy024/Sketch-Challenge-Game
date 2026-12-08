@@ -159,10 +159,12 @@ func _welcome_content(button: Button, kind: String, ink: Color, icon_size: int, 
 	icon.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	icon.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var caption:=row.get_node("ActionCaption") as Label
-	var metrics:=UI.font(true).duplicate() as FontVariation
+	var metrics:=UI.font_for_text(button.text,true).duplicate() as FontVariation
 	metrics.spacing_glyph=0
 	caption.add_theme_font_override("font",metrics)
-	caption.add_theme_font_size_override("font_size",button.get_theme_font_size("font_size"))
+	var available := maxf(1.0,button.size.x-icon_size-gap-24.0)
+	var fitted := UI.fitted_caption_size(button.text,metrics,button.get_theme_font_size("font_size"),available,14)
+	caption.add_theme_font_size_override("font_size",fitted)
 	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	caption.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
@@ -176,7 +178,8 @@ func _welcome_button(title: String, icon_key: String, rect: Rect2, primary: bool
 	button.text=title
 	button.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	button.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
-	button.add_theme_font_override("font",UI.font(true))
+	button.language=UI.language_code(title)
+	button.add_theme_font_override("font",UI.font_for_text(title,true))
 	button.add_theme_font_size_override("font_size",(39 if primary else 31) if Progress.get_language()!="mm" else (29 if primary else 24))
 	button.pressed.connect(callback)
 	Welcome.button(button,primary,rect.size.y)

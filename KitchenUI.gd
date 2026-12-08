@@ -59,6 +59,35 @@ static func font(bold: bool = false, language: String = "") -> FontVariation:
 		_fonts[key] = f
 	return _fonts[key]
 
+# Choose the actual script, not just the selected menu language. This is
+# important for language names, English labels in Japanese screens and mixed
+# Burmese/English explanations. A Myanmar face retains its native marks.
+static func text_locale(value: String) -> String:
+	var japanese := false
+	for i in range(value.length()):
+		var cp := value.unicode_at(i)
+		if (cp >= 0x1000 and cp <= 0x109F) or (cp >= 0xA9E0 and cp <= 0xA9FF) or (cp >= 0xAA60 and cp <= 0xAA7F):
+			return "mm"
+		if (cp >= 0x3040 and cp <= 0x30FF) or (cp >= 0x3400 and cp <= 0x9FFF) or (cp >= 0xFF66 and cp <= 0xFF9F):
+			japanese = true
+	if japanese: return "jp"
+	if not value.strip_edges().is_empty(): return "en"
+	return Progress.get_language()
+
+static func font_for_text(value: String, bold: bool = false) -> FontVariation:
+	return font(bold,text_locale(value))
+
+static func language_code(value: String) -> String:
+	return {"jp":"ja","mm":"my","en":"en"}[text_locale(value)]
+
+# Fit custom icon-and-caption buttons to their allocated width without changing
+# their accessible text or stretching glyphs.
+static func fitted_caption_size(value: String, face: Font, requested: int, available: float, minimum: int = 10) -> int:
+	var result := maxi(1,requested)
+	while result > mini(requested,minimum) and face.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,result).x > available:
+		result -= 1
+	return result
+
 static func make_theme() -> Theme:
 	var result := preload("res://WebBilingualTheme.tres").duplicate() as Theme
 	result.default_font = font()
@@ -83,8 +112,8 @@ static func box(fill: Color = Color(0.80,0.93,1.0,0.95), edge: Color = Color(1,1
 static func label(value: String, size: int = 16, bold: bool = false, color: Color = INK) -> Label:
 	var l := Label.new()
 	l.text = text(value)
-	l.language = {"jp":"ja","mm":"my","en":"en"}[Progress.get_language()]
-	l.add_theme_font_override("font",font(bold))
+	l.language = language_code(l.text)
+	l.add_theme_font_override("font",font_for_text(l.text,bold))
 	l.add_theme_font_size_override("font_size",size)
 	l.add_theme_color_override("font_color",color)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -94,7 +123,8 @@ static func label(value: String, size: int = 16, bold: bool = false, color: Colo
 
 static func style_button(b: Button, primary: bool = false, size: int = 14, warning: bool = false) -> void:
 	b.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	b.add_theme_font_override("font",font(true))
+	b.language = language_code(b.text)
+	b.add_theme_font_override("font",font_for_text(b.text,true))
 	b.add_theme_font_size_override("font_size",maxi(15,size))
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for state in ["normal","hover","pressed","disabled"]:

@@ -1,5 +1,6 @@
 extends SceneTree
 const Progress = preload("res://GameProgress.gd")
+const UI = preload("res://KitchenUI.gd")
 const StageRating = preload("res://StageRating.gd")
 var manager: Node
 var report: Dictionary = {}
@@ -23,6 +24,16 @@ func _collect(scene: Node, label: String) -> void:
 			if not value.is_empty():values.append(value)
 	report[Progress.get_language()+"/"+label]=values
 func _run() -> void:
+	assert(UI.text_locale("Kitchen Layout Awareness")=="en")
+	assert(UI.text_locale("キッチンレイアウト")=="jp")
+	assert(UI.text_locale("မီးဖိုချောင် / Kitchen")=="mm")
+	for sample in ["Kitchen", "キッチン", "ချာချာ ချောင် ပြောင်းလဲ"]:
+		var face := UI.font_for_text(sample)
+		for index in range(sample.length()):
+			assert(face.has_char(sample.unicode_at(index)), "Missing UI glyph: "+sample)
+		assert(face.get_string_size(sample,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x>0)
+	var face := UI.font_for_text("Continue Game",true)
+	assert(UI.fitted_caption_size("Continue Game",face,24,120.0,10)<=24)
 	var parts=preload("res://Stage3Assets/Model/JapaneseParts.gd")
 	assert(parts.is_correct(0," かうんたー　"))
 	assert(parts.is_correct(1,"ﾊﾝﾄﾞﾙ"))

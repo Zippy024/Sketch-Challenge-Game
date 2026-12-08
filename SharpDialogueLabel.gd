@@ -46,6 +46,8 @@ func _update_lines() -> void:
    if i>=_lines.size():
     var row:=Label.new()
     row.name="CrispDialogueLine%d"%i
+    # Visual rows are shaped fragments, never separate translation messages.
+    row.set_meta("locale_ignore",true)
     row.mouse_filter=Control.MOUSE_FILTER_IGNORE
     row.autowrap_mode=TextServer.AUTOWRAP_OFF
     row.vertical_alignment=VERTICAL_ALIGNMENT_TOP

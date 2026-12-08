@@ -3,6 +3,7 @@ signal language_changed(language: String)
 const Catalog = preload("res://Localization/Messages.gd")
 const RedesignCatalog = preload("res://Localization/RedesignMessages.gd")
 const Progress = preload("res://GameProgress.gd")
+const UI = preload("res://KitchenUI.gd")
 var language: String = "jp"
 var _index: Dictionary = {}
 var _patterns: Array[Dictionary] = []
@@ -134,6 +135,38 @@ func _property(node: Node, property_name: String) -> void:
 	node.set_meta(rendered_key,translated)
 	node.set_meta(revision_key,_revision)
 
+# Update native text controls only when their text or language changes.
+# Keep bespoke number fonts, hidden accessibility captions and layout metrics.
+func _sync_typography(node: Node) -> void:
+	var value: String = node.text
+	var stamp := language + "|" + value
+	if node.get_meta("locale_typography_stamp","") == stamp: return
+	node.set_meta("locale_typography_stamp",stamp)
+	var code := UI.language_code(value)
+	if node is Label or node is Button or node is RichTextLabel:
+		node.language = code
+	if node is Label or node is Button:
+		var control := node as Control
+		var current := control.get_theme_font("font")
+		var managed := not control.has_theme_font_override("font") or current == control.get_meta("locale_managed_font",null)
+		if not managed:
+			for lang in ["en","jp","mm"]:
+				if current == UI.font(node is Button,lang):
+					managed = true
+					break
+		if managed:
+			var face := UI.font_for_text(value,node is Button)
+			control.add_theme_font_override("font",face)
+			control.set_meta("locale_managed_font",face)
+	if node is Button:
+		var caption := node.get_node_or_null("CenteredButtonContent/ActionCaption") as Label
+		if caption != null:
+			caption.text = value
+			caption.language = code
+			var previous := caption.get_theme_font("font")
+			var face := UI.font_for_text(value,true)
+			if previous != face: caption.add_theme_font_override("font",face)
+
 func _localize(node: Node) -> void:
 	if not is_instance_valid(node) or node.is_queued_for_deletion():return
 	var ancestor: Node = node
@@ -145,6 +178,7 @@ func _localize(node: Node) -> void:
 		pass
 	elif node is Label or node is RichTextLabel or node is Button:
 		_property(node,"text")
+		_sync_typography(node)
 	if node is LineEdit or node is TextEdit:
 		_property(node,"placeholder_text")
 	if node is Control:

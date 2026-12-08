@@ -61,6 +61,14 @@ static func center_content(b: Button,icon: Texture2D,color: Color) -> void:
 	# Center the group on the visible button face above its 3px shadow.
 	row.offset_top=-1.5;row.offset_bottom=-1.5
 	row.get_node("ActionIcon").texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;row.get_node("ActionIcon").texture=icon;row.get_node("ActionIcon").modulate=color
-	var label=row.get_node("ActionCaption");label.add_theme_font_size_override("font_size",b.get_theme_font_size("font_size"));label.text=b.text;label.add_theme_color_override("font_color",color)
+	var label=row.get_node("ActionCaption") as Label
+	label.text=b.text
+	label.language=UI.language_code(b.text)
+	label.set_meta("locale_ignore",true)
+	label.add_theme_font_override("font",UI.font_for_text(b.text,true))
+	label.add_theme_font_size_override("font_size",b.get_theme_font_size("font_size"))
+	label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_color",color)
 	b.icon=null
 	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_disabled_color","font_outline_color","font_shadow_color"]:b.add_theme_color_override(state,Color.TRANSPARENT)

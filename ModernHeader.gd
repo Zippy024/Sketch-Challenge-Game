@@ -204,10 +204,10 @@ func _fit() -> void:
 			caption.clip_text=true
 			var caption_size:=button.get_theme_font_size("font_size")
 			var available_width:=button.size.x-icon.custom_minimum_size.x-18*factor
-			while caption_size>roundi(9*factor) and UI.font(true).get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x>available_width:
-				caption_size-=1
+			var face := UI.font_for_text(button.text,true)
+			caption_size=UI.fitted_caption_size(button.text,face,caption_size,available_width,maxi(9,roundi(9*factor)))
 			caption.add_theme_font_size_override("font_size",caption_size)
-			caption.custom_minimum_size.x=minf(available_width,ceilf(UI.font(true).get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x))
+			caption.custom_minimum_size.x=maxf(0,minf(available_width,ceilf(face.get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x)))
 			# Keep the accessible native name without its line box growing the pill.
 			button.add_theme_font_size_override("font_size",1)
 			button.size=(rect.size*factor).round()
