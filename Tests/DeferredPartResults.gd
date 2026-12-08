@@ -25,6 +25,7 @@ func run() -> void:
   game._change_lang(lang);await settle();game._speech.player.stop();game._speech._finished();model=game._parts_model
   for i in range(Parts.COUNT):
    game._open_answer(i);await settle()
+   assert(game._answer_popover.get_parent()==game and not model.is_ancestor_of(game._answer_popover))
    var box: Rect2=game._answer_popover.get_global_rect()
    assert(model.size.x>game._answer_area.size.x-2,"3D viewport reserves a separate answer column")
    for pointer in model._pointers:
