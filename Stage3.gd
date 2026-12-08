@@ -581,27 +581,35 @@ func _draw_parts() -> void:
 		orbit.tooltip_text=UI.text("Rotate left" if direction==-1 else "Rotate right")
 		toolbar.add_child(orbit)
 	for direction in [-1,1]:toolbar.add_child(UI.button("+" if direction==-1 else "−",model.zoom_by.bind(float(direction)*0.2),false,30,15))
-	_parts_count_label=UI.label(UI.text("%d / %d names correct")%[_parts_solved.count(true),Parts.COUNT],12,true,UI.TEAL)
+	_parts_count_label=UI.label(_tr("%d / %d answered","%d / %d ခု ဖြေပြီး","%d / %d 回答済み")%[_parts_solved.count(true),Parts.COUNT],12,true,UI.TEAL)
 	_parts_count_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_parts_count_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	toolbar.add_child(_parts_count_label)
 	model.part_selected.connect(_select_part)
 	model.part_hovered.connect(_hover_model_part)
 	model.interaction_started.connect(_close_answer)
-	_answer_area.add_child(model)
+	var model_row:=HBoxContainer.new()
+	model_row.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	model_row.add_theme_constant_override("separation",10)
+	_answer_area.add_child(model_row)
+	model_row.add_child(model)
+	var answer_dock:=VBoxContainer.new()
+	answer_dock.name="Stage3AnswerDock"
+	answer_dock.custom_minimum_size.x=320
+	model_row.add_child(answer_dock)
 	_parts_model=model
-	model.apply_view_state(_model_pose)
+	if _model_pose.is_empty():model.set_view("front")
+	else:model.apply_view_state(_model_pose)
 	model.set_solved(_parts_solved)
 	model.set_selected(-1)
 	_answer_area.add_child(UI.label(_tr("Click a part · Drag to rotate · Right-drag to move · Scroll to zoom","ပစ္စည်းကို နှိပ်၍ဖြေ · ဆွဲ၍လှည့် · ညာမောက်ဖိဆွဲ၍ရွှေ့ · Scroll ဖြင့်ချဲ့","パーツをクリックして回答・ドラッグで回転・右ドラッグで移動・スクロールで拡大"),12,false,UI.MUTED))
 	var editor:=AnswerPopover.new()
-	model.add_child(editor)
+	answer_dock.add_child(editor)
 	_answer_popover=editor
 	editor.draft_changed.connect(_popover_draft_changed)
 	editor.answer_submitted.connect(_submit_part_answer)
 	editor.close_requested.connect(_close_answer)
-	editor.resized.connect(_position_answer)
-	model.view_changed.connect(_position_answer)
+	editor.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 
 func _select_part(which: int) -> void:
 	_open_answer(which,true)
@@ -627,13 +635,7 @@ func _open_answer(which: int, focus_input: bool=true) -> void:
 	if focus_input:_answer_popover.input.grab_focus()
 
 func _position_answer() -> void:
-	if not is_instance_valid(_answer_popover) or not is_instance_valid(_parts_model) or not _answer_popover.visible or not _parts_model.is_inside_tree():return
-	var anchor: Vector2=_parts_model.part_center(_parts_selected)
-	var desired:=anchor+Vector2(24,-110)
-	var limit: Vector2=_parts_model.size-_answer_popover.size-Vector2(10,10)
-	_answer_popover.position=desired.clamp(Vector2(10,10),limit.max(Vector2(10,10)))
-	_answer_popover.anchor_point=anchor-_answer_popover.position
-	_answer_popover.queue_redraw()
+	pass # Answer editor is docked outside the model viewport.
 
 func _close_answer() -> void:
 	_hover_revision+=1
@@ -665,32 +667,22 @@ func _submit_part_answer(value: String) -> void:
 	if Parts.needs_conversion(value):
 		_answer_popover.request_conversion()
 		return
-	if Parts.is_correct(index,value):
-		_parts_solved[index]=true
-		_parts_states[index]="correct"
-		step=2+_parts_solved.count(true)
-		Progress.save_kitchen_parts(_parts_answers,_parts_solved)
-		_parts_model.set_solved(_parts_solved)
-		_part_checklist[index].text=str(index+1)+" · ✓"
-		_part_checklist[index].tooltip_text=str(index+1)+" · "+value
-		_part_checklist[index].add_theme_color_override("font_color",UI.TEAL)
-		_part_checklist[index].add_theme_color_override("font_disabled_color",UI.TEAL)
-		_part_checklist[index].disabled=not _speech_ready
-		_part_checklist[index].set_pressed_no_signal(false)
-		_answer_popover.show_result("correct")
-		_show_verdict("correct")
-		_parts_count_label.text=UI.text("%d / %d names correct")%[_parts_solved.count(true),Parts.COUNT]
-		_progress_bar.value=step
-		_challenge_count.text="%d / %d"%[step,Parts.CHALLENGE_STEPS]
-		if step==Parts.CHALLENGE_STEPS:
-			_settle_attempt()
-		if step==Parts.CHALLENGE_STEPS:get_tree().create_timer(AnswerPopover.RESULT_SECONDS,false).timeout.connect(_finish_written_parts)
-		else:get_tree().create_timer(AnswerPopover.RESULT_SECONDS,false).timeout.connect(_after_part_correct.bind(_popup_revision))
-	else:
-		_parts_states[index]="incorrect"
-		StageRating.mistake(3)
-		_answer_popover.show_result("incorrect")
-		_show_verdict("incorrect")
+	# Submitted is distinct from correct. Defer correctness until the final review.
+	_parts_solved[index]=true
+	_parts_states[index]="submitted"
+	if not Parts.is_correct(index,value):StageRating.mistake(3)
+	step=2+_parts_solved.count(true)
+	Progress.save_kitchen_parts(_parts_answers,_parts_solved)
+	_parts_model.set_solved(_parts_solved)
+	_part_checklist[index].text=str(index+1)+" · ✓"
+	_part_checklist[index].tooltip_text=value
+	_parts_count_label.text=_tr("%d / %d answered","%d / %d ခု ဖြေပြီး","%d / %d 回答済み")%[_parts_solved.count(true),Parts.COUNT]
+	_progress_bar.value=step
+	_challenge_count.text="%d / %d"%[step,Parts.CHALLENGE_STEPS]
+	_close_answer()
+	if step==Parts.CHALLENGE_STEPS:
+		_settle_attempt()
+		_refresh.call_deferred()
 
 func _after_part_correct(revision: int) -> void:
 	if revision==_popup_revision:_close_answer()
@@ -747,8 +739,11 @@ func _settle_attempt() -> void:
 
 func _show_attempt_review() -> void:
 	var review:=preload("res://Stage3AttemptReview.gd").new()
-	review.retry_requested.connect(_retry_failed_sections)
-	review.levels_requested.connect(_go_levels)
+	review.retry_requested.connect(_retry_stage)
+	review.levels_requested.connect(func():
+		Progress.show_home_on_open=true
+		Progress.show_levels_on_open=false
+		get_tree().change_scene_to_file("res://GameMenu.tscn"))
 	add_child(review)
 
 func _retry_failed_sections() -> void:
