@@ -26,31 +26,25 @@ func run() -> void:
    var plan=game.find_child("AwarenessOriginalPlan",true,false)
    assert(plan!=null and plan.question==-1 and plan.lesson==i)
    assert(game.find_child("AwarenessLessonTitle",true,false).text.contains(Data.text(Data.LESSONS[i].title,lang)))
-   var arrow=plan.find_child("AwarenessArrowLabel",true,false)
-   assert(arrow!=null and arrow.get_theme_stylebox("panel").bg_color==Color.WHITE)
-   assert(plan.find_child("AwarenessArrowText",true,false).text==Data.text(Data.LESSONS[i].callout,lang))
-   assert(game.get_global_rect().encloses(game.find_child("AwarenessPhotoCard",true,false).get_global_rect()))
-   assert(game.get_global_rect().encloses(game.find_child("AwarenessPlanCard",true,false).get_global_rect()))
-   assert(game.get_global_rect().encloses(game.find_child("AwarenessLessonNote",true,false).get_global_rect()),"%s %d %s %s"%[lang,i,str(game.get_global_rect()),str(game.find_child("AwarenessLessonNote",true,false).get_global_rect())])
-   assert(game.find_child("AwarenessOriginalPhoto",true,false).texture is AtlasTexture)
-   var feature=game.find_child("AwarenessFeatureDetail",true,false)
-   assert(feature!=null and not feature.visible and feature.text==game._layout_insight(i))
-   game.find_child("AwarenessPhotoHotspot",true,false).pressed.emit()
-   await process_frame
-   assert(feature.visible and plan.feature_highlighted)
+   var annotations: Array=Data.LESSONS[i].annotations
+   assert(plan._annotations.size()==annotations.size())
+   for j in range(annotations.size()):
+    var arrow=plan._annotations[j]
+    assert(arrow.get_theme_stylebox("panel").bg_color==Color.WHITE)
+    assert(arrow.find_child("AwarenessArrowText",true,false).text==Data.text(annotations[j].text,lang))
+    assert(plan.get_global_rect().encloses(arrow.get_global_rect()))
+   for node_name in ["AwarenessPhotoCard","AwarenessPlanCard","AwarenessExplanationCard","AwarenessLessonNote"]:
+    assert(game.get_global_rect().encloses(game.find_child(node_name,true,false).get_global_rect()),"Overflow: %s %s %d"%[node_name,lang,i])
+   var photo=game.find_child("AwarenessOriginalPhoto",true,false)
+   assert(photo.texture is AtlasTexture and photo.texture_filter==CanvasItem.TEXTURE_FILTER_LINEAR)
+   assert(photo.texture.atlas.get_width()>=1000)
+   var note=game.find_child("AwarenessLessonNote",true,false)
+   assert(note.text==Data.text(Data.LESSONS[i].note,lang) and bool(note.get_meta("pending"))==(i>=6))
+   assert(game.find_child("AwarenessCompareButton",true,false)==null)
+   assert(game.find_child("AwarenessCompareOverlay",true,false)==null)
    assert(game.find_child("AwarenessWorkspace",true,false)!=null)
-   assert(game.find_child("AwarenessImageHotspot",true,false)!=null)
-   game.find_child("AwarenessCompareButton",true,false).pressed.emit()
-   await process_frame
-   var comparison=game.find_child("AwarenessCompareDiagram",true,false)
-   assert(comparison!=null and comparison.lesson==i and not comparison.alternate)
-   game.find_child("AwarenessCompareAlternate",true,false).pressed.emit()
-   assert(comparison.alternate and not game.find_child("AwarenessCompareStatus",true,false).text.is_empty())
-   game.find_child("AwarenessCompareOriginal",true,false).pressed.emit()
-   assert(not comparison.alternate)
-   game.find_child("AwarenessCompareOverlay",true,false).queue_free()
-   await process_frame
-   await process_frame
+   assert(game.find_child("AwarenessLessons",true,false).get_child_count()==8)
+   assert(game.find_child("AwarenessPhotoCard",true,false).size.y==game.find_child("AwarenessPlanCard",true,false).size.y)
   assert(not game.find_child("Stage7QuizTab",true,false).disabled)
  assert(P.awareness_state().visited.count(true)==8)
  # Check imported vector pixels: dark diagram edges were specifically requested blue.

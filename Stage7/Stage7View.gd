@@ -15,6 +15,7 @@ var _dragging: bool=false
 var _texture: Texture2D
 var _annotation: PanelContainer
 var _caption: Label
+var _annotations: Array[PanelContainer]=[]
 var plot_rect: Rect2
 static var _textures: Dictionary={}
 
@@ -35,31 +36,34 @@ func _ready() -> void:
  texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
  if question<0:
   _texture=texture(Data.LESSONS[lesson].plan)
-  _annotation=PanelContainer.new();_annotation.name="AwarenessArrowLabel"
-  var frame=UI.box(Color.WHITE,INK,8,6);frame.shadow_size=0
-  _annotation.add_theme_stylebox_override("panel",frame)
-  _annotation.mouse_filter=Control.MOUSE_FILTER_IGNORE
-  add_child(_annotation)
-  _caption=UI.label(Data.text(Data.LESSONS[lesson].callout,language),15,true,UI.INK)
-  _caption.name="AwarenessArrowText";_caption.set_meta("locale_ignore",true)
-  _caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-  _caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-  _caption.mouse_filter=Control.MOUSE_FILTER_IGNORE
-  _annotation.add_child(_caption)
+  for entry in Data.LESSONS[lesson].annotations:
+   var annotation:=PanelContainer.new();annotation.name="AwarenessArrowLabel" if _annotations.is_empty() else "AwarenessArrowLabel2"
+   var frame=UI.box(Color.WHITE,INK,8,6);frame.shadow_size=0
+   annotation.add_theme_stylebox_override("panel",frame)
+   annotation.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(annotation)
+   var caption:=UI.label(Data.text(entry.text,language),15,true,UI.INK)
+   caption.name="AwarenessArrowText";caption.set_meta("locale_ignore",true)
+   caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+   caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;annotation.add_child(caption)
+   _annotations.append(annotation)
+  if not _annotations.is_empty():_annotation=_annotations[0]
  elif question==2:_texture=texture("res://Refrence image.png")
  resized.connect(_layout)
  _layout.call_deferred()
 
 func _layout() -> void:
  var top: float=12.0
- if is_instance_valid(_annotation):
-  var text_width: float=_caption.get_theme_font("font").get_string_size(_caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,_caption.get_theme_font_size("font_size")).x
-  var width: float=clampf(text_width+24,120.0,minf(size.x-24,390.0))
-  var short: bool=lesson in [4,5,7]
-  var height: float=(42.0 if short else 72.0) if language=="mm" else (36.0 if short else 58.0)
-  _annotation.position=Vector2(roundf((size.x-width)*.5),8)
-  _annotation.size=Vector2(width,height)
-  top=height+38
+ if not _annotations.is_empty():
+  var available: float=(size.x-24)/float(_annotations.size())
+  var height: float=68.0 if language=="mm" else 56.0
+  for i in range(_annotations.size()):
+   var annotation: PanelContainer=_annotations[i]
+   var caption: Label=annotation.get_child(0)
+   var text_width: float=caption.get_theme_font("font").get_string_size(caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
+   var width: float=minf(available-6,maxf(160,text_width+24))
+   annotation.position=Vector2(roundf(12+i*available+(available-width)*.5),8)
+   annotation.size=Vector2(maxf(60,width),height)
+  top=height+28
  var area:=Rect2(12,top,maxf(1,size.x-24),maxf(1,size.y-top-12))
  var aspect: float=1.30
  if _texture!=null:aspect=float(_texture.get_width())/float(_texture.get_height())
@@ -93,18 +97,27 @@ func _draw() -> void:
  if _texture!=null:
   draw_texture_rect(_texture,UI.Gloss.pixel_rect(self,plot_rect),false)
  else:_draw_quiz()
- if is_instance_valid(_annotation):
-  var anchor: Array=Data.LESSONS[lesson].target
-  var tip:=plot_rect.position+plot_rect.size*Vector2(float(anchor[0]),float(anchor[1]))
-  if feature_highlighted:
-   draw_circle(tip,14,Color(0.04,0.63,0.91,0.20),true,-1,true)
-   draw_arc(tip,14,0,TAU,48,Color("078bc9"),2.5,true)
-   draw_circle(tip,4,Color("078bc9"),true,-1,true)
-  var start:=_annotation.position+Vector2(_annotation.size.x*.45,_annotation.size.y)
-  draw_line(start,tip,INK,1.5,true)
-  var direction: Vector2=(tip-start).normalized()
-  var side:=Vector2(-direction.y,direction.x)
-  draw_colored_polygon(PackedVector2Array([tip,tip-direction*9+side*3.8,tip-direction*9-side*3.8]),INK)
+ if question<0:
+  var wall_colors: Array[Color]=[Color("1677b8"),Color("00977b"),Color("d97a16")]
+  for wall in Data.LESSONS[lesson].walls:
+   var points:=PackedVector2Array()
+   for uv in wall[1]:points.append(plot_rect.position+plot_rect.size*Vector2(float(uv[0]),float(uv[1])))
+   draw_polyline(points,wall_colors[int(wall[0])],4,true)
+  if lesson==5:
+   for pair in [[Vector2(.22,.22),Vector2(.72,.22)],[Vector2(.78,.57),Vector2(.22,.57)],[Vector2(.13,.50),Vector2(.13,.27)],[Vector2(.84,.27),Vector2(.84,.51)]]:
+    _arrow(plot_rect.position+plot_rect.size*pair[0],plot_rect.position+plot_rect.size*pair[1],Color("138bb3"))
+  for i in range(_annotations.size()):
+   var uv: Array=Data.LESSONS[lesson].annotations[i].target
+   var tip:=plot_rect.position+plot_rect.size*Vector2(float(uv[0]),float(uv[1]))
+   var annotation: PanelContainer=_annotations[i]
+   var start:=annotation.position+Vector2(annotation.size.x*.5,annotation.size.y)
+   _arrow(start,tip,INK)
+
+func _arrow(start: Vector2,tip: Vector2,ink: Color) -> void:
+ draw_line(start,tip,ink,1.8,true)
+ var direction: Vector2=(tip-start).normalized()
+ var side:=Vector2(-direction.y,direction.x)
+ draw_colored_polygon(PackedVector2Array([tip,tip-direction*9+side*3.8,tip-direction*9-side*3.8]),ink)
 
 func _rect(rect: Rect2, fill: Color=Color.WHITE, width: float=1.4, radius: int=0) -> void:
  var style:=StyleBoxFlat.new();style.bg_color=fill;style.border_color=INK;style.set_border_width_all(roundi(width));style.set_corner_radius_all(radius);style.anti_aliasing=true;style.corner_detail=16
