@@ -215,6 +215,7 @@ func _fit_content() -> void:
 
 func _set_language(lang: String) -> void:
 	Progress.set_language(lang)
+	theme = UI.make_theme()
 	_update_lang_buttons()
 
 

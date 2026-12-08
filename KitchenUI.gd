@@ -27,13 +27,13 @@ static func text(value: String) -> String:
 static func _font_file(path: String) -> FontFile:
 	if not _font_files.has(path):
 		var file := load(path).duplicate() as FontFile
-		# MSDF keeps glyph edges sharp when panels and viewports scale.
-		# Keep font faces, fallback order and variation weights unchanged.
+		# Rasterize UI text at the viewport's native oversampling factor.
+		# Preserve fractional glyph positions for kerning and complex-script shaping.
 		file.multichannel_signed_distance_field=false
 		file.oversampling=0.0
 		file.antialiasing=TextServer.FONT_ANTIALIASING_GRAY
 		file.hinting=TextServer.HINTING_NORMAL
-		file.subpixel_positioning=TextServer.SUBPIXEL_POSITIONING_DISABLED
+		file.subpixel_positioning=TextServer.SUBPIXEL_POSITIONING_AUTO
 		_font_files[path]=file
 	return _font_files[path]
 
@@ -45,12 +45,14 @@ static func font(bold: bool = false, language: String = "") -> FontVariation:
 		var path: String = {
 			"en":"res://Font/NotoSans-Latin.ttf",
 			"jp":"res://Font/NotoSansJP-VariableFont_wght.ttf",
-			"mm":"res://Font/NotoSansMyanmar-VariableFont_wdth,wght.ttf",
+			"mm":"res://Font/NotoSansMyanmar.ttf",
 		}[lang]
 		f.base_font = _font_file(path)
-		# Keep unrelated Myanmar ascent/descent out of Latin/Japanese line boxes.
-		f.fallbacks = [_font_file("res://Font/NotoSansCJKjp-Regular.otf")]
-		if lang=="mm":f.fallbacks.append(_font_file("res://Font/NotoSans-Latin.ttf"))
+		# Prefer the bundled Latin face for missing Latin glyphs; retain CJK coverage.
+		# Keep Myanmar line metrics confined to Myanmar and mixed-language controls.
+		f.fallbacks = []
+		if lang!="en":f.fallbacks.append(_font_file("res://Font/NotoSans-Latin.ttf"))
+		f.fallbacks.append(_font_file("res://Font/NotoSansCJKjp-Regular.otf"))
 		var weight: float = (550.0 if bold else 450.0) if lang=="mm" else (600.0 if bold else 400.0)
 		f.variation_opentype = {2003265652:weight}
 		f.variation_embolden = 0.0
@@ -81,6 +83,7 @@ static func box(fill: Color = Color(0.80,0.93,1.0,0.95), edge: Color = Color(1,1
 static func label(value: String, size: int = 16, bold: bool = false, color: Color = INK) -> Label:
 	var l := Label.new()
 	l.text = text(value)
+	l.language = {"jp":"ja","mm":"my","en":"en"}[Progress.get_language()]
 	l.add_theme_font_override("font",font(bold))
 	l.add_theme_font_size_override("font_size",size)
 	l.add_theme_color_override("font_color",color)
@@ -366,7 +369,6 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	control.custom_minimum_size.y=maxf(control.custom_minimum_size.y,36)
 	control.add_theme_font_size_override("font_size",20)
 	heading_rule(control)
-	if Progress.get_language()=="mm":control.add_theme_font_size_override("font_size",roundi(control.get_theme_font_size("font_size")*0.84))
 	var padding:=StyleBoxEmpty.new()
 	padding.content_margin_left=44
 	control.add_theme_stylebox_override("normal",padding)
@@ -444,7 +446,7 @@ static func customer_heading(parent: VBoxContainer) -> void:
 	speech_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	speech_icon.custom_minimum_size=Vector2(20,20)
 	header_row.add_child(speech_icon)
-	var request_title:=label("Customer Request",18 if Progress.get_language()=="mm" else 20,true,INK)
+	var request_title:=label("Customer Request",20,true,INK)
 	var request_font=font(true).duplicate();request_font.spacing_top=0;request_font.spacing_bottom=0;request_title.add_theme_font_override("font",request_font)
 	request_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_row.add_child(request_title)
