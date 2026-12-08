@@ -20,15 +20,44 @@ const LESSONS=[
    "壁付けキッチン"
   ],
   "note": [
-   "A full-height wall runs behind the kitchen.",
-   "မီးဖိုချောင်ကျောဘက်တွင် နံရံအပြည့်ရှိပါတယ်။",
-   "キッチンの背面全体に壁があります。"
+   "The kitchen is installed against the wall behind it.",
+   "Kitchen ရဲ့ ကျောဘက်က နံရံမှာ ကပ်နေတယ်။",
+   "キッチンの背面が壁に接しています。"
   ],
   "callout": [
    "Full-height wall behind kitchen",
    "ကျောဘက်နံရံအပြည့်",
    "背面全体に壁"
-  ]
+  ],
+  "annotations": [
+   {
+    "text": [
+     "Full-height rear wall",
+     "ကျောဘက် နံရံအပြည့်",
+     "背面の壁"
+    ],
+    "target": [
+     0.5,
+     0.02
+    ]
+   }
+  ],
+  "walls": [
+   [
+    0,
+    [
+     [
+      0.015,
+      0.02
+     ],
+     [
+      0.985,
+      0.02
+     ]
+    ]
+   ]
+  ],
+  "explanation_pending": false
  },
  {
   "photo": "res://Stage7/Assets/lesson-02.jpg",
@@ -49,24 +78,85 @@ const LESSONS=[
    "造作壁のあるキッチン"
   ],
   "note": [
-   "Full-height walls surround the stove area; a low partition runs behind the sink.",
-   "မီးဖိုအရှေ့နှင့်ဘေးတွင် နံရံအပြည့်ရှိပြီး Sink ဘက်တွင် နံရံအနိမ့်ရှိပါတယ်။",
-   "コンロの前と横に壁があり、シンク側には腰壁があります。"
+   "There are full-height walls in front of and beside the stove, and a half-height wall on the sink side.",
+   "မီးဖိုအရှေ့ဘက်နဲ့ ဘေးက နံရံအပြည့်ရှိမယ်။ Sink ဘက်မှာ ခါးတဝက်နံရံရှိမယ်။",
+   "コンロの前と横には天井までの壁があり、シンク側には腰壁があります。"
   ],
   "callout": [
    "Full wall by the stove; low partition by the sink",
    "မီးဖိုဘက် နံရံအပြည့်၊ Sink ဘက် နံရံအနိမ့်",
    "コンロ側は壁・シンク側は腰壁"
-  ]
+  ],
+  "annotations": [
+   {
+    "text": [
+     "Full wall by stove",
+     "မီးဖိုဘက် နံရံအပြည့်",
+     "コンロ側の壁"
+    ],
+    "target": [
+     0.16,
+     0.3
+    ]
+   },
+   {
+    "text": [
+     "Half-height wall by sink",
+     "Sink ဘက် ခါးတဝက်နံရံ",
+     "シンク側の腰壁"
+    ],
+    "target": [
+     0.51,
+     0.3
+    ]
+   }
+  ],
+  "walls": [
+   [
+    0,
+    [
+     [
+      0.029,
+      0.53
+     ],
+     [
+      0.029,
+      0.3
+     ],
+     [
+      0.27,
+      0.3
+     ]
+    ]
+   ],
+   [
+    1,
+    [
+     [
+      0.27,
+      0.3
+     ],
+     [
+      0.66,
+      0.3
+     ],
+     [
+      0.66,
+      0.545
+     ]
+    ]
+   ]
+  ],
+  "explanation_pending": false
  },
  {
-  "photo": "res://Stage7/Assets/lesson-03.png",
+  "photo": "res://Stage7/Assets/lesson-03-restored.png",
   "plan": "res://Stage7/Assets/plan-03.svg",
   "crop": [
-   0.0,
-   0.0,
-   0.0,
-   0.0
+   0,
+   0,
+   0,
+   0
   ],
   "target": [
    0.49515834210478504,
@@ -78,24 +168,81 @@ const LESSONS=[
    "サイドフード"
   ],
   "note": [
-   "A full-height wall is beside the stove; the remaining partition is low.",
-   "မီးဖိုဘေးတွင် နံရံအပြည့်ရှိပြီး ကျန်နေရာတွင် နံရံအနိမ့်ရှိပါတယ်။",
-   "コンロの横に壁があり、その他の部分は腰壁です。"
+   "There is a full-height wall beside the stove; the remaining partitions are half-height walls.",
+   "မီးဖိုဘေးဘက်က နံရံအပြည့်နဲ့ ကျန်တာ ခါးတဝက်နံရံ။",
+   "コンロの横は天井までの壁で、その他の間仕切りは腰壁です。"
   ],
   "callout": [
    "Full-height wall beside the stove; low partition elsewhere",
    "မီးဖိုဘေး နံရံအပြည့်၊ ကျန်နေရာ နံရံအနိမ့်",
    "コンロの横は壁・その他は腰壁"
-  ]
+  ],
+  "annotations": [
+   {
+    "text": [
+     "Full-height side wall",
+     "ဘေးနံရံအပြည့်",
+     "側面の壁"
+    ],
+    "target": [
+     0.03,
+     0.4
+    ]
+   },
+   {
+    "text": [
+     "Half-height wall",
+     "ခါးတဝက်နံရံ",
+     "腰壁"
+    ],
+    "target": [
+     0.52,
+     0.3
+    ]
+   }
+  ],
+  "walls": [
+   [
+    1,
+    [
+     [
+      0.03,
+      0.3
+     ],
+     [
+      0.66,
+      0.3
+     ],
+     [
+      0.66,
+      0.54
+     ]
+    ]
+   ],
+   [
+    0,
+    [
+     [
+      0.03,
+      0.3
+     ],
+     [
+      0.03,
+      0.54
+     ]
+    ]
+   ]
+  ],
+  "explanation_pending": false
  },
  {
-  "photo": "res://Stage7/Assets/lesson-04.png",
+  "photo": "res://Stage7/Assets/lesson-04-restored.png",
   "plan": "res://Stage7/Assets/plan-04.svg",
   "crop": [
-   0.00925,
-   0.04378,
-   0.03833,
-   0.02123
+   0,
+   0,
+   0,
+   0
   ],
   "target": [
    0.46467048347408746,
@@ -107,24 +254,61 @@ const LESSONS=[
    "センターフード"
   ],
   "note": [
-   "Low partitions surround the straight kitchen counter.",
-   "ကောင်တာပတ်ပတ်လည်တွင် နံရံအနိမ့်ရှိပါတယ်။",
-   "キッチンカウンターの周囲に腰壁があります。"
+   "Half-height walls surround the counter.",
+   "ပတ်ပတ်လည် ခါးတဝက်နံရံ။",
+   "カウンターの周囲には腰壁があります。"
   ],
   "callout": [
    "Low partitions around the counter",
    "ပတ်ပတ်လည် နံရံအနိမ့်",
    "周囲に腰壁"
-  ]
+  ],
+  "annotations": [
+   {
+    "text": [
+     "Half-height walls",
+     "ခါးတဝက်နံရံ",
+     "腰壁"
+    ],
+    "target": [
+     0.47,
+     0.3
+    ]
+   }
+  ],
+  "walls": [
+   [
+    1,
+    [
+     [
+      0.14,
+      0.55
+     ],
+     [
+      0.14,
+      0.3
+     ],
+     [
+      0.8,
+      0.3
+     ],
+     [
+      0.8,
+      0.55
+     ]
+    ]
+   ]
+  ],
+  "explanation_pending": false
  },
  {
-  "photo": "res://Stage7/Assets/lesson-05.png",
+  "photo": "res://Stage7/Assets/lesson-05-restored.png",
   "plan": "res://Stage7/Assets/plan-05.svg",
   "crop": [
-   0.0,
-   0.02274,
-   0.06246,
-   0.09692
+   0,
+   0,
+   0,
+   0
   ],
   "target": [
    0.1647880087615871,
@@ -136,24 +320,77 @@ const LESSONS=[
    "対面・ペニンシュラ"
   ],
   "note": [
-   "One end joins a wall. Notice the cookscreen in front of the stove.",
-   "ကောင်တာတစ်ဖက်က နံရံနဲ့ကပ်နေပါတယ်။ မီးဖိုအရှေ့က ဆီစင်ကာမှန်ကို သတိပြုကြည့်ပါ။",
-   "片側が壁に接しています。コンロ前のクックスクリーンに注目しましょう。"
+   "There is a wall only at the side, with a cookscreen in front of the stove.",
+   "ဘေးဘက်မှာပဲ နံရံရှိပြီး မီးဖိုရှေ့မှာ Cookscreen ရှိမယ်။",
+   "壁は側面だけにあり、コンロの前にはクックスクリーンがあります。"
   ],
   "callout": [
    "Cookscreen",
    "ဆီစင်ကာမှန်",
    "クックスクリーン"
-  ]
+  ],
+  "annotations": [
+   {
+    "text": [
+     "Side wall",
+     "ဘေးနံရံ",
+     "側面の壁"
+    ],
+    "target": [
+     0.015,
+     0.39
+    ]
+   },
+   {
+    "text": [
+     "Cookscreen",
+     "Cookscreen",
+     "クックスクリーン"
+    ],
+    "target": [
+     0.15,
+     0.299
+    ]
+   }
+  ],
+  "walls": [
+   [
+    0,
+    [
+     [
+      0.015,
+      0.27
+     ],
+     [
+      0.015,
+      0.52
+     ]
+    ]
+   ],
+   [
+    2,
+    [
+     [
+      0.046,
+      0.299
+     ],
+     [
+      0.251,
+      0.299
+     ]
+    ]
+   ]
+  ],
+  "explanation_pending": false
  },
  {
-  "photo": "res://Stage7/Assets/lesson-06.png",
+  "photo": "res://Stage7/Assets/lesson-06-restored.png",
   "plan": "res://Stage7/Assets/plan-06.svg",
   "crop": [
-   0.04126,
-   0.02634,
-   0.14517,
-   0.08629
+   0,
+   0,
+   0,
+   0
   ],
   "target": [
    0.3802856524535975,
@@ -165,15 +402,30 @@ const LESSONS=[
    "アイランド"
   ],
   "note": [
-   "The kitchen is open on all sides. This example shows an inline triple-wide cooktop.",
-   "ကောင်တာပတ်ပတ်လည်တွင် လွတ်နေပါတယ်။ ဒီဥပမာမှာ တန်းစီမီးဖို ၃ လုံးကို ပြထားပါတယ်။",
-   "キッチンの周囲が開いています。この例ではトリプルワイドコンロを示しています。"
+   "There are no walls around the counter.",
+   "ပတ်ပတ်လည် နံရံမရှိ။",
+   "カウンターの周囲に壁はありません。"
   ],
   "callout": [
    "Triple-wide cooktop",
    "တန်းစီမီးဖို ၃ လုံး",
    "トリプルワイドコンロ"
-  ]
+  ],
+  "annotations": [
+   {
+    "text": [
+     "Open circulation around counter",
+     "ပတ်လည်သွားလာနိုင်",
+     "周囲を通行可能"
+    ],
+    "target": [
+     0.48,
+     0.23
+    ]
+   }
+  ],
+  "walls": [],
+  "explanation_pending": false
  },
  {
   "photo": "res://Stage7/Assets/lesson-07.jpg",
@@ -186,7 +438,7 @@ const LESSONS=[
   ],
   "target": [
    0.62,
-   0.30
+   0.3
   ],
   "title": [
    "Parallel / II-shaped",
@@ -194,15 +446,18 @@ const LESSONS=[
    "Ⅱ型キッチン"
   ],
   "note": [
-   "The sink and stove are arranged on opposing counter runs.",
-   "Sink နှင့် မီးဖိုကို မျက်နှာချင်းဆိုင် ကောင်တာနှစ်ခုပေါ်တွင် ခွဲတပ်ထားပါတယ်။",
-   "シンクとコンロを向かい合う2列のカウンターに配置しています。"
+   "Explanation to be added.",
+   "ရှင်းလင်းချက် မသတ်မှတ်ရသေး။",
+   "説明は準備中です。"
   ],
   "callout": [
    "Two opposing counter runs",
    "မျက်နှာချင်းဆိုင် ကောင်တာနှစ်ခု",
    "向かい合う2列のカウンター"
-  ]
+  ],
+  "annotations": [],
+  "walls": [],
+  "explanation_pending": true
  },
  {
   "photo": "res://Stage7/Assets/lesson-08.jpg",
@@ -223,15 +478,18 @@ const LESSONS=[
    "L型キッチン"
   ],
   "note": [
-   "Two connected counter arms form a right-angle corner.",
-   "ကောင်တာနှစ်ဖက်ကို ထောင့်မှန်ဆက်ပြီး L ပုံစံ တပ်ဆင်ထားပါတယ်။",
-   "2つのカウンターが直角につながったL字型です。"
+   "Explanation to be added.",
+   "ရှင်းလင်းချက် မသတ်မှတ်ရသေး။",
+   "説明は準備中です。"
   ],
   "callout": [
    "Right-angle corner",
    "ထောင့်မှန်ဆက်ထားသည့်နေရာ",
    "直角につながるコーナー"
-  ]
+  ],
+  "annotations": [],
+  "walls": [],
+  "explanation_pending": true
  }
 ]
 const TYPES=[["I-shaped", "I ပုံစံ", "I型"], ["L-shaped", "L ပုံစံ", "L型"], ["Facing / Peninsula", "Facing / Peninsula", "対面・ペニンシュラ"], ["Parallel / II-shaped", "ကောင်တာနှစ်ခု မျက်နှာချင်းဆိုင်", "Ⅱ型"], ["Island", "Island ပုံစံ", "アイランド"]]

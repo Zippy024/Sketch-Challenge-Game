@@ -1,7 +1,7 @@
 {
   "source": "Presentation1.pptx supplied by the user",
   "source_sha256": "825ab425342dc6831d5fd21bac885f6152760155fc49130b7eaa0ff48c1b338f",
-  "changes": "Original plan geometry retained. Dark outlines changed to blue; large original speech bubbles replaced with native localized arrow labels. Photos preserved byte-for-byte with original crop regions.",
+  "changes": "Original PPT plan geometry retained; blue outlines and native localized arrow labels. Original PPT photo sources retained. Lessons 03–06 display documented AI-assisted restorations; other photos use original source bytes and crops.",
   "lessons": [
     {
       "photo": "res://Stage7/Assets/lesson-01.jpg",
@@ -67,7 +67,10 @@
       ],
       "photo_sha256": "153b4445c1cd6ebf9504d8a63c842ae5f6fbcfbcccec9d3fde73d1a58f3b33ab",
       "plan": "res://Stage7/Assets/plan-03.svg",
-      "plan_sha256": "7f36ace2d57ddf88dd78a9314da15babd51c7e7d4a4f2506d1a16dfad88e8ff4"
+      "plan_sha256": "7f36ace2d57ddf88dd78a9314da15babd51c7e7d4a4f2506d1a16dfad88e8ff4",
+      "display_photo": "res://Stage7/Assets/lesson-03-restored.png",
+      "display_photo_sha256": "9a5fe2a3d962043598a7e043c79eabc8c366cb2e2035fe5b88d571ead096daf4",
+      "enhancement": "AI-assisted high-resolution restoration of the original PPT image; cabinetry, enclosure and appliance placement retained. Original photo and source crop remain documented above. Restored image is an illustration, not additional photographic evidence."
     },
     {
       "photo": "res://Stage7/Assets/lesson-04.png",
@@ -89,7 +92,10 @@
       ],
       "photo_sha256": "a89d31bcaf70c6c09ecf8606fd4c11486fc62f694547fa6c99d99803f6ed2e92",
       "plan": "res://Stage7/Assets/plan-04.svg",
-      "plan_sha256": "004b488a75e0d75a15fff4f307ed2ccf01ac28018492db5ae91eef6b5b40a5c2"
+      "plan_sha256": "004b488a75e0d75a15fff4f307ed2ccf01ac28018492db5ae91eef6b5b40a5c2",
+      "display_photo": "res://Stage7/Assets/lesson-04-restored.png",
+      "display_photo_sha256": "fa593c5e49e696b76a34bb4d160f1e96b239ab5e30b80b85b9024ee90c36698e",
+      "enhancement": "AI-assisted high-resolution restoration of the original PPT image; cabinetry, enclosure and appliance placement retained. Original photo and source crop remain documented above. Restored image is an illustration, not additional photographic evidence."
     },
     {
       "photo": "res://Stage7/Assets/lesson-05.png",
@@ -111,7 +117,10 @@
       ],
       "photo_sha256": "20e3236a8d97da146020949d7c8be4f447d0ee030facf429bbf26f46082924b4",
       "plan": "res://Stage7/Assets/plan-05.svg",
-      "plan_sha256": "438e1db82995c8d5fec5f57ba5400dec4d6fc1b42eade929957d7cfd6bad51f5"
+      "plan_sha256": "438e1db82995c8d5fec5f57ba5400dec4d6fc1b42eade929957d7cfd6bad51f5",
+      "display_photo": "res://Stage7/Assets/lesson-05-restored.png",
+      "display_photo_sha256": "e16cad25710fc17064f0af407c541d9bc8cb6e07878c95d441c07fdc182345ec",
+      "enhancement": "AI-assisted high-resolution restoration of the original PPT image; cabinetry, enclosure and appliance placement retained. Original photo and source crop remain documented above. Restored image is an illustration, not additional photographic evidence."
     },
     {
       "photo": "res://Stage7/Assets/lesson-06.png",
@@ -133,7 +142,10 @@
       ],
       "photo_sha256": "131cab6e160fe5bacf41bb36c66378387af2714be8590708033c937a253d3457",
       "plan": "res://Stage7/Assets/plan-06.svg",
-      "plan_sha256": "ea90be21f95daaa0d342ffd9629b35b4be9a68d3f64a7355869e7176fa95f40c"
+      "plan_sha256": "ea90be21f95daaa0d342ffd9629b35b4be9a68d3f64a7355869e7176fa95f40c",
+      "display_photo": "res://Stage7/Assets/lesson-06-restored.png",
+      "display_photo_sha256": "813ec1494c4e7ab7f81a2f31690a14ac120319e445024c1c7bc11060d5bf591b",
+      "enhancement": "AI-assisted high-resolution restoration of the original PPT image; cabinetry, enclosure and appliance placement retained. Original photo and source crop remain documented above. Restored image is an illustration, not additional photographic evidence."
     },
     {
       "photo": "res://Stage7/Assets/lesson-07.jpg",
@@ -145,7 +157,7 @@
       ],
       "target": [
         0.62,
-        0.30
+        0.3
       ],
       "box": [
         581.2858267716535,
