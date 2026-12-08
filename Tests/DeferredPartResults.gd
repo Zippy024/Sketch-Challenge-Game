@@ -4,6 +4,14 @@ const R=preload("res://StageRating.gd")
 const Parts=preload("res://Stage3Assets/Model/JapaneseParts.gd")
 func _initialize() -> void:call_deferred("run")
 func settle() -> void:await create_timer(.25).timeout
+func click_control(control: Control) -> void:
+ var point: Vector2=control.get_global_rect().get_center()
+ var move:=InputEventMouseMotion.new();move.position=point;move.global_position=point;root.push_input(move,true)
+ await process_frame
+ var press:=InputEventMouseButton.new();press.button_index=MOUSE_BUTTON_LEFT;press.position=point;press.global_position=point;press.pressed=true;root.push_input(press,true)
+ await process_frame
+ press.pressed=false;root.push_input(press,true)
+ await settle()
 func ready_parts() -> Node:
  change_scene_to_file("res://stage_3.tscn");await settle()
  var game=current_scene;game._speech.player.stop();game._speech._finished();return game
@@ -24,10 +32,13 @@ func run() -> void:
    assert(game.get_global_rect().encloses(box),"Answer dock outside game")
    var readings: Array[String]=["かうんたー","とって","ふーど","ゆか","しんく","すいせん","こんろ","ひきだし"]
    game._answer_popover.input.text=readings[i]
-   game._answer_popover._text_changed(readings[i]);game._answer_popover.request_conversion();await settle()
+   game._answer_popover._text_changed(readings[i]);await click_control(game._answer_popover._convert)
+   assert(game._answer_popover.visible and game._answer_popover._candidates.visible)
    var converted_box: Rect2=game._answer_popover.get_global_rect()
    for pointer in model._pointers:
     assert(not converted_box.intersects(pointer.get_global_rect()),"Conversion popup covers a numbered pointer")
+   await click_control(game._answer_popover._candidates.get_child(0))
+   assert(game._answer_popover.visible and not game._answer_popover._candidates.visible)
    var active: int=0
    for mesh in model._groups[i].find_children("*","MeshInstance3D",true,false):
     assert(mesh.material_overlay!=null and mesh.material_overlay.albedo_color.a>.5)
