@@ -26,10 +26,11 @@ func run() -> void:
  var before_mistakes: int=int(Rating.current(3).mistakes)
  var before_step: int=game.step
  model.rotate_by(PI)
+ var reviewed_yaw: float=model.yaw
  label.mouse_entered.emit();await settle(.1)
  assert(model.reviewed_part==1 and model._pointers[1].visible and model._pointers[1].disabled)
  assert(not game._answer_popover.visible and model.selected==-1)
- assert(is_equal_approx(model.yaw,.65))
+ assert(is_equal_approx(model.yaw,reviewed_yaw))
  assert(model._materials[1][0].material.emission_enabled)
  label.mouse_exited.emit();await settle(.1)
  assert(model.reviewed_part==-1 and not model._pointers[1].visible)

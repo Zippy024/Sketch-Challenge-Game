@@ -28,7 +28,7 @@ func _run() -> void:
  Progress._loaded=false
  assert(Progress.kitchen_step()==10 and Progress.kitchen_parts().answers[3]=="床")
  var current:=ConfigFile.new();current.load(Progress.SAVE_PATH)
- assert(current.get_value("session","parts_version")==4)
+ assert(current.get_value("session","parts_version")==5)
  Progress.open_stage(3)
  assert(Progress.kitchen_parts().solved.count(true)==0)
  for i in range(8):assert(Parts.is_correct(i,Parts.NAMES[i]))

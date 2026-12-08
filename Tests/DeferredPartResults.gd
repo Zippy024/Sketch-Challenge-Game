@@ -1,0 +1,61 @@
+extends SceneTree
+const P=preload("res://GameProgress.gd")
+const R=preload("res://StageRating.gd")
+const Parts=preload("res://Stage3Assets/Model/JapaneseParts.gd")
+func _initialize() -> void:call_deferred("run")
+func settle() -> void:await create_timer(.25).timeout
+func ready_parts() -> Node:
+ change_scene_to_file("res://stage_3.tscn");await settle()
+ var game=current_scene;game._speech.player.stop();game._speech._finished();return game
+func run() -> void:
+ root.size=Vector2i(1440,810)
+ P.reset_progress();P.set_language("en");P.open_stage(3)
+ P.record_kitchen_choice(0,0);P.record_kitchen_choice(1,1);P.save_kitchen_step(2)
+ var game=await ready_parts();var model=game._parts_model
+ assert(is_zero_approx(model.yaw) and is_equal_approx(model.pitch,.32))
+ for lang in ["en","mm","jp"]:
+  game._change_lang(lang);await settle();game._speech.player.stop();game._speech._finished();model=game._parts_model
+  for i in range(Parts.COUNT):
+   game._open_answer(i);await settle()
+   var box: Rect2=game._answer_popover.get_global_rect()
+   assert(not box.intersects(model.get_global_rect()),"Answer dock covers 3D model")
+   assert(game.get_global_rect().encloses(box),"Answer dock outside game")
+   var active: int=0
+   for mesh in model._groups[i].find_children("*","MeshInstance3D",true,false):
+    assert(mesh.material_overlay!=null and mesh.material_overlay.albedo_color.a>.5)
+    active+=1
+   assert(active>0,"Missing highlight for part %d"%i)
+   game._close_answer()
+ game._change_lang("en");await settle();game._speech.player.stop();game._speech._finished()
+ game._open_answer(0);game._submit_part_answer("間違い");await settle()
+ assert(game.step==3 and P.kitchen_parts().submitted[0] and not P.kitchen_parts().solved[0])
+ assert(int(R.current(3).mistakes)==0 and game._answer_state=="neutral")
+ assert(not game._answer_popover.visible and game.find_child("Stage3AttemptReview",true,false)==null)
+ assert(game.find_child("Stage3PartProgress1",true,false).text=="1 · •")
+ game._suspend_session_save();P._loaded=false
+ assert(P.kitchen_step()==3 and P.kitchen_parts().submitted[0] and not P.kitchen_parts().solved[0])
+ game=await ready_parts()
+ for i in range(1,Parts.COUNT):
+  game._open_answer(i);game._submit_part_answer(Parts.NAMES[i])
+ await settle()
+ var review=game.find_child("Stage3AttemptReview",true,false)
+ assert(review!=null and not P.is_completed(3) and int(R.current(3).mistakes)==2)
+ assert(review.find_child("ComponentResult0",true,false).get_meta("passed")==false)
+ for i in range(1,8):assert(review.find_child("ComponentResult%d"%i,true,false).get_meta("passed"))
+ assert(review.find_child("SectionResult0",true,false).get_meta("passed")==false)
+ assert(review.find_child("Stage3BlockedContinue",true,false)==null)
+ assert(review.find_child("RetryIncorrectSections",true,false)==null)
+ game._refresh();await settle();assert(int(R.current(3).mistakes)==2)
+ game.find_child("Stage3Replay",true,false).pressed.emit();await settle()
+ assert(game.step==0 and P.kitchen_parts().submitted.count(true)==0 and P.kitchen_choices()==[-1,-1])
+ assert(int(R.current(3).mistakes)==0)
+ game._suspend_session_save()
+ P.record_kitchen_choice(0,2);P.record_kitchen_choice(1,1);P.save_kitchen_step(2)
+ game=await ready_parts()
+ for i in range(Parts.COUNT):game._open_answer(i);game._submit_part_answer(Parts.NAMES[i])
+ await settle()
+ assert(P.kitchen_attempt_passed() and P.is_completed(3))
+ assert(game.find_child("Stage3CompleteOverlay",true,false)!=null and game.find_child("Stage3AttemptReview",true,false)==null)
+ assert(game.find_child("CompletionNext",true,false)!=null)
+ print("DEFERRED_PART_RESULTS_OK: front start, side editor, strong highlights on eight parts, no early grading, saved wrong answer, combined final review, replay and standard winning popup")
+ quit()

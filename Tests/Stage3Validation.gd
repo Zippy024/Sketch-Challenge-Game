@@ -37,10 +37,11 @@ func run() -> void:
  var review=game.find_child("Stage3AttemptReview",true,false)
  assert(review!=null and game.find_child("Stage3CompleteOverlay",true,false)==null)
  assert(P.kitchen_section_status()==[false,false,true])
- assert(review.find_child("Stage3BlockedContinue",true,false).disabled)
+ assert(review.find_child("Stage3BlockedContinue",true,false)==null)
+ assert(review.find_child("Stage3Replay",true,false)!=null and review.find_child("Stage3MainMenu",true,false)!=null)
  game._go_stage_four();await process_frame;assert(current_scene==game)
  var written=P.kitchen_parts().answers.duplicate()
- review.find_child("RetryIncorrectSections",true,false).pressed.emit();await create_timer(.3).timeout
+ game._retry_failed_sections();await create_timer(.3).timeout
  assert(game.step==0 and P.kitchen_parts().solved.count(true)==8 and P.kitchen_answered_count()==8)
  assert(P.kitchen_parts().answers==written)
  game._speech.player.stop();game._speech._finished();game._choose(2)

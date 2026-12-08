@@ -75,7 +75,7 @@ func _ready() -> void:
  _convert=UI.button("Convert",request_conversion,false,90,13)
  _convert.name="ConvertReading"
  actions.add_child(_convert)
- _check=UI.button("Check answer",func():answer_submitted.emit(input.text),true,160,13)
+ _check=UI.button({"en":"Save answer","mm":"အဖြေသိမ်းမည်","jp":"回答を保存"}[preload("res://GameProgress.gd").get_language()],func():answer_submitted.emit(input.text),true,160,13)
  _check.name="CheckPartAnswer"
  actions.add_child(_check)
  _notice=UI.label("",16,true,UI.MUTED)
@@ -164,13 +164,13 @@ func configure(index: int, draft: String, solved: bool) -> void:
  part_index=index
  _notice_revision+=1
  _show_form()
- _title.text=UI.text("Selected part")+("  ✓" if solved else "")
+ _title.text=UI.text("Part %d")%(index+1)
  input.text=draft
  input.editable=not solved
  _clear_candidates()
  _notice.text="" if solved else UI.text("Type in hiragana, then choose a conversion.")
  _notice.add_theme_color_override("font_color",UI.MUTED)
- _set_style("correct" if solved else "neutral")
+ _set_style("neutral")
  _sync_buttons()
  size=Vector2(300,0)
  _request_fit()
