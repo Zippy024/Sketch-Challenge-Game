@@ -335,14 +335,14 @@ func _build_level_journey() -> void:
 	_level_label(ribbon,"Your journey",Rect2(22,-3,130,34),13,Color.WHITE,true,true)
 	var track:=Decor.new()
 	track.kind=Decor.Kind.JOURNEY
-	track.current_stage=Progress.next_stage()
-	for stage in range(1,4):track.completed.append(Progress.is_completed(stage))
+	track.current_stage=Progress.available_stage_ids().find(Progress.next_stage())+1
+	for stage in Progress.available_stage_ids():track.completed.append(Progress.is_completed(stage))
 	_put(strip,track,Rect2(210,10,470,34))
-	var caption:=_level_label(strip,LocaleManager.text("%d / 3 complete")%Progress.completed_count(),Rect2(704,8,164,38),13,UI.INK,true,true)
+	var caption:=_level_label(strip,{"en":"%d / %d complete","mm":"%d / %d ပြီးဆုံး","jp":"%d / %d クリア"}.get(Progress.get_language(),"%d / %d complete")%[Progress.completed_count(),Progress.available_stage_ids().size()],Rect2(704,8,164,38),13,UI.INK,true,true)
 	caption.name="LevelJourneyCompleted"
 	caption.set_meta("completed",Progress.completed_count())
 	var total: int=0
-	for stage in range(1,4):total+=int(Rating.best(stage).get("stars",0))
+	for stage in Progress.available_stage_ids():total+=int(Rating.best(stage).get("stars",0))
 	var gold:=Decor.new()
 	gold.kind=Decor.Kind.TOTAL_STAR
 	_put(strip,gold,Rect2(877,13,24,26))
@@ -350,7 +350,7 @@ func _build_level_journey() -> void:
 	score.name="LevelJourneyBestStars"
 	score.set_meta("locale_ignore",true)
 	score.set_meta("stars",total)
-	score.text="%d / 9"%total
+	score.text="%d / %d"%[total,Rating.TARGET_SECONDS.size()*3]
 
 func _level_font(bold: bool = false) -> FontVariation:
 	return UI.font(bold)
@@ -365,6 +365,7 @@ func _level_label(parent: Control, message: String, rect: Rect2, font_size: int,
 
 func _thumbnail(stage: int) -> Texture2D:
 	if stage==1:return preload("res://Refrence image.png")
+	if stage==7:return load("res://Stage7/Assets/lesson-06.png")
 	var atlas:=preload("res://MenuAssets/mission-thumbnails.webp")
 	var index: int=clampi(stage-2,0,7) if stage<10 else 1
 	var tile:=AtlasTexture.new()
@@ -507,7 +508,7 @@ func _card(stage: int, rect: Rect2) -> void:
 		wash.color=Color(0.86,0.95,0.99,0.54)
 		wash.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		_put(image_frame,wash,Rect2(2,2,220,88))
-	var caption: String=["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1] if stage<=3 else ("Kitchen Parts" if stage==4 else "")
+	var caption: String=["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1] if stage<=3 else ("Kitchen Parts" if stage==4 else ({"en":"Layout Awareness","mm":"မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","jp":"レイアウトを学ぼう"}.get(Progress.get_language(),"Layout Awareness") if stage==7 else ""))
 	var caption_view:=_level_label(card,caption,Rect2(7,137,230,28),12 if Progress.get_language()=="mm" else 14,UI.INK,true,true)
 	caption_view.name="StageCaption"
 	if available:

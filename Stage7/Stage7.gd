@@ -1,0 +1,239 @@
+extends Control
+const UI=preload("res://KitchenUI.gd")
+const P=preload("res://GameProgress.gd")
+const Rating=preload("res://StageRating.gd")
+const Data=preload("res://Stage7/Stage7Data.gd")
+const Diagram=preload("res://Stage7/Stage7View.gd")
+var language: String="en"
+var state: Dictionary={}
+var _pause_menu: Control
+var _zoom_overlay: Control
+var _session_save_suspended: bool=false
+
+func tr_text(en: String, mm: String, jp: String) -> String:
+ return {"en":en,"mm":mm,"jp":jp}.get(language,en)
+func label(value: String, font_size: int=16, bold: bool=false, color: Color=UI.INK) -> Label:
+ var result:=UI.label(value,font_size,bold,color)
+ result.set_meta("locale_ignore",true)
+ result.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+ return result
+func _ready() -> void:
+ name="Stage7"
+ set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ theme=UI.make_theme()
+ if P.resume_stage()!=7:P.open_stage(7,true)
+ language=P.get_language()
+ if int(P.awareness_state().phase)!=2:Rating.begin(7)
+ _build()
+func _process(delta: float) -> void:
+ if not state.is_empty() and int(state.phase)!=2:Rating.advance(7,delta)
+
+func _build() -> void:
+ _zoom_overlay=null
+ for child in get_children():
+  remove_child(child);child.queue_free()
+ state=P.awareness_state()
+ if int(state.phase)==0:
+  P.awareness_visit(int(state.lesson));state=P.awareness_state()
+ if int(state.phase)==2 and P.awareness_passed():
+  P.complete(7);Rating.finish(7)
+ var page:=UI.page(self,7,tr_text("Kitchen Layout Awareness","မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","キッチンレイアウト学習"),_open_game_menu,_change_language,_retry_all)
+ var heading:=HBoxContainer.new();heading.add_theme_constant_override("separation",10);page.add_child(heading)
+ var title:=label(tr_text("Stage 7 · Kitchen Layout Awareness","အဆင့် ၇ · မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","ステージ7 · キッチンレイアウトを学ぼう"),21,true)
+ title.name="Stage7Title";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;heading.add_child(title)
+ var learn:=UI.button(tr_text("1 · Learn","၁ · လေ့လာမယ်","1 · 学習"),_show_lessons,int(state.phase)==0,0,14)
+ learn.name="Stage7LearnTab";heading.add_child(learn)
+ var quiz:=UI.button(tr_text("2 · Knowledge check","၂ · ပြန်စစ်မယ်","2 · 確認問題"),_start_quiz,int(state.phase)>0,0,14)
+ quiz.name="Stage7QuizTab";quiz.disabled=state.visited.count(true)!=8;heading.add_child(quiz)
+ if int(state.phase)==0:_learning(page)
+ elif int(state.phase)==1:_quiz(page)
+ else:_results(page)
+ _footer()
+
+func _card(parent: Node,title: String) -> VBoxContainer:
+ var stack:=UI.card_stack(parent,true)
+ stack.add_theme_constant_override("separation",8)
+ var text:=label(title,17,true);UI.decorate_heading(text);UI.inset_text(text)
+ stack.add_child(text)
+ return stack
+func _learning(parent: VBoxContainer) -> void:
+ var index: int=int(state.lesson)
+ var tabs:=HBoxContainer.new();tabs.name="AwarenessLessons";tabs.add_theme_constant_override("separation",8);parent.add_child(tabs)
+ for i in range(8):
+  var text: String="%02d"%(i+1)+(" ✓" if state.visited[i] else "")
+  var button:=UI.button(text,_visit_lesson.bind(i),i==index,0,14)
+  button.name="AwarenessLesson%02d"%(i+1);button.tooltip_text=Data.text(Data.LESSONS[i].title,language)
+  button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;button.custom_minimum_size.y=34
+  tabs.add_child(button)
+ var line:=HBoxContainer.new();line.add_theme_constant_override("separation",10);parent.add_child(line)
+ var title:=label("%02d · "%[index+1]+Data.text(Data.LESSONS[index].title,language),21,true)
+ title.name="AwarenessLessonTitle";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;line.add_child(title)
+ var count:=label(tr_text("Lesson %d of 8","သင်ခန်းစာ %d / ၈","レッスン %d / 8")%[index+1],14,false,UI.MUTED)
+ count.autowrap_mode=TextServer.AUTOWRAP_OFF;line.add_child(count)
+ var split:=HBoxContainer.new();split.name="AwarenessVisuals";split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",14);parent.add_child(split)
+ var photo_card:=_card(split,tr_text("Installation example","တပ်ဆင်ပုံ ဥပမာ","設置例"))
+ photo_card.get_parent().name="AwarenessPhotoCard"
+ var original: Texture2D=Diagram.texture(Data.LESSONS[index].photo)
+ var crop: Array=Data.LESSONS[index].crop
+ var atlas:=AtlasTexture.new();atlas.atlas=original
+ atlas.region=Rect2(original.get_width()*float(crop[0]),original.get_height()*float(crop[1]),original.get_width()*(1-float(crop[0])-float(crop[2])),original.get_height()*(1-float(crop[1])-float(crop[3])))
+ atlas.filter_clip=true
+ var photo:=TextureRect.new();photo.name="AwarenessOriginalPhoto";photo.texture=atlas
+ photo.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;photo.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+ photo.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+ photo.size_flags_vertical=Control.SIZE_EXPAND_FILL;photo.custom_minimum_size=Vector2(240,170);photo_card.add_child(photo)
+ var plan_card:=_card(split,tr_text("Plan view","အပေါ်စီးပုံ","平面図"));plan_card.get_parent().name="AwarenessPlanCard"
+ var drawing:=Diagram.new();drawing.name="AwarenessOriginalPlan";drawing.lesson=index;drawing.language=language
+ drawing.custom_minimum_size=Vector2(240,170);drawing.size_flags_vertical=Control.SIZE_EXPAND_FILL;plan_card.add_child(drawing)
+ var note:=PanelContainer.new();note.add_theme_stylebox_override("panel",UI.box(Color("e3f1ff"),UI.EDGE,12,10));parent.add_child(note)
+ var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",3);note.add_child(stack)
+ stack.add_child(label(tr_text("What to notice","သတိပြုလေ့လာရန်","注目するポイント"),15,true))
+ var body:=label(Data.text(Data.LESSONS[index].note,language),15)
+ body.name="AwarenessLessonNote";stack.add_child(body)
+
+func _quiz(parent: VBoxContainer) -> void:
+ var index: int=int(state.question)
+ var row:=HBoxContainer.new();parent.add_child(row)
+ var title:=label(tr_text("Question %d of 3","မေးခွန်း %d / ၃","問題 %d / 3")%[index+1],21,true);title.name="Stage7QuestionCount";title.autowrap_mode=TextServer.AUTOWRAP_OFF;row.add_child(title)
+ var source:=label(tr_text("New drawing" if index<2 else "Original Reference Plan","Drawing အသစ်" if index<2 else "မူရင်း Reference Plan","新しい図面" if index<2 else "元の参考図面"),14,false,UI.MUTED)
+ source.size_flags_horizontal=Control.SIZE_EXPAND_FILL;source.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT;row.add_child(source)
+ var question:=label(tr_text("Which kitchen layout is shown in this drawing?","ဒီ drawing မှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်အမျိုးအစားလဲ။","この図面に示されたキッチンは、どのレイアウトですか？"),20,true)
+ question.name="Stage7QuestionText";parent.add_child(question)
+ var split:=HBoxContainer.new();split.name="Stage7QuizColumns";split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",16);parent.add_child(split)
+ var image_card:=_card(split,tr_text("Drawing","Drawing ပုံ","図面"));image_card.get_parent().name="Stage7QuestionCard"
+ var drawing:=Diagram.new();drawing.name="Stage7QuizDrawing";drawing.question=index;drawing.language=language
+ drawing.custom_minimum_size=Vector2(280,210);drawing.size_flags_vertical=Control.SIZE_EXPAND_FILL;drawing.open_requested.connect(_open_zoom.bind(index));image_card.add_child(drawing)
+ var enlarge:=UI.button(tr_text("Enlarge drawing","ပုံကို အကြီးချဲ့ကြည့်မယ်","図面を拡大"),_open_zoom.bind(index),false,0,14);enlarge.name="Stage7EnlargeDrawing";image_card.add_child(enlarge)
+ var choices:=VBoxContainer.new();choices.size_flags_horizontal=Control.SIZE_EXPAND_FILL;choices.add_theme_constant_override("separation",12);split.add_child(choices)
+ var spacer:=Control.new();spacer.size_flags_vertical=Control.SIZE_EXPAND_FILL;choices.add_child(spacer)
+ for i in range(4):
+  var type_index: int=Data.QUIZ_OPTIONS[index][i]
+  var selected: bool=int(state.answers[index])==type_index
+  var text: String=char(65+i)+" · "+Data.text(Data.TYPES[type_index],language)
+  var choice:=UI.button(text,_answer.bind(type_index),selected,0,18)
+  choice.name="Stage7Answer%d"%i;choice.set_meta("type_index",type_index);choice.set_meta("selected",selected)
+  choice.size_flags_horizontal=Control.SIZE_EXPAND_FILL;choice.custom_minimum_size.y=62
+  if int(state.answers[index])>=0:
+   choice.disabled=true
+   choice.add_theme_stylebox_override("disabled",UI.box(UI.TEAL if selected else UI.INPUT,UI.TEAL if selected else UI.EDGE,12,10))
+   choice.add_theme_color_override("font_disabled_color",Color.WHITE if selected else UI.INK)
+  choices.add_child(choice)
+ var saved:=label(tr_text("Answer saved. Results appear after all 3 questions." if int(state.answers[index])>=0 else "Select one answer. Results appear at the end.","အဖြေမှတ်ထားပြီးပါပြီ။ ၃ ခုလုံးဖြေပြီးမှ result ပြပါမယ်။" if int(state.answers[index])>=0 else "အဖြေတစ်ခု ရွေးပါ။ နောက်ဆုံးမှ result ပြပါမယ်။","回答を保存しました。3問すべての回答後に結果を表示します。" if int(state.answers[index])>=0 else "答えを1つ選んでください。結果は最後に表示します。"),14,false,UI.MUTED)
+ saved.name="Stage7SavedAnswerHint";choices.add_child(saved)
+ var end_spacer:=Control.new();end_spacer.size_flags_vertical=Control.SIZE_EXPAND_FILL;choices.add_child(end_spacer)
+
+func _results(parent: VBoxContainer) -> void:
+ var passed: bool=P.awareness_passed()
+ var correct: int=0
+ for i in range(3):
+  if int(state.answers[i])==int(Data.CORRECT[i]):correct+=1
+ var title:=label(tr_text("Stage 7 complete!" if passed else "Review your answers","အဆင့် ၇ အောင်မြင်ပါပြီ။" if passed else "အဖြေများကို ပြန်ကြည့်မယ်","ステージ7クリア！" if passed else "回答を確認しよう"),25,true,Color("167044") if passed else UI.INK)
+ title.name="Stage7ResultTitle";parent.add_child(title)
+ var score:=label(tr_text("%d / 3 correct","%d / ၃ ခု မှန်ကန်ပါတယ်။","3問中 %d 問正解")%correct,19,true)
+ score.name="Stage7ResultScore";parent.add_child(score)
+ if not passed:parent.add_child(label(tr_text("Answer all 3 correctly to complete Stage 7. Retry only the incorrect questions.","အဆင့် ၇ အောင်ရန် ၃ ခုလုံး မှန်ရပါမယ်။ မှားခဲ့တဲ့မေးခွန်းကိုပဲ ပြန်ဖြေနိုင်ပါတယ်။","3問すべて正解するとクリアです。間違えた問題だけやり直せます。"),15))
+ var scroll:=ScrollContainer.new();scroll.name="Stage7ResultReview";scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;parent.add_child(scroll)
+ var rows:=VBoxContainer.new();rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL;rows.add_theme_constant_override("separation",10);scroll.add_child(rows)
+ for i in range(3):
+  var valid: bool=int(state.answers[i])==int(Data.CORRECT[i]);var ink:=Color("167044") if valid else Color("a92d46")
+  var card:=PanelContainer.new();card.name="Stage7QuestionResult%d"%i;card.set_meta("correct",valid)
+  card.add_theme_stylebox_override("panel",UI.box(Color("e8f7ef") if valid else Color("fff0f3"),ink,12,12));rows.add_child(card)
+  var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",5);card.add_child(stack)
+  stack.add_child(label(("✓ " if valid else "× ")+tr_text("Question %d","မေးခွန်း %d","問題 %d")%[i+1],17,true,ink))
+  var selected: String=Data.text(Data.TYPES[int(state.answers[i])],language)
+  var correct_name: String=Data.text(Data.TYPES[int(Data.CORRECT[i])],language)
+  stack.add_child(label(tr_text("Your answer: ","သင်ရွေးခဲ့သည့်အဖြေ — ","あなたの回答：")+selected,15))
+  if not valid:stack.add_child(label(tr_text("Correct answer: ","အဖြေမှန် — ","正解：")+correct_name,15,true))
+  stack.add_child(label(Data.text(Data.EXPLANATIONS[i],language),15))
+ var levels:=UI.button(tr_text("View levels","အဆင့်များကို ကြည့်မယ်","ステージ選択へ"),_go_levels,false,0,15);levels.name="Stage7ViewLevels";parent.add_child(levels)
+
+func _footer() -> void:
+ var old=find_child("GameFooterInstruction",true,false)
+ if old==null:return
+ var panel: Node=old.get_parent();panel.remove_child(old);old.queue_free()
+ var row:=HBoxContainer.new();row.add_theme_constant_override("separation",12);panel.add_child(row)
+ var back:=UI.button(tr_text("← Back","← နောက်သို့","← 戻る"),_back,false,110,14);back.name="Stage7Back";row.add_child(back)
+ back.disabled=int(state.phase)==0 and int(state.lesson)==0
+ var bar:=ProgressBar.new();bar.name="Stage7Progress";bar.size_flags_horizontal=Control.SIZE_EXPAND_FILL;bar.size_flags_vertical=Control.SIZE_SHRINK_CENTER;bar.custom_minimum_size.y=8
+ bar.show_percentage=false;bar.max_value=8 if int(state.phase)==0 else 3
+ bar.value=state.visited.count(true) if int(state.phase)==0 else 3-state.answers.count(-1)
+ bar.add_theme_stylebox_override("background",UI.box(Color("c3dce9"),Color.TRANSPARENT,4,0));bar.add_theme_stylebox_override("fill",UI.box(UI.TEAL,Color.TRANSPARENT,4,0));row.add_child(bar)
+ var status: String=tr_text("%d / 8 explored","%d / ၈ ခု လေ့လာပြီး","8件中 %d 件学習済み")%state.visited.count(true) if int(state.phase)==0 else tr_text("%d / 3 answered","%d / ၃ ခု ဖြေပြီး","3問中 %d 問回答済み")%(3-state.answers.count(-1))
+ var status_label:=label(status,14);status_label.autowrap_mode=TextServer.AUTOWRAP_OFF;row.add_child(status_label)
+ var caption: String
+ if int(state.phase)==0:
+  caption=tr_text("Next lesson →","နောက်တစ်ခု →","次のレッスン →") if int(state.lesson)<7 else tr_text("Start quiz →","မေးခွန်း ဖြေမယ် →","確認問題へ →")
+ elif int(state.phase)==1:
+  caption=tr_text("Next question →","နောက်မေးခွန်း →","次の問題 →") if int(state.question)<2 else tr_text("Submit answers","အဖြေများ စစ်မယ်","回答を送信")
+ else:caption=tr_text("Finish learning","လေ့လာမှု ပြီးဆုံးမယ်","学習を終了") if P.awareness_passed() else tr_text("Retry incorrect questions","မှားခဲ့တာ ပြန်ဖြေမယ်","間違えた問題をやり直す")
+ var next:=UI.button(caption,_next,true,0,15);next.name="Stage7Next";row.add_child(next)
+ if int(state.phase)==0 and int(state.lesson)==7:next.disabled=state.visited.count(true)<8
+ elif int(state.phase)==1:next.disabled=int(state.answers[int(state.question)])<0
+
+func _visit_lesson(index: int) -> void:
+ P.awareness_visit(index);_build()
+func _show_lessons() -> void:
+ P.awareness_show_lessons();_build()
+func _start_quiz() -> void:
+ if P.awareness_begin_quiz():_build()
+func _answer(type_index: int) -> void:
+ if P.awareness_answer(int(state.question),type_index):_build()
+func _back() -> void:
+ if int(state.phase)==0:_visit_lesson(maxi(0,int(state.lesson)-1))
+ elif int(state.phase)==1 and int(state.question)>0:
+  P.awareness_set_question(int(state.question)-1);_build()
+ else:_show_lessons()
+func _next() -> void:
+ if int(state.phase)==0:
+  if int(state.lesson)<7:_visit_lesson(int(state.lesson)+1)
+  else:_start_quiz()
+ elif int(state.phase)==1:
+  if int(state.answers[int(state.question)])<0:return
+  if int(state.question)<2:
+   P.awareness_set_question(int(state.question)+1);_build()
+  elif P.awareness_submit():_build()
+ elif P.awareness_passed():_go_levels()
+ elif P.awareness_retry_incorrect():_build()
+func _retry_all() -> void:
+ P.open_stage(7);_build()
+func _change_language(lang: String) -> void:
+ language=lang;P.set_language(lang);_build()
+func _go_levels() -> void:
+ P.show_levels_on_open=true;get_tree().change_scene_to_file("res://GameMenu.tscn")
+
+func _open_zoom(index: int) -> void:
+ if is_instance_valid(_zoom_overlay):return
+ var overlay:=Control.new();overlay.name="Stage7DrawingOverlay";overlay.z_index=100;add_child(overlay);overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);_zoom_overlay=overlay
+ var shade:=ColorRect.new();shade.color=Color(0.03,0.10,0.17,0.64);overlay.add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ var margin:=MarginContainer.new();overlay.add_child(margin);margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ for side in ["left","right"]:margin.add_theme_constant_override("margin_"+side,35)
+ for side in ["top","bottom"]:margin.add_theme_constant_override("margin_"+side,25)
+ var card:=PanelContainer.new();card.add_theme_stylebox_override("panel",UI.box(UI.PANEL,UI.EDGE,16,12));margin.add_child(card)
+ var stack:=VBoxContainer.new();card.add_child(stack)
+ var tools:=HBoxContainer.new();stack.add_child(tools)
+ var title:=label(tr_text("Reference Plan" if index==2 else "Drawing","မူရင်း Reference Plan" if index==2 else "Drawing ပုံ","参考図面" if index==2 else "図面"),19,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tools.add_child(title)
+ var view:=Diagram.new();view.name="Stage7EnlargedDrawing";view.question=index;view.language=language;view.interactive=true;view.size_flags_vertical=Control.SIZE_EXPAND_FILL
+ tools.add_child(UI.button("+",view.zoom_by.bind(1.25),false,40,19));tools.add_child(UI.button("−",view.zoom_by.bind(.8),false,40,19))
+ tools.add_child(UI.button(tr_text("Reset","မူလအတိုင်း","リセット"),view.reset_view,false,90,14))
+ var close:=UI.button(tr_text("Close","ပိတ်မယ်","閉じる"),overlay.queue_free,false,90,14);close.name="Stage7CloseDrawing";tools.add_child(close)
+ stack.add_child(view);close.grab_focus()
+func _unhandled_key_input(event: InputEvent) -> void:
+ if event.is_action_pressed("ui_cancel") and is_instance_valid(_zoom_overlay):
+  _zoom_overlay.queue_free();get_viewport().set_input_as_handled()
+func _open_game_menu() -> void:
+ if is_instance_valid(_pause_menu):return
+ Rating.checkpoint(true)
+ var menu:=preload("res://GameMenu.tscn").instantiate() as Control
+ menu.set("is_pause_overlay",true);menu.set("pause_level",7);menu.process_mode=Node.PROCESS_MODE_ALWAYS
+ menu.connect("resume_requested",_resume_from_menu);_pause_menu=menu;add_child(menu);menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);get_tree().paused=true
+func _resume_from_menu() -> void:
+ get_tree().paused=false
+ if is_instance_valid(_pause_menu):_pause_menu.queue_free()
+ _pause_menu=null
+ if language!=P.get_language():language=P.get_language();_build()
+func _save_session() -> void:
+ if not _session_save_suspended:Rating.checkpoint(true)
+func _suspend_session_save() -> void:
+ _session_save_suspended=true
+func _exit_tree() -> void:
+ _save_session()

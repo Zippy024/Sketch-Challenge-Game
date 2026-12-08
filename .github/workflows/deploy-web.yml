@@ -75,6 +75,12 @@ jobs:
           timeout 120s godot --headless --audio-driver Dummy --path . --script res://Tests/Stage3Validation.gd --max-fps 120 --quit-after 14400 2>&1 | tee /tmp/stage3-validation.log
           grep -q "STAGE3_VALIDATION_OK" /tmp/stage3-validation.log
           if grep -q "SCRIPT ERROR" /tmp/stage3-validation.log; then exit 1; fi
+      - name: Verify Stage 7 awareness and drawing quiz
+        run: |
+          set -o pipefail
+          timeout 120s godot --headless --audio-driver Dummy --path . --script res://Tests/Stage7Awareness.gd --max-fps 120 --quit-after 14400 2>&1 | tee /tmp/stage7-awareness.log
+          grep -q "STAGE7_AWARENESS_OK" /tmp/stage7-awareness.log
+          ! grep -q "SCRIPT ERROR" /tmp/stage7-awareness.log
       - name: Verify hover answers, solved reviews and crisp dialogue lines
         run: |
           timeout 120s godot --headless --audio-driver Dummy --path . --script res://Tests/HoverReview.gd --max-fps 120 --quit-after 14400 2>&1 | tee /tmp/hover-review.log

@@ -233,12 +233,12 @@ func _fit() -> void:
 	_fitting=false
 
 func _process(_delta: float) -> void:
-	var key=P.get_language()+str(P.is_completed(1))+str(P.is_completed(2))+str(P.is_completed(3))+str(P.is_completed(4))
+	var key=P.get_language()+str(P.is_completed(1))+str(P.is_completed(2))+str(P.is_completed(3))+str(P.is_completed(4))+str(P.is_completed(7))
 	if key!=_signature:_refresh()
 
 func _refresh() -> void:
 	if design==null:return
-	_signature=P.get_language()+str(P.is_completed(1))+str(P.is_completed(2))+str(P.is_completed(3))+str(P.is_completed(4))
+	_signature=P.get_language()+str(P.is_completed(1))+str(P.is_completed(2))+str(P.is_completed(3))+str(P.is_completed(4))+str(P.is_completed(7))
 	for n in _stage_nodes:design.remove_child(n);n.queue_free()
 	_stage_nodes.clear()
 	for i in P.STAGE_IDS:

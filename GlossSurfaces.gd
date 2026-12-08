@@ -134,7 +134,7 @@ static func queue_panel_refresh(panel: PanelContainer) -> void:
 	panel.set_meta("gloss_refresh_pending",true)
 	refresh_panel.call_deferred(panel)
 
-static func refresh_panel(panel: PanelContainer) -> void:
+static func refresh_panel(panel) -> void:
 	if not is_instance_valid(panel):return
 	panel.set_meta("gloss_refresh_pending",false)
 	if panel.size.x<1 or panel.size.y<1:return

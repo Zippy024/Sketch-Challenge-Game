@@ -571,7 +571,7 @@ func _show_progress() -> void:
 	var grid := HBoxContainer.new()
 	grid.add_theme_constant_override("separation", 11)
 	_body.add_child(grid)
-	for n in range(1, 4):
+	for n in Progress.available_stage_ids():
 		var text_status := "COMPLETED (VERIFIED)" if Progress.is_completed(n) else "NOT YET VERIFIED"
 		var panel := _info_panel("STAGE %d" % n, "Level Menu launches: %d\n%s" % [Extras.count(n), LocaleManager.text(text_status)], "AVAILABLE TO PLAY")
 		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL

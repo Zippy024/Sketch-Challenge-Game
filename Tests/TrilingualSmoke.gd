@@ -144,7 +144,7 @@ func _run() -> void:
 		assert(screen.find_child("MissionBrief",true,false)==null)
 		var cards=screen.find_children("StageCard*","Button",true,false)
 		assert(cards.size()==Progress.STAGE_IDS.size())
-		assert(screen.find_children("StageStars","Control",true,false).size()==Progress.get_highest_unlocked())
+		assert(screen.find_children("StageStars","Control",true,false).size()==Progress.available_stage_ids().size())
 		assert(screen.find_children("SelectedStageTag","Panel",true,false).size()==1)
 		assert(screen.find_child("LevelJourneyBestStars",true,false).get_meta("stars")==0)
 		assert(screen.find_child("LevelJourneyCompleted",true,false).get_meta("completed")==0)
@@ -283,7 +283,8 @@ func _run() -> void:
 		var header_logo=game.find_child("Stage1Logo",true,false)
 		assert(header_logo.size.x>40 and header_logo.size.y>20)
 		assert(active_header.get_global_rect().encloses(header_logo.get_global_rect()))
-		for locked_stage in range(5,11):
+		for locked_stage in Progress.STAGE_IDS:
+			if Progress.is_level_unlocked(locked_stage):continue
 			var lock_image=reach.find_child("ReachNode%02d"%locked_stage,true,false).find_children("*","TextureRect",true,false)[0]
 			# Twelve-pixel reference locks remain readable at the 1440px game viewport.
 			assert(lock_image.size.x>6 and lock_image.size.y>6)

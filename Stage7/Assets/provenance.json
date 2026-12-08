@@ -1,0 +1,183 @@
+{
+  "source": "Presentation1.pptx supplied by the user",
+  "source_sha256": "825ab425342dc6831d5fd21bac885f6152760155fc49130b7eaa0ff48c1b338f",
+  "changes": "Original plan geometry retained. Dark outlines changed to blue; large original speech bubbles replaced with native localized arrow labels. Photos preserved byte-for-byte with original crop regions.",
+  "lessons": [
+    {
+      "photo": "res://Stage7/Assets/lesson-01.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "target": [
+        0.390267893944347,
+        0.025956543963836502
+      ],
+      "box": [
+        563.408031496063,
+        201.3884251968504,
+        382.73472440944875,
+        273.5435433070866
+      ],
+      "photo_sha256": "272d69ad64c0ae74a8f7532dd3d561e278a15a73d2a9a75ca4f3ca2a8bc51db7",
+      "plan": "res://Stage7/Assets/plan-01.svg",
+      "plan_sha256": "716e7eb0a28ddd956d3ecb53f84a157f0c7003d6d79de45585e7e8c644dde24c"
+    },
+    {
+      "photo": "res://Stage7/Assets/lesson-02.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        0.23353,
+        0.05767
+      ],
+      "target": [
+        0.45500472864235814,
+        0.2756668536958047
+      ],
+      "box": [
+        598.8857480314961,
+        201.4,
+        351.8600787401575,
+        293.1638582677165
+      ],
+      "photo_sha256": "02efecc978f84b47780a2a9e1f50232c196dfbf7ced789d20b81d55aa3f50c51",
+      "plan": "res://Stage7/Assets/plan-02.svg",
+      "plan_sha256": "ff11e514d94fff5e00b32e004e7610a9ad0c8df364c548f88286a01a6f6e5a8f"
+    },
+    {
+      "photo": "res://Stage7/Assets/lesson-03.png",
+      "crop": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "target": [
+        0.49515834210478504,
+        0.28262648827268977
+      ],
+      "box": [
+        550.9550393700788,
+        221.95031496062992,
+        368.425590551181,
+        306.88511811023614
+      ],
+      "photo_sha256": "153b4445c1cd6ebf9504d8a63c842ae5f6fbcfbcccec9d3fde73d1a58f3b33ab",
+      "plan": "res://Stage7/Assets/plan-03.svg",
+      "plan_sha256": "7f36ace2d57ddf88dd78a9314da15babd51c7e7d4a4f2506d1a16dfad88e8ff4"
+    },
+    {
+      "photo": "res://Stage7/Assets/lesson-04.png",
+      "crop": [
+        0.00925,
+        0.04378,
+        0.03833,
+        0.02123
+      ],
+      "target": [
+        0.46467048347408746,
+        0.2844496630920362
+      ],
+      "box": [
+        569.9855118110236,
+        198.13692913385827,
+        351.6119685039371,
+        292.9583464566929
+      ],
+      "photo_sha256": "a89d31bcaf70c6c09ecf8606fd4c11486fc62f694547fa6c99d99803f6ed2e92",
+      "plan": "res://Stage7/Assets/plan-04.svg",
+      "plan_sha256": "004b488a75e0d75a15fff4f307ed2ccf01ac28018492db5ae91eef6b5b40a5c2"
+    },
+    {
+      "photo": "res://Stage7/Assets/lesson-05.png",
+      "crop": [
+        0.0,
+        0.02274,
+        0.06246,
+        0.09692
+      ],
+      "target": [
+        0.1647880087615871,
+        0.2959950777360299
+      ],
+      "box": [
+        525.8428346456693,
+        173.4747244094488,
+        410.7047244094488,
+        341.9051181102363
+      ],
+      "photo_sha256": "20e3236a8d97da146020949d7c8be4f447d0ee030facf429bbf26f46082924b4",
+      "plan": "res://Stage7/Assets/plan-05.svg",
+      "plan_sha256": "438e1db82995c8d5fec5f57ba5400dec4d6fc1b42eade929957d7cfd6bad51f5"
+    },
+    {
+      "photo": "res://Stage7/Assets/lesson-06.png",
+      "crop": [
+        0.04126,
+        0.02634,
+        0.14517,
+        0.08629
+      ],
+      "target": [
+        0.3802856524535975,
+        0.3545480177337154
+      ],
+      "box": [
+        510.0858267716535,
+        160.74062992125985,
+        409.32346456692915,
+        341.2335433070866
+      ],
+      "photo_sha256": "131cab6e160fe5bacf41bb36c66378387af2714be8590708033c937a253d3457",
+      "plan": "res://Stage7/Assets/plan-06.svg",
+      "plan_sha256": "ea90be21f95daaa0d342ffd9629b35b4be9a68d3f64a7355869e7176fa95f40c"
+    },
+    {
+      "photo": "res://Stage7/Assets/lesson-07.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "target": [
+        0.62,
+        0.30
+      ],
+      "box": [
+        581.2858267716535,
+        168.74062992125985,
+        357.99755905511813,
+        298.65937007874015
+      ],
+      "photo_sha256": "67ad1d6e20cf2246d13d5a5ce1a7356b4e8edf48f7550e5718d416b96d472ee3",
+      "plan": "res://Stage7/Assets/plan-07.svg",
+      "plan_sha256": "c080264341b2e90d364f91226bd2872210807e8f9ce24f978cdc9b4c16e8b775"
+    },
+    {
+      "photo": "res://Stage7/Assets/lesson-08.jpg",
+      "crop": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "target": [
+        0.42,
+        0.24
+      ],
+      "box": [
+        631.685905511811,
+        179.6007874015748,
+        292.4148031496063,
+        251.87385826771657
+      ],
+      "photo_sha256": "8aca56a3da7b6146f6b7004a5d6946d60c443c6155f5048e92755755fed24c49",
+      "plan": "res://Stage7/Assets/plan-08.svg",
+      "plan_sha256": "44c8d0fd6462ec212589a0ff1aaab648a2b280bcbdfa74334ab9904799c0b8c3"
+    }
+  ]
+}
