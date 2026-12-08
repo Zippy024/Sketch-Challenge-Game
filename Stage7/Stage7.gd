@@ -4,6 +4,7 @@ const P=preload("res://GameProgress.gd")
 const Rating=preload("res://StageRating.gd")
 const Data=preload("res://Stage7/Stage7Data.gd")
 const Diagram=preload("res://Stage7/Stage7View.gd")
+const Compare=preload("res://Stage7/Stage7LayoutCompare.gd")
 var language: String="en"
 var state: Dictionary={}
 var _pause_menu: Control
@@ -82,7 +83,7 @@ func _learning(parent: VBoxContainer) -> void:
   var caption: String="%02d  "%(i+1)+Data.text(Data.LESSONS[i].title,language)+(" ✓" if state.visited[i] else "")
   var button:=UI.button(caption,_visit_lesson.bind(i),i==index,0,15)
   button.name="AwarenessLesson%02d"%(i+1);button.tooltip_text=Data.text(Data.LESSONS[i].title,language)
-  button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;button.alignment=HORIZONTAL_ALIGNMENT_LEFT
+  button.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;button.alignment=HORIZONTAL_ALIGNMENT_LEFT
   button.custom_minimum_size.y=44;button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tabs.add_child(button)
  var main:=VBoxContainer.new();main.size_flags_horizontal=Control.SIZE_EXPAND_FILL;main.add_theme_constant_override("separation",8);workspace.add_child(main)
  var line:=HBoxContainer.new();line.add_theme_constant_override("separation",10);main.add_child(line)
@@ -123,6 +124,53 @@ func _learning(parent: VBoxContainer) -> void:
   explore.text=tr_text("① Layout explained ✓","① ပုံစံဖြစ်ရသည့်အကြောင်း ✓","① 配置の理由を表示 ✓")
  explore.pressed.connect(reveal)
  drawing.open_requested.connect(reveal)
+ # The original photo remains unchanged; its overlay is a general explore affordance,
+ # not a guessed coordinate for a particular wall or appliance.
+ photo.mouse_filter=Control.MOUSE_FILTER_STOP
+ photo.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+ var hotspot:=Button.new();hotspot.name="AwarenessImageHotspot";hotspot.text="①";hotspot.tooltip_text=explore.text
+ UI.style_button(hotspot,true,18);hotspot.custom_minimum_size=Vector2(44,38)
+ photo.add_child(hotspot);hotspot.position=Vector2(12,12);hotspot.pressed.connect(reveal)
+ photo.gui_input.connect(func(event: InputEvent):
+  if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+   reveal.call()
+  elif event is InputEventScreenTouch and event.pressed:
+   reveal.call()
+ )
+ var compare_button:=UI.button(tr_text("Compare wall / layout","နံရံနှင့် ပုံစံ နှိုင်းယှဉ်မယ်","壁と配置を比較"),_open_layout_compare.bind(index),false,0,15)
+ compare_button.name="AwarenessCompareButton";plan_card.add_child(compare_button)
+
+func _open_layout_compare(index: int) -> void:
+ if is_instance_valid(_zoom_overlay):return
+ var overlay:=Control.new();overlay.name="AwarenessCompareOverlay";overlay.z_index=100;add_child(overlay);overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);_zoom_overlay=overlay
+ var shade:=ColorRect.new();shade.color=Color(0.03,0.10,0.17,0.64);overlay.add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ var margin:=MarginContainer.new();overlay.add_child(margin);margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ for side in ["left","right"]:margin.add_theme_constant_override("margin_"+side,45)
+ for side in ["top","bottom"]:margin.add_theme_constant_override("margin_"+side,32)
+ var card:=PanelContainer.new();card.add_theme_stylebox_override("panel",UI.box(Color("f8fcff"),UI.EDGE,12,16));margin.add_child(card)
+ var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",10);card.add_child(stack)
+ var heading:=HBoxContainer.new();stack.add_child(heading)
+ var title:=label(tr_text("Compare kitchen layouts","မီးဖိုချောင်ပုံစံ နှိုင်းယှဉ်ခြင်း","キッチン配置の比較"),22,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;heading.add_child(title)
+ heading.add_child(UI.button(tr_text("Close","ပိတ်မယ်","閉じる"),overlay.queue_free,false,90,15))
+ stack.add_child(label(tr_text("Concept diagram · not a construction plan","နားလည်ရန် နမူနာပုံ · ဆောက်လုပ်ရေးပုံမဟုတ်ပါ","学習用模式図・施工図ではありません"),14,false,UI.MUTED))
+ var view:=Compare.new();view.name="AwarenessCompareDiagram";view.lesson=index;view.size_flags_vertical=Control.SIZE_EXPAND_FILL;view.custom_minimum_size.y=180;stack.add_child(view)
+ var status:=label("",18,true,UI.INK);status.name="AwarenessCompareStatus";stack.add_child(status)
+ var controls:=HBoxContainer.new();stack.add_child(controls)
+ var original:=UI.button(tr_text("Original concept","မူလပုံစံ","元の構成"),Callable(),false,0,15);original.name="AwarenessCompareOriginal";original.size_flags_horizontal=Control.SIZE_EXPAND_FILL;controls.add_child(original)
+ var alternate:=UI.button(tr_text("Change wall / connection","နံရံ / ဆက်သွယ်ပုံ ပြောင်းမယ်","壁・接続を変更"),Callable(),true,0,15);alternate.name="AwarenessCompareAlternate";alternate.size_flags_horizontal=Control.SIZE_EXPAND_FILL;controls.add_child(alternate)
+ var update:=func(value: bool):
+  view.set_alternate(value)
+  if index in [4,5]:
+   var connected: bool=(index==4)!=value
+   status.text=tr_text("Peninsula · one end connected","Peninsula · တစ်ဖက်နံရံနှင့်ဆက်","ペニンシュラ・片側が壁に接続") if connected else tr_text("Island · open circulation on all sides","Island · ပတ်လည်သွားလာနိုင်","アイランド・四方を通行可能")
+  elif index in [6,7]:
+   status.text=Data.text(Data.LESSONS[index].title,language)+" · "+tr_text("counter geometry unchanged","ကောင်တာပုံစံ မပြောင်းပါ","カウンター形状は同じ")
+  else:
+   status.text=tr_text("Partitions removed · more open space","အကာနံရံဖယ်ထား၍ နေရာပိုပွင့်သည်","間仕切りなし・より開放的") if value else Data.text(Data.LESSONS[index].title,language)
+ original.pressed.connect(update.bind(false));alternate.pressed.connect(update.bind(true));update.call(false)
+ stack.add_child(label(tr_text("Dark solid = full wall · light dashed = low partition · arrows = open direction","အပြာရင့် = နံရံအပြည့် · အပြာဖျော့ပြတ်လိုင်း = နံရံအနိမ့် · မြား = ပွင့်နေသည့်ဘက်","濃色実線＝壁・淡色破線＝腰壁・矢印＝開放方向"),14,false,UI.MUTED))
+ stack.add_child(label(_layout_insight(index),16,true))
+
 
 func _quiz(parent: VBoxContainer) -> void:
  var index: int=int(state.question)
