@@ -84,6 +84,11 @@ func run() -> void:
  assert(P.awareness_passed() and P.is_completed(7) and P.completed_count()==1)
  assert(not Rating.best(7).is_empty() and int(Rating.best(7).stars)==2)
  assert(P.equipment_choices().choices==equipment and P.equipment_choices().step==2)
+ var home=preload("res://HomeProgress.gd").new();root.add_child(home);await settle()
+ assert(home.find_child("HomeBestStars",true,false).get_meta("stars")==2)
+ assert(home.find_child("HomeLastPlayed",true,false).get_meta("stage")==7)
+ assert(home.find_child("HomeBestStars",true,false).find_child("ProgressCaption",true,false).text.contains("12"))
+ home.queue_free()
  game._go_levels();await create_timer(.5).timeout
  var menu=current_scene;var card=menu.find_child("StageCard07",true,false)
  assert(card!=null and not card.disabled)

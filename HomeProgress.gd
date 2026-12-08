@@ -17,7 +17,7 @@ func _ready() -> void:
 	pill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var total := 0
-	for stage in range(1,4):
+	for stage in Progress.available_stage_ids():
 		total += int(Rating.best(stage).get("stars",0))
 
 	var stars := _group(pill, "HomeBestStars")
@@ -31,7 +31,8 @@ func _ready() -> void:
 	icon.custom_minimum_size = Vector2(34,34)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stars.add_child(icon)
-	_caption(stars, "ProgressCaption", UI.text("%d / 9 stars") % total, 24, true)
+	var star_caption: String = {"en":"%d / %d stars","mm":"ကြယ် %d / %d","jp":"スター %d / %d"}.get(Progress.get_language(), "%d / %d stars") % [total, Rating.TARGET_SECONDS.size() * 3]
+	_caption(stars, "ProgressCaption", star_caption, 24, true)
 
 	var divider := ColorRect.new()
 	divider.name = "HomeProgressDivider"
