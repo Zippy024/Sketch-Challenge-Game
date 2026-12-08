@@ -192,6 +192,11 @@ static func refresh_button(button: Button) -> void:
 				style.texture=surface("button",maxi(24,roundi(button.size.x)),maxi(24,roundi(button.size.y)))
 			style.modulate_color=Color("edf2f7")
 		button.add_theme_stylebox_override(state,style)
+	var focus=button.get_theme_stylebox("focus") as StyleBoxFlat
+	if focus!=null:
+		focus=focus.duplicate()
+		focus.set_corner_radius_all(roundi((maxi(24,roundi(button.size.y))-2)*0.5))
+		button.add_theme_stylebox_override("focus",focus)
 	button.set_meta("gloss_button_busy",false)
 
 static var _reference_samples: Dictionary={}
