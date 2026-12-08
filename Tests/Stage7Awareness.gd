@@ -33,6 +33,12 @@ func run() -> void:
    assert(game.get_global_rect().encloses(game.find_child("AwarenessPlanCard",true,false).get_global_rect()))
    assert(game.get_global_rect().encloses(game.find_child("AwarenessLessonNote",true,false).get_global_rect()),"%s %d %s %s"%[lang,i,str(game.get_global_rect()),str(game.find_child("AwarenessLessonNote",true,false).get_global_rect())])
    assert(game.find_child("AwarenessOriginalPhoto",true,false).texture is AtlasTexture)
+   var feature=game.find_child("AwarenessFeatureDetail",true,false)
+   assert(feature!=null and not feature.visible and feature.text==game._layout_insight(i))
+   game.find_child("AwarenessPhotoHotspot",true,false).pressed.emit()
+   await process_frame
+   assert(feature.visible and plan.feature_highlighted)
+   assert(game.find_child("AwarenessWorkspace",true,false)!=null)
   assert(not game.find_child("Stage7QuizTab",true,false).disabled)
  assert(P.awareness_state().visited.count(true)==8)
  # Check imported vector pixels: dark diagram edges were specifically requested blue.
