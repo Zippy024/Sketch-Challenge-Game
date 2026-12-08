@@ -3,6 +3,7 @@ extends "res://Levels/Level4/EquipmentKitchenModel.gd"
 # Only quiz picking, numbered pointers and answer highlights are added here.
 const Quiz = preload("res://Stage3Assets/Model/JapaneseParts.gd")
 var reviewed_part: int=-1
+var _emphasis: StandardMaterial3D
 
 func _ready() -> void:
  super._ready()
@@ -10,6 +11,7 @@ func _ready() -> void:
  if dimensions != null:
   remove_child(dimensions)
   dimensions.queue_free()
+ set_view("front")
  _position_pointers()
 
 func _build_pointers() -> void:
@@ -48,7 +50,7 @@ func _build_pointers() -> void:
   pointer.custom_minimum_size=Vector2(32,32)
   pointer.size=Vector2(32,32)
   pointer.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
-  pointer.tooltip_text=UI.text("Part %d")%(i+1)
+  pointer.tooltip_text=""
   pointer.pressed.connect(_choose.bind(i))
   pointer.mouse_entered.connect(set_hovered.bind(i))
   pointer.mouse_exited.connect(set_hovered.bind(-1))
@@ -123,9 +125,21 @@ func _choose(index: int) -> void:
  super._choose(index)
 
 func _update_materials() -> void:
+ if _emphasis==null:
+  _emphasis=StandardMaterial3D.new()
+  _emphasis.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+  _emphasis.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+  _emphasis.albedo_color=Color(0.02,0.86,0.57,0.58)
+  _emphasis.emission_enabled=true
+  _emphasis.emission=Color("08bd7a")
+  _emphasis.emission_energy_multiplier=0.45
  var answer_selection:=selected
  if reviewed_part>=0:selected=reviewed_part
  super._update_materials()
+ for i in range(_groups.size()):
+  var active: bool=i==selected or i==hovered
+  for mesh in _groups[i].find_children("*","MeshInstance3D",true,false):
+   mesh.material_overlay=_emphasis if active else null
  selected=answer_selection
  for i in range(_pointers.size()):
   _pointers[i].visible=not _solved[i] or i==reviewed_part
@@ -145,7 +159,6 @@ func review_part(index: int) -> void:
  if index<0 or index>=Quiz.COUNT or not _solved[index]:
   reviewed_part=-1
  else:
-  if reviewed_part!=index:set_view("perspective")
   reviewed_part=index
   _pending_hover=Vector2(-1,-1)
   _pending_pick=Vector2(-1,-1)

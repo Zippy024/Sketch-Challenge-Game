@@ -29,6 +29,7 @@ jobs:
           checks = {
               "Stage3Validation": "STAGE3_VALIDATION_OK",
               "Stage7Awareness": "STAGE7_AWARENESS_OK",
+              "DeferredPartResults": "DEFERRED_PART_RESULTS_OK",
               "HoverReview": "HOVER_REVIEW_OK",
               "Stage3Refinement": "STAGE3_REFINEMENT_OK",
               "DeferredChoices": "DEFERRED_CHOICES_OK",

@@ -26,7 +26,8 @@ func run() -> void:
   P.set_language(lang)
   var review=load("res://Stage3AttemptReview.gd").new();root.add_child(review);await create_timer(.2).timeout
   assert(not review.find_child("SectionResult0",true,false).get_meta("passed"))
-  assert(review.find_child("Stage3BlockedContinue",true,false).disabled)
+  assert(review.find_child("Stage3BlockedContinue",true,false)==null)
+  assert(review.find_child("Stage3Replay",true,false)!=null and review.find_child("Stage3MainMenu",true,false)!=null)
   assert(root.get_visible_rect().encloses(review.find_child("Stage3ReviewCard",true,false).get_global_rect()))
   review.queue_free();await process_frame
  P.open_stage(3);assert(P.kitchen_choices()==[-1,-1])

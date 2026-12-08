@@ -34,6 +34,8 @@ static var _stage3_choices_scored: bool=false
 static var _stage3_step: int = 0
 static var _stage3_answers: Array[String]=["","","","","","","",""]
 static var _stage3_solved: Array[bool]=[false,false,false,false,false,false,false,false]
+static var _stage3_submitted: Array[bool]=[false,false,false,false,false,false,false,false]
+static var _stage3_parts_scored: bool=false
 static var _language: String = "jp"
 static var show_levels_on_open: bool = false
 static var show_home_on_open: bool = false
@@ -89,7 +91,7 @@ static func _ensure_loaded() -> void:
 			_stage3_choices.assign([clampi(int(saved_choices[0]),-1,4),clampi(int(saved_choices[1]),-1,3)])
 		_stage3_choices_scored=bool(config.get_value("session","kitchen_choices_scored",false))
 		var version: int=int(config.get_value("session","parts_version",0))
-		if version in [1,2,3,4]:
+		if version in [1,2,3,4,5]:
 			var answers: Variant=config.get_value("session","parts_answers",[])
 			var solved: Variant=config.get_value("session","parts_solved",[])
 			if answers is Array and solved is Array and answers.size()==solved.size() and answers.size() in [5,Parts.COUNT]:
@@ -117,17 +119,23 @@ static func _ensure_loaded() -> void:
 			_stage3_solved[3]=false
 		for i in range(Parts.COUNT):
 			if _stage3_solved[i] and not Parts.is_correct(i,_stage3_answers[i]):_stage3_solved[i]=false
+		_stage3_submitted.assign(_stage3_solved)
+		if version>=5:
+			var submitted: Variant=config.get_value("session","parts_submitted",[])
+			if submitted is Array and submitted.size()==Parts.COUNT:
+				for i in range(Parts.COUNT):_stage3_submitted[i]=bool(submitted[i]) and not Parts.normalize(_stage3_answers[i]).is_empty()
+		_stage3_parts_scored=bool(config.get_value("session","parts_scored",false)) if version>=5 else false
 		# Completed old attempts retain their results; partial attempts keep verified answers.
 		if version<2 and _stage3_cleared and _stage3_step==7:
 			_stage3_step=Parts.CHALLENGE_STEPS
 		elif _stage3_step>=2 and (_stage3_step<Parts.CHALLENGE_STEPS or (version<4 and not _stage3_cleared)):
-			_stage3_step=2+_stage3_solved.count(true)
+			_stage3_step=2+_stage3_submitted.count(true)
 		# Existing verified saves remain resumable after this update.
 		if _resume_stage==0 and (_stage1_cleared or _stage2_cleared or _stage3_cleared):
 			_resume_stage = next_stage()
 			if _stage3_cleared and completed_count()==3: _stage3_step=Parts.CHALLENGE_STEPS
 
-		if _stage3_step>=2 and _stage3_solved.count(true)<Parts.COUNT:_stage3_step=2+_stage3_solved.count(true)
+		if _stage3_step>=2 and _stage3_submitted.count(true)<Parts.COUNT:_stage3_step=2+_stage3_submitted.count(true)
 		# Previous versions completed Stage 3 even with wrong picture choices.
 		# A verified pass persists across replays; unverified old completions must qualify.
 		if not _stage3_verified_pass:_stage3_verified_pass=_stage3_cleared and kitchen_attempt_passed()
@@ -159,7 +167,9 @@ static func _save() -> void:
 	config.set_value("session","step",_stage3_step)
 	config.set_value("session","kitchen_choices",_stage3_choices)
 	config.set_value("session","kitchen_choices_scored",_stage3_choices_scored)
-	config.set_value("session","parts_version",4)
+	config.set_value("session","parts_version",5)
+	config.set_value("session","parts_submitted",_stage3_submitted)
+	config.set_value("session","parts_scored",_stage3_parts_scored)
 	config.set_value("session","parts_answers",_stage3_answers)
 	config.set_value("session","parts_solved",_stage3_solved)
 	var result := config.save(SAVE_PATH)
@@ -332,18 +342,30 @@ static func _reset_kitchen_parts() -> void:
 	_stage3_choices_scored=false
 	_stage3_answers.assign(["","","","","","","",""])
 	_stage3_solved.assign([false,false,false,false,false,false,false,false])
+	_stage3_submitted.assign([false,false,false,false,false,false,false,false])
+	_stage3_parts_scored=false
 
 static func kitchen_parts() -> Dictionary:
 	_ensure_loaded()
-	return {"answers":_stage3_answers.duplicate(),"solved":_stage3_solved.duplicate()}
+	return {"answers":_stage3_answers.duplicate(),"solved":_stage3_solved.duplicate(),"submitted":_stage3_submitted.duplicate()}
 
-static func save_kitchen_parts(answers: Array[String], solved: Array[bool]) -> void:
+static func save_kitchen_parts(answers: Array[String], solved: Array[bool], submitted: Array[bool]=[]) -> void:
 	_ensure_loaded()
 	if answers.size()!=Parts.COUNT or solved.size()!=Parts.COUNT:return
-	if _stage3_answers==answers and _stage3_solved==solved:return
+	var committed: Array[bool]=solved.duplicate() if submitted.is_empty() else submitted.duplicate()
+	if committed.size()!=Parts.COUNT:return
 	_stage3_answers=answers.duplicate()
-	_stage3_solved=solved.duplicate()
-	if _stage3_step>=2:_stage3_step=2+_stage3_solved.count(true)
+	_stage3_submitted=committed
+	for i in range(Parts.COUNT):_stage3_solved[i]=committed[i] and Parts.is_correct(i,answers[i])
+	if _stage3_step>=2:_stage3_step=2+_stage3_submitted.count(true)
+	_save()
+
+static func score_kitchen_parts() -> void:
+	_ensure_loaded()
+	if _stage3_parts_scored or _stage3_submitted.count(true)!=Parts.COUNT:return
+	for i in range(Parts.COUNT):
+		if not Parts.is_correct(i,_stage3_answers[i]):Rating.mistake(3)
+	_stage3_parts_scored=true
 	_save()
 
 
@@ -400,7 +422,7 @@ static func next_kitchen_step() -> int:
 	_ensure_loaded()
 	for phase in range(2):
 		if _stage3_choices[phase]<0:return phase
-	return 2+_stage3_solved.count(true)
+	return 2+_stage3_submitted.count(true)
 
 static func retry_failed_kitchen_sections() -> int:
 	_ensure_loaded()
@@ -410,6 +432,8 @@ static func retry_failed_kitchen_sections() -> int:
 	_stage3_choices_scored=false
 	for i in range(Parts.COUNT):
 		if _stage3_solved[i] and not Parts.is_correct(i,_stage3_answers[i]):_stage3_solved[i]=false
+	_stage3_submitted.assign(_stage3_solved)
+	_stage3_parts_scored=false
 	_stage3_step=next_kitchen_step()
 	_resume_stage=3
 	_save()
@@ -417,7 +441,7 @@ static func retry_failed_kitchen_sections() -> int:
 
 static func kitchen_answered_count() -> int:
 	_ensure_loaded()
-	return int(_stage3_choices[0]>=0)+int(_stage3_choices[1]>=0)+_stage3_solved.count(true)
+	return int(_stage3_choices[0]>=0)+int(_stage3_choices[1]>=0)+_stage3_submitted.count(true)
 
 
 static func _reset_awareness_attempt() -> void:

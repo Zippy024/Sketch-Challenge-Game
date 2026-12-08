@@ -81,6 +81,12 @@ jobs:
           timeout 120s godot --headless --audio-driver Dummy --path . --script res://Tests/Stage7Awareness.gd --max-fps 120 --quit-after 14400 2>&1 | tee /tmp/stage7-awareness.log
           grep -q "STAGE7_AWARENESS_OK" /tmp/stage7-awareness.log
           ! grep -q "SCRIPT ERROR" /tmp/stage7-awareness.log
+      - name: Verify deferred component answers and side editor
+        run: |
+          set -o pipefail
+          timeout 120s godot --headless --audio-driver Dummy --path . --script res://Tests/DeferredPartResults.gd --max-fps 120 --quit-after 14400 2>&1 | tee /tmp/deferred-parts.log
+          grep -q "DEFERRED_PART_RESULTS_OK" /tmp/deferred-parts.log
+          ! grep -q "SCRIPT ERROR" /tmp/deferred-parts.log
       - name: Verify hover answers, solved reviews and crisp dialogue lines
         run: |
           timeout 120s godot --headless --audio-driver Dummy --path . --script res://Tests/HoverReview.gd --max-fps 120 --quit-after 14400 2>&1 | tee /tmp/hover-review.log

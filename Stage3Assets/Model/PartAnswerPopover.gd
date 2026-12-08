@@ -12,6 +12,7 @@ var _notice: Label
 var _candidates: FlowContainer
 var _check: Button
 var _convert: Button
+var _actions: HBoxContainer
 var _notice_revision: int=0
 var _fit_pending: bool=false
 var _form: VBoxContainer
@@ -70,12 +71,13 @@ func _ready() -> void:
  _candidates.add_theme_constant_override("v_separation",6)
  stack.add_child(_candidates)
  var actions:=HBoxContainer.new()
+ _actions=actions
  actions.add_theme_constant_override("separation",6)
  stack.add_child(actions)
  _convert=UI.button("Convert",request_conversion,false,90,13)
  _convert.name="ConvertReading"
  actions.add_child(_convert)
- _check=UI.button("Check answer",func():answer_submitted.emit(input.text),true,160,13)
+ _check=UI.button({"en":"Save answer","mm":"အဖြေသိမ်းမည်","jp":"回答を保存"}[preload("res://GameProgress.gd").get_language()],func():answer_submitted.emit(input.text),true,160,13)
  _check.name="CheckPartAnswer"
  actions.add_child(_check)
  _notice=UI.label("",16,true,UI.MUTED)
@@ -164,13 +166,14 @@ func configure(index: int, draft: String, solved: bool) -> void:
  part_index=index
  _notice_revision+=1
  _show_form()
- _title.text=UI.text("Selected part")+("  ✓" if solved else "")
+ _title.text=UI.text("Part %d")%(index+1)
  input.text=draft
  input.editable=not solved
  _clear_candidates()
- _notice.text="" if solved else UI.text("Type in hiragana, then choose a conversion.")
+ _notice.text=""
+ _notice.hide()
  _notice.add_theme_color_override("font_color",UI.MUTED)
- _set_style("correct" if solved else "neutral")
+ _set_style("neutral")
  _sync_buttons()
  size=Vector2(300,0)
  _request_fit()
@@ -179,6 +182,7 @@ func _text_changed(value: String) -> void:
  _notice_revision+=1
  _clear_candidates()
  _notice.text=""
+ _notice.hide()
  _set_style("neutral")
  _sync_buttons()
  draft_changed.emit(value)
@@ -192,6 +196,7 @@ func _clear_candidates() -> void:
   _candidates.remove_child(child)
   child.queue_free()
  _candidates.hide()
+ if is_instance_valid(_actions):_actions.show()
  _request_fit()
 
 func request_conversion() -> void:
@@ -200,9 +205,11 @@ func request_conversion() -> void:
  _clear_candidates()
  var values:=Parts.conversion_candidates(input.text)
  if values.is_empty():
+  _notice.show()
   _notice.text=UI.text("No candidates. Check the full hiragana reading.")
   return
- _notice.text=UI.text("Choose a conversion.")
+ _notice.hide()
+ _actions.hide()
  for value in values:
   var candidate:=UI.button(value,choose_candidate.bind(value),false,72,16)
   candidate.text=value

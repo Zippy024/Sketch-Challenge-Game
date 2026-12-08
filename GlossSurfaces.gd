@@ -96,6 +96,9 @@ static func surface(kind: String,width: int,height: int) -> Texture2D:
 	if kind in ["button","danger","primary","start","round","locked","navy"]:radius=(h-5)*.5
 	var defs='<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient><radialGradient id="light" cx=".32" cy=".22" r=".8"><stop stop-color="#ffffff" stop-opacity=".78"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>'%[top,bottom]
 	var body='<rect x="1" y="4" width="%d" height="%d" rx="%s" fill="#11375c" opacity="%s"/><rect x="1" y="1" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="%s" stroke-width="1.4"/>'%[w-2,h-5,str(radius),str(shadow),w-2,h-5,str(radius),edge]
+	if kind in ["button","danger","primary","start","round","locked","navy"]:
+		# One continuous two-pixel outline; no offset shadow that resembles a second border.
+		body='<rect x="1" y="1" width="%d" height="%d" rx="%s" fill="url(#g)" stroke="%s" stroke-width="2"/>'%[w-2,h-2,str((h-2)*.5),edge]
 	if kind=="caption":
 		body='<rect x="1" y="3" width="4" height="%d" rx="2" fill="#148bdb"/>'%[h-7]
 	elif kind=="folded_tab":

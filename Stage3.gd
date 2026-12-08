@@ -47,6 +47,7 @@ var _transitioning: bool=false
 var _transition_tween: Tween
 var _parts_answers: Array[String]=["","","","","","","",""]
 var _parts_solved: Array[bool]=[false,false,false,false,false,false,false,false]
+var _parts_submitted: Array[bool]=[false,false,false,false,false,false,false,false]
 var _parts_states: Array[String]=["","","","","","","",""]
 var _answer_popover: Control
 var _feedback_revision: int=0
@@ -78,8 +79,9 @@ func _ready() -> void:
 	var saved:=Progress.kitchen_parts()
 	_parts_answers.assign(saved.answers)
 	_parts_solved.assign(saved.solved)
+	_parts_submitted.assign(saved.submitted)
 	for i in range(Parts.COUNT):
-		if _parts_solved[i]:_parts_states[i]="correct"
+		if _parts_submitted[i]:_parts_states[i]="saved"
 	if step<Parts.CHALLENGE_STEPS:StageRating.begin(3)
 	_refresh()
 
@@ -168,7 +170,7 @@ func _refresh() -> void:
 		checklist.add_theme_constant_override("v_separation",3)
 		reference.add_child(checklist)
 		for i in range(Parts.COUNT):
-			var caption:=str(i+1)+" · "+(_parts_answers[i] if _parts_solved[i] else UI.text("Not answered"))
+			var caption:=str(i+1)+" · "+(_parts_answers[i] if _parts_submitted[i] else UI.text("Not answered"))
 			var item:=Button.new()
 			item.pressed.connect(_select_part.bind(i))
 			item.add_theme_font_override("font",UI.font(false))
@@ -181,15 +183,15 @@ func _refresh() -> void:
 				frame.content_margin_bottom=0
 				item.add_theme_stylebox_override(state,frame)
 			item.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
-			item.text=str(i+1)+" · "+("✓" if _parts_solved[i] else "—")
+			item.text=str(i+1)+" · "+("•" if _parts_submitted[i] else "—")
 			item.custom_minimum_size=Vector2(0,24)
 			item.alignment=HORIZONTAL_ALIGNMENT_LEFT
 			item.clip_text=true
 			item.toggle_mode=true
 			item.disabled=not _speech_ready
 			item.tooltip_text=caption
-			item.add_theme_color_override("font_color",UI.TEAL if _parts_solved[i] else UI.MUTED)
-			item.add_theme_color_override("font_disabled_color",UI.TEAL if _parts_solved[i] else UI.MUTED)
+			item.add_theme_color_override("font_color",UI.MUTED)
+			item.add_theme_color_override("font_disabled_color",UI.MUTED)
 			item.mouse_entered.connect(_hover_checklist_part.bind(i))
 			item.mouse_exited.connect(_hover_checklist_part.bind(-1))
 			item.name="Stage3PartProgress%d"%(i+1)
@@ -282,7 +284,7 @@ func _hover_checklist_part(which: int) -> void:
 		_parts_model.review_part(-1)
 		_parts_model.set_hovered(-1)
 		if not is_instance_valid(_answer_popover) or not _answer_popover.visible:_sync_checklist_selection(-1)
-	elif _parts_solved[which]:
+	elif _parts_submitted[which]:
 		_review_part_location(which)
 	else:
 		_parts_model.review_part(-1)
@@ -292,7 +294,7 @@ func _hover_checklist_part(which: int) -> void:
 
 func _hover_model_part(which: int) -> void:
 	_hover_revision+=1
-	if which<0 or which>=Parts.COUNT or _parts_solved[which]:return
+	if which<0 or which>=Parts.COUNT or _parts_submitted[which]:return
 	if not _speech_ready or _transitioning or Time.get_ticks_msec()<_hover_block_until:return
 	if not is_instance_valid(_parts_model) or _parts_model._pressed or _parts_model._panning or _parts_model.reviewed_part>=0:return
 	var revision:=_hover_revision
@@ -366,6 +368,7 @@ func _retry_stage() -> void:
 	_last_phase=-1
 	_parts_answers.assign(["","","","","","","",""])
 	_parts_solved.assign([false,false,false,false,false,false,false,false])
+	_parts_submitted.assign([false,false,false,false,false,false,false,false])
 	_parts_states.assign(["","","","","","","",""])
 	_parts_message=""
 	_parts_model=null
@@ -581,7 +584,7 @@ func _draw_parts() -> void:
 		orbit.tooltip_text=UI.text("Rotate left" if direction==-1 else "Rotate right")
 		toolbar.add_child(orbit)
 	for direction in [-1,1]:toolbar.add_child(UI.button("+" if direction==-1 else "−",model.zoom_by.bind(float(direction)*0.2),false,30,15))
-	_parts_count_label=UI.label(UI.text("%d / %d names correct")%[_parts_solved.count(true),Parts.COUNT],12,true,UI.TEAL)
+	_parts_count_label=UI.label(_tr("%d / %d answered","%d / %d ခု ဖြေပြီး","%d / %d 回答済み")%[_parts_submitted.count(true),Parts.COUNT],12,true,UI.TEAL)
 	_parts_count_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_parts_count_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	toolbar.add_child(_parts_count_label)
@@ -591,7 +594,7 @@ func _draw_parts() -> void:
 	_answer_area.add_child(model)
 	_parts_model=model
 	model.apply_view_state(_model_pose)
-	model.set_solved(_parts_solved)
+	model.set_solved(_parts_submitted)
 	model.set_selected(-1)
 	_answer_area.add_child(UI.label(_tr("Click a part · Drag to rotate · Right-drag to move · Scroll to zoom","ပစ္စည်းကို နှိပ်၍ဖြေ · ဆွဲ၍လှည့် · ညာမောက်ဖိဆွဲ၍ရွှေ့ · Scroll ဖြင့်ချဲ့","パーツをクリックして回答・ドラッグで回転・右ドラッグで移動・スクロールで拡大"),12,false,UI.MUTED))
 	var editor:=AnswerPopover.new()
@@ -608,7 +611,7 @@ func _select_part(which: int) -> void:
 
 func _open_answer(which: int, focus_input: bool=true) -> void:
 	if not _speech_ready or _transitioning or step<2 or step>=Parts.CHALLENGE_STEPS or which<0 or which>=Parts.COUNT:return
-	if _parts_solved[which]:
+	if _parts_submitted[which]:
 		_review_part_location(which)
 		return
 	if not is_instance_valid(_answer_popover):return
@@ -621,19 +624,17 @@ func _open_answer(which: int, focus_input: bool=true) -> void:
 	_parts_model.set_selected(which)
 	_sync_checklist_selection(which)
 	if _answer_popover.part_index!=which or not _answer_popover.visible or _answer_popover.is_showing_result():
-		_answer_popover.configure(which,_parts_answers[which],_parts_solved[which])
+		_answer_popover.configure(which,_parts_answers[which],_parts_submitted[which])
 	_answer_popover.show()
 	_position_answer.call_deferred()
 	if focus_input:_answer_popover.input.grab_focus()
 
 func _position_answer() -> void:
 	if not is_instance_valid(_answer_popover) or not is_instance_valid(_parts_model) or not _answer_popover.visible or not _parts_model.is_inside_tree():return
-	var anchor: Vector2=_parts_model.part_center(_parts_selected)
-	var desired:=anchor+Vector2(24,-110)
-	var limit: Vector2=_parts_model.size-_answer_popover.size-Vector2(10,10)
-	_answer_popover.position=desired.clamp(Vector2(10,10),limit.max(Vector2(10,10)))
-	_answer_popover.anchor_point=anchor-_answer_popover.position
-	_answer_popover.queue_redraw()
+	# Keep the full-width viewport; float the editor in the vacant upper-right area.
+	var limit: Vector2=(_parts_model.size-_answer_popover.size-Vector2(12,12)).max(Vector2(12,12))
+	_answer_popover.position=Vector2(limit.x,12)
+	_answer_popover.anchor_point=Vector2.ZERO
 
 func _close_answer() -> void:
 	_hover_revision+=1
@@ -648,49 +649,37 @@ func _close_answer() -> void:
 	_sync_checklist_selection(-1)
 
 func _popover_draft_changed(value: String) -> void:
-	if _parts_selected<0 or _parts_selected>=Parts.COUNT or _parts_solved[_parts_selected]:return
+	if _parts_selected<0 or _parts_selected>=Parts.COUNT or _parts_submitted[_parts_selected]:return
 	if _answer_state!="neutral":
 		_feedback_revision+=1
 		_expire_verdict(_feedback_revision)
 	_parts_answers[_parts_selected]=value
-	Progress.save_kitchen_parts(_parts_answers,_parts_solved)
+	Progress.save_kitchen_parts(_parts_answers,_parts_solved,_parts_submitted)
 
 func _submit_part_answer(value: String) -> void:
 	if not _speech_ready or _transitioning or step<2 or step>=Parts.CHALLENGE_STEPS:return
 	var index: int=_parts_selected
-	if index<0 or index>=Parts.COUNT or _parts_solved[index]:return
-	_parts_answers[index]=value
-	Progress.save_kitchen_parts(_parts_answers,_parts_solved)
-	if Parts.normalize(value).is_empty():return
+	if index<0 or index>=Parts.COUNT or _parts_submitted[index] or Parts.normalize(value).is_empty():return
 	if Parts.needs_conversion(value):
 		_answer_popover.request_conversion()
 		return
-	if Parts.is_correct(index,value):
-		_parts_solved[index]=true
-		_parts_states[index]="correct"
-		step=2+_parts_solved.count(true)
-		Progress.save_kitchen_parts(_parts_answers,_parts_solved)
-		_parts_model.set_solved(_parts_solved)
-		_part_checklist[index].text=str(index+1)+" · ✓"
-		_part_checklist[index].tooltip_text=str(index+1)+" · "+value
-		_part_checklist[index].add_theme_color_override("font_color",UI.TEAL)
-		_part_checklist[index].add_theme_color_override("font_disabled_color",UI.TEAL)
-		_part_checklist[index].disabled=not _speech_ready
-		_part_checklist[index].set_pressed_no_signal(false)
-		_answer_popover.show_result("correct")
-		_show_verdict("correct")
-		_parts_count_label.text=UI.text("%d / %d names correct")%[_parts_solved.count(true),Parts.COUNT]
-		_progress_bar.value=step
-		_challenge_count.text="%d / %d"%[step,Parts.CHALLENGE_STEPS]
-		if step==Parts.CHALLENGE_STEPS:
-			_settle_attempt()
-		if step==Parts.CHALLENGE_STEPS:get_tree().create_timer(AnswerPopover.RESULT_SECONDS,false).timeout.connect(_finish_written_parts)
-		else:get_tree().create_timer(AnswerPopover.RESULT_SECONDS,false).timeout.connect(_after_part_correct.bind(_popup_revision))
-	else:
-		_parts_states[index]="incorrect"
-		StageRating.mistake(3)
-		_answer_popover.show_result("incorrect")
-		_show_verdict("incorrect")
+	_parts_answers[index]=value
+	_parts_submitted[index]=true
+	_parts_solved[index]=Parts.is_correct(index,value)
+	_parts_states[index]="saved"
+	step=2+_parts_submitted.count(true)
+	Progress.save_kitchen_parts(_parts_answers,_parts_solved,_parts_submitted)
+	_parts_model.set_solved(_parts_submitted)
+	_part_checklist[index].text=str(index+1)+" · •"
+	_part_checklist[index].tooltip_text=str(index+1)+" · "+value
+	_part_checklist[index].set_pressed_no_signal(false)
+	_close_answer()
+	_parts_count_label.text=_tr("%d / %d answered","%d / %d ခု ဖြေပြီး","%d / %d 回答済み")%[_parts_submitted.count(true),Parts.COUNT]
+	_progress_bar.value=Progress.kitchen_answered_count()
+	_challenge_count.text="%d / %d"%[Progress.kitchen_answered_count(),Parts.CHALLENGE_STEPS]
+	if step==Parts.CHALLENGE_STEPS:
+		_settle_attempt()
+		_refresh.call_deferred()
 
 func _after_part_correct(revision: int) -> void:
 	if revision==_popup_revision:_close_answer()
@@ -740,21 +729,28 @@ func _resume_from_game_menu() -> void:
 
 func _settle_attempt() -> void:
 	Progress.score_kitchen_choices()
+	Progress.score_kitchen_parts()
 	if Progress.kitchen_attempt_passed():
 		StageRating.finish(3)
 		Progress.complete(3)
 	else:StageRating.checkpoint(true)
 
+func _go_home() -> void:
+	Progress.show_home_on_open=true
+	Progress.show_levels_on_open=false
+	get_tree().change_scene_to_file("res://GameMenu.tscn")
+
 func _show_attempt_review() -> void:
 	var review:=preload("res://Stage3AttemptReview.gd").new()
-	review.retry_requested.connect(_retry_failed_sections)
-	review.levels_requested.connect(_go_levels)
+	review.retry_requested.connect(_retry_stage)
+	review.home_requested.connect(_go_home)
 	add_child(review)
 
 func _retry_failed_sections() -> void:
 	step=Progress.retry_failed_kitchen_sections()
 	_parts_answers.assign(Progress.kitchen_parts().answers)
 	_parts_solved.assign(Progress.kitchen_parts().solved)
+	_parts_submitted.assign(Progress.kitchen_parts().submitted)
 	_last_phase=-1
 	_refresh()
 
@@ -795,7 +791,7 @@ func _save_session() -> void:
 	if _session_save_suspended or Progress.resume_stage()!=3:return
 	if is_instance_valid(_answer_popover) and _answer_popover.visible and _answer_popover.part_index>=0:
 		_parts_answers[_answer_popover.part_index]=_answer_popover.input.text
-	if step>=2:Progress.save_kitchen_parts(_parts_answers,_parts_solved)
+	if step>=2:Progress.save_kitchen_parts(_parts_answers,_parts_solved,_parts_submitted)
 	Progress.save_kitchen_step(step)
 
 func _suspend_session_save() -> void:
