@@ -58,21 +58,30 @@ func _card(parent: Node,title: String) -> VBoxContainer:
  return stack
 func _learning(parent: VBoxContainer) -> void:
  var index: int=int(state.lesson)
- var tabs:=HBoxContainer.new();tabs.name="AwarenessLessons";tabs.add_theme_constant_override("separation",8);parent.add_child(tabs)
+ var workspace:=HBoxContainer.new();workspace.name="AwarenessWorkspace";workspace.size_flags_vertical=Control.SIZE_EXPAND_FILL;workspace.add_theme_constant_override("separation",12);parent.add_child(workspace)
+ var sidebar:=PanelContainer.new();sidebar.custom_minimum_size.x=220
+ sidebar.add_theme_stylebox_override("panel",UI.box(Color("f8fcff"),Color("a9cce0"),10,8));workspace.add_child(sidebar)
+ var side:=VBoxContainer.new();side.add_theme_constant_override("separation",5);sidebar.add_child(side)
+ side.add_child(label(tr_text("8 lessons","သင်ခန်းစာ ၈ ခု","8つのレッスン"),18,true))
+ var scroll:=ScrollContainer.new();scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;side.add_child(scroll)
+ var tabs:=VBoxContainer.new();tabs.name="AwarenessLessons";tabs.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tabs.add_theme_constant_override("separation",5);scroll.add_child(tabs)
  for i in range(8):
-  var text: String="%02d"%(i+1)+(" ✓" if state.visited[i] else "")
-  var button:=UI.button(text,_visit_lesson.bind(i),i==index,0,14)
+  var caption: String="%02d  "%(i+1)+Data.text(Data.LESSONS[i].title,language)+(" ✓" if state.visited[i] else "")
+  var button:=UI.button(caption,_visit_lesson.bind(i),i==index,0,15)
   button.name="AwarenessLesson%02d"%(i+1);button.tooltip_text=Data.text(Data.LESSONS[i].title,language)
-  button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;button.custom_minimum_size.y=34
-  tabs.add_child(button)
- var line:=HBoxContainer.new();line.add_theme_constant_override("separation",10);parent.add_child(line)
+  button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;button.alignment=HORIZONTAL_ALIGNMENT_LEFT
+  button.custom_minimum_size.y=44;button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tabs.add_child(button)
+ var main:=VBoxContainer.new();main.size_flags_horizontal=Control.SIZE_EXPAND_FILL;main.add_theme_constant_override("separation",8);workspace.add_child(main)
+ var line:=HBoxContainer.new();line.add_theme_constant_override("separation",10);main.add_child(line)
  var title:=label("%02d · "%[index+1]+Data.text(Data.LESSONS[index].title,language),21,true)
  title.name="AwarenessLessonTitle";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;line.add_child(title)
  var count:=label(tr_text("Lesson %d of 8","သင်ခန်းစာ %d / ၈","レッスン %d / 8")%[index+1],14,false,UI.MUTED)
  count.autowrap_mode=TextServer.AUTOWRAP_OFF;line.add_child(count)
- var split:=HBoxContainer.new();split.name="AwarenessVisuals";split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",14);parent.add_child(split)
+ main.add_child(label(tr_text("Explore the key feature in the photo and plan.","ပုံနှင့် အပေါ်စီးပုံမှ ထူးခြားချက်ကို လေ့လာပါ။","写真と平面図で特徴を確認しましょう。"),15,false,UI.MUTED))
+ var split:=HBoxContainer.new();split.name="AwarenessVisuals";split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",10);main.add_child(split)
  var photo_card:=_card(split,tr_text("Installation example","တပ်ဆင်ပုံ ဥပမာ","設置例"))
  photo_card.get_parent().name="AwarenessPhotoCard"
+ photo_card.get_parent().size_flags_stretch_ratio=1.35
  var original: Texture2D=Diagram.texture(Data.LESSONS[index].photo)
  var crop: Array=Data.LESSONS[index].crop
  var atlas:=AtlasTexture.new();atlas.atlas=original
@@ -85,11 +94,22 @@ func _learning(parent: VBoxContainer) -> void:
  var plan_card:=_card(split,tr_text("Plan view","အပေါ်စီးပုံ","平面図"));plan_card.get_parent().name="AwarenessPlanCard"
  var drawing:=Diagram.new();drawing.name="AwarenessOriginalPlan";drawing.lesson=index;drawing.language=language
  drawing.custom_minimum_size=Vector2(240,170);drawing.size_flags_vertical=Control.SIZE_EXPAND_FILL;plan_card.add_child(drawing)
- var note:=PanelContainer.new();note.add_theme_stylebox_override("panel",UI.box(Color("e3f1ff"),UI.EDGE,12,10));parent.add_child(note)
- var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",3);note.add_child(stack)
- stack.add_child(label(tr_text("What to notice","သတိပြုလေ့လာရန်","注目するポイント"),15,true))
+ var note:=PanelContainer.new();note.add_theme_stylebox_override("panel",UI.box(Color("fff8e5"),Color("d9c88c"),10,9));main.add_child(note)
+ var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",4);note.add_child(stack)
+ var key:=label(tr_text("Key point","သတိပြုလေ့လာရန်","注目するポイント"),16,true);stack.add_child(key)
  var body:=label(Data.text(Data.LESSONS[index].note,language),15)
  body.name="AwarenessLessonNote";stack.add_child(body)
+ var detail:=label(Data.text(Data.LESSONS[index].callout,language),16,true,UI.TEAL)
+ detail.name="AwarenessFeatureDetail";detail.hide();stack.add_child(detail)
+ var explore:=UI.button(tr_text("① Explore key feature","① ထူးခြားချက်ကို လေ့လာမယ်","① 特徴を見る"),Callable(),true,0,15)
+ explore.name="AwarenessPhotoHotspot";photo_card.add_child(explore)
+ var reveal:=func():
+  detail.show()
+  drawing.feature_highlighted=true
+  drawing.queue_redraw()
+  explore.text=tr_text("① Feature highlighted ✓","① ထူးခြားချက် ပြထားပါတယ် ✓","① 特徴を表示しました ✓")
+ explore.pressed.connect(reveal)
+ drawing.open_requested.connect(reveal)
 
 func _quiz(parent: VBoxContainer) -> void:
  var index: int=int(state.question)
