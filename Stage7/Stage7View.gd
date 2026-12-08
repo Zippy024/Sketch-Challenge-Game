@@ -8,6 +8,7 @@ var lesson: int=0
 var question: int=-1
 var language: String="en"
 var interactive: bool=false
+var feature_highlighted: bool=false
 var view_zoom: float=1.0
 var pan: Vector2=Vector2.ZERO
 var _dragging: bool=false
@@ -95,6 +96,10 @@ func _draw() -> void:
  if is_instance_valid(_annotation):
   var anchor: Array=Data.LESSONS[lesson].target
   var tip:=plot_rect.position+plot_rect.size*Vector2(float(anchor[0]),float(anchor[1]))
+  if feature_highlighted:
+   draw_circle(tip,14,Color(0.04,0.63,0.91,0.20),true,-1,true)
+   draw_arc(tip,14,0,TAU,48,Color("078bc9"),2.5,true)
+   draw_circle(tip,4,Color("078bc9"),true,-1,true)
   var start:=_annotation.position+Vector2(_annotation.size.x*.45,_annotation.size.y)
   draw_line(start,tip,INK,1.5,true)
   var direction: Vector2=(tip-start).normalized()
