@@ -591,24 +591,14 @@ func _draw_parts() -> void:
 	model.part_selected.connect(_select_part)
 	model.part_hovered.connect(_hover_model_part)
 	model.interaction_started.connect(_close_answer)
-	var workspace:=HBoxContainer.new()
-	workspace.name="Stage3PartsWorkspace"
-	workspace.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	workspace.add_theme_constant_override("separation",12)
-	_answer_area.add_child(workspace)
-	workspace.add_child(model)
-	var answer_dock:=VBoxContainer.new()
-	answer_dock.name="PartAnswerDock"
-	answer_dock.custom_minimum_size.x=320
-	workspace.add_child(answer_dock)
+	_answer_area.add_child(model)
 	_parts_model=model
 	model.apply_view_state(_model_pose)
 	model.set_solved(_parts_submitted)
 	model.set_selected(-1)
 	_answer_area.add_child(UI.label(_tr("Click a part · Drag to rotate · Right-drag to move · Scroll to zoom","ပစ္စည်းကို နှိပ်၍ဖြေ · ဆွဲ၍လှည့် · ညာမောက်ဖိဆွဲ၍ရွှေ့ · Scroll ဖြင့်ချဲ့","パーツをクリックして回答・ドラッグで回転・右ドラッグで移動・スクロールで拡大"),12,false,UI.MUTED))
 	var editor:=AnswerPopover.new()
-	answer_dock.add_child(editor)
-	editor.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
+	model.add_child(editor)
 	_answer_popover=editor
 	editor.draft_changed.connect(_popover_draft_changed)
 	editor.answer_submitted.connect(_submit_part_answer)
@@ -641,7 +631,9 @@ func _open_answer(which: int, focus_input: bool=true) -> void:
 
 func _position_answer() -> void:
 	if not is_instance_valid(_answer_popover) or not is_instance_valid(_parts_model) or not _answer_popover.visible or not _parts_model.is_inside_tree():return
-	# The fixed side dock keeps all eight numbered pointers and the model uncovered.
+	# Keep the full-width viewport; float the editor in the vacant upper-right area.
+	var limit: Vector2=(_parts_model.size-_answer_popover.size-Vector2(12,12)).max(Vector2(12,12))
+	_answer_popover.position=Vector2(limit.x,12)
 	_answer_popover.anchor_point=Vector2.ZERO
 
 func _close_answer() -> void:

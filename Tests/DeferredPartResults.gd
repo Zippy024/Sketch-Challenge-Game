@@ -18,8 +18,16 @@ func run() -> void:
   for i in range(Parts.COUNT):
    game._open_answer(i);await settle()
    var box: Rect2=game._answer_popover.get_global_rect()
-   assert(not box.intersects(model.get_global_rect()),"Answer dock covers 3D model")
+   assert(model.size.x>game._answer_area.size.x-2,"3D viewport reserves a separate answer column")
+   for pointer in model._pointers:
+    assert(not box.intersects(pointer.get_global_rect()),"Floating answer box covers a numbered pointer")
    assert(game.get_global_rect().encloses(box),"Answer dock outside game")
+   var readings: Array[String]=["かうんたー","とって","ふーど","ゆか","しんく","すいせん","こんろ","ひきだし"]
+   game._answer_popover.input.text=readings[i]
+   game._answer_popover._text_changed(readings[i]);game._answer_popover.request_conversion();await settle()
+   var converted_box: Rect2=game._answer_popover.get_global_rect()
+   for pointer in model._pointers:
+    assert(not converted_box.intersects(pointer.get_global_rect()),"Conversion popup covers a numbered pointer")
    var active: int=0
    for mesh in model._groups[i].find_children("*","MeshInstance3D",true,false):
     assert(mesh.material_overlay!=null and mesh.material_overlay.albedo_color.a>.5)
@@ -57,5 +65,5 @@ func run() -> void:
  assert(P.kitchen_attempt_passed() and P.is_completed(3))
  assert(game.find_child("Stage3CompleteOverlay",true,false)!=null and game.find_child("Stage3AttemptReview",true,false)==null)
  assert(game.find_child("CompletionNext",true,false)!=null)
- print("DEFERRED_PART_RESULTS_OK: front start, side editor, strong highlights on eight parts, no early grading, saved wrong answer, combined final review, replay and standard winning popup")
+ print("DEFERRED_PART_RESULTS_OK: front start, floating editor, strong highlights on eight parts, no early grading, saved wrong answer, combined final review, replay and standard winning popup")
  quit()
