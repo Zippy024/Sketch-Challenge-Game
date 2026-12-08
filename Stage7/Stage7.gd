@@ -56,6 +56,19 @@ func _card(parent: Node,title: String) -> VBoxContainer:
  var text:=label(title,17,true);UI.decorate_heading(text);UI.inset_text(text)
  stack.add_child(text)
  return stack
+# Awareness focuses on enclosure, wall connections and kitchen layout, not appliance names.
+func _layout_insight(index: int) -> String:
+ match index:
+  0:return tr_text("A full-height rear wall makes this a wall-backed arrangement. Removing that wall opens the kitchen to the adjoining space.","ကျောဘက်တွင် နံရံအပြည့်ရှိလို့ နံရံကပ်ပုံစံ ဖြစ်ပါတယ်။ ထိုနံရံမရှိရင် အနီးရှိနေရာဘက်ကို ပိုပွင့်သွားပါတယ်။","背面全体に壁があるため壁付けの構成になります。その壁がなくなると隣接空間に開放されます。")
+  1:return tr_text("Full walls enclose the stove area, while a low partition keeps the sink side visually open.","မီးဖိုဘက်ကို နံရံအပြည့်က ကာထားပြီး ရေဆေးကန်ဘက် နံရံအနိမ့်ကြောင့် အပေါ်ပိုင်း မြင်ကွင်းပွင့်နေပါတယ်။","コンロ側は壁で囲まれ、シンク側は腰壁なので上部の視界が開けています。")
+  2:return tr_text("A side wall remains beside the stove. The low partition elsewhere gives a more open view than a full-height wall.","မီးဖိုဘေးမှာ နံရံအပြည့်ရှိပြီး ကျန်နေရာမှာ နံရံအနိမ့်ရှိလို့ နံရံအပြည့်ထက် မြင်ကွင်းပိုပွင့်ပါတယ်။","コンロ横には壁が残り、その他は腰壁なので全面が壁の場合より視界が開けます。")
+  3:return tr_text("Low partitions surround the counter without enclosing the upper space. The hood is centered over the counter.","ကောင်တာပတ်လည်မှာ နံရံအနိမ့်ရှိလို့ အပေါ်ပိုင်း ပွင့်နေပါတယ်။ အငွေ့စုပ်စက်ကို ကောင်တာအလယ်ဘက်မှာ တပ်ထားပါတယ်။","カウンター周囲は腰壁で、上部空間は開放されています。フードはカウンター中央側に配置されています。")
+  4:return tr_text("One counter end connects to a wall: this is a peninsula. If the counter stands clear of every wall with circulation around it, it becomes an island arrangement.","ကောင်တာတစ်ဖက် နံရံနဲ့ဆက်နေလို့ Peninsula ပုံစံဖြစ်ပါတယ်။ နံရံအားလုံးနဲ့ ကင်းပြီး ပတ်လည်သွားလာနိုင်ရင် Island ပုံစံဖြစ်ပါတယ်။","カウンターの片側が壁につながるためペニンシュラ型です。全ての壁から離れ、周囲を通れる配置ならアイランド型になります。")
+  5:return tr_text("The counter is independent of the room walls and accessible around all sides. Connecting one end to a wall changes it toward a peninsula arrangement.","ကောင်တာက နံရံနဲ့မဆက်ဘဲ ပတ်လည်သွားလာနိုင်လို့ Island ပုံစံဖြစ်ပါတယ်။ တစ်ဖက်ကို နံရံနဲ့ဆက်လိုက်ရင် Peninsula ပုံစံဘက် ပြောင်းသွားပါတယ်။","カウンターが壁から独立し、四方を通れるためアイランド型です。片側を壁につなぐとペニンシュラ型の構成になります。")
+  6:return tr_text("Two opposing counter runs define a parallel layout. Wall presence alone does not determine this type.","မျက်နှာချင်းဆိုင် ကောင်တာနှစ်တန်းရှိလို့ II ပုံစံဖြစ်ပါတယ်။ နံရံရှိခြင်း၊ မရှိခြင်းတစ်ခုတည်းနဲ့ ဒီအမျိုးအစားကို မသတ်မှတ်ပါဘူး။","向かい合う2列のカウンターでⅡ型になります。壁の有無だけでこの型は決まりません。")
+  7:return tr_text("Two connected counter runs meet at a right angle to form an L. The counter geometry, rather than wall presence alone, defines the type.","ကောင်တာနှစ်ဖက် ထောင့်မှန်ဆက်နေလို့ L ပုံစံဖြစ်ပါတယ်။ နံရံရှိမရှိထက် ကောင်တာဖွဲ့စည်းပုံက ဒီအမျိုးအစားကို သတ်မှတ်ပါတယ်။","2列のカウンターが直角につながるためL型になります。壁の有無だけでなく、カウンターの形状が型を決めます。")
+ return ""
+
 func _learning(parent: VBoxContainer) -> void:
  var index: int=int(state.lesson)
  var workspace:=HBoxContainer.new();workspace.name="AwarenessWorkspace";workspace.size_flags_vertical=Control.SIZE_EXPAND_FILL;workspace.add_theme_constant_override("separation",12);parent.add_child(workspace)
@@ -77,7 +90,7 @@ func _learning(parent: VBoxContainer) -> void:
  title.name="AwarenessLessonTitle";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;line.add_child(title)
  var count:=label(tr_text("Lesson %d of 8","သင်ခန်းစာ %d / ၈","レッスン %d / 8")%[index+1],14,false,UI.MUTED)
  count.autowrap_mode=TextServer.AUTOWRAP_OFF;line.add_child(count)
- main.add_child(label(tr_text("Explore the key feature in the photo and plan.","ပုံနှင့် အပေါ်စီးပုံမှ ထူးခြားချက်ကို လေ့လာပါ။","写真と平面図で特徴を確認しましょう。"),15,false,UI.MUTED))
+ main.add_child(label(tr_text("Compare wall placement, openness and counter layout.","နံရံရှိပုံ၊ ပွင့်နေသည့်နေရာနှင့် ကောင်တာပုံစံကို နှိုင်းယှဉ်ပါ။","壁の位置・開放性・カウンター配置を比較しましょう。"),15,false,UI.MUTED))
  var split:=HBoxContainer.new();split.name="AwarenessVisuals";split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",10);main.add_child(split)
  var photo_card:=_card(split,tr_text("Installation example","တပ်ဆင်ပုံ ဥပမာ","設置例"))
  photo_card.get_parent().name="AwarenessPhotoCard"
@@ -99,15 +112,15 @@ func _learning(parent: VBoxContainer) -> void:
  var key:=label(tr_text("Key point","သတိပြုလေ့လာရန်","注目するポイント"),16,true);stack.add_child(key)
  var body:=label(Data.text(Data.LESSONS[index].note,language),15)
  body.name="AwarenessLessonNote";stack.add_child(body)
- var detail:=label(Data.text(Data.LESSONS[index].callout,language),16,true,UI.TEAL)
+ var detail:=label(_layout_insight(index),15,true,UI.TEAL)
  detail.name="AwarenessFeatureDetail";detail.hide();stack.add_child(detail)
- var explore:=UI.button(tr_text("① Explore key feature","① ထူးခြားချက်ကို လေ့လာမယ်","① 特徴を見る"),Callable(),true,0,15)
+ var explore:=UI.button(tr_text("① Why this layout?","① ဘာကြောင့် ဒီပုံစံဖြစ်တာလဲ","① この配置になる理由"),Callable(),true,0,15)
  explore.name="AwarenessPhotoHotspot";photo_card.add_child(explore)
  var reveal:=func():
   detail.show()
   drawing.feature_highlighted=true
   drawing.queue_redraw()
-  explore.text=tr_text("① Feature highlighted ✓","① ထူးခြားချက် ပြထားပါတယ် ✓","① 特徴を表示しました ✓")
+  explore.text=tr_text("① Layout explained ✓","① ပုံစံဖြစ်ရသည့်အကြောင်း ✓","① 配置の理由を表示 ✓")
  explore.pressed.connect(reveal)
  drawing.open_requested.connect(reveal)
 
