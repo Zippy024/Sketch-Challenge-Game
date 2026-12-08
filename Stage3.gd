@@ -598,7 +598,8 @@ func _draw_parts() -> void:
 	model.set_selected(-1)
 	_answer_area.add_child(UI.label(_tr("Click a part · Drag to rotate · Right-drag to move · Scroll to zoom","ပစ္စည်းကို နှိပ်၍ဖြေ · ဆွဲ၍လှည့် · ညာမောက်ဖိဆွဲ၍ရွှေ့ · Scroll ဖြင့်ချဲ့","パーツをクリックして回答・ドラッグで回転・右ドラッグで移動・スクロールで拡大"),12,false,UI.MUTED))
 	var editor:=AnswerPopover.new()
-	model.add_child(editor)
+	# A sibling overlay must not bubble form input into the model orbit handler.
+	add_child(editor)
 	_answer_popover=editor
 	editor.draft_changed.connect(_popover_draft_changed)
 	editor.answer_submitted.connect(_submit_part_answer)
@@ -633,7 +634,7 @@ func _position_answer() -> void:
 	if not is_instance_valid(_answer_popover) or not is_instance_valid(_parts_model) or not _answer_popover.visible or not _parts_model.is_inside_tree():return
 	# Keep the full-width viewport; float the editor in the vacant upper-right area.
 	var limit: Vector2=(_parts_model.size-_answer_popover.size-Vector2(12,12)).max(Vector2(12,12))
-	_answer_popover.position=Vector2(limit.x,12)
+	_answer_popover.position=get_global_transform().affine_inverse()*(_parts_model.get_global_transform()*Vector2(limit.x,12))
 	_answer_popover.anchor_point=Vector2.ZERO
 
 func _close_answer() -> void:
