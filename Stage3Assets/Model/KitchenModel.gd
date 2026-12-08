@@ -10,6 +10,7 @@ func _ready() -> void:
  if dimensions != null:
   remove_child(dimensions)
   dimensions.queue_free()
+ set_view("front")
  _position_pointers()
 
 func _build_pointers() -> void:
@@ -126,11 +127,20 @@ func _update_materials() -> void:
  var answer_selection:=selected
  if reviewed_part>=0:selected=reviewed_part
  super._update_materials()
+ for i in range(_materials.size()):
+  if i!=selected and i!=hovered:continue
+  for entry in _materials[i]:
+   if entry.material is ShaderMaterial:
+    continue
+   entry.material.albedo_color=entry.color.lerp(Color("19c98b"),0.72)
+   entry.material.emission_enabled=true
+   entry.material.emission=Color("13a56d")
+   entry.material.emission_energy_multiplier=0.55
  selected=answer_selection
  for i in range(_pointers.size()):
-  _pointers[i].visible=not _solved[i] or i==reviewed_part
+  _pointers[i].visible=true
   _pointers[i].disabled=_solved[i]
-  if i==reviewed_part:
+  if _solved[i]:
    _pointers[i].add_theme_stylebox_override("disabled",UI.box(Color("e7f5ea"),UI.TEAL,16,0))
    _pointers[i].get_node("PointerNumber").add_theme_color_override("font_color",UI.INK)
 
@@ -138,14 +148,16 @@ func _draw() -> void:
  if not is_instance_valid(camera) or not camera.is_inside_tree():return
  for i in range(_pointers.size()):
   if not _pointers[i].visible:continue
-  draw_line(part_center(i),_pointers[i].position+Vector2(16,16),Color("549d94"),1.3,true)
-  draw_circle(part_center(i),2.3,Color("549d94"))
+  var active: bool=i==selected or i==hovered or i==reviewed_part
+  var ink: Color=Color("0c986b") if active else Color("549d94")
+  draw_line(part_center(i),_pointers[i].position+Vector2(16,16),ink,3.0 if active else 1.3,true)
+  draw_circle(part_center(i),4.0 if active else 2.3,ink)
 
 func review_part(index: int) -> void:
  if index<0 or index>=Quiz.COUNT or not _solved[index]:
   reviewed_part=-1
  else:
-  if reviewed_part!=index:set_view("perspective")
+  if reviewed_part!=index:queue_redraw()
   reviewed_part=index
   _pending_hover=Vector2(-1,-1)
   _pending_pick=Vector2(-1,-1)

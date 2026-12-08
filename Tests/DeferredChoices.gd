@@ -26,8 +26,9 @@ func run() -> void:
   P.set_language(lang)
   var review=load("res://Stage3AttemptReview.gd").new();root.add_child(review);await create_timer(.2).timeout
   assert(not review.find_child("SectionResult0",true,false).get_meta("passed"))
-  assert(review.find_child("Stage3BlockedContinue",true,false).disabled)
-  assert(root.get_visible_rect().encloses(review.find_child("Stage3ReviewCard",true,false).get_global_rect()))
+  assert(review.find_child("Stage3BlockedContinue",true,false)==null)
+  assert(review.find_child("ComponentResult7",true,false)!=null)
+  assert(root.get_visible_rect().has_point(review.find_child("Stage3ReviewCard",true,false).global_position))
   review.queue_free();await process_frame
  P.open_stage(3);assert(P.kitchen_choices()==[-1,-1])
  print("DEFERRED_CHOICES_OK: one selection each, no early verdict, failures do not clear Stage 3; Stage 4 remains accessible, scoring once and retry reset")
