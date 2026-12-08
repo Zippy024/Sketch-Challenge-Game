@@ -78,7 +78,7 @@ func _learning(parent: VBoxContainer) -> void:
  var count:=label(tr_text("Lesson %d of 8","သင်ခန်းစာ %d / ၈","レッスン %d / 8")%[index+1],14,false,UI.MUTED)
  count.autowrap_mode=TextServer.AUTOWRAP_OFF;line.add_child(count)
  var split:=HBoxContainer.new();split.name="AwarenessVisuals";split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",10);main.add_child(split)
- var photo_card:=_card(split,tr_text("Installation example","တပ်ဆင်ပုံ ဥပမာ","設置例"))
+ var photo_card:=_card(split,tr_text("Kitchen photo","မီးဖိုချောင်ဓာတ်ပုံ","キッチンの写真"))
  photo_card.get_parent().name="AwarenessPhotoCard"
  photo_card.get_parent().size_flags_stretch_ratio=1.0
  var original: Texture2D=load(Data.LESSONS[index].photo)
@@ -96,7 +96,13 @@ func _learning(parent: VBoxContainer) -> void:
  var note:=PanelContainer.new();note.name="AwarenessExplanationCard"
  note.add_theme_stylebox_override("panel",UI.box(Color("edf7ff"),UI.EDGE,10,12));main.add_child(note)
  var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",4);note.add_child(stack)
- var key:=label(tr_text("Layout explanation","ပုံစံ ရှင်းလင်းချက်","配置の説明"),18,true,UI.TEAL)
+ var heading: String=tr_text("Why this layout?","ဘာကြောင့် ဒီပုံစံဖြစ်တာလဲ။","なぜこの配置になるの？")
+ if index==0:
+  heading=tr_text("Why is this a wall-backed kitchen?","ဘာကြောင့် နံရံကပ်ပုံစံ ဖြစ်တာလဲ။","なぜ壁付けキッチンなの？")
+ elif index>=6:
+  heading=tr_text("Layout explanation","ပုံစံ ရှင်းလင်းချက်","配置の説明")
+ var key:=label(heading,18,true,UI.TEAL)
+ key.name="AwarenessExplanationHeading"
  UI.decorate_heading(key);UI.inset_text(key);stack.add_child(key)
  var body:=label(Data.text(Data.LESSONS[index].note,language),18)
  body.name="AwarenessLessonNote";body.set_meta("pending",index>=6);stack.add_child(body)
