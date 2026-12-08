@@ -682,7 +682,8 @@ func _submit_part_answer(value: String) -> void:
 	_close_answer()
 	if step==Parts.CHALLENGE_STEPS:
 		_settle_attempt()
-		_refresh.call_deferred()
+		# Finish synchronously before a pause overlay can be opened on the old workspace.
+		_refresh()
 
 func _after_part_correct(revision: int) -> void:
 	if revision==_popup_revision:_close_answer()
