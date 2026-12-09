@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cc6g4p8vmf0mp"
+path="res://.godot/imported/Stage 1 eng wrong.mp3-06f98f76b2f25231e9f52ef1141918c9.mp3str"
+
+[deps]
+
+source_file="res://Stage 1 eng wrong.mp3"
+dest_files=["res://.godot/imported/Stage 1 eng wrong.mp3-06f98f76b2f25231e9f52ef1141918c9.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -41,12 +41,30 @@ static func guide_paths(key: String) -> Array[PackedVector2Array]:
    paths.append(PackedVector2Array([Vector2(1047,980),Vector2(1047,260),Vector2(987,260),Vector2(987,980)]))
    for y in [620,725]:paths.append(PackedVector2Array([Vector2(987,y),Vector2(1047,y)]))
  return paths
+static func answer_paths(key: String) -> Array[PackedVector2Array]:
+ var paths: Array[PackedVector2Array]=[]
+ match key:
+  "right_cabinet", "left_cabinet":
+   var x0: float=630 if key=="right_cabinet" else 180
+   var x1: float=945 if key=="right_cabinet" else 495
+   paths.append(PackedVector2Array([Vector2(x0,737),Vector2(x1,737),Vector2(x1,956),Vector2(x0,956),Vector2(x0,737)]))
+   paths.append(PackedVector2Array([Vector2(x0,1015),Vector2(x1,1015)]))
+  "hood_width":
+   paths.append(PackedVector2Array([Vector2(180,449),Vector2(180,100),Vector2(450,100),Vector2(450,449)]))
+  "wall_from_floor":
+   paths.append(PackedVector2Array([Vector2(180,620),Vector2(123,620),Vector2(123,980),Vector2(180,980)]))
+  "overall_height":
+   paths.append(PackedVector2Array([Vector2(987,260),Vector2(1047,260),Vector2(1047,980),Vector2(987,980)]))
+ return paths
+static func guide_color(answer: bool,alpha: float=1.0) -> Color:
+ return Color(.02,.48,.88,alpha) if answer else Color(0,0,0,alpha)
 func _draw_guides() -> void:
  if not _guides_visible or active.is_empty():return
  var alpha: float=.20+.75*(.5+.5*cos(_guide_time*TAU/1.4))
- var color:=Color(.02,.48,.88,alpha)
- for path in guide_paths(active):
-  for i in range(path.size()-1):draw_dashed_line(path[i],path[i+1],color,2.0/_scale,10.0/_scale,true,true)
+ for kind in [false,true]:
+  var paths: Array[PackedVector2Array]=answer_paths(active) if kind else guide_paths(active)
+  for path in paths:
+   for i in range(path.size()-1):draw_dashed_line(path[i],path[i+1],guide_color(kind,alpha),2.0/_scale,10.0/_scale,true,true)
 func drawing_rect() -> Rect2:
  var factor: float=maxf(.01,minf((size.x-30)/CANVAS.x,(size.y-20)/CANVAS.y))
  var extent:=CANVAS*factor

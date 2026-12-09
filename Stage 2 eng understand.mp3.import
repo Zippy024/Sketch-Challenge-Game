@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://wnhd8agk326e"
+path="res://.godot/imported/Stage 2 eng understand.mp3-df5f47bf6b7f36b9393a3c2fa8f56c4f.mp3str"
+
+[deps]
+
+source_file="res://Stage 2 eng understand.mp3"
+dest_files=["res://.godot/imported/Stage 2 eng understand.mp3-df5f47bf6b7f36b9393a3c2fa8f56c4f.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

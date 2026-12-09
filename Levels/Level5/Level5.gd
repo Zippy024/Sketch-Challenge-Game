@@ -67,8 +67,8 @@ func _build() -> void:
  if previous_question!=_question.text:
   shown=0
   _voice.speak(_question.text,Progress.get_language())
- var replay:=UI.button("▶",func():_voice.speak(_question.text,Progress.get_language()),false,34,12)
- replay.name="ReplayCustomerQuestion";replay.tooltip_text=_tr("Replay question","မေးခွန်းအသံ ပြန်နားထောင်မယ်","質問をもう一度聞く");replay.size_flags_horizontal=Control.SIZE_SHRINK_END;customer.dialogue.add_child(replay)
+ var meter:=preload("res://SpeakingMeter.gd").new()
+ meter.audio_player=_voice;meter.size_flags_horizontal=Control.SIZE_SHRINK_END;customer.voice.add_child(meter)
  if shown<0:_question.visible_characters=-1
  else:_reveal_label(_question,shown)
  _feedback=_label("",14);customer.dialogue.add_child(_feedback)

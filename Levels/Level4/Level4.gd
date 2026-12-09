@@ -30,8 +30,9 @@ var _sidebar: Sidebar
 var _choice_content: VBoxContainer
 var _model_host: VBoxContainer
 var _progress_label: Label
-var _view_mode: String = "3d"
-var _technical_mode: bool=false
+var _view_mode: String = "2d"
+var _technical_mode: bool=true
+var _elevation_side: int=0
 var _technical_plan: Control
 var _technical_controls: HBoxContainer
 var _elevation_controls: HBoxContainer
@@ -110,11 +111,10 @@ func _build() -> void:
 	customer.question.text = UI.bullet_text(_tr("I'll provide a list of items for my kitchen. Could you draw the design accurately and show it to me?","ကျွန်မရဲ့ မီးဖိုချောင်အတွက် လိုအပ်တဲ့ ပစ္စည်း စာရင်းပေးပါ့မယ်၊ ဒီဇိုင်းလေး မှန်မှန်ကန်ကန်ဆွဲပြီး ပြပေးနိုင်လားရှင့်။","キッチンに必要な設備のリストをお渡しします。内容に合わせて正確にデザインして、見せていただけますか？"))
 	_question_reveal = _reveal_caption(_customer_question,previous_shown if previous_text == _customer_question.text else 0)
 	if previous_text != _customer_question.text: _voice.speak(_customer_question.text,Progress.get_language())
-	var replay := UI.button("▶",func(): _voice.speak(_customer_question.text,Progress.get_language()),false,34,12)
-	replay.name = "ReplayCustomerQuestion"
-	replay.tooltip_text = _tr("Replay question","မေးခွန်းအသံ ပြန်နားထောင်မယ်","質問をもう一度聞く")
-	replay.size_flags_horizontal = Control.SIZE_SHRINK_END
-	customer.dialogue.add_child(replay)
+	var meter:=preload("res://SpeakingMeter.gd").new()
+	meter.audio_player=_voice
+	meter.size_flags_horizontal=Control.SIZE_SHRINK_END
+	customer.voice.add_child(meter)
 
 	var brief := UI.card_stack(left,true)
 	brief.get_parent().name = "EquipmentReferenceCard"
@@ -209,9 +209,7 @@ func _build() -> void:
 	for mode in ["2d","3d"]:
 		var choice: String = mode
 		var view_button := UI.button(mode.to_upper(),func():
-			_view_mode = choice
-			_review_model.set_view(choice)
-			_update_elevation_controls()
+			_switch_view(choice)
 		,false,52,12)
 		view_button.name = "KitchenView"+mode.to_upper()
 		view_button.toggle_mode = true
@@ -227,6 +225,7 @@ func _build() -> void:
 		var drawing_style: bool=item[3]
 		var style_button:=UI.button(_tr(item[0],item[1],item[2]),func():
 			_technical_mode=drawing_style
+			if not drawing_style and not is_instance_valid(_review_model): _refresh_model()
 			_update_elevation_controls()
 		,false,66,12)
 		style_button.name="TechnicalDrawing" if drawing_style else "RenderedElevation"
@@ -237,16 +236,14 @@ func _build() -> void:
 	_elevation_controls.add_theme_constant_override("separation",4)
 	toolbar.add_child(_elevation_controls)
 	_elevation_controls.add_child(UI.button("‹",func():
-		_review_model.turn_elevation(-1)
-		_update_elevation_controls()
+		_turn_elevation(-1)
 	,false,32,14))
 	_elevation_label = UI.label("",12)
 	_elevation_label.custom_minimum_size.x = 64
 	_elevation_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_elevation_controls.add_child(_elevation_label)
 	_elevation_controls.add_child(UI.button("›",func():
-		_review_model.turn_elevation(1)
-		_update_elevation_controls()
+		_turn_elevation(1)
 	,false,32,14))
 	_model_host = VBoxContainer.new()
 	_model_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -286,49 +283,64 @@ func _refresh_choices() -> void:
 	heading.add_child(divider)
 	_build_choices(_choice_content)
 
+func _switch_view(which: String) -> void:
+	_view_mode=which
+	if (which=="3d" or not _technical_mode) and not is_instance_valid(_review_model):
+		_refresh_model()
+	elif is_instance_valid(_review_model):
+		_review_model.set_view(which)
+	_update_elevation_controls()
+
+func _turn_elevation(direction: int) -> void:
+	_elevation_side=posmod(_elevation_side+direction,4)
+	if is_instance_valid(_review_model):
+		_review_model.elevation_side=_elevation_side
+		if _review_model.flat_view: _review_model.set_view("2d")
+	_update_elevation_controls()
+
 func _refresh_model() -> void:
 	if is_instance_valid(_technical_plan):
 		_model_host.remove_child(_technical_plan)
 		_technical_plan.queue_free()
 	if is_instance_valid(_review_model):
-		_review_pose = _review_model.view_state()
+		_review_pose=_review_model.view_state()
 		_model_host.remove_child(_review_model)
 		_review_model.queue_free()
-	var model := KitchenModel.new()
-	model.name = "EquipmentKitchenReview"
-	model.choices.assign(selections)
-	model.custom_minimum_size = Vector2(150,220)
-	model.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	model.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_model_host.add_child(model)
-	_review_model = model
+	_review_model=null
 	_technical_plan=preload("res://Levels/Level4/EquipmentTechnicalDrawing.gd").new()
 	_technical_plan.choices.assign(selections)
 	_technical_plan.custom_minimum_size=Vector2(150,220)
 	_technical_plan.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_technical_plan.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	_model_host.add_child(_technical_plan)
-	model.apply_view_state(_review_pose)
+	# First entry stays entirely in 2D; no 3D viewport/mesh work until requested.
+	if _view_mode=="3d" or not _technical_mode:
+		var model:=KitchenModel.new()
+		model.name="EquipmentKitchenReview";model.choices.assign(selections)
+		model.custom_minimum_size=Vector2(150,220)
+		model.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		model.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		_model_host.add_child(model);_review_model=model
+		model.apply_view_state(_review_pose);model.elevation_side=_elevation_side
+		model.set_view(_view_mode)
+		if not _last_result.is_empty():model.set_error_categories(_last_result.mismatches)
 	_update_elevation_controls()
-	if model.flat_view != (_view_mode == "2d"): model.set_view(_view_mode)
-	if not _last_result.is_empty(): model.set_error_categories(_last_result.mismatches)
 
 func _update_elevation_controls() -> void:
-	if not is_instance_valid(_elevation_controls) or not is_instance_valid(_review_model): return
-	_elevation_controls.visible = _view_mode == "2d"
-	_technical_controls.visible = _view_mode == "2d"
+	if not is_instance_valid(_elevation_controls):return
+	_elevation_controls.visible=_view_mode=="2d"
+	_technical_controls.visible=_view_mode=="2d"
 	var show_drawing: bool=_view_mode=="2d" and _technical_mode
-	_review_model.visible=not show_drawing
+	if is_instance_valid(_review_model):_review_model.visible=not show_drawing
 	if is_instance_valid(_view_hint) and show_drawing:
 		_view_hint.text=_tr("Drawer opening lines · Arrows: change elevation","အံဆွဲဖွင့်ပုံမျဉ်း · မြှားဖြင့် မြင်ကွင်းပြောင်းပါ","引き出しの開き方・矢印で立面を切替")
 	elif is_instance_valid(_view_hint):
 		_view_hint.text=_tr("Drag: rotate · Middle drag: pan · Scroll: zoom","ဆွဲ၍လှည့်ပါ · အလယ်ခလုတ်ဆွဲ၍ရွှေ့ပါ · Scroll ဖြင့်ချဲ့ပါ","ドラッグで回転・中ボタンで移動・スクロールで拡大")
 	if is_instance_valid(_technical_plan):
 		_technical_plan.visible=show_drawing
-		_technical_plan.elevation_side=_review_model.elevation_side
-		_technical_plan.queue_redraw()
-	var sides: Array = [_tr("Front","ရှေ့","正面"),_tr("Right","ညာ","右側面"),_tr("Rear","နောက်","背面"),_tr("Left","ဘယ်","左側面")]
-	_elevation_label.text = sides[_review_model.elevation_side]
+		_technical_plan.elevation_side=_elevation_side;_technical_plan.queue_redraw()
+	var sides: Array=[_tr("Front","ရှေ့","正面"),_tr("Right","ညာ","右側面"),_tr("Rear","နောက်","背面"),_tr("Left","ဘယ်","左側面")]
+	_elevation_label.text=sides[_elevation_side]
 
 func _update_completion() -> void:
 	_progress_label.text = "%d / %d"%[Catalog.COUNT-selections.count(""),Catalog.COUNT]
@@ -468,7 +480,7 @@ func _show_result(animate_new: bool = false) -> void:
 			_voice.speak(_feedback.text,Progress.get_language())
 	_feedback_scroll.custom_minimum_size.y = mini(3,_feedback_history.size())*32+maxi(0,mini(3,_feedback_history.size())-1)*6
 	_feedback_scroll.set_deferred("scroll_vertical",100000)
-	_review_model.set_error_categories(_last_result.mismatches)
+	if is_instance_valid(_review_model): _review_model.set_error_categories(_last_result.mismatches)
 
 	UI.set_customer_feedback(_customer_bubble,"correct" if correct else "incorrect")
 	if correct:

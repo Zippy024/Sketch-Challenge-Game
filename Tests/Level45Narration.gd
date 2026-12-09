@@ -25,8 +25,14 @@ func run() -> void:
 		var voice=level4._voice
 		level4._build()
 		assert(level4._voice==voice)
-		level4.find_child("ReplayCustomerQuestion",true,false).pressed.emit()
+		assert(level4.find_child("ReplayCustomerQuestion",true,false)==null)
+		assert(level4.find_child("SpeakingMeter",true,false).audio_player==voice)
+		voice.replay()
 		assert(voice.playing)
+		await get_tree().process_frame
+		assert(level4.find_child("SpeakingMeter",true,false).speaking)
+		voice.stop();await get_tree().process_frame
+		assert(not level4.find_child("SpeakingMeter",true,false).speaking)
 		level4.selections.assign(level4.Request.CHOICES);level4._finish()
 		assert(voice.last_text==level4._feedback.text)
 		level4.queue_free();await get_tree().process_frame

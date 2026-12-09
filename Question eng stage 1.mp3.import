@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cswrkrd11i0rv"
+path="res://.godot/imported/Question eng stage 1.mp3-2092f5e748c8e75462d64e70e61df5d8.mp3str"
+
+[deps]
+
+source_file="res://Question eng stage 1.mp3"
+dest_files=["res://.godot/imported/Question eng stage 1.mp3-2092f5e748c8e75462d64e70e61df5d8.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

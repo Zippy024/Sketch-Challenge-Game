@@ -1,6 +1,6 @@
 extends RefCounted
 # Fixed customer brief, independent of the player's current choices.
-const CHOICES: Array[String] = ["sk002","wp001","rh002","gs0002","mb0001","round0001","dw0001","dg0001"]
+const CHOICES: Array[String] = ["sk004","mf002","rh004","es0004","my0001","lh0002","lw0001","bg0001"]
 
 static func variant(category: int) -> int:
  var catalog = preload("res://Levels/Level4/EquipmentCatalog.gd")

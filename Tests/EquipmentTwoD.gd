@@ -9,8 +9,10 @@ func run() -> void:
 	Progress._loaded=true
 	var game:=Preview.new();add_child(game)
 	await get_tree().process_frame
-	assert(not game._technical_plan.visible)
-	game.find_child("KitchenView2D",true,false).pressed.emit()
+	assert(game._view_mode=="2d" and game._technical_plan.visible)
+	assert(not is_instance_valid(game._review_model))
+	assert(game.find_children("*","SubViewport",true,false).is_empty())
+	game.find_child("RenderedElevation",true,false).pressed.emit()
 	assert(game._technical_controls.visible and game._review_model.visible)
 	game.find_child("TechnicalDrawing",true,false).pressed.emit()
 	assert(game._technical_plan.visible and not game._review_model.visible)
@@ -19,7 +21,7 @@ func run() -> void:
 	game._go_step(0);game._select("sk002")
 	assert(game._technical_plan.choices[0]=="sk002" and game._technical_plan.visible)
 	for side in range(4):
-		game._review_model.elevation_side=side;game._update_elevation_controls()
+		game._elevation_side=side;game._update_elevation_controls()
 		assert(game._technical_plan.elevation_side==side)
 		await get_tree().process_frame
 	game._build()
