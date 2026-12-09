@@ -55,7 +55,8 @@ func _ready() -> void:
    annotation.minimum_size_changed.connect(_layout.call_deferred)
    _annotations.append(annotation)
   if not _annotations.is_empty():_annotation=_annotations[0]
- elif question==2:_texture=texture("res://Refrence image.png")
+ elif question>=0 and question<preload("res://Stage7/Stage7Questions.gd").COUNT:
+  _texture=texture(preload("res://Stage7/Stage7Questions.gd").QUESTIONS[question].plan)
  resized.connect(_layout)
  _layout.call_deferred()
 
@@ -186,3 +187,4 @@ func _table(p: Vector2,s: Vector2) -> void:
  for x in [.15,.65]:
   _rect(Rect2(p+Vector2(s.x*x,-s.y*.25),Vector2(s.x*.23,s.y*.25)),Color.WHITE,1,3)
   _rect(Rect2(p+Vector2(s.x*x,s.y),Vector2(s.x*.23,s.y*.25)),Color.WHITE,1,3)
+

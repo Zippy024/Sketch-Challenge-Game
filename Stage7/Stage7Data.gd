@@ -745,10 +745,10 @@ const LESSONS=[
   "wall_regions": []
  }
 ]
-const TYPES=[["I-shaped", "I ပုံစံ", "I型"], ["L-shaped", "L ပုံစံ", "L型"], ["Facing / Peninsula", "Facing / Peninsula", "対面・ペニンシュラ"], ["Parallel / II-shaped", "ကောင်တာနှစ်ခု မျက်နှာချင်းဆိုင်", "Ⅱ型"], ["Island", "Island ပုံစံ", "アイランド"]]
-const QUIZ_OPTIONS=[[0,1,2,4],[0,1,3,4],[0,1,2,4]]
-const CORRECT=[0,4,2]
-const EXPLANATIONS=[["The worktop, sink and stove form one straight run against a wall.", "ကောင်တာ၊ Sink နှင့် မီးဖိုကို နံရံတစ်လျှောက် တန်းစီထားတဲ့ I ပုံစံဖြစ်ပါတယ်။", "作業台・シンク・コンロが壁に沿って一直線に並ぶI型です。"], ["The kitchen worktop is separate from the room walls, with space around all four sides.", "ကောင်တာက နံရံနဲ့မကပ်ဘဲ လေးဖက်ပတ်လည် လွတ်နေတဲ့ Island ပုံစံဖြစ်ပါတယ်။", "キッチンが壁から離れ、四方が開いているアイランド型です。"], ["The kitchen in the original plan faces the living and dining area. Its counter is not arranged along the room perimeter wall.", "မူရင်း plan ထဲက မီးဖိုချောင်က ဧည့်ခန်းနဲ့ ထမင်းစားခန်းဘက်ကို မျက်နှာမူထားတဲ့ Facing ပုံစံဖြစ်ပါတယ်။", "元の図面のキッチンは、リビング・ダイニングに向かう対面型です。"]]
-
+const TYPES=[["Type I", "I型", "I型"], ["L-shaped", "L型", "L型"], ["対面", "対面", "対面"], ["Type II", "Ⅱ型", "Ⅱ型"], ["Island", "アイランド", "アイランド"]]
+const QUIZ_OPTIONS=[[0,1,2,4],[1,2,3,4],[0,2,3,4],[0,1,3,4],[0,1,2,3]]
+const CORRECT=[0,2,4,3,1]
+const EXPLANATIONS=[["One straight counter run is installed against the rear wall.", "ကောင်တာတန်းတစ်တန်းကို နောက်ဘက်နံရံမှာ ကပ်တပ်ထားပါတယ်။", "背面の壁に沿った一直線のカウンターです。"], ["The counter faces the dining area and one end connects to a wall.", "ကောင်တာက ထမင်းစားခန်းဘက်ကို မျက်နှာမူပြီး ဘေးတစ်ဖက်က နံရံနဲ့ ဆက်နေပါတယ်။", "ダイニングに向かい、片側が壁につながるカウンターです。"], ["The counter is detached from the room walls, with circulation on all sides.", "ကောင်တာက အခန်းနံရံတွေနဲ့ မဆက်ဘဲ ပတ်လည်လွတ်နေပါတယ်။", "壁から独立し、四方に通路があります。"], ["Two counter runs face each other across a central aisle.", "ကောင်တာတန်းနှစ်တန်းက အလယ်လျှောက်လမ်းကို ခြားပြီး မျက်နှာချင်းဆိုင်ရှိပါတယ်။", "中央の通路を挟んで2列が向かい合っています。"], ["The connected counter arms turn a right-angle corner.", "ကောင်တာနှစ်ဖက်က ထောင့်မှန်ချိုး ချိတ်ဆက်ထားပါတယ်။", "カウンターが直角につながっています。"]]
 static func text(values: Array, language: String) -> String:
  return str(values[{"en":0,"mm":1,"jp":2}.get(language,0)])
+
