@@ -123,7 +123,7 @@ func _fit() -> void:
 	if design==null or not _controls_ready or _fitting or size.x<1:return
 	_fitting=true
 	var width_factor: float=maxf(1.0,size.x-24.0)/REFERENCE_SIZE.x
-	var factor: float=minf(width_factor,1.05) if stage==7 else width_factor
+	var factor: float=width_factor
 	design.position=Vector2(12,6);design.size=Vector2(REFERENCE_SIZE.x*width_factor,HEADER_ART_HEIGHT*factor).round()
 	frame.position=Vector2.ZERO
 	frame.size=Vector2(REFERENCE_SIZE.x*width_factor,HEADER_ART_HEIGHT*factor).round()
@@ -155,7 +155,7 @@ func _fit() -> void:
 			for icon in child.find_children("*","TextureRect",true,false):
 				var base: Rect2=icon.get_meta("decoration_rect")
 				icon.size=(base.size*factor).round()
-				icon.position=Vector2((base.position.x+base.size.x*.5)*width_factor-icon.size.x*.5,base.position.y*factor).round() if stage==7 else (base.position*factor).round()
+				icon.position=(base.position*factor).round()
 				icon.position=UI.Gloss.pixel_rect(child,Rect2(icon.position,icon.size)).position
 				UI.Gloss.fit_icon_pixels(icon)
 			var lock:=child.get_node_or_null("LockedStageCorner") as TextureRect
@@ -168,7 +168,7 @@ func _fit() -> void:
 				UI.Gloss.fit_icon_pixels(lock)
 
 		elif child.name=="HeaderBrandTitle":
-			child.add_theme_font_size_override("font_size",maxi(10,roundi(minf(22,14*width_factor) if stage==7 else 14*factor)))
+			child.add_theme_font_size_override("font_size",maxi(10,roundi(14*factor)))
 
 		elif child.has_meta("ribbon_surface"):
 			child.texture=ribbon_texture(str(child.get_meta("ribbon_surface")),roundi(child.size.x),roundi(child.size.y))
