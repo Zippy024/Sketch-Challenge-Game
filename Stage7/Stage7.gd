@@ -91,10 +91,10 @@ func _learning(parent: VBoxContainer) -> void:
  for i in range(8):
   var caption: String="%02d  "%(i+1)+Data.text(Data.LESSONS[i].title,language)+(" ✓" if state.visited[i] else "")
   var indicator:=PanelContainer.new();indicator.name="AwarenessLesson%02d"%(i+1)
-  var style:=_clean_box(UI.TEAL if i==index else UI.INPUT);style.set_content_margin_all(7);style.set_border_width_all(1)
+  var style:=_clean_box(UI.TEAL if i==index else UI.INPUT);style.set_content_margin_all(7);style.content_margin_top=2;style.content_margin_bottom=2;style.set_border_width_all(1)
   indicator.add_theme_stylebox_override("panel",style);indicator.mouse_filter=Control.MOUSE_FILTER_IGNORE
   var caption_label:=label(caption,_learning_font(20),true,Color.WHITE if i==index else UI.INK)
-  caption_label.name="AwarenessLessonCaption";caption_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+  caption_label.add_theme_constant_override("line_spacing",-6);caption_label.name="AwarenessLessonCaption";caption_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
   indicator.add_child(caption_label);indicator.custom_minimum_size.y=44;tabs.add_child(indicator)
  var main:=VBoxContainer.new();main.size_flags_horizontal=Control.SIZE_EXPAND_FILL;main.add_theme_constant_override("separation",8);workspace.add_child(main)
  var line:=HBoxContainer.new();line.add_theme_constant_override("separation",10);main.add_child(line)

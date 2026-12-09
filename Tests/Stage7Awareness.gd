@@ -70,6 +70,8 @@ func run() -> void:
    assert(game.find_child("AwarenessCompareOverlay",true,false)==null)
    assert(game.find_child("AwarenessWorkspace",true,false)!=null)
    assert(game.find_child("AwarenessLessons",true,false).get_child_count()==8)
+   var lessons=game.find_child("AwarenessLessons",true,false)
+   assert(lessons.size.y<=lessons.get_parent().size.y+1,"All eight lesson names must fit without scrolling: %s %s %s"%[lang,lessons.size,lessons.get_parent().size])
    var photo_size: Vector2=game.find_child("AwarenessPhotoCard",true,false).size
    var plan_size: Vector2=game.find_child("AwarenessPlanCard",true,false).size
    assert(absf(photo_size.x-plan_size.x)<=1 and is_equal_approx(photo_size.y,plan_size.y),"Equal columns may differ by only one rounding pixel")
