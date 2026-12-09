@@ -14,6 +14,12 @@ func tr_text(en: String, mm: String, jp: String) -> String:
  return {"en":en,"mm":mm,"jp":jp}.get(language,en)
 func label(value: String, font_size: int=16, bold: bool=false, color: Color=UI.INK) -> Label:
  var result:=UI.label(value,font_size,bold,color)
+ # Keep the reference glyph size while removing excess Myanmar line leading.
+ # The font's ascent/descent still reserves room for stacked marks.
+ if int(state.get("phase",0))==0 and UI.text_locale(value)=="mm":
+  var face:=result.get_theme_font("font").duplicate() as FontVariation
+  face.spacing_top=-roundi(font_size*.22);face.spacing_bottom=-roundi(font_size*.25)
+  result.add_theme_font_override("font",face)
  result.set_meta("locale_ignore",true)
  result.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
  return result
@@ -150,7 +156,7 @@ func _learning(parent: VBoxContainer) -> void:
    var panel: Control=stack.get_parent()
    if panel.custom_minimum_size.distance_to(target)>1:panel.custom_minimum_size=target
  split.resized.connect(fit_frames);photo.resized.connect(fit_frames);fit_frames.call_deferred()
- var note:=PanelContainer.new();note.name="AwarenessExplanationCard";note.custom_minimum_size.y=82 if get_viewport_rect().size.x>=1700 else 108
+ var note:=PanelContainer.new();note.name="AwarenessExplanationCard";note.custom_minimum_size.y=maxf(90,_learning_font(100))
  note.add_theme_stylebox_override("panel",_clean_box(Color.WHITE));main.add_child(note)
  var row:=HBoxContainer.new();row.add_theme_constant_override("separation",10);note.add_child(row)
  var idea:=TextureRect.new();idea.custom_minimum_size=Vector2(28,32);idea.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;idea.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;idea.size_flags_vertical=Control.SIZE_SHRINK_CENTER
