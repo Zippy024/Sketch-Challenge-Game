@@ -61,9 +61,11 @@ func _ready() -> void:
 
 func _layout() -> void:
  if size.x<100 or size.y<1:return
- var top: float=12.0
+ var compact: bool=question<0 and not interactive
+ var inset: float=6.0 if compact else 12.0
+ var top: float=inset
  if not _annotations.is_empty():
-  var available: float=(size.x-24)/float(_annotations.size())
+  var available: float=(size.x-inset*2.0)/float(_annotations.size())
   var height: float=(46.0 if _annotations.size()==1 else 64.0) if language=="mm" else (36.0 if _annotations.size()==1 else 48.0)
   for i in range(_annotations.size()):
    var annotation: PanelContainer=_annotations[i]
@@ -72,10 +74,10 @@ func _layout() -> void:
    height=maxf(height,46*float(font_size)/15)
    var text_width: float=caption.get_theme_font("font").get_string_size(caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
    var width: float=minf(available-6,maxf(160,text_width+24))
-   annotation.position=Vector2(roundf(12+i*available+(available-width)*.5),8)
+   annotation.position=Vector2(roundf(inset+i*available+(available-width)*.5),4 if compact else 8)
    annotation.size=Vector2(maxf(60,width),height)
-  top=height+20
- var area:=Rect2(12,top,maxf(1,size.x-24),maxf(1,size.y-top-12))
+  top=height+(12 if compact else 20)
+ var area:=Rect2(inset,top,maxf(1,size.x-inset*2.0),maxf(1,size.y-top-inset))
  var aspect: float=1.30
  if _texture!=null:aspect=float(_texture.get_width())/float(_texture.get_height())
  var fitted:=Vector2(minf(area.size.x,area.size.y*aspect),minf(area.size.y,area.size.x/aspect))

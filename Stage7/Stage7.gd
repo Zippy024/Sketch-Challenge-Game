@@ -4,25 +4,15 @@ const P=preload("res://GameProgress.gd")
 const Rating=preload("res://StageRating.gd")
 const Data=preload("res://Stage7/Stage7Data.gd")
 const Diagram=preload("res://Stage7/Stage7View.gd")
-const AWARENESS_TYPES=[
- ["I-shaped","I ပုံစံ","Ⅰ型"],
- ["Facing","မျက်နှာမူပုံစံ","対面型"],
- ["Facing","မျက်နှာမူပုံစံ","対面型"],
- ["Facing","မျက်နှာမူပုံစံ","対面型"],
- ["Facing","မျက်နှာမူပုံစံ","対面型"],
- ["Island","Island ပုံစံ","アイランド型"],
- ["Parallel","II ပုံစံ","Ⅱ型"],
- ["L-shaped","L ပုံစံ","L型"],
-]
 const AWARENESS_SHORT_NAMES=[
- ["Wall-backed","နံရံကပ်","壁付け"],
- ["Built partition","နံရံအကာ","造作壁"],
- ["Side hood","ဘေးတပ် အငွေ့စုပ်စက်","サイドフード"],
- ["Center hood","အလယ်တပ် အငွေ့စုပ်စက်","センターフード"],
- ["Peninsula","Peninsula","ペニンシュラ"],
- ["Island","Island","アイランド"],
- ["Two rows","ကောင်တာနှစ်တန်း","2列配置"],
- ["Right-angle","ထောင့်မှန်ဆက်","直角配置"],
+ ["I型 + Wall-backed","I型 + နောက်ဘက်နံရံကပ်","I型 + 壁付け"],
+ ["I型 + Partition","I型 + နံရံအကာ","I型 + 造作壁"],
+ ["I型 + Side Hood","I型 + Side Hood","I型 + サイドフード"],
+ ["I型 + Center Hood","I型 + Center Hood","I型 + センターフード"],
+ ["対面 + Cookscreen","対面 + Cookscreen","対面 + クックスクリーン"],
+ ["アイランド + Freestanding","アイランド + နံရံမကပ်","アイランド + 独立"],
+ ["Ⅱ型 + Facing rows","Ⅱ型 + မျက်နှာချင်းဆိုင်","Ⅱ型 + 2列"],
+ ["L型 + Corner","L型 + ထောင့်ချိုး","L型 + 直角"],
 ]
 var language: String="en"
 var state: Dictionary={}
@@ -92,8 +82,9 @@ func _card(parent: Node,title: String) -> VBoxContainer:
  return stack
 func _lesson_card(parent: Control,caption: String,is_photo: bool) -> VBoxContainer:
  var panel:=PanelContainer.new();panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL;panel.size_flags_vertical=Control.SIZE_EXPAND_FILL
- panel.add_theme_stylebox_override("panel",_clean_box(Color.WHITE));parent.add_child(panel)
- var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",6);panel.add_child(stack)
+ var skin:=_clean_box(Color.WHITE);skin.set_content_margin_all(7)
+ panel.add_theme_stylebox_override("panel",skin);parent.add_child(panel)
+ var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",4);panel.add_child(stack)
  var header:=PanelContainer.new();var header_skin:=UI.box(Color("e5f4ff"),Color.TRANSPARENT,6,0);header_skin.shadow_size=0;header_skin.set_border_width_all(0);header.add_theme_stylebox_override("panel",header_skin);stack.add_child(header)
  var row:=HBoxContainer.new();row.add_theme_constant_override("separation",8);header.add_child(row)
  var icon:=TextureRect.new();icon.custom_minimum_size=Vector2(28,28);icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.size_flags_vertical=Control.SIZE_SHRINK_CENTER
@@ -135,10 +126,14 @@ func _learning(parent: VBoxContainer) -> void:
  instruction.name="Stage7LearningInstruction";side.add_child(instruction)
  var main:=VBoxContainer.new();main.size_flags_horizontal=Control.SIZE_EXPAND_FILL;main.add_theme_constant_override("separation",8);workspace.add_child(main)
  var line:=HBoxContainer.new();line.add_theme_constant_override("separation",10);main.add_child(line)
- var layout_type: String=Data.text(AWARENESS_TYPES[index],language)
- var lesson_name: String=Data.text(Data.LESSONS[index].title,language)
- var combined_title: String=lesson_name if lesson_name.begins_with(layout_type) or index==5 else layout_type+" · "+lesson_name
- var title:=label("%02d · "%[index+1]+combined_title,_learning_font(29),true)
+ # Use a consistent title font and one line for all eight lessons in this language.
+ var title_size: int=_learning_font(29)
+ var title_room: float=maxf(220.0,get_viewport_rect().size.x-sidebar_width-140.0)
+ for entry in Data.LESSONS:
+  var candidate: String="08 · "+Data.text(entry.title,language)
+  title_size=mini(title_size,UI.fitted_caption_size(candidate,UI.font_for_text(candidate,true),title_size,title_room,15))
+ var title:=label("%02d · "%[index+1]+Data.text(Data.LESSONS[index].title,language),title_size,true)
+ title.autowrap_mode=TextServer.AUTOWRAP_OFF
  title.name="AwarenessLessonTitle";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;line.add_child(title)
  var count:=label("%d / 8"%[index+1],_learning_font(21),true)
  count.name="AwarenessLessonCount";count.autowrap_mode=TextServer.AUTOWRAP_OFF;line.add_child(count)
@@ -163,29 +158,36 @@ func _learning(parent: VBoxContainer) -> void:
  var drawing:=Diagram.new();drawing.name="AwarenessOriginalPlan";drawing.lesson=index;drawing.language=language
  drawing.custom_minimum_size=Vector2(240,180);drawing.size_flags_vertical=Control.SIZE_EXPAND_FILL;plan_card.add_child(drawing)
  drawing.open_requested.connect(_open_lesson_image.bind(false))
- split.alignment=BoxContainer.ALIGNMENT_CENTER
+ # Both panels share the whole available row, instead of shrinking to a centered 4:3 pair.
+ # Stage7Photo preserves the full image aspect ratio inside its panel.
  var photo_panel: Control=photo_card.get_parent();var plan_panel: Control=plan_card.get_parent()
- photo_panel.size_flags_horizontal=Control.SIZE_SHRINK_CENTER;plan_panel.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
- photo_panel.size_flags_vertical=Control.SIZE_SHRINK_CENTER;plan_panel.size_flags_vertical=Control.SIZE_SHRINK_CENTER
- var split_ref: WeakRef=weakref(split);var photo_ref: WeakRef=weakref(photo_card);var plan_ref: WeakRef=weakref(plan_card)
- var fit_frames:=func():
-  var live_split: HBoxContainer=split_ref.get_ref();var live_photo: VBoxContainer=photo_ref.get_ref();var live_plan: VBoxContainer=plan_ref.get_ref()
-  if live_split==null or live_photo==null or live_plan==null:return
-  var header: float=maxf(live_photo.get_child(0).get_combined_minimum_size().y,live_plan.get_child(0).get_combined_minimum_size().y)
-  var image_width: float=maxf(240,minf((live_split.size.x-10)*.5-24,maxf(180,live_split.size.y-header-30)*4.0/3.0))
-  var target:=Vector2(image_width+24,image_width*.75+header+30)
-  for stack in [live_photo,live_plan]:
-   stack.get_child(0).custom_minimum_size.y=header
-   var panel: Control=stack.get_parent()
-   if panel.custom_minimum_size.distance_to(target)>1:panel.custom_minimum_size=target
- split.resized.connect(fit_frames);photo.resized.connect(fit_frames);fit_frames.call_deferred()
- var note:=PanelContainer.new();note.name="AwarenessExplanationCard";note.custom_minimum_size.y=maxf(68,_learning_font(74))
- note.add_theme_stylebox_override("panel",_clean_box(Color.WHITE));main.add_child(note)
+ for panel in [photo_panel,plan_panel]:
+  panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+  panel.size_flags_vertical=Control.SIZE_EXPAND_FILL
+  panel.size_flags_stretch_ratio=1.0
+ var note:=PanelContainer.new();note.name="AwarenessExplanationCard"
+ var note_skin:=_clean_box(Color.WHITE);note_skin.content_margin_top=4;note_skin.content_margin_bottom=4
+ note.add_theme_stylebox_override("panel",note_skin);main.add_child(note)
  var row:=HBoxContainer.new();row.add_theme_constant_override("separation",10);note.add_child(row)
  var idea:=TextureRect.new();idea.custom_minimum_size=Vector2(28,32);idea.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;idea.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;idea.size_flags_vertical=Control.SIZE_SHRINK_CENTER
  idea.texture=UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="28" height="32" viewBox="0 0 28 32"><path d="M8 20C0 11 7 3 14 3S28 11 20 20L18 24H10Z" fill="#ffe18a" stroke="#d89c15" stroke-width="1.8"/><path d="M10 27H18M11 30H17M11 12L14 16L17 12M14 16V24" fill="none" stroke="#d89c15" stroke-width="1.8"/></svg>');row.add_child(idea)
  var body:=label(Data.text(Data.LESSONS[index].note,language),_learning_font(22))
  body.name="AwarenessLessonNote";body.set_meta("pending",index>=6);body.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(body)
+ # Reserve the same note height for every lesson, using the longest localized note.
+ # Measuring the wrapped labels after the row is laid out avoids lesson-to-lesson image jumps.
+ var note_ref:=weakref(note);var body_ref:=weakref(body)
+ var fit_note:=func():
+  var live_note: PanelContainer=note_ref.get_ref();var live_body: Label=body_ref.get_ref()
+  if live_note==null or live_body==null or live_body.size.x<1:return
+  var font: Font=live_body.get_theme_font("font")
+  var font_size: int=live_body.get_theme_font_size("font_size")
+  var height: float=maxf(58.0,float(_learning_font(66)))
+  for entry in Data.LESSONS:
+   var value: String=Data.text(entry.note,language)
+   var measured: Vector2=font.get_multiline_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,live_body.size.x,font_size,-1,TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE)
+   height=maxf(height,ceilf(measured.y)+10.0)
+  if not is_equal_approx(live_note.custom_minimum_size.y,height):live_note.custom_minimum_size.y=height
+ body.resized.connect(fit_note);fit_note.call_deferred()
  var legend:=HBoxContainer.new();legend.name="AwarenessWallLegend";legend.add_theme_constant_override("separation",5);row.add_child(legend)
  var names: Array[String]=[tr_text("Full wall","နံရံအပြည့်","壁"),tr_text("Half-height wall","ခါးတဝက်နံရံ","腰壁"),"Cookscreen"]
  var colors: Array[Color]=[Color("1677b8"),Color("00977b"),Color("d97a16")]

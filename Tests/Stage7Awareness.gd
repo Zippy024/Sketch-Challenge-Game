@@ -66,7 +66,7 @@ func run() -> void:
    assert(photo.texture is AtlasTexture and photo.texture_filter==CanvasItem.TEXTURE_FILTER_LINEAR)
    assert(photo.texture.atlas.get_width()==1448 and photo.texture.atlas.get_height()==1086)
    photo._render()
-   assert(absf(photo.display_rect.size.x-photo.size.x)<=1 and absf(photo.display_rect.size.y-photo.size.y)<=1,"Supplied 4:3 photo must fill its frame without gutters: %s %d %s %s"%[lang,i,photo.size,photo.display_rect.size])
+   assert(absf(photo.display_rect.size.x-photo.size.x)<=1 or absf(photo.display_rect.size.y-photo.size.y)<=1,"Full photo must use the largest aspect-preserving fit: %s %d %s %s"%[lang,i,photo.size,photo.display_rect.size])
    assert(is_equal_approx(photo.display_rect.size.aspect(),Vector2(photo.texture.get_width(),photo.texture.get_height()).aspect()),"Photo must retain its complete source aspect ratio")
    assert(Rect2(Vector2.ZERO,photo.size).encloses(photo.display_rect.grow(-.01)),"Full image must fit in its frame")
    assert(game.find_child("Stage7EnlargePhoto",true,false)!=null and game.find_child("Stage7EnlargePlan",true,false)!=null)
@@ -82,6 +82,9 @@ func run() -> void:
    var photo_size: Vector2=game.find_child("AwarenessPhotoCard",true,false).size
    var plan_size: Vector2=game.find_child("AwarenessPlanCard",true,false).size
    assert(absf(photo_size.x-plan_size.x)<=1 and is_equal_approx(photo_size.y,plan_size.y),"Equal columns may differ by only one rounding pixel")
+   var visuals=game.find_child("AwarenessVisuals",true,false)
+   assert(absf(photo_size.x+plan_size.x+10-visuals.size.x)<=2,"Both cards must use the full available width")
+   assert(game.find_child("AwarenessLessonTitle",true,false).text.contains(" + "),"Kitchen type and installation style must appear together")
    if i==0:baseline_frame=photo_size
    assert(photo_size.is_equal_approx(baseline_frame),"All lesson frames must retain the same size: %s %d %s %s"%[lang,i,photo_size,baseline_frame])
   assert(not game.find_child("Stage7QuizTab",true,false).disabled)
