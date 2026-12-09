@@ -23,7 +23,10 @@
       ],
       "photo_sha256": "272d69ad64c0ae74a8f7532dd3d561e278a15a73d2a9a75ca4f3ca2a8bc51db7",
       "plan": "res://Stage7/Assets/plan-01.svg",
-      "plan_sha256": "716e7eb0a28ddd956d3ecb53f84a157f0c7003d6d79de45585e7e8c644dde24c"
+      "plan_sha256": "716e7eb0a28ddd956d3ecb53f84a157f0c7003d6d79de45585e7e8c644dde24c",
+      "display_photo": "res://Stage7/Assets/lesson-01-supplied.png",
+      "display_photo_sha256": "82172cf996e44031dd64708e43d1c83c91639e5245283e00a0910235bdc5a061",
+      "enhancement": "Current display uses the user-supplied replacement unchanged."
     },
     {
       "photo": "res://Stage7/Assets/lesson-02.jpg",
@@ -45,7 +48,10 @@
       ],
       "photo_sha256": "02efecc978f84b47780a2a9e1f50232c196dfbf7ced789d20b81d55aa3f50c51",
       "plan": "res://Stage7/Assets/plan-02.svg",
-      "plan_sha256": "ff11e514d94fff5e00b32e004e7610a9ad0c8df364c548f88286a01a6f6e5a8f"
+      "plan_sha256": "ff11e514d94fff5e00b32e004e7610a9ad0c8df364c548f88286a01a6f6e5a8f",
+      "display_photo": "res://Stage7/Assets/lesson-02-supplied.png",
+      "display_photo_sha256": "db1c54e171ac983684b9a4226a4e2c086d8a89da75423e6b063ec87578410d67",
+      "enhancement": "Current display uses the user-supplied replacement unchanged."
     },
     {
       "photo": "res://Stage7/Assets/lesson-03.png",
@@ -68,9 +74,9 @@
       "photo_sha256": "153b4445c1cd6ebf9504d8a63c842ae5f6fbcfbcccec9d3fde73d1a58f3b33ab",
       "plan": "res://Stage7/Assets/plan-03.svg",
       "plan_sha256": "7f36ace2d57ddf88dd78a9314da15babd51c7e7d4a4f2506d1a16dfad88e8ff4",
-      "display_photo": "res://Stage7/Assets/lesson-03-restored.png",
-      "display_photo_sha256": "9a5fe2a3d962043598a7e043c79eabc8c366cb2e2035fe5b88d571ead096daf4",
-      "enhancement": "AI-assisted high-resolution restoration of the original PPT image; cabinetry, enclosure and appliance placement retained. Original photo and source crop remain documented above. Restored image is an illustration, not additional photographic evidence."
+      "display_photo": "res://Stage7/Assets/lesson-03-supplied.png",
+      "display_photo_sha256": "42d9b8b31cde63f8dff5c576b86b57551f8e9e0718f6c92f3634cd49ea4fa295",
+      "enhancement": "Current display uses the user-supplied replacement unchanged."
     },
     {
       "photo": "res://Stage7/Assets/lesson-04.png",
@@ -93,9 +99,9 @@
       "photo_sha256": "a89d31bcaf70c6c09ecf8606fd4c11486fc62f694547fa6c99d99803f6ed2e92",
       "plan": "res://Stage7/Assets/plan-04.svg",
       "plan_sha256": "004b488a75e0d75a15fff4f307ed2ccf01ac28018492db5ae91eef6b5b40a5c2",
-      "display_photo": "res://Stage7/Assets/lesson-04-restored.png",
-      "display_photo_sha256": "fa593c5e49e696b76a34bb4d160f1e96b239ab5e30b80b85b9024ee90c36698e",
-      "enhancement": "AI-assisted high-resolution restoration of the original PPT image; cabinetry, enclosure and appliance placement retained. Original photo and source crop remain documented above. Restored image is an illustration, not additional photographic evidence."
+      "display_photo": "res://Stage7/Assets/lesson-04-supplied.png",
+      "display_photo_sha256": "4836d0f497eb3c1078e7e0316031febe322ad09f791e049cf77bca3d0b01d574",
+      "enhancement": "Current display uses the user-supplied replacement unchanged."
     },
     {
       "photo": "res://Stage7/Assets/lesson-05.png",
@@ -118,9 +124,9 @@
       "photo_sha256": "20e3236a8d97da146020949d7c8be4f447d0ee030facf429bbf26f46082924b4",
       "plan": "res://Stage7/Assets/plan-05.svg",
       "plan_sha256": "438e1db82995c8d5fec5f57ba5400dec4d6fc1b42eade929957d7cfd6bad51f5",
-      "display_photo": "res://Stage7/Assets/lesson-05-restored.png",
-      "display_photo_sha256": "e16cad25710fc17064f0af407c541d9bc8cb6e07878c95d441c07fdc182345ec",
-      "enhancement": "AI-assisted high-resolution restoration of the original PPT image; cabinetry, enclosure and appliance placement retained. Original photo and source crop remain documented above. Restored image is an illustration, not additional photographic evidence."
+      "display_photo": "res://Stage7/Assets/lesson-05-supplied.png",
+      "display_photo_sha256": "d9e95de1d644779417980c41a6f10863cc0150ddd669e7d1b78ba6102ef68b68",
+      "enhancement": "Current display uses the user-supplied replacement unchanged."
     },
     {
       "photo": "res://Stage7/Assets/lesson-06.png",
@@ -143,9 +149,9 @@
       "photo_sha256": "131cab6e160fe5bacf41bb36c66378387af2714be8590708033c937a253d3457",
       "plan": "res://Stage7/Assets/plan-06.svg",
       "plan_sha256": "ea90be21f95daaa0d342ffd9629b35b4be9a68d3f64a7355869e7176fa95f40c",
-      "display_photo": "res://Stage7/Assets/lesson-06-restored.png",
-      "display_photo_sha256": "813ec1494c4e7ab7f81a2f31690a14ac120319e445024c1c7bc11060d5bf591b",
-      "enhancement": "AI-assisted high-resolution restoration of the original PPT image; cabinetry, enclosure and appliance placement retained. Original photo and source crop remain documented above. Restored image is an illustration, not additional photographic evidence."
+      "display_photo": "res://Stage7/Assets/lesson-06-supplied.png",
+      "display_photo_sha256": "cedfa8e59c62d0463fa7d43689c2ec88512cf59fd9a1cf4af0f2d8a2800a2ef0",
+      "enhancement": "Current display uses the user-supplied replacement unchanged."
     },
     {
       "photo": "res://Stage7/Assets/lesson-07.jpg",
@@ -167,7 +173,10 @@
       ],
       "photo_sha256": "67ad1d6e20cf2246d13d5a5ce1a7356b4e8edf48f7550e5718d416b96d472ee3",
       "plan": "res://Stage7/Assets/plan-07.svg",
-      "plan_sha256": "c080264341b2e90d364f91226bd2872210807e8f9ce24f978cdc9b4c16e8b775"
+      "plan_sha256": "c080264341b2e90d364f91226bd2872210807e8f9ce24f978cdc9b4c16e8b775",
+      "display_photo": "res://Stage7/Assets/lesson-07-supplied.png",
+      "display_photo_sha256": "2b4351cdc0b3aad29e6c1bdb900363ab43aaaa1ac09f87a86d89be5278703e1d",
+      "enhancement": "Current display uses the user-supplied replacement unchanged."
     },
     {
       "photo": "res://Stage7/Assets/lesson-08.jpg",
@@ -189,7 +198,11 @@
       ],
       "photo_sha256": "8aca56a3da7b6146f6b7004a5d6946d60c443c6155f5048e92755755fed24c49",
       "plan": "res://Stage7/Assets/plan-08.svg",
-      "plan_sha256": "44c8d0fd6462ec212589a0ff1aaab648a2b280bcbdfa74334ab9904799c0b8c3"
+      "plan_sha256": "44c8d0fd6462ec212589a0ff1aaab648a2b280bcbdfa74334ab9904799c0b8c3",
+      "display_photo": "res://Stage7/Assets/lesson-08-supplied.png",
+      "display_photo_sha256": "48acfc071d93bfdcfe7f4fa02250c7205fc64e2417961b0b005f5a4497eb177e",
+      "enhancement": "Current display uses the user-supplied replacement unchanged."
     }
-  ]
+  ],
+  "current_photos_source": "User-supplied kitchen Photo.zip, 2026-12-09; all eight PNGs 1448x1086, unchanged bytes, no crop."
 }

@@ -2,13 +2,13 @@ extends RefCounted
 # Lesson geometry and original photographs come from the supplied Presentation1.pptx.
 const LESSONS=[
  {
-  "photo": "res://Stage7/Assets/lesson-01.jpg",
+  "photo": "res://Stage7/Assets/lesson-01-supplied.png",
   "plan": "res://Stage7/Assets/plan-01.svg",
   "crop": [
-   0.0,
-   0.0,
-   0.0,
-   0.0
+   0,
+   0,
+   0,
+   0
   ],
   "target": [
    0.390267893944347,
@@ -60,13 +60,13 @@ const LESSONS=[
   "explanation_pending": false
  },
  {
-  "photo": "res://Stage7/Assets/lesson-02.jpg",
+  "photo": "res://Stage7/Assets/lesson-02-supplied.png",
   "plan": "res://Stage7/Assets/plan-02.svg",
   "crop": [
-   0.0,
-   0.0,
-   0.23353,
-   0.05767
+   0,
+   0,
+   0,
+   0
   ],
   "target": [
    0.45500472864235814,
@@ -150,7 +150,7 @@ const LESSONS=[
   "explanation_pending": false
  },
  {
-  "photo": "res://Stage7/Assets/lesson-03-restored.png",
+  "photo": "res://Stage7/Assets/lesson-03-supplied.png",
   "plan": "res://Stage7/Assets/plan-03.svg",
   "crop": [
    0,
@@ -236,7 +236,7 @@ const LESSONS=[
   "explanation_pending": false
  },
  {
-  "photo": "res://Stage7/Assets/lesson-04-restored.png",
+  "photo": "res://Stage7/Assets/lesson-04-supplied.png",
   "plan": "res://Stage7/Assets/plan-04.svg",
   "crop": [
    0,
@@ -302,7 +302,7 @@ const LESSONS=[
   "explanation_pending": false
  },
  {
-  "photo": "res://Stage7/Assets/lesson-05-restored.png",
+  "photo": "res://Stage7/Assets/lesson-05-supplied.png",
   "plan": "res://Stage7/Assets/plan-05.svg",
   "crop": [
    0,
@@ -384,7 +384,7 @@ const LESSONS=[
   "explanation_pending": false
  },
  {
-  "photo": "res://Stage7/Assets/lesson-06-restored.png",
+  "photo": "res://Stage7/Assets/lesson-06-supplied.png",
   "plan": "res://Stage7/Assets/plan-06.svg",
   "crop": [
    0,
@@ -428,13 +428,13 @@ const LESSONS=[
   "explanation_pending": false
  },
  {
-  "photo": "res://Stage7/Assets/lesson-07.jpg",
+  "photo": "res://Stage7/Assets/lesson-07-supplied.png",
   "plan": "res://Stage7/Assets/plan-07.svg",
   "crop": [
-   0.0,
-   0.0,
-   0.0,
-   0.0
+   0,
+   0,
+   0,
+   0
   ],
   "target": [
    0.62,
@@ -460,13 +460,13 @@ const LESSONS=[
   "explanation_pending": true
  },
  {
-  "photo": "res://Stage7/Assets/lesson-08.jpg",
+  "photo": "res://Stage7/Assets/lesson-08-supplied.png",
   "plan": "res://Stage7/Assets/plan-08.svg",
   "crop": [
-   0.0,
-   0.0,
-   0.0,
-   0.0
+   0,
+   0,
+   0,
+   0
   ],
   "target": [
    0.42,

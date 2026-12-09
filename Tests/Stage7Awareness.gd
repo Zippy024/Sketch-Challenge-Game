@@ -23,7 +23,7 @@ func run() -> void:
   game._change_language(lang);await settle()
   var baseline_frame:=Vector2.ZERO
   for i in range(8):
-   game._visit_lesson(i);await process_frame;await process_frame
+   game._visit_lesson(i);await settle()
    var plan=game.find_child("AwarenessOriginalPlan",true,false)
    assert(plan!=null and plan.question==-1 and plan.lesson==i)
    assert(game.find_child("AwarenessLessonTitle",true,false).text.contains(Data.text(Data.LESSONS[i].title,lang)))
@@ -38,14 +38,15 @@ func run() -> void:
    for node_name in ["AwarenessPhotoCard","AwarenessPlanCard","AwarenessExplanationCard","AwarenessLessonNote"]:
     assert(game.get_global_rect().encloses(game.find_child(node_name,true,false).get_global_rect()),"Overflow: %s %s %d"%[node_name,lang,i])
    var indicator=game.find_child("AwarenessLesson%02d"%(i+1),true,false)
-   assert(indicator.mouse_filter==Control.MOUSE_FILTER_IGNORE and indicator.get_signal_connection_list("pressed").is_empty())
+   assert(indicator.mouse_filter==Control.MOUSE_FILTER_IGNORE and indicator.find_child("AwarenessLessonCaption",true,false).text.contains(Data.text(Data.LESSONS[i].title,lang)))
    assert(game.find_child("Stage7LearningHeading",true,false)!=null and game.find_child("Stage7LearnTab",true,false)==null)
    assert(game.find_child("Stage7LearningInstruction",true,false)!=null)
    assert(game.find_child("Stage7Title",true,false)==null,"Learning must show only one heading")
    var photo=game.find_child("AwarenessOriginalPhoto",true,false)
    assert(photo.texture is AtlasTexture and photo.texture_filter==CanvasItem.TEXTURE_FILTER_LINEAR)
-   assert(photo.texture.atlas.get_width()>=1000)
+   assert(photo.texture.atlas.get_width()==1448 and photo.texture.atlas.get_height()==1086)
    photo._render()
+   assert(absf(photo.display_rect.size.x-photo.size.x)<=1 and absf(photo.display_rect.size.y-photo.size.y)<=1,"Supplied 4:3 photo must fill its frame without gutters: %s %d %s %s"%[lang,i,photo.size,photo.display_rect.size])
    assert(is_equal_approx(photo.display_rect.size.aspect(),Vector2(photo.texture.get_width(),photo.texture.get_height()).aspect()),"Photo must retain its complete source aspect ratio")
    assert(Rect2(Vector2.ZERO,photo.size).encloses(photo.display_rect.grow(-.01)),"Full image must fit in its frame")
    var note=game.find_child("AwarenessLessonNote",true,false)
