@@ -249,6 +249,10 @@ func _win(stage: int) -> void:
 		game.get("_speech").player.stop()
 		game.get("_speech").call("_finished")
 		for i in range(8):_write_part(game,i,preload("res://Stage3Assets/Model/JapaneseParts.gd").NAMES[i])
+		assert(Progress.kitchen_confirmation_pending())
+		var submit=game.find_child("Stage3SubmitParts",true,false)
+		assert(submit!=null and submit.visible and not submit.disabled)
+		submit.pressed.emit()
 	if stage<3:
 		game.call("_stop_voice")
 		game.call("_on_voice_finished")
