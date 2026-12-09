@@ -95,13 +95,15 @@ func _update_reference() -> void:
  _reference_index=0
  _action.hide()
  _reference_image.texture=load("res://Levels/Level5/Assets/BuildingPlan.png") as Texture2D
- _reference_title.text=_tr("Floor Plan","Floor Plan","平面図")
+ _reference_title.text="Reference Plan"
+ _reference_title.set_meta("locale_ignore",true)
+ _reference_title.add_theme_font_override("font",UI.font(true,"en"))
 func _open_reference() -> void:
+ if find_child("Level5ReferenceOverlay",true,false)!=null:return
  var overlay:=ReferenceOverlay.new();overlay.name="Level5ReferenceOverlay";add_child(overlay)
  overlay.viewer.texture=_reference_image.texture;overlay.viewer.show_boundary=false;overlay.viewer._hint_active=false;overlay.viewer.set_process(false);overlay.viewer.reset_view()
  overlay.name="Level5ReferenceOverlay"
  overlay.tree_exited.connect(func():_focus_answer.call_deferred())
- overlay.viewer.get_parent().get_child(0).get_child(0).text=_reference_title.text
 func _build_choices(parent: VBoxContainer) -> void:
  var grid:=GridContainer.new();grid.name="Level5DrawingChoices";grid.columns=3;grid.size_flags_vertical=Control.SIZE_SHRINK_CENTER;grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL;grid.add_theme_constant_override("h_separation",12);grid.add_theme_constant_override("v_separation",9);parent.add_child(grid)
  var options: Array[Dictionary]=Mission.candidates(seed_value)

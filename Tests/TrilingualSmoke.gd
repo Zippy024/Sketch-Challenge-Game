@@ -585,10 +585,18 @@ func _run() -> void:
 		await _wait()
 		var reference=game.find_child("Stage3ReferenceOverlay",true,false)
 		assert(reference!=null)
-		reference.find_child("ReferenceZoomIn",true,false).pressed.emit()
+		assert(reference.find_child("ReferencePopupTitle",true,false).text=="Reference Plan")
+		assert(reference.find_children("*","Button",true,false).size()==1)
+		assert(reference.find_child("CloseReferencePlan",true,false).text=="Close")
+		var reference_wheel:=InputEventMouseButton.new()
+		reference_wheel.button_index=MOUSE_BUTTON_WHEEL_UP
+		reference_wheel.pressed=true
+		reference_wheel.position=reference.viewer.size*0.5
+		reference.viewer.call("_gui_input",reference_wheel)
 		assert(reference.viewer.zoom>1.0)
-		reference.find_child("ReferenceReset",true,false).pressed.emit()
-		assert(reference.viewer.zoom==1.0)
+		reference_wheel.button_index=MOUSE_BUTTON_WHEEL_DOWN
+		reference.viewer.call("_gui_input",reference_wheel)
+		assert(is_equal_approx(reference.viewer.zoom,1.0))
 		reference.find_child("CloseReferencePlan",true,false).pressed.emit()
 		await _wait()
 		assert(game.find_child("Stage3ReferenceOverlay",true,false)==null)

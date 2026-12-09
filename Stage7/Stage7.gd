@@ -256,39 +256,26 @@ func _crisp_navigation(button: Button,primary: bool) -> void:
 
 func _open_lesson_image(is_photo: bool) -> void:
  if is_instance_valid(_zoom_overlay):return
- var overlay:=Control.new();overlay.name="Stage7LessonImageOverlay";overlay.z_index=100;add_child(overlay);overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);_zoom_overlay=overlay
- var shade:=ColorRect.new();shade.color=Color(0.02,0.07,0.12,.94);overlay.add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- var margin:=MarginContainer.new();overlay.add_child(margin);margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- for edge in ["left","right","top","bottom"]:margin.add_theme_constant_override("margin_"+edge,24)
- var stack:=VBoxContainer.new();margin.add_child(stack)
- var close:=UI.button(tr_text("Close ×","ပိတ်မယ် ×","閉じる ×"),overlay.queue_free,false,110,16);close.name="Stage7CloseLessonImage";stack.add_child(close)
+ var overlay=preload("res://ReferencePopup.gd").new()
+ overlay.name="Stage7LessonImageOverlay";add_child(overlay);_zoom_overlay=overlay
  if is_photo:
-  var view:=TextureRect.new();view.name="Stage7FullPhoto"
+  var view=preload("res://Stage3Assets/ReferencePlanOverlay.gd").PlanView.new()
+  view.name="Stage7FullPhoto"
   view.texture=find_child("AwarenessOriginalPhoto",true,false).texture
-  view.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;view.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-  view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;view.size_flags_vertical=Control.SIZE_EXPAND_FILL;stack.add_child(view)
+  view.show_boundary=false
+  overlay.build(view,"Stage7CloseLessonImage")
  else:
-  var legend:=label(tr_text("BLUE — full-height wall   |   GREEN — half-height wall   |   ORANGE — cookscreen","အပြာ — နံရံအပြည့်   |   အစိမ်း — ခါးတဝက်နံရံ   |   လိမ္မော် — Cookscreen","青＝壁   |   緑＝腰壁   |   オレンジ＝クックスクリーン"),18,true,Color.WHITE)
-  legend.name="Stage7ExpandedWallLegend";stack.add_child(legend)
-  var view:=Diagram.new();view.name="Stage7FullLessonPlan";view.lesson=int(state.lesson);view.language=language;view.interactive=true;view.size_flags_vertical=Control.SIZE_EXPAND_FILL;stack.add_child(view)
- close.grab_focus()
+  var legend:=label(tr_text("BLUE — full-height wall   |   GREEN — half-height wall   |   ORANGE — cookscreen","အပြာ — နံရံအပြည့်   |   အစိမ်း — ခါးတဝက်နံရံ   |   လိမ္မော် — Cookscreen","青＝壁   |   緑＝腰壁   |   オレンジ＝クックスクリーン"),16,true,UI.INK)
+  legend.name="Stage7ExpandedWallLegend"
+  var view:=Diagram.new();view.name="Stage7FullLessonPlan";view.lesson=int(state.lesson);view.language=language;view.interactive=true
+  overlay.build(view,"Stage7CloseLessonImage",legend)
 
 func _open_zoom(index: int) -> void:
  if is_instance_valid(_zoom_overlay):return
- var overlay:=Control.new();overlay.name="Stage7DrawingOverlay";overlay.z_index=100;add_child(overlay);overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);_zoom_overlay=overlay
- var shade:=ColorRect.new();shade.color=Color(0.03,0.10,0.17,0.64);overlay.add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- var margin:=MarginContainer.new();overlay.add_child(margin);margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- for side in ["left","right"]:margin.add_theme_constant_override("margin_"+side,35)
- for side in ["top","bottom"]:margin.add_theme_constant_override("margin_"+side,25)
- var card:=PanelContainer.new();card.add_theme_stylebox_override("panel",UI.box(UI.PANEL,UI.EDGE,16,12));margin.add_child(card)
- var stack:=VBoxContainer.new();card.add_child(stack)
- var tools:=HBoxContainer.new();stack.add_child(tools)
- var title:=label(tr_text("Reference Plan" if index==2 else "Drawing","မူရင်း Reference Plan" if index==2 else "Drawing ပုံ","参考図面" if index==2 else "図面"),19,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tools.add_child(title)
- var view:=Diagram.new();view.name="Stage7EnlargedDrawing";view.question=index;view.language=language;view.interactive=true;view.size_flags_vertical=Control.SIZE_EXPAND_FILL
- tools.add_child(UI.button("+",view.zoom_by.bind(1.25),false,40,19));tools.add_child(UI.button("−",view.zoom_by.bind(.8),false,40,19))
- tools.add_child(UI.button(tr_text("Reset","မူလအတိုင်း","リセット"),view.reset_view,false,90,14))
- var close:=UI.button(tr_text("Close","ပိတ်မယ်","閉じる"),overlay.queue_free,false,90,14);close.name="Stage7CloseDrawing";tools.add_child(close)
- stack.add_child(view);close.grab_focus()
+ var overlay=preload("res://ReferencePopup.gd").new()
+ overlay.name="Stage7DrawingOverlay";add_child(overlay);_zoom_overlay=overlay
+ var view:=Diagram.new();view.name="Stage7EnlargedDrawing";view.question=index;view.language=language;view.interactive=true
+ overlay.build(view,"Stage7CloseDrawing")
 func _unhandled_key_input(event: InputEvent) -> void:
  if event.is_action_pressed("ui_cancel") and is_instance_valid(_zoom_overlay):
   _zoom_overlay.queue_free();get_viewport().set_input_as_handled()

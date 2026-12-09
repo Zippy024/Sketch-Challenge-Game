@@ -91,14 +91,30 @@ class ReferencePlanViewer extends Control:
 
 	func _zoom_at_point(focus: Vector2, factor: float) -> void:
 		var prev_zoom: float = ref_zoom
-		ref_zoom = clampf(ref_zoom * factor, 0.6, 7.0)
+		ref_zoom = clampf(ref_zoom * factor, 1.0 if is_popup_view else 0.6, 7.0)
 		if is_equal_approx(ref_zoom, 1.0):
 			ref_pan = Vector2.ZERO
+		elif is_popup_view:
+			ref_pan = focus-size*0.5-(focus-size*0.5-ref_pan)*(ref_zoom/prev_zoom)
 		else:
 			ref_pan = focus - (focus - ref_pan) * (ref_zoom / prev_zoom)
 		queue_redraw()
 
 	func _gui_input(event: InputEvent) -> void:
+		if is_popup_view:
+			if event is InputEventMouseButton:
+				if event.pressed and event.button_index==MOUSE_BUTTON_WHEEL_UP:_zoom_at_point(event.position,1.2)
+				elif event.pressed and event.button_index==MOUSE_BUTTON_WHEEL_DOWN:_zoom_at_point(event.position,1.0/1.2)
+				elif event.button_index==MOUSE_BUTTON_LEFT:dragging=event.pressed
+				accept_event()
+			elif event is InputEventMouseMotion and dragging:
+				if ref_zoom>1.0:ref_pan+=event.relative;queue_redraw()
+				accept_event()
+			elif event is InputEventMagnifyGesture:_zoom_at_point(event.position,event.factor);accept_event()
+			elif event is InputEventScreenDrag:
+				if ref_zoom>1.0:ref_pan+=event.relative;queue_redraw()
+				accept_event()
+			return
 		if event is InputEventMouseButton:
 			var mb: InputEventMouseButton = event
 			if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
@@ -161,7 +177,7 @@ class ReferencePlanViewer extends Control:
 		var base_offset: Vector2 = (size - base_size) * 0.5
 
 		var final_size: Vector2 = base_size * ref_zoom
-		var final_pos: Vector2 = base_offset * ref_zoom + ref_pan
+		var final_pos: Vector2 = (size-final_size)*0.5+ref_pan if is_popup_view else base_offset*ref_zoom+ref_pan
 		var pixel_aligned := UI.Gloss.pixel_rect(self,Rect2(final_pos,final_size))
 		final_pos = pixel_aligned.position
 		final_size = pixel_aligned.size
@@ -179,7 +195,7 @@ class ReferencePlanViewer extends Control:
 
 var canvas: Control
 var ref_viewer: ReferencePlanViewer
-var popup_overlay: ColorRect
+var popup_overlay: Control
 var popup_viewer: ReferencePlanViewer
 var speaker_name_label: Label
 var dialog_bubble: PanelContainer
@@ -963,67 +979,21 @@ func _switch_language(lang: String) -> void:
 	UI.set_customer_feedback(dialog_bubble,{"correct":"correct","wrong":"incorrect"}.get(last_eval_state,"neutral"),false)
 
 func _build_reference_popup(tex: Texture2D) -> void:
-	popup_overlay = ColorRect.new()
-	popup_overlay.color = Color(0.06, 0.09, 0.16, 0.78)
-	popup_overlay.visible = false
-	popup_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(popup_overlay)
-	popup_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	popup_overlay.gui_input.connect(func(ev: InputEvent):
-		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			popup_overlay.visible = false
-	)
-
-	var center_margin: MarginContainer = MarginContainer.new()
-	center_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		center_margin.add_theme_constant_override("margin_" + side, 36)
-	popup_overlay.add_child(center_margin)
-
-	var modal_card: PanelContainer = PanelContainer.new()
-	modal_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	modal_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	modal_card.add_theme_stylebox_override("panel", _style("ffffff", "94a3b8"))
-	center_margin.add_child(modal_card)
-
-	var modal_vbox: VBoxContainer = VBoxContainer.new()
-	modal_vbox.add_theme_constant_override("separation", 10)
-	modal_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	modal_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	modal_card.add_child(modal_vbox)
-
-	var header: HBoxContainer = HBoxContainer.new()
-	header.add_theme_constant_override("separation", 8)
-	modal_vbox.add_child(header)
-
-	var title: Label = _label("Reference Plan", 18, "0f172a")
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
-
-	header.add_child(_button("Zoom +", func(): popup_viewer.zoom_by(1.28), 85))
-	header.add_child(_button("Zoom -", func(): popup_viewer.zoom_by(0.78), 85))
-	header.add_child(_button("100%", func(): popup_viewer.reset_zoom(), 75))
-	header.add_child(_button("Close", func(): popup_overlay.visible = false, 90))
-
-	var viewer_frame: PanelContainer = PanelContainer.new()
-	viewer_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	viewer_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	viewer_frame.add_theme_stylebox_override("panel", _style("f8fafc", "cbd5e1"))
-	modal_vbox.add_child(viewer_frame)
-
-	popup_viewer = ReferencePlanViewer.new(tex, true)
-	popup_viewer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	popup_viewer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	viewer_frame.add_child(popup_viewer)
-	for action in header.get_children():
-		if action is Button:UI.reference_action(action)
+	var overlay=preload("res://ReferencePopup.gd").new()
+	overlay.name="Stage1ReferenceOverlay"
+	overlay.keep_on_close=true
+	overlay.hide()
+	add_child(overlay)
+	popup_overlay=overlay
+	popup_viewer=ReferencePlanViewer.new(tex,true)
+	overlay.build(popup_viewer)
 
 func _open_reference_popup() -> void:
 	if ref_viewer != null and ref_viewer.modulate.a < 0.99:
 		return
-	if popup_overlay:
-		popup_overlay.visible = true
+	if is_instance_valid(popup_overlay):
+		popup_viewer.reset_zoom()
+		popup_overlay.call("open_popup")
 		popup_viewer.play_boundary_hint()
 
 # Keep the conversation at the beginning instead of jumping down while typing.

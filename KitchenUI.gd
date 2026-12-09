@@ -462,12 +462,14 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 
 static func reference_heading(control: Control) -> void:
 	control.name="ReferencePlanHeading"
+	control.set_meta("locale_ignore",true)
+	control.text="Reference Plan"
 	control.custom_minimum_size.y=36
 	control.add_theme_font_override("font",font(true))
 	control.add_theme_font_size_override("font_size",20)
 	if control is Button:
 		Gloss.disable_button(control)
-		control.text=text("Reference Plan")
+		control.text="Reference Plan"
 		control.icon=null
 		control.alignment=HORIZONTAL_ALIGNMENT_LEFT
 		for property in ["font_hover_color","font_pressed_color","font_focus_color","font_disabled_color"]:
@@ -475,6 +477,8 @@ static func reference_heading(control: Control) -> void:
 	elif control is Label:
 		control.autowrap_mode=TextServer.AUTOWRAP_OFF
 	decorate_heading(control,"plan")
+	control.add_theme_font_override("font",font(true,"en"))
+	control.language="en"
 	if control is Button:
 		for state in ["hover","pressed","disabled"]:
 			control.add_theme_stylebox_override(state,control.get_theme_stylebox("normal"))

@@ -8,4 +8,3 @@ func _ready() -> void:
  viewer._hint_active = false
  viewer.set_process(false)
  viewer.queue_redraw()
- viewer.get_parent().get_child(0).get_child(0).text = "Stage 4 — Request"

@@ -195,7 +195,7 @@ var jp_button: Button
 var mm_button: Button
 var en_button: Button
 var status_label: Label
-var popup_window: Window
+var popup_window: Control
 var popup_viewer: PlanViewer
 var _pause_menu: Control
 var _voice_paused_for_menu: bool = false
@@ -809,43 +809,21 @@ func _on_voice_finished() -> void:
 			_show_completion()
 
 func _create_reference_popup(tex: Texture2D) -> void:
-	popup_window = Window.new()
-	popup_window.title = "Reference Plan"
-	popup_window.initial_position = Window.WINDOW_INITIAL_POSITION_CENTER_PRIMARY_SCREEN
-	popup_window.size = Vector2i(1050, 700)
-	popup_window.visible = false
-	add_child(popup_window)
-	popup_window.close_requested.connect(func(): popup_window.hide())
-
-	var popup_root := VBoxContainer.new()
-	popup_window.add_child(popup_root)
-	popup_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var actions := HBoxContainer.new()
-	popup_root.add_child(actions)
-	var reset := _btn("Reset Zoom", 120)
-	reset.pressed.connect(func():
-		popup_viewer.zoom = 1.0
-		popup_viewer.offset = Vector2.ZERO
-		popup_viewer.queue_redraw()
-	)
-	actions.add_child(reset)
-	var close_btn := _btn("Close", 80)
-	close_btn.pressed.connect(func(): popup_window.hide())
-	actions.add_child(close_btn)
-	popup_viewer = PlanViewer.new(tex, false)
-	popup_viewer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	popup_viewer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	popup_root.add_child(popup_viewer)
-
-	for action in actions.get_children():
-		if action is Button:UI.reference_action(action)
+	var overlay=preload("res://ReferencePopup.gd").new()
+	overlay.name="Stage2ReferenceOverlay"
+	overlay.keep_on_close=true
+	overlay.hide()
+	add_child(overlay)
+	popup_window=overlay
+	popup_viewer=PlanViewer.new(tex,false)
+	overlay.build(popup_viewer)
 
 func _open_reference_popup() -> void:
-	if popup_window != null:
-		popup_window.popup_centered(Vector2i(1050, 700))
-		# Re-play a short hint whenever the plan is opened enlarged.
-		if is_instance_valid(popup_viewer):
-			popup_viewer.play_ps_hint()
+	if is_instance_valid(popup_window):
+		popup_viewer.zoom=1.0
+		popup_viewer.offset=Vector2.ZERO
+		popup_window.call("open_popup")
+		popup_viewer.play_ps_hint()
 
 func _play_entrance_fade() -> void:
 	var overlay := ColorRect.new()

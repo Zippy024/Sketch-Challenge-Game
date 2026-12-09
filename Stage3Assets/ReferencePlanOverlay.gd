@@ -1,5 +1,4 @@
-extends Control
-const UI=preload("res://KitchenUI.gd")
+extends "res://ReferencePopup.gd"
 class PlanView extends Control:
  var texture: Texture2D=preload("res://Refrence image.png")
  # Counter footprint marked by the user on the original 1231 × 673 plan.
@@ -8,6 +7,7 @@ class PlanView extends Control:
   Vector2(669.0/1231.0,541.0/673.0),Vector2(600.0/1231.0,541.0/673.0)
  ]
  const HINT_DURATION: float=2.5
+ var show_boundary: bool=true
  var passive: bool=false
  var _hint_active: bool=false
  var _hint_elapsed: float=0.0
@@ -51,7 +51,6 @@ class PlanView extends Control:
    elif event.pressed and event.button_index==MOUSE_BUTTON_WHEEL_DOWN:zoom_by(1.0/1.2,event.position)
    elif event.button_index==MOUSE_BUTTON_LEFT:
     dragging=event.pressed
-    if event.double_click:reset_view()
    accept_event()
   elif event is InputEventMouseMotion and dragging:
    pan+=event.relative
@@ -74,6 +73,7 @@ class PlanView extends Control:
   pos=pixel_aligned.position
   drawn=pixel_aligned.size
   draw_texture_rect(UI.Gloss.reference_sample(self,texture,pixel_aligned.size),pixel_aligned,false)
+  if not show_boundary:return
   # Only a thin line is overlaid. Preserve the supplied reference image.
   var alpha: float=0.75
   if _hint_active:alpha=0.15+0.85*maxf(0.0,sin(fposmod(_hint_elapsed,0.82)/0.82*PI))
@@ -83,50 +83,8 @@ class PlanView extends Control:
   draw_polyline(outline,Color(0.06,0.36,1.0,alpha),1.2,true)
 var viewer: PlanView
 func _ready() -> void:
+ super._ready()
  name="Stage3ReferenceOverlay"
- z_index=100
- set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- mouse_filter=Control.MOUSE_FILTER_STOP
- var shade:=ColorRect.new()
- shade.color=Color(0.04,0.12,0.16,0.62)
- add_child(shade)
- shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- var margin:=MarginContainer.new()
- add_child(margin)
- margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- for side in ["left","right"]:margin.add_theme_constant_override("margin_"+side,40)
- for side in ["top","bottom"]:margin.add_theme_constant_override("margin_"+side,35)
- var card:=PanelContainer.new()
- card.add_theme_stylebox_override("panel",UI.box(Color("f7fcfa"),UI.EDGE,18,14))
- margin.add_child(card)
- var stack:=VBoxContainer.new()
- stack.add_theme_constant_override("separation",10)
- card.add_child(stack)
- var heading:=HBoxContainer.new()
- stack.add_child(heading)
- var title:=UI.label("Reference Plan",20,true)
- title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
- heading.add_child(title)
  viewer=PlanView.new()
  viewer.name="EnlargedReferencePlan"
- viewer.size_flags_vertical=Control.SIZE_EXPAND_FILL
- var zoom_in:=UI.button("+",viewer.zoom_by.bind(1.25),false,42,20)
- zoom_in.name="ReferenceZoomIn"
- heading.add_child(zoom_in)
- var zoom_out:=UI.button("−",viewer.zoom_by.bind(0.8),false,42,20)
- zoom_out.name="ReferenceZoomOut"
- heading.add_child(zoom_out)
- var reset:=UI.button("Reset",viewer.reset_view,false,75,14)
- reset.name="ReferenceReset"
- heading.add_child(reset)
- var close:=UI.button("Close",queue_free,false,80,14)
- close.name="CloseReferencePlan"
- heading.add_child(close)
- stack.add_child(viewer)
- for action in heading.get_children():
-  if action is Button:UI.reference_action(action)
- close.grab_focus()
-func _unhandled_key_input(event: InputEvent) -> void:
- if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
-  queue_free()
-  get_viewport().set_input_as_handled()
+ build(viewer)
