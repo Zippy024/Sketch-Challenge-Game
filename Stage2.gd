@@ -137,18 +137,21 @@ class PlanViewer extends Control:
 				draw_circle(center, pulse_radius * 0.68, Color(1.0, 0.14, 0.10, 0.09 * alpha))
 				draw_arc(center, pulse_radius, 0.0, TAU, 48, red, 2.5, true)
 
+	func _zoom_at(point: Vector2,factor: float) -> void:
+		var previous:=zoom
+		zoom=clampf(zoom*factor,1.0,7.0)
+		offset=point-size*0.5-(point-size*0.5-offset)*zoom/previous
+		if is_equal_approx(zoom,1.0):offset=Vector2.ZERO
+		queue_redraw()
+
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventMouseButton:
 			var mb := event as InputEventMouseButton
 			if mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
-				zoom = clampf(zoom * 1.18, 1.0, 8.0)
-				queue_redraw()
+				_zoom_at(mb.position,1.2)
 				accept_event()
 			elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-				zoom = clampf(zoom / 1.18, 1.0, 8.0)
-				if is_equal_approx(zoom, 1.0):
-					offset = Vector2.ZERO
-				queue_redraw()
+				_zoom_at(mb.position,1.0/1.2)
 				accept_event()
 			elif mb.button_index == MOUSE_BUTTON_LEFT:
 				if mb.pressed:
@@ -163,7 +166,7 @@ class PlanViewer extends Control:
 		elif event is InputEventMouseMotion and drag_active:
 			var motion := event as InputEventMouseMotion
 			var delta_pos := motion.position - last_pos
-			offset += delta_pos
+			if allow_open or zoom>1.0:offset += delta_pos
 			drag_distance += delta_pos.length()
 			last_pos = motion.position
 			queue_redraw()

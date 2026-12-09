@@ -100,8 +100,8 @@ func run() -> void:
  var zoom=game.find_child("Stage7EnlargedDrawing",true,false)
  assert(zoom!=null and zoom.question==2 and zoom.interactive)
  zoom.zoom_by(1.25);assert(zoom.view_zoom>1)
-  assert(game.find_child("ReferencePopupTitle",true,false).text=="Reference Plan")
-  assert(game.find_child("Stage7DrawingOverlay",true,false).find_children("*","Button",true,false).size()==1)
+ assert(game.find_child("ReferencePopupTitle",true,false).text=="Reference Plan")
+ assert(game.find_child("Stage7DrawingOverlay",true,false).find_children("*","Button",true,false).size()==1)
  game.find_child("Stage7CloseDrawing",true,false).pressed.emit();await settle()
  game._open_game_menu();await settle();assert(paused)
  var frozen: float=Rating.current(7).elapsed;await create_timer(.25,true).timeout

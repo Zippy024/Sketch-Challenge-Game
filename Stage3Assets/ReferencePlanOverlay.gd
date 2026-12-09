@@ -1,5 +1,6 @@
 extends "res://ReferencePopup.gd"
 class PlanView extends Control:
+ const ViewUI=preload("res://KitchenUI.gd")
  var texture: Texture2D=preload("res://Refrence image.png")
  # Counter footprint marked by the user on the original 1231 × 673 plan.
  const KITCHEN_OUTLINE: Array[Vector2]=[
@@ -53,11 +54,11 @@ class PlanView extends Control:
     dragging=event.pressed
    accept_event()
   elif event is InputEventMouseMotion and dragging:
-   pan+=event.relative
+   if zoom>1.0:pan+=event.relative
    queue_redraw()
    accept_event()
   elif event is InputEventScreenDrag:
-   pan+=event.relative
+   if zoom>1.0:pan+=event.relative
    queue_redraw()
    accept_event()
   elif event is InputEventMagnifyGesture:
@@ -69,10 +70,10 @@ class PlanView extends Control:
   var fit: float=minf(size.x/texture.get_width(),size.y/texture.get_height())
   var drawn: Vector2=texture.get_size()*fit*zoom
   var pos: Vector2=(size-drawn)*0.5+pan
-  var pixel_aligned:=UI.Gloss.pixel_rect(self,Rect2(pos,drawn))
+  var pixel_aligned:=ViewUI.Gloss.pixel_rect(self,Rect2(pos,drawn))
   pos=pixel_aligned.position
   drawn=pixel_aligned.size
-  draw_texture_rect(UI.Gloss.reference_sample(self,texture,pixel_aligned.size),pixel_aligned,false)
+  draw_texture_rect(ViewUI.Gloss.reference_sample(self,texture,pixel_aligned.size),pixel_aligned,false)
   if not show_boundary:return
   # Only a thin line is overlaid. Preserve the supplied reference image.
   var alpha: float=0.75

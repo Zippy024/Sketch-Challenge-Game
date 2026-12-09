@@ -118,7 +118,11 @@ func _build() -> void:
 
 	var brief := UI.card_stack(left,true)
 	brief.get_parent().name = "EquipmentReferenceCard"
-	brief.add_child(UI.label(_tr("Stage 4 Request","Stage 4 Request","ステージ4 仕様シート"),18,true))
+	var reference_title:=UI.label("Reference Plan",18,true)
+	reference_title.text="Reference Plan"
+	reference_title.set_meta("locale_ignore",true)
+	reference_title.add_theme_font_override("font",UI.font(true,"en"))
+	brief.add_child(reference_title)
 	var open := Button.new()
 	open.pressed.connect(_open_reference)
 	open.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
