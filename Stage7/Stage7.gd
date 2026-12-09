@@ -82,7 +82,14 @@ func _lesson_card(parent: Control,caption: String,is_photo: bool) -> VBoxContain
 func _learning(parent: VBoxContainer) -> void:
  var index: int=int(state.lesson)
  var workspace:=HBoxContainer.new();workspace.name="AwarenessWorkspace";workspace.size_flags_vertical=Control.SIZE_EXPAND_FILL;workspace.add_theme_constant_override("separation",12);parent.add_child(workspace)
- var sidebar:=PanelContainer.new();sidebar.custom_minimum_size.x=clampf(get_viewport_rect().size.x*.20,260,360)
+ # Reserve the longest complete title in every language so switching language
+ # changes text only; each lesson stays on one line at the reference font size.
+ var sidebar_width: float=maxf(260,get_viewport_rect().size.x*.20)
+ for entry in Data.LESSONS:
+  for lang in ["en","mm","jp"]:
+   var full_title: String="08  "+Data.text(entry.title,lang)+" ✓"
+   sidebar_width=maxf(sidebar_width,ceilf(UI.font_for_text(full_title,true).get_string_size(full_title,HORIZONTAL_ALIGNMENT_LEFT,-1,_learning_font(20)).x)+46)
+ var sidebar:=PanelContainer.new();sidebar.custom_minimum_size.x=sidebar_width
  sidebar.add_theme_stylebox_override("panel",_clean_box(Color("f8fcff")));workspace.add_child(sidebar)
  var side:=VBoxContainer.new();side.add_theme_constant_override("separation",5);sidebar.add_child(side)
  side.add_child(label(tr_text("8 lessons","သင်ခန်းစာ ၈ ခု","8つのレッスン"),_learning_font(23),true))
@@ -94,7 +101,7 @@ func _learning(parent: VBoxContainer) -> void:
   var style:=_clean_box(UI.TEAL if i==index else UI.INPUT);style.set_content_margin_all(7);style.content_margin_top=2;style.content_margin_bottom=2;style.set_border_width_all(1)
   indicator.add_theme_stylebox_override("panel",style);indicator.mouse_filter=Control.MOUSE_FILTER_IGNORE
   var caption_label:=label(caption,_learning_font(20),true,Color.WHITE if i==index else UI.INK)
-  caption_label.add_theme_constant_override("line_spacing",-6);caption_label.name="AwarenessLessonCaption";caption_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+  caption_label.add_theme_constant_override("line_spacing",-6);caption_label.name="AwarenessLessonCaption";caption_label.autowrap_mode=TextServer.AUTOWRAP_OFF
   indicator.add_child(caption_label);indicator.custom_minimum_size.y=44;tabs.add_child(indicator)
  var main:=VBoxContainer.new();main.size_flags_horizontal=Control.SIZE_EXPAND_FILL;main.add_theme_constant_override("separation",8);workspace.add_child(main)
  var line:=HBoxContainer.new();line.add_theme_constant_override("separation",10);main.add_child(line)
