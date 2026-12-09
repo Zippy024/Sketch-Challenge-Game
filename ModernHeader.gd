@@ -65,7 +65,7 @@ static func ribbon_texture(kind: String,w: int,h: int) -> Texture2D:
 	if kind in ["active","done","available","locked","brand","label"]:
 		var palette: Array = {
 			"active":["#fff080","#ffc72b","#ffdd70"],
-			"done":["#ffffff","#dceffd","#85c7ee"],
+			"done":["#239653","#197a43","#85d7a7"],
 			"available":["#ffffff","#e6f5ff","#8ac8ee"],
 			"locked":["#6489ac","#426a92","#91b9d5"],
 			"brand":["#168fcb","#0867b6","#68c9f1"],
@@ -77,14 +77,14 @@ static func ribbon_texture(kind: String,w: int,h: int) -> Texture2D:
 
 static func stage_tile_skin(kind: String,h: int) -> StyleBoxFlat:
 	# Draw the edge directly at the destination resolution instead of sampling
-	# a thin border from a scaled SVG. Keep the existing blue/white/gold palette.
+	# a thin border from a scaled SVG. Green denotes completed stages.
 	var fill: Color = Color("edf7ff")
 	var edge: Color = Color("70b0db")
 	match kind:
 		"active":
 			fill=Color("ffda49");edge=Color("fff29c")
 		"done":
-			fill=Color("eef8ff");edge=Color("79bae5")
+			fill=Color("197a43");edge=Color("85d7a7")
 		"locked":
 			fill=Color("53799e");edge=Color("a4c8e3")
 	var style:=StyleBoxFlat.new()
@@ -233,12 +233,18 @@ func _fit() -> void:
 	_fitting=false
 
 func _process(_delta: float) -> void:
-	var key=P.get_language()+str(P.is_completed(1))+str(P.is_completed(2))+str(P.is_completed(3))+str(P.is_completed(4))+str(P.is_completed(7))
+	var key=_stage_signature()
 	if key!=_signature:_refresh()
+
+func _stage_signature() -> String:
+	var key:=P.get_language()
+	for number in P.STAGE_IDS:
+		key+=str(P.is_completed(number))+str(P.is_level_unlocked(number))
+	return key
 
 func _refresh() -> void:
 	if design==null:return
-	_signature=P.get_language()+str(P.is_completed(1))+str(P.is_completed(2))+str(P.is_completed(3))+str(P.is_completed(4))+str(P.is_completed(7))
+	_signature=_stage_signature()
 	for n in _stage_nodes:design.remove_child(n);n.queue_free()
 	_stage_nodes.clear()
 	for i in P.STAGE_IDS:
@@ -249,7 +255,7 @@ func _refresh() -> void:
 		var tab_size:=Vector2(39,32)
 		point.position=Vector2(418.0+P.STAGE_IDS.find(i)*(396.0/maxi(1,P.STAGE_IDS.size()-1)),HEADER_CENTER_Y)-tab_size*0.5;point.size=tab_size;point.set_meta("header_base_rect",Rect2(point.position,point.size))
 		point.gui_input.connect(_stage_pressed.bind(i));design.add_child(point);_stage_nodes.append(point)
-		var caption=UI.inline_label("%02d"%i,11,true);caption.name="CurrentStageLabel" if active else "ReachStageLabel";caption.set_meta("locale_ignore",true);caption.clip_text=true;caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.add_theme_color_override("font_color",Color.WHITE if locked else Color("08235a"));point.add_child(caption)
+		var caption=UI.inline_label("%02d"%i,11,true);caption.name="CurrentStageLabel" if active else "ReachStageLabel";caption.set_meta("locale_ignore",true);caption.clip_text=true;caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.add_theme_color_override("font_color",Color.WHITE if locked or (done and not active) else Color("08235a"));point.add_child(caption)
 		point.mouse_entered.connect(func():point.self_modulate=Color(1.06,1.06,1.06,1))
 		point.mouse_exited.connect(func():point.self_modulate=Color.WHITE)
 		if active:
