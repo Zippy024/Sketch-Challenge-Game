@@ -52,6 +52,7 @@ func _ready() -> void:
    caption.name="AwarenessArrowText";caption.set_meta("locale_ignore",true)
    caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
    caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;annotation.add_child(caption)
+   annotation.minimum_size_changed.connect(_layout.call_deferred)
    _annotations.append(annotation)
   if not _annotations.is_empty():_annotation=_annotations[0]
  elif question==2:_texture=texture("res://Refrence image.png")
@@ -59,6 +60,7 @@ func _ready() -> void:
  _layout.call_deferred()
 
 func _layout() -> void:
+ if size.x<100 or size.y<1:return
  var top: float=12.0
  if not _annotations.is_empty():
   var available: float=(size.x-24)/float(_annotations.size())

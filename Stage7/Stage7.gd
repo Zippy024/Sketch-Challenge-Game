@@ -61,7 +61,7 @@ func _card(parent: Node,title: String) -> VBoxContainer:
  var panel:=PanelContainer.new();panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL;panel.size_flags_vertical=Control.SIZE_EXPAND_FILL
  panel.add_theme_stylebox_override("panel",_clean_box());parent.add_child(panel)
  var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",8);panel.add_child(stack)
- var text:=label(title,17,true);UI.decorate_heading(text);UI.inset_text(text);stack.add_child(text)
+ var text:=label(title,17,true);text.autowrap_mode=TextServer.AUTOWRAP_OFF;UI.decorate_heading(text);UI.inset_text(text);stack.add_child(text)
  return stack
 func _learning(parent: VBoxContainer) -> void:
  var index: int=int(state.lesson)
@@ -110,16 +110,19 @@ func _learning(parent: VBoxContainer) -> void:
  split.alignment=BoxContainer.ALIGNMENT_CENTER
  var photo_panel: Control=photo_card.get_parent();var plan_panel: Control=plan_card.get_parent()
  photo_panel.size_flags_horizontal=Control.SIZE_SHRINK_CENTER;plan_panel.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+ photo_panel.size_flags_vertical=Control.SIZE_SHRINK_CENTER;plan_panel.size_flags_vertical=Control.SIZE_SHRINK_CENTER
  var split_ref: WeakRef=weakref(split);var photo_ref: WeakRef=weakref(photo_card);var plan_ref: WeakRef=weakref(plan_card)
  var fit_frames:=func():
   var live_split: HBoxContainer=split_ref.get_ref();var live_photo: VBoxContainer=photo_ref.get_ref();var live_plan: VBoxContainer=plan_ref.get_ref()
   if live_split==null or live_photo==null or live_plan==null:return
   var header: float=maxf(live_photo.get_child(0).get_combined_minimum_size().y,live_plan.get_child(0).get_combined_minimum_size().y)
-  var width: float=minf((live_split.size.x-10)*.5,maxf(240,(live_split.size.y-header-32)*4.0/3.0+24))
+  var image_width: float=maxf(240,minf((live_split.size.x-10)*.5-24,maxf(180,live_split.size.y-header-32)*4.0/3.0))
+  var target:=Vector2(image_width+24,image_width*.75+header+32)
   for stack in [live_photo,live_plan]:
+   stack.get_child(0).custom_minimum_size.y=header
    var panel: Control=stack.get_parent()
-   if absf(panel.custom_minimum_size.x-width)>1:panel.custom_minimum_size.x=width
- split.resized.connect(fit_frames);fit_frames.call_deferred()
+   if panel.custom_minimum_size.distance_to(target)>1:panel.custom_minimum_size=target
+ split.resized.connect(fit_frames);photo.resized.connect(fit_frames);fit_frames.call_deferred()
  var note:=PanelContainer.new();note.name="AwarenessExplanationCard"
  note.add_theme_stylebox_override("panel",_clean_box(Color("edf7ff")));main.add_child(note)
  var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",4);note.add_child(stack)
