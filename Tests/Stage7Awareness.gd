@@ -38,7 +38,7 @@ func run() -> void:
    for node_name in ["AwarenessPhotoCard","AwarenessPlanCard","AwarenessExplanationCard","AwarenessLessonNote"]:
     assert(game.get_global_rect().encloses(game.find_child(node_name,true,false).get_global_rect()),"Overflow: %s %s %d"%[node_name,lang,i])
    var indicator=game.find_child("AwarenessLesson%02d"%(i+1),true,false)
-   assert(indicator.mouse_filter==Control.MOUSE_FILTER_IGNORE and indicator.get_signal_connection_list("pressed").is_empty())
+   assert(indicator.mouse_filter==Control.MOUSE_FILTER_IGNORE and indicator.find_child("AwarenessLessonCaption",true,false).text.contains(Data.text(Data.LESSONS[i].title,lang)))
    assert(game.find_child("Stage7LearningHeading",true,false)!=null and game.find_child("Stage7LearnTab",true,false)==null)
    assert(game.find_child("Stage7LearningInstruction",true,false)!=null)
    assert(game.find_child("Stage7Title",true,false)==null,"Learning must show only one heading")

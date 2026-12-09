@@ -44,10 +44,11 @@ func _ready() -> void:
   _texture=texture(Data.LESSONS[lesson].plan)
   for entry in Data.LESSONS[lesson].annotations:
    var annotation:=PanelContainer.new();annotation.name="AwarenessArrowLabel" if _annotations.is_empty() else "AwarenessArrowLabel2"
-   var frame=UI.box(Color.WHITE,INK,8,6);frame.shadow_size=0
+   var callout_color:=Color("00977b") if str(entry.text[0]).contains("Half-height") else (Color("d97a16") if str(entry.text[0])=="Cookscreen" else INK)
+   var frame=UI.box(Color.WHITE,callout_color,8,6);frame.shadow_size=0
    annotation.add_theme_stylebox_override("panel",frame)
    annotation.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(annotation)
-   var caption:=UI.label(Data.text(entry.text,language),15,true,UI.INK)
+   var caption:=UI.label(Data.text(entry.text,language),15,true,callout_color)
    caption.name="AwarenessArrowText";caption.set_meta("locale_ignore",true)
    caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
    caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;annotation.add_child(caption)
@@ -108,9 +109,10 @@ func _draw() -> void:
   for wall in Data.LESSONS[lesson].walls:
    var points:=PackedVector2Array()
    for uv in wall[1]:points.append(plot_rect.position+plot_rect.size*Vector2(float(uv[0]),float(uv[1])))
-   var pulse: float=.45+.55*(.5+.5*cos(_pulse_time/2.4*TAU))
+   var pulse: float=.12+.88*(.5+.5*cos(_pulse_time/2.4*TAU))
    var ink: Color=wall_colors[int(wall[0])]
-   draw_polyline(points,Color(ink,pulse),4,true)
+   draw_polyline(points,Color(ink,pulse*.25),12,true)
+   draw_polyline(points,Color(ink,pulse),6,true)
   if lesson==5:
    for pair in [[Vector2(.22,.22),Vector2(.72,.22)],[Vector2(.78,.57),Vector2(.22,.57)],[Vector2(.13,.50),Vector2(.13,.27)],[Vector2(.84,.27),Vector2(.84,.51)]]:
     _arrow(plot_rect.position+plot_rect.size*pair[0],plot_rect.position+plot_rect.size*pair[1],Color(Color("138bb3"),.45+.55*(.5+.5*cos(_pulse_time/2.4*TAU))))
