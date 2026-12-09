@@ -34,7 +34,7 @@ func _ready() -> void:
 	_handle.toggle_mode = true
 	_handle.add_theme_font_size_override("font_size",12)
 	for state in ["normal","hover","pressed","focus"]:
-		var style := UI.box(Color("e5f4ef"),Color("c3e0d6"),8,2)
+		var style := UI.box(UI.INPUT,UI.EDGE,8,2)
 		style.shadow_size = 0
 		_handle.add_theme_stylebox_override(state,style)
 	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:

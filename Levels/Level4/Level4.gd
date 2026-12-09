@@ -68,6 +68,8 @@ func _option_label(option: Array) -> String:
 	return str(option[3])
 
 func _build() -> void:
+	# Match the other stages: no scene-level inset outside the shared page.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var previous_text: String = _customer_question.text if is_instance_valid(_customer_question) else ""
 	var previous_shown: int = _customer_question.visible_characters if is_instance_valid(_customer_question) else 0
 	if _question_reveal != null: _question_reveal.kill()
@@ -83,19 +85,16 @@ func _build() -> void:
 		remove_child(child)
 		child.queue_free()
 	var page := UI.page(self,4,_tr("Equipment selection","ပစ္စည်းအမျိုးအစား ရွေးချယ်ခြင်း","設備の種類を選択"),_open_game_menu,_change_lang,_retry)
-	var split := HBoxContainer.new()
+	var split := UI.workspace_split(page)
 	split.name = "EquipmentLayout"
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation",18)
-	page.add_child(split)
-	# Use the same customer / reference-plan column and 7:13 ratio as Level 3.
+	# Use the same one-third sidebar and shared spacing as Stage 3.
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 7
-	left.add_theme_constant_override("separation",12)
+	left.size_flags_stretch_ratio = 6.5
+	left.add_theme_constant_override("separation",18)
 	split.add_child(left)
 	var customer := UI.customer(left)
-	customer.bubble.custom_minimum_size.y = 110
+	customer.bubble.custom_minimum_size.y = 0
 	_customer_bubble = customer.bubble
 	_customer_question = customer.question
 	_feedback_scroll = ScrollContainer.new()
@@ -117,23 +116,22 @@ func _build() -> void:
 	customer.voice.add_child(meter)
 
 	var brief := UI.card_stack(left,true)
+	UI.frame_card(brief,"sidebar")
 	brief.get_parent().name = "EquipmentReferenceCard"
+	brief.add_theme_constant_override("separation",5)
 	var reference_title:=UI.label("Reference Plan",18,true)
-	reference_title.text="Reference Plan"
-	reference_title.set_meta("locale_ignore",true)
-	reference_title.add_theme_font_override("font",UI.font(true,"en"))
+	UI.reference_heading(reference_title)
 	brief.add_child(reference_title)
 	var open := Button.new()
 	open.pressed.connect(_open_reference)
 	open.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	open.tooltip_text = _tr("Click to enlarge","နှိပ်၍ အကြီးချဲ့ကြည့်ပါ","クリックして拡大")
 	for state in ["normal", "hover", "pressed", "focus"]:
-		var frame := UI.box(Color.WHITE,UI.TEAL if state in ["hover", "focus"] else Color.TRANSPARENT,4,0)
-		frame.shadow_size = 0
+		var frame := UI.reference_surface()
 		open.add_theme_stylebox_override(state,frame)
 	open.name = "EquipmentReferenceOpen"
 	open.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	open.custom_minimum_size.y = 160
+	open.custom_minimum_size.y = 100
 	brief.add_child(open)
 	var plan := TextureRect.new()
 	plan.name = "EquipmentReferencePlan"
@@ -148,14 +146,16 @@ func _build() -> void:
 	plan.offset_right = -6
 	plan.offset_bottom = -6
 	var right := UI.card_stack(split,true)
+	UI.frame_card(right,"workspace")
 	right.get_parent().name = "EquipmentAnswerCard"
-	right.get_parent().size_flags_stretch_ratio = 13
-	var answer_style := right.get_parent().get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-	answer_style.content_margin_left = 2
-	right.get_parent().add_theme_stylebox_override("panel",answer_style)
+	right.get_parent().size_flags_stretch_ratio = 13.5
 	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation",12)
 	right.add_child(header)
-	var heading := UI.label(_tr("Your kitchen","သင့်မီးဖိုချောင်","キッチンをつくろう"),22,true)
+	var heading := UI.label(_tr("Your kitchen","သင့်မီးဖိုချောင်","キッチンをつくろう"),20,true)
+	heading.name="Stage4WorkspaceHeading"
+	UI.decorate_heading(heading)
+	UI.inset_text(heading)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(heading)
 	_progress_label = UI.label("",14,true)
@@ -188,13 +188,21 @@ func _build() -> void:
 		tab.add_theme_constant_override("icon_max_width",20)
 		tab.custom_minimum_size = Vector2(26,28)
 		for state in ["normal","hover","pressed","focus"]:
-			var style := UI.box(Color("f4faf7"),Color("c9e3da"),8,2)
+			var style := UI.box(UI.INPUT,UI.EDGE,8,2)
 			style.shadow_size = 0
 			tab.add_theme_stylebox_override(state,style)
 		_sidebar.rail.add_child(tab)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_sidebar.content.add_child(scroll)
+	var scrollbar:=scroll.get_v_scroll_bar()
+	var track:=UI.box(Color("e3f0fa"),Color.TRANSPARENT,4,3)
+	track.set_border_width_all(0);track.shadow_size=0
+	scrollbar.add_theme_stylebox_override("scroll",track)
+	for state in ["grabber","grabber_highlight","grabber_pressed"]:
+		var thumb:=UI.box(Color("79bce4") if state=="grabber" else UI.TEAL,Color.TRANSPARENT,4,3)
+		thumb.set_border_width_all(0);thumb.shadow_size=0
+		scrollbar.add_theme_stylebox_override(state,thumb)
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_choice_content = VBoxContainer.new()
 	_choice_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -281,7 +289,7 @@ func _refresh_choices() -> void:
 	heading.add_child(title)
 	var divider := HSeparator.new()
 	var line := StyleBoxLine.new()
-	line.color = Color("d3e4dd")
+	line.color = Color("b4d2e3")
 	line.thickness = 1
 	divider.add_theme_stylebox_override("separator",line)
 	heading.add_child(divider)
@@ -353,11 +361,16 @@ func _update_completion() -> void:
 	_finish_button.text = _tr("Saved","သိမ်းပြီး","保存済み") if done else "Finish"
 	for i in range(Catalog.COUNT):
 		var tab := _sidebar.rail.get_node("EquipmentCategory%d"%i) as Button
-		tab.modulate = Color("74cfc0") if i == mini(step,Catalog.COUNT-1) else Color.WHITE
+		var selected:=i == mini(step,Catalog.COUNT-1)
+		tab.modulate=Color.WHITE
+		for state in ["normal","hover","pressed","focus"]:
+			var skin:=UI.box(Color("cceaff") if selected else UI.INPUT,UI.TEAL if selected else UI.EDGE,8,2)
+			skin.shadow_size=0
+			tab.add_theme_stylebox_override(state,skin)
 
 func _build_choices(parent: Control) -> void:
 	var surface := PanelContainer.new()
-	surface.add_theme_stylebox_override("panel",UI.box(Color("f5faf7"),Color.TRANSPARENT,8,4))
+	surface.add_theme_stylebox_override("panel",UI.box(UI.INPUT,Color("b4d2e3"),8,4))
 	parent.add_child(surface)
 	var cards := GridContainer.new()
 	cards.name = "EquipmentChoices"
@@ -378,8 +391,8 @@ func _build_choices(parent: Control) -> void:
 		card.tooltip_text = _option_label(option)
 		card.pressed.connect(_select.bind(option_id))
 		card.add_theme_stylebox_override("normal",UI.box(Color.WHITE,UI.TEAL if selections[mini(step,Catalog.COUNT-1)] == option_id else UI.EDGE,12,0))
-		card.add_theme_stylebox_override("hover",UI.box(Color("eef9f5"),UI.TEAL,9,5))
-		card.add_theme_stylebox_override("pressed",UI.box(Color("e5f3ed"),UI.TEAL,9,5))
+		card.add_theme_stylebox_override("hover",UI.box(Color("e9f5ff"),UI.TEAL,9,5))
+		card.add_theme_stylebox_override("pressed",UI.box(Color("d6ebff"),UI.TEAL,9,5))
 		card.add_theme_stylebox_override("focus",UI.box(Color.TRANSPARENT,UI.TEAL,9,0))
 		cards.add_child(card)
 		var stack := VBoxContainer.new()

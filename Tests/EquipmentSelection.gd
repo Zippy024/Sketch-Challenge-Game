@@ -22,6 +22,11 @@ func _run() -> void:
  await get_tree().process_frame
  var sidebar: Control = game.find_child("EquipmentSidebar",true,false)
  assert(sidebar.get_parent().name == "EquipmentWorkspace")
+ assert(game.find_child("EquipmentLayout",true,false).get_theme_constant("separation")==14)
+ assert(game.find_child("ReferencePlanHeading",true,false).text=="Reference Plan")
+ assert(game.find_child("Stage4WorkspaceHeading",true,false).has_meta("heading_decoration"))
+ assert(game.find_child("EquipmentReferenceCard",true,false).get_theme_stylebox("panel").content_margin_top==4)
+ assert(game.find_child("EquipmentAnswerCard",true,false).get_theme_stylebox("panel").content_margin_left==8)
  assert(game.find_child("EquipmentKitchenReview",true,false) != null)
  assert(game.find_child("EquipmentSave",true,false).disabled)
  var request_texture: Texture2D = game.find_child("EquipmentReferencePlan",true,false).texture
