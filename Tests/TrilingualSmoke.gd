@@ -759,6 +759,11 @@ func _run() -> void:
 
 		assert(game.get("step")==10)
 		assert(not Progress.is_completed(3) and Progress.is_level_unlocked(4))
+		assert(Progress.kitchen_confirmation_pending())
+		assert(game.find_child("Stage3AttemptReview",true,false)==null)
+		var submit=game.find_child("Stage3SubmitParts",true,false)
+		assert(submit!=null and submit.visible and not submit.disabled)
+		submit.pressed.emit()
 		await _wait()
 		var failed=game.find_child("Stage3AttemptReview",true,false)
 		assert(failed!=null and failed.find_child("Stage3BlockedContinue",true,false)==null)
