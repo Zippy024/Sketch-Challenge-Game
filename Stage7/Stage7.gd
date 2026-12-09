@@ -70,7 +70,11 @@ func _lesson_card(parent: Control,caption: String,is_photo: bool) -> VBoxContain
  var panel:=PanelContainer.new();panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL;panel.size_flags_vertical=Control.SIZE_EXPAND_FILL
  panel.add_theme_stylebox_override("panel",_clean_box(Color.WHITE));parent.add_child(panel)
  var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",6);panel.add_child(stack)
- var row:=HBoxContainer.new();row.add_theme_constant_override("separation",6);stack.add_child(row)
+ var header:=PanelContainer.new();var header_skin:=UI.box(Color("e5f4ff"),Color.TRANSPARENT,6,0);header_skin.shadow_size=0;header_skin.set_border_width_all(0);header.add_theme_stylebox_override("panel",header_skin);stack.add_child(header)
+ var row:=HBoxContainer.new();row.add_theme_constant_override("separation",8);header.add_child(row)
+ var icon:=TextureRect.new();icon.custom_minimum_size=Vector2(28,28);icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+ var artwork: String='<rect x="3" y="5" width="26" height="22" rx="2"/><circle cx="10" cy="12" r="2"/><path d="M4 24L12 16L17 21L23 14L29 21"/>' if is_photo else '<path d="M4 3H23V23H4ZM10 9H29V29H10ZM4 10H23M10 16H29M16 9V29M10 21H29"/>'
+ icon.texture=UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g fill="none" stroke="#173453" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+artwork+'</g></svg>');row.add_child(icon)
  var heading:=label(caption,_learning_font(28),true);heading.autowrap_mode=TextServer.AUTOWRAP_OFF;heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(heading)
  var enlarge:=UI.button("↗",_open_lesson_image.bind(is_photo),false,44,17)
  enlarge.add_theme_font_override("font",UI.font(true,"en"))
