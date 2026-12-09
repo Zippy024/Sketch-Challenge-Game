@@ -8,6 +8,7 @@ class PreviewLevel:
  extends "res://Levels/Level4/Level4.gd"
  func _ready() -> void:
   _editor_preview = true
+  _view_mode="3d"
   theme = UI.make_theme()
   _build()
 

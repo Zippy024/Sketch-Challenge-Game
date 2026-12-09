@@ -5,6 +5,7 @@ class Preview:
  extends "res://Levels/Level4/Level4.gd"
  func _ready() -> void:
   _editor_preview=true
+  _view_mode="3d"
   theme=UI.make_theme()
   set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
   _build()
@@ -34,7 +35,7 @@ func run() -> void:
  game.selections[1]="mf001";game._finish()
  assert(not game._last_result.correct and game._review_model._error_meshes.size()>0)
  game._finish();assert(game._feedback_history.size()==2)
- game._go_step(1);game._select("wp001");game._finish()
+ game._go_step(1);game._select(R.CHOICES[1]);game._finish()
  assert(game._last_result.correct)
  P.save_equipment_choices(R.CHOICES,8);P.complete(4)
  P._loaded=false;P._ensure_loaded()

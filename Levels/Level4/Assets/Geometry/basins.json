@@ -1,0 +1,38 @@
+{
+  "0": {
+    "metallic": 0.819999992847443,
+    "roughness": 0.270000010728836,
+    "sha256": "96b9c1d9e76fc0a40662cd6ec1650f9a6790df44c9a093c1d1ae9431c0fe446f",
+    "vertices": 45056
+  },
+  "1": {
+    "metallic": 0.0,
+    "roughness": 0.379999995231628,
+    "sha256": "a2782b2cc0ac56d99bf96008e8356cc4a5d549404eb706d879aa2bbf3c8e5111",
+    "vertices": 8192
+  },
+  "2": {
+    "metallic": 0.879999995231628,
+    "roughness": 0.189999997615814,
+    "sha256": "cb0b0273419cf26d2744ea55cfe20a5994bb806c14473e2a01d54e919fe1ec5c",
+    "vertices": 5121
+  },
+  "3": {
+    "metallic": 0.819999992847443,
+    "roughness": 0.270000010728836,
+    "sha256": "36b3255178054786d17b9e410793d55f2fadb1b2e902cda8e6426ad21985c7d8",
+    "vertices": 45056
+  },
+  "4": {
+    "metallic": 0.0,
+    "roughness": 0.379999995231628,
+    "sha256": "a2782b2cc0ac56d99bf96008e8356cc4a5d549404eb706d879aa2bbf3c8e5111",
+    "vertices": 8192
+  },
+  "5": {
+    "metallic": 0.0,
+    "roughness": 0.379999995231628,
+    "sha256": "a2782b2cc0ac56d99bf96008e8356cc4a5d549404eb706d879aa2bbf3c8e5111",
+    "vertices": 8192
+  }
+}

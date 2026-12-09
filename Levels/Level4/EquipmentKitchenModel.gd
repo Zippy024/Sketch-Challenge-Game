@@ -4,6 +4,8 @@ extends "res://Stage4Assets/EquipmentKitchenShell.gd"
 const Catalog = preload("res://Levels/Level4/EquipmentCatalog.gd")
 var choices: Array[String] = Catalog.empty_choices()
 var hide_handles: bool = false
+var use_baked_basins: bool = true
+const BASIN_GEOMETRY=preload("res://Levels/Level4/Assets/Geometry/basins.json")
 
 const COOKTOP_PROFILES := {
  "es0001":{"zones":2,"gas":false,"wide":false,"color":"14191c"},
@@ -749,6 +751,16 @@ func _build_stainless_m_basin(parent: Node3D, color: Color, variant: int = 0) ->
  _materials[4].append({"material":material,"color":color})
 
 func _basin_bowl(parent: Node3D, color: Color, steel: bool, variant: int) -> void:
+ # Reuse the exact approved vertices; avoid triangulating dense bowls on entry.
+ if use_baked_basins:
+  var mesh:=load("res://Levels/Level4/Assets/Geometry/basin-%d.res"%variant) as ArrayMesh
+  if mesh!=null:
+   var bowl:=MeshInstance3D.new();bowl.name="RecessedBasinBowl";bowl.mesh=mesh
+   var surface: Dictionary=BASIN_GEOMETRY.data[str(variant)]
+   var material:=_material(color,float(surface.metallic),float(surface.roughness))
+   material.cull_mode=BaseMaterial3D.CULL_DISABLED;bowl.material_override=material;parent.add_child(bowl)
+   _materials[4].append({"material":material,"color":color})
+   return
  if variant in [0,3]:
   _build_stainless_m_basin(parent,color,variant)
   return
