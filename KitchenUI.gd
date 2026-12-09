@@ -318,12 +318,16 @@ static func workspace_split(parent: Control) -> HBoxContainer:
 	split.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation",14)
 	parent.add_child(split)
+	# A lesson can replace the entire workspace before a queued layout callback runs.
+	var split_ref: WeakRef=weakref(split)
 	var align_sidebar=func():
-		if split.get_child_count()<2 or split.size.x<=0:return
-		var sidebar:=split.get_child(0) as Control
+		var live_split: HBoxContainer=split_ref.get_ref() as HBoxContainer
+		if live_split==null or not live_split.is_inside_tree() or live_split.is_queued_for_deletion():return
+		if live_split.get_child_count()<2 or live_split.size.x<=0:return
+		var sidebar:=live_split.get_child(0) as Control
 		sidebar.size_flags_horizontal=Control.SIZE_FILL
-		sidebar.custom_minimum_size.x=roundf((split.size.x-14.0)/3.0)
-		var workspace:=split.get_child(1) as Control
+		sidebar.custom_minimum_size.x=roundf((live_split.size.x-14.0)/3.0)
+		var workspace:=live_split.get_child(1) as Control
 		workspace.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	split.resized.connect(align_sidebar)
 	split.child_order_changed.connect(align_sidebar)

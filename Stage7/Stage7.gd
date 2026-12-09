@@ -100,17 +100,11 @@ func _lesson_card(parent: Control,caption: String,is_photo: bool) -> VBoxContain
 
 func _learning(parent: VBoxContainer) -> void:
  var index: int=int(state.lesson)
- var workspace:=HBoxContainer.new();workspace.name="AwarenessWorkspace";workspace.size_flags_vertical=Control.SIZE_EXPAND_FILL;workspace.add_theme_constant_override("separation",12);parent.add_child(workspace)
- # Measure short list labels across all languages so switching language does
- # not move the photo and plan. The selected lesson keeps its full heading.
- var sidebar_width: float=maxf(234,get_viewport_rect().size.x*.165)
- for short_name in AWARENESS_SHORT_NAMES:
-  for lang in ["en","mm","jp"]:
-   var list_title: String="08  "+Data.text(short_name,lang)+" ✓"
-   sidebar_width=maxf(sidebar_width,ceilf(UI.font_for_text(list_title,true).get_string_size(list_title,HORIZONTAL_ALIGNMENT_LEFT,-1,_learning_font(20)).x)+46)
- var sidebar:=PanelContainer.new();sidebar.name="AwarenessSidebar";sidebar.custom_minimum_size.x=sidebar_width
- sidebar.add_theme_stylebox_override("panel",_clean_box(Color("f8fcff")));workspace.add_child(sidebar)
- var side:=VBoxContainer.new();side.add_theme_constant_override("separation",5);sidebar.add_child(side)
+ var workspace:=UI.workspace_split(parent);workspace.name="AwarenessWorkspace"
+ var side:=UI.card_stack(workspace,true)
+ UI.frame_card(side,"sidebar")
+ var sidebar: PanelContainer=side.get_parent() as PanelContainer;sidebar.name="AwarenessSidebar"
+ side.add_theme_constant_override("separation",5)
  side.add_child(label(tr_text("8 lessons","သင်ခန်းစာ ၈ ခု","8つのレッスン"),_learning_font(23),true))
  var scroll:=ScrollContainer.new();scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;side.add_child(scroll)
  var tabs:=VBoxContainer.new();tabs.name="AwarenessLessons";tabs.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tabs.add_theme_constant_override("separation",5);scroll.add_child(tabs)
@@ -124,11 +118,14 @@ func _learning(parent: VBoxContainer) -> void:
   indicator.add_child(caption_label);indicator.custom_minimum_size.y=40;tabs.add_child(indicator)
  var instruction:=label(tr_text("Compare the photo and plan. Read the note, then choose Next.","ဓာတ်ပုံနဲ့ အပေါ်စီးပုံကို ယှဉ်ကြည့်ပါ။ ရှင်းလင်းချက်ဖတ်ပြီး နောက်တစ်ခုကို ဆက်ပါ။","写真と平面図を見比べ、説明を読んでから次へ進みましょう。"),_learning_font(18),false,UI.MUTED)
  instruction.name="Stage7LearningInstruction";side.add_child(instruction)
- var main:=VBoxContainer.new();main.size_flags_horizontal=Control.SIZE_EXPAND_FILL;main.add_theme_constant_override("separation",8);workspace.add_child(main)
+ var main:=UI.card_stack(workspace,true)
+ UI.frame_card(main,"workspace")
+ var detail: PanelContainer=main.get_parent() as PanelContainer;detail.name="AwarenessDetailPanel"
+ main.add_theme_constant_override("separation",8)
  var line:=HBoxContainer.new();line.add_theme_constant_override("separation",10);main.add_child(line)
  # Use a consistent title font and one line for all eight lessons in this language.
  var title_size: int=_learning_font(29)
- var title_room: float=maxf(220.0,get_viewport_rect().size.x-sidebar_width-140.0)
+ var title_room: float=maxf(220.0,get_viewport_rect().size.x*2.0/3.0-155.0)
  for entry in Data.LESSONS:
   var candidate: String="08 · "+Data.text(entry.title,language)
   title_size=mini(title_size,UI.fitted_caption_size(candidate,UI.font_for_text(candidate,true),title_size,title_room,15))
