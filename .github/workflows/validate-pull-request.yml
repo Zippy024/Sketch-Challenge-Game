@@ -28,6 +28,7 @@ jobs:
           import subprocess
           checks = {
               "Stage3Validation": "STAGE3_VALIDATION_OK",
+              "Level45Progress": "LEVEL45_PROGRESS_OK",
               "Stage7Awareness": "STAGE7_AWARENESS_OK",
               "DeferredPartResults": "DEFERRED_PART_RESULTS_OK",
               "HoverReview": "HOVER_REVIEW_OK",
@@ -52,6 +53,16 @@ jobs:
               log = result.stdout + result.stderr
               print(log, flush=True)
               assert result.returncode == 0 and marker in log and "SCRIPT ERROR" not in log, script
+      - name: Verify Levels 4 and 5 and packaged trilingual narration
+        shell: python
+        run: |
+          import subprocess
+          for scene, marker in [("EquipmentTwoD", "EQUIPMENT_TWO_D_OK"), ("EquipmentSelection", "EQUIPMENT_WORKSPACE_OK"), ("EquipmentTextReveal", "EQUIPMENT_TEXT_REVEAL_OK"), ("Level5Mission", "LEVEL5_MISSION_OK"), ("Level45Narration", "LEVEL45_NARRATION_OK")]:
+              result = subprocess.run(["godot", "--headless", "--audio-driver", "Dummy", "--path", ".", "res://Tests/" + scene + ".tscn", "--max-fps", "120", "--quit-after", "14400"], capture_output=True, text=True, timeout=150)
+              log = result.stdout + result.stderr
+              print(log, flush=True)
+              assert result.returncode == 0 and marker in log and "SCRIPT ERROR" not in log, scene
+
       - name: Verify Web export
         run: |
           mkdir -p /tmp/game-web-export

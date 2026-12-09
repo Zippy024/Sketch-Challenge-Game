@@ -121,6 +121,16 @@ jobs:
           grep -q "HEADER_NAVIGATION_OK" /tmp/header-navigation.log
           if grep -q "SCRIPT ERROR" /tmp/header-navigation.log; then exit 1; fi
 
+      - name: Verify Levels 4 and 5 and packaged trilingual narration
+        shell: python
+        run: |
+          import subprocess
+          for scene, marker in [("EquipmentTwoD", "EQUIPMENT_TWO_D_OK"), ("EquipmentSelection", "EQUIPMENT_WORKSPACE_OK"), ("EquipmentTextReveal", "EQUIPMENT_TEXT_REVEAL_OK"), ("Level5Mission", "LEVEL5_MISSION_OK"), ("Level45Narration", "LEVEL45_NARRATION_OK")]:
+              result = subprocess.run(["godot", "--headless", "--audio-driver", "Dummy", "--path", ".", "res://Tests/" + scene + ".tscn", "--max-fps", "120", "--quit-after", "14400"], capture_output=True, text=True, timeout=150)
+              log = result.stdout + result.stderr
+              print(log, flush=True)
+              assert result.returncode == 0 and marker in log and "SCRIPT ERROR" not in log, scene
+
       - name: Export Web game
         run: |
           mkdir -p "Web Game"

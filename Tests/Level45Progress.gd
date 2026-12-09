@@ -1,0 +1,26 @@
+extends SceneTree
+const P=preload("res://GameProgress.gd")
+const Request=preload("res://Levels/Level4/EquipmentRequest.gd")
+const Dimensions=preload("res://Levels/Level5/DimensionMission.gd")
+func _initialize() -> void:call_deferred("run")
+func run() -> void:
+ P.reset_progress()
+ assert(P.available_stage_ids()==[1,2,3,4,5,7])
+ P.save_answer("keep-stage2-draft")
+ P.save_equipment_choices(Request.CHOICES,8);P.complete(4)
+ assert(P.is_completed(4) and P.resume_stage()==5)
+ P.complete(5);assert(not P.is_completed(5))
+ var values: Dictionary={}
+ for key in Dimensions.KEYS:values[key]=str(Dimensions.EXPECTED[key])
+ P.save_dishwasher_state({"version":7,"phase":3,"drawing":"match","dimensions":values,"seed":8,"mistakes":1})
+ P.complete(5)
+ assert(P.is_completed(5) and P.resume_stage()==7 and P.answer()=="keep-stage2-draft")
+ P._loaded=false;P._ensure_loaded()
+ assert(P.is_completed(4) and P.is_completed(5) and P.resume_stage()==7 and P.answer()=="keep-stage2-draft")
+ assert(P.dishwasher_state().phase==3)
+ values.right_cabinet="999"
+ P.save_dishwasher_state({"phase":3,"drawing":"match","dimensions":values})
+ assert(not P.is_completed(5) and P.dishwasher_state().phase==2)
+ assert(P.is_completed(4) and P.answer()=="keep-stage2-draft")
+ print("LEVEL45_PROGRESS_OK: stage 4 to 5 to 7, final-answer completion gate, save reload and earlier drafts preserved")
+ quit()

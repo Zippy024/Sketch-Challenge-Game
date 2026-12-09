@@ -6,6 +6,7 @@ const Catalog = preload("res://Levels/Level4/EquipmentCatalog.gd")
 const KitchenModel = preload("res://Levels/Level4/EquipmentKitchenModel.gd")
 const Preview = preload("res://Levels/Level4/EquipmentPreview.gd")
 const Request = preload("res://Levels/Level4/EquipmentRequest.gd")
+var _voice: AudioStreamPlayer
 var _last_result: Dictionary = {}
 var _customer_bubble: PanelContainer
 var _customer_question: Label
@@ -30,8 +31,12 @@ var _choice_content: VBoxContainer
 var _model_host: VBoxContainer
 var _progress_label: Label
 var _view_mode: String = "3d"
+var _technical_mode: bool=false
+var _technical_plan: Control
+var _technical_controls: HBoxContainer
 var _elevation_controls: HBoxContainer
 var _elevation_label: Label
+var _view_hint: Label
 var _finish_button: Button
 
 func _ready() -> void:
@@ -58,7 +63,7 @@ func _category(index: int) -> String:
 	return Catalog.CATEGORIES[index].title[Catalog.language_index(Progress.get_language())]
 
 func _option_label(option: Array) -> String:
-	# Product names stay Japanese while the surrounding UI follows the chosen language.
+	# Item names use the supplied English names in every UI language.
 	return str(option[3])
 
 func _build() -> void:
@@ -68,7 +73,12 @@ func _build() -> void:
 	if _result_reveal != null: _result_reveal.kill()
 	if is_instance_valid(_review_model): _review_pose = _review_model.view_state()
 	_review_model = null
+	_technical_plan = null
+	if not is_instance_valid(_voice):
+		_voice = preload("res://Levels/Narration/CustomerNarration.gd").new()
+		add_child(_voice)
 	for child in get_children():
+		if child == _voice: continue
 		remove_child(child)
 		child.queue_free()
 	var page := UI.page(self,4,_tr("Equipment selection","ပစ္စည်းအမျိုးအစား ရွေးချယ်ခြင်း","設備の種類を選択"),_open_game_menu,_change_lang,_retry)
@@ -97,8 +107,14 @@ func _build() -> void:
 	_feedback_rows.add_theme_constant_override("separation",6)
 	_feedback_scroll.add_child(_feedback_rows)
 
-	customer.question.text = UI.bullet_text(_tr("Please follow the request sheet to choose the sink, faucet, stove, hood, cabinet color, handles, counter color and floor color.","ကျွန်မရဲ့ မီးဖိုချောင်အတွက် လိုအပ်တဲ့ ပစ္စည်း စာရင်းပေးပါ့မယ်၊ ဒီဇိုင်းလေး မှန်မှန်ကန်ကန်ဆွဲပြီး ပြပေးနိုင်လားရှင့်။","仕様シートを参考に、シンク、水栓、加熱機器、フード、扉カラー、取っ手、カウンターカラー、床カラーを選んでください。"))
+	customer.question.text = UI.bullet_text(_tr("I'll provide a list of items for my kitchen. Could you draw the design accurately and show it to me?","ကျွန်မရဲ့ မီးဖိုချောင်အတွက် လိုအပ်တဲ့ ပစ္စည်း စာရင်းပေးပါ့မယ်၊ ဒီဇိုင်းလေး မှန်မှန်ကန်ကန်ဆွဲပြီး ပြပေးနိုင်လားရှင့်။","キッチンに必要な設備のリストをお渡しします。内容に合わせて正確にデザインして、見せていただけますか？"))
 	_question_reveal = _reveal_caption(_customer_question,previous_shown if previous_text == _customer_question.text else 0)
+	if previous_text != _customer_question.text: _voice.speak(_customer_question.text,Progress.get_language())
+	var replay := UI.button("▶",func(): _voice.speak(_customer_question.text,Progress.get_language()),false,34,12)
+	replay.name = "ReplayCustomerQuestion"
+	replay.tooltip_text = _tr("Replay question","မေးခွန်းအသံ ပြန်နားထောင်မယ်","質問をもう一度聞く")
+	replay.size_flags_horizontal = Control.SIZE_SHRINK_END
+	customer.dialogue.add_child(replay)
 
 	var brief := UI.card_stack(left,true)
 	brief.get_parent().name = "EquipmentReferenceCard"
@@ -202,6 +218,21 @@ func _build() -> void:
 		view_button.button_group = views
 		view_button.button_pressed = mode == _view_mode
 		toolbar.add_child(view_button)
+	_technical_controls = HBoxContainer.new()
+	_technical_controls.name = "TwoDStyleControls"
+	_technical_controls.add_theme_constant_override("separation",4)
+	toolbar.add_child(_technical_controls)
+	var styles := ButtonGroup.new()
+	for item in [["Rendered","လက်ရှိပုံစံ","現在の表示",false],["Drawing","Drawing","図面",true]]:
+		var drawing_style: bool=item[3]
+		var style_button:=UI.button(_tr(item[0],item[1],item[2]),func():
+			_technical_mode=drawing_style
+			_update_elevation_controls()
+		,false,66,12)
+		style_button.name="TechnicalDrawing" if drawing_style else "RenderedElevation"
+		style_button.toggle_mode=true;style_button.button_group=styles
+		style_button.button_pressed=_technical_mode==drawing_style
+		_technical_controls.add_child(style_button)
 	_elevation_controls = HBoxContainer.new()
 	_elevation_controls.add_theme_constant_override("separation",4)
 	toolbar.add_child(_elevation_controls)
@@ -227,6 +258,8 @@ func _build() -> void:
 	var hint := UI.label(_tr("Drag: rotate · Middle drag: pan · Scroll: zoom","ဆွဲ၍လှည့်ပါ · အလယ်ခလုတ်ဆွဲ၍ရွှေ့ပါ · Scroll ဖြင့်ချဲ့ပါ","ドラッグで回転・中ボタンで移動・スクロールで拡大"),12,false,UI.MUTED)
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(hint)
+	_view_hint=hint
+	_update_elevation_controls()
 	_finish_button = UI.button("Finish",_finish,true,100,14)
 	_finish_button.name = "EquipmentSave"
 	footer.add_child(_finish_button)
@@ -254,6 +287,9 @@ func _refresh_choices() -> void:
 	_build_choices(_choice_content)
 
 func _refresh_model() -> void:
+	if is_instance_valid(_technical_plan):
+		_model_host.remove_child(_technical_plan)
+		_technical_plan.queue_free()
 	if is_instance_valid(_review_model):
 		_review_pose = _review_model.view_state()
 		_model_host.remove_child(_review_model)
@@ -266,6 +302,12 @@ func _refresh_model() -> void:
 	model.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_model_host.add_child(model)
 	_review_model = model
+	_technical_plan=preload("res://Levels/Level4/EquipmentTechnicalDrawing.gd").new()
+	_technical_plan.choices.assign(selections)
+	_technical_plan.custom_minimum_size=Vector2(150,220)
+	_technical_plan.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_technical_plan.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	_model_host.add_child(_technical_plan)
 	model.apply_view_state(_review_pose)
 	_update_elevation_controls()
 	if model.flat_view != (_view_mode == "2d"): model.set_view(_view_mode)
@@ -274,6 +316,17 @@ func _refresh_model() -> void:
 func _update_elevation_controls() -> void:
 	if not is_instance_valid(_elevation_controls) or not is_instance_valid(_review_model): return
 	_elevation_controls.visible = _view_mode == "2d"
+	_technical_controls.visible = _view_mode == "2d"
+	var show_drawing: bool=_view_mode=="2d" and _technical_mode
+	_review_model.visible=not show_drawing
+	if is_instance_valid(_view_hint) and show_drawing:
+		_view_hint.text=_tr("Drawer opening lines · Arrows: change elevation","အံဆွဲဖွင့်ပုံမျဉ်း · မြှားဖြင့် မြင်ကွင်းပြောင်းပါ","引き出しの開き方・矢印で立面を切替")
+	elif is_instance_valid(_view_hint):
+		_view_hint.text=_tr("Drag: rotate · Middle drag: pan · Scroll: zoom","ဆွဲ၍လှည့်ပါ · အလယ်ခလုတ်ဆွဲ၍ရွှေ့ပါ · Scroll ဖြင့်ချဲ့ပါ","ドラッグで回転・中ボタンで移動・スクロールで拡大")
+	if is_instance_valid(_technical_plan):
+		_technical_plan.visible=show_drawing
+		_technical_plan.elevation_side=_review_model.elevation_side
+		_technical_plan.queue_redraw()
 	var sides: Array = [_tr("Front","ရှေ့","正面"),_tr("Right","ညာ","右側面"),_tr("Rear","နောက်","背面"),_tr("Left","ဘယ်","左側面")]
 	_elevation_label.text = sides[_review_model.elevation_side]
 
@@ -303,7 +356,7 @@ func _build_choices(parent: Control) -> void:
 		var option_id: String = option[0]
 		var card := Button.new()
 		card.name = "EquipmentOption_"+option_id
-		card.custom_minimum_size = Vector2(80,128)
+		card.custom_minimum_size = Vector2(80,162)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		card.tooltip_text = _option_label(option)
@@ -331,10 +384,10 @@ func _build_choices(parent: Control) -> void:
 		var caption := UI.label(_option_label(option),11,false,UI.INK)
 		caption.text = _option_label(option)
 		caption.set_meta("locale_ignore",true)
-		caption.add_theme_font_override("font",UI.font(false,"jp"))
+		caption.add_theme_font_override("font",UI.font(false,"en"))
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		caption.custom_minimum_size.y = 36
-		caption.max_lines_visible = 2
+		caption.custom_minimum_size.y = 62
+		caption.max_lines_visible = 4
 		caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		caption.name = "EquipmentCaption_"+option_id
@@ -412,6 +465,7 @@ func _show_result(animate_new: bool = false) -> void:
 		_feedback_rows.add_child(_feedback)
 		if animate_new and row == _feedback_history.size()-1:
 			_result_reveal = _reveal_caption(_feedback)
+			_voice.speak(_feedback.text,Progress.get_language())
 	_feedback_scroll.custom_minimum_size.y = mini(3,_feedback_history.size())*32+maxi(0,mini(3,_feedback_history.size())-1)*6
 	_feedback_scroll.set_deferred("scroll_vertical",100000)
 	_review_model.set_error_categories(_last_result.mismatches)
