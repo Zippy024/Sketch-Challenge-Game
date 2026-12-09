@@ -96,8 +96,8 @@ static func style_customer_name(control: Label) -> void:
 	face.spacing_top=0
 	face.spacing_bottom=0
 	control.add_theme_font_override("font",face)
-	control.add_theme_font_size_override("font_size",fitted_caption_size(control.text,face,16,136.0,12))
-	control.custom_minimum_size.y=26
+	control.add_theme_font_size_override("font_size",16)
+	control.custom_minimum_size.y=40
 	control.autowrap_mode=TextServer.AUTOWRAP_OFF
 	control.clip_text=true
 	control.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
