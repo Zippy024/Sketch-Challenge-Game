@@ -175,7 +175,7 @@ func _learning(parent: VBoxContainer) -> void:
  body.name="AwarenessLessonNote";body.set_meta("pending",index>=6);body.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(body)
  # Reserve the same note height for every lesson, using the longest localized note.
  # Measuring the wrapped labels after the row is laid out avoids lesson-to-lesson image jumps.
- var note_ref:=weakref(note);var body_ref:=weakref(body)
+ var note_ref: WeakRef=weakref(note);var body_ref: WeakRef=weakref(body)
  var fit_note:=func():
   var live_note: PanelContainer=note_ref.get_ref();var live_body: Label=body_ref.get_ref()
   if live_note==null or live_body==null or live_body.size.x<1:return
