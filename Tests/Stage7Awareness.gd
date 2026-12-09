@@ -71,7 +71,11 @@ func run() -> void:
    assert(Rect2(Vector2.ZERO,photo.size).encloses(photo.display_rect.grow(-.01)),"Full image must fit in its frame")
    assert(game.find_child("Stage7EnlargePhoto",true,false)!=null and game.find_child("Stage7EnlargePlan",true,false)!=null)
    var note=game.find_child("AwarenessLessonNote",true,false)
-   assert(note.get_parent()==game.find_child("AwarenessWallLegend",true,false).get_parent(),"Explanation and wall legend must share the compact strip")
+   var note_slot=game.find_child("AwarenessNoteSlot",true,false)
+   assert(note.get_parent()==note_slot and note_slot.get_parent()==game.find_child("AwarenessWallLegend",true,false).get_parent(),"Explanation and wall legend must share the compact strip")
+   assert(note_slot.get_child_count()==8,"Every localized note must reserve its actual layout height")
+   for note_label in note_slot.get_children():
+    assert(is_equal_approx(note_label.modulate.a,1.0 if note_label==note else 0.0),"Only the selected note may draw")
    assert(note.text==Data.text(Data.LESSONS[i].note,lang) and bool(note.get_meta("pending"))==(i>=6))
    assert(game.find_child("AwarenessCompareButton",true,false)==null)
    assert(game.find_child("AwarenessCompareOverlay",true,false)==null)

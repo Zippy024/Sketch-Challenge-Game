@@ -132,9 +132,15 @@ func _learning(parent: VBoxContainer) -> void:
  for entry in Data.LESSONS:
   var candidate: String="08 · "+Data.text(entry.title,language)
   title_size=mini(title_size,UI.fitted_caption_size(candidate,UI.font_for_text(candidate,true),title_size,title_room,15))
- var title:=label("%02d · "%[index+1]+Data.text(Data.LESSONS[index].title,language),title_size,true)
- title.autowrap_mode=TextServer.AUTOWRAP_OFF
- title.name="AwarenessLessonTitle";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;line.add_child(title)
+ # Overlay the eight possible headings in one container. Invisible alternatives
+ # participate in minimum-size calculation but never draw or receive input.
+ var titles:=MarginContainer.new();titles.name="AwarenessTitleSlot";titles.size_flags_horizontal=Control.SIZE_EXPAND_FILL;line.add_child(titles)
+ for lesson_index in range(Data.LESSONS.size()):
+  var title:=label("%02d · "%[lesson_index+1]+Data.text(Data.LESSONS[lesson_index].title,language),title_size,true)
+  title.autowrap_mode=TextServer.AUTOWRAP_OFF
+  if lesson_index==index:title.name="AwarenessLessonTitle"
+  else:title.modulate.a=0.0
+  titles.add_child(title)
  var count:=label("%d / 8"%[index+1],_learning_font(21),true)
  count.name="AwarenessLessonCount";count.autowrap_mode=TextServer.AUTOWRAP_OFF;line.add_child(count)
  var split:=HBoxContainer.new();split.name="AwarenessVisuals";split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",10);main.add_child(split)
@@ -171,23 +177,16 @@ func _learning(parent: VBoxContainer) -> void:
  var row:=HBoxContainer.new();row.add_theme_constant_override("separation",10);note.add_child(row)
  var idea:=TextureRect.new();idea.custom_minimum_size=Vector2(28,32);idea.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;idea.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;idea.size_flags_vertical=Control.SIZE_SHRINK_CENTER
  idea.texture=UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="28" height="32" viewBox="0 0 28 32"><path d="M8 20C0 11 7 3 14 3S28 11 20 20L18 24H10Z" fill="#ffe18a" stroke="#d89c15" stroke-width="1.8"/><path d="M10 27H18M11 30H17M11 12L14 16L17 12M14 16V24" fill="none" stroke="#d89c15" stroke-width="1.8"/></svg>');row.add_child(idea)
- var body:=label(Data.text(Data.LESSONS[index].note,language),_learning_font(22))
- body.name="AwarenessLessonNote";body.set_meta("pending",index>=6);body.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(body)
- # Reserve the same note height for every lesson, using the longest localized note.
- # Measuring the wrapped labels after the row is laid out avoids lesson-to-lesson image jumps.
- var note_ref: WeakRef=weakref(note);var body_ref: WeakRef=weakref(body)
- var fit_note:=func():
-  var live_note: PanelContainer=note_ref.get_ref();var live_body: Label=body_ref.get_ref()
-  if live_note==null or live_body==null or live_body.size.x<1:return
-  var font: Font=live_body.get_theme_font("font")
-  var font_size: int=live_body.get_theme_font_size("font_size")
-  var height: float=maxf(58.0,float(_learning_font(66)))
-  for entry in Data.LESSONS:
-   var value: String=Data.text(entry.note,language)
-   var measured: Vector2=font.get_multiline_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,live_body.size.x,font_size,-1,TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE)
-   height=maxf(height,ceilf(measured.y)+10.0)
-  if not is_equal_approx(live_note.custom_minimum_size.y,height):live_note.custom_minimum_size.y=height
- body.resized.connect(fit_note);fit_note.call_deferred()
+ # Let Godot's actual wrapped Label layout reserve the longest note's height.
+ # All eight labels share one slot, so selecting another lesson cannot change
+ # the image row height. No per-label font estimates or resize feedback.
+ var notes:=MarginContainer.new();notes.name="AwarenessNoteSlot";notes.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(notes)
+ for lesson_index in range(Data.LESSONS.size()):
+  var body:=label(Data.text(Data.LESSONS[lesson_index].note,language),_learning_font(22))
+  if lesson_index==index:
+   body.name="AwarenessLessonNote";body.set_meta("pending",index>=6)
+  else:body.modulate.a=0.0
+  notes.add_child(body)
  var legend:=HBoxContainer.new();legend.name="AwarenessWallLegend";legend.add_theme_constant_override("separation",5);row.add_child(legend)
  var names: Array[String]=[tr_text("Full wall","နံရံအပြည့်","壁"),tr_text("Half-height wall","ခါးတဝက်နံရံ","腰壁"),"Cookscreen"]
  var colors: Array[Color]=[Color("1677b8"),Color("00977b"),Color("d97a16")]
