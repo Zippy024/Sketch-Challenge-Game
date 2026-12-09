@@ -4,6 +4,26 @@ const P=preload("res://GameProgress.gd")
 const Rating=preload("res://StageRating.gd")
 const Data=preload("res://Stage7/Stage7Data.gd")
 const Diagram=preload("res://Stage7/Stage7View.gd")
+const AWARENESS_TYPES=[
+ ["I-shaped","I ပုံစံ","Ⅰ型"],
+ ["Facing","မျက်နှာမူပုံစံ","対面型"],
+ ["Facing","မျက်နှာမူပုံစံ","対面型"],
+ ["Facing","မျက်နှာမူပုံစံ","対面型"],
+ ["Facing","မျက်နှာမူပုံစံ","対面型"],
+ ["Island","Island ပုံစံ","アイランド型"],
+ ["Parallel","II ပုံစံ","Ⅱ型"],
+ ["L-shaped","L ပုံစံ","L型"],
+]
+const AWARENESS_SHORT_NAMES=[
+ ["Wall-backed","နံရံကပ်","壁付け"],
+ ["Built partition","နံရံအကာ","造作壁"],
+ ["Side hood","ဘေးတပ် အငွေ့စုပ်စက်","サイドフード"],
+ ["Center hood","အလယ်တပ် အငွေ့စုပ်စက်","センターフード"],
+ ["Peninsula","Peninsula","ペニンシュラ"],
+ ["Island","Island","アイランド"],
+ ["Two rows","ကောင်တာနှစ်တန်း","2列配置"],
+ ["Right-angle","ထောင့်မှန်ဆက်","直角配置"],
+]
 var language: String="en"
 var state: Dictionary={}
 var _pause_menu: Control
@@ -55,8 +75,6 @@ func _build() -> void:
   page.add_theme_constant_override("separation",6)
   title.text=tr_text("1. Learn about kitchen layouts","1. မီးဖိုချောင်ပုံစံတွေအကြောင်း လေ့လာမယ်","1. キッチンの配置を学びましょう")
   title.name="Stage7LearningHeading";title.add_theme_font_size_override("font_size",_learning_font(34))
-  var instruction:=label(tr_text("Study each photo, plan and explanation carefully. Click an image to enlarge it, then use Next to continue.","ဓာတ်ပုံ၊ အပေါ်စီးပုံနဲ့ ရှင်းလင်းချက်ကို သေချာနားလည်အောင် လေ့လာပါ။ ပုံကိုထောက်ပြီး အကြီးချဲ့ကြည့်နိုင်ပါတယ်။ လေ့လာပြီးမှ Next နဲ့ ဆက်သွားပါ။","写真・平面図・説明をよく見て理解しましょう。画像をクリックすると拡大できます。確認したら「次へ」で進んでください。"),15,false,UI.MUTED)
-  instruction.add_theme_font_size_override("font_size",_learning_font(18));instruction.name="Stage7LearningInstruction";page.add_child(instruction)
  if int(state.phase)==0:_learning(page)
  elif int(state.phase)==1:_quiz(page)
  else:_results(page)
@@ -92,30 +110,35 @@ func _lesson_card(parent: Control,caption: String,is_photo: bool) -> VBoxContain
 func _learning(parent: VBoxContainer) -> void:
  var index: int=int(state.lesson)
  var workspace:=HBoxContainer.new();workspace.name="AwarenessWorkspace";workspace.size_flags_vertical=Control.SIZE_EXPAND_FILL;workspace.add_theme_constant_override("separation",12);parent.add_child(workspace)
- # Reserve the longest complete title in every language so switching language
- # changes text only; each lesson stays on one line at the reference font size.
- var sidebar_width: float=maxf(260,get_viewport_rect().size.x*.20)
- for entry in Data.LESSONS:
+ # Measure short list labels across all languages so switching language does
+ # not move the photo and plan. The selected lesson keeps its full heading.
+ var sidebar_width: float=maxf(234,get_viewport_rect().size.x*.165)
+ for short_name in AWARENESS_SHORT_NAMES:
   for lang in ["en","mm","jp"]:
-   var full_title: String="08  "+Data.text(entry.title,lang)+" ✓"
-   sidebar_width=maxf(sidebar_width,ceilf(UI.font_for_text(full_title,true).get_string_size(full_title,HORIZONTAL_ALIGNMENT_LEFT,-1,_learning_font(20)).x)+46)
- var sidebar:=PanelContainer.new();sidebar.custom_minimum_size.x=sidebar_width
+   var list_title: String="08  "+Data.text(short_name,lang)+" ✓"
+   sidebar_width=maxf(sidebar_width,ceilf(UI.font_for_text(list_title,true).get_string_size(list_title,HORIZONTAL_ALIGNMENT_LEFT,-1,_learning_font(20)).x)+46)
+ var sidebar:=PanelContainer.new();sidebar.name="AwarenessSidebar";sidebar.custom_minimum_size.x=sidebar_width
  sidebar.add_theme_stylebox_override("panel",_clean_box(Color("f8fcff")));workspace.add_child(sidebar)
  var side:=VBoxContainer.new();side.add_theme_constant_override("separation",5);sidebar.add_child(side)
  side.add_child(label(tr_text("8 lessons","သင်ခန်းစာ ၈ ခု","8つのレッスン"),_learning_font(23),true))
  var scroll:=ScrollContainer.new();scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;side.add_child(scroll)
  var tabs:=VBoxContainer.new();tabs.name="AwarenessLessons";tabs.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tabs.add_theme_constant_override("separation",5);scroll.add_child(tabs)
  for i in range(8):
-  var caption: String="%02d  "%(i+1)+Data.text(Data.LESSONS[i].title,language)+(" ✓" if state.visited[i] else "")
+  var caption: String="%02d  "%(i+1)+Data.text(AWARENESS_SHORT_NAMES[i],language)+(" ✓" if state.visited[i] else "")
   var indicator:=PanelContainer.new();indicator.name="AwarenessLesson%02d"%(i+1)
   var style:=_clean_box(UI.TEAL if i==index else UI.INPUT);style.set_content_margin_all(7);style.content_margin_top=2;style.content_margin_bottom=2;style.set_border_width_all(1)
   indicator.add_theme_stylebox_override("panel",style);indicator.mouse_filter=Control.MOUSE_FILTER_IGNORE
   var caption_label:=label(caption,_learning_font(20),true,Color.WHITE if i==index else UI.INK)
   caption_label.add_theme_constant_override("line_spacing",-6);caption_label.name="AwarenessLessonCaption";caption_label.autowrap_mode=TextServer.AUTOWRAP_OFF
-  indicator.add_child(caption_label);indicator.custom_minimum_size.y=44;tabs.add_child(indicator)
+  indicator.add_child(caption_label);indicator.custom_minimum_size.y=40;tabs.add_child(indicator)
+ var instruction:=label(tr_text("Compare the photo and plan. Read the note, then choose Next.","ဓာတ်ပုံနဲ့ အပေါ်စီးပုံကို ယှဉ်ကြည့်ပါ။ ရှင်းလင်းချက်ဖတ်ပြီး နောက်တစ်ခုကို ဆက်ပါ။","写真と平面図を見比べ、説明を読んでから次へ進みましょう。"),_learning_font(18),false,UI.MUTED)
+ instruction.name="Stage7LearningInstruction";side.add_child(instruction)
  var main:=VBoxContainer.new();main.size_flags_horizontal=Control.SIZE_EXPAND_FILL;main.add_theme_constant_override("separation",8);workspace.add_child(main)
  var line:=HBoxContainer.new();line.add_theme_constant_override("separation",10);main.add_child(line)
- var title:=label("%02d · "%[index+1]+Data.text(Data.LESSONS[index].title,language),_learning_font(29),true)
+ var layout_type: String=Data.text(AWARENESS_TYPES[index],language)
+ var lesson_name: String=Data.text(Data.LESSONS[index].title,language)
+ var combined_title: String=lesson_name if layout_type==lesson_name or index==5 else layout_type+" · "+lesson_name
+ var title:=label("%02d · "%[index+1]+combined_title,_learning_font(29),true)
  title.name="AwarenessLessonTitle";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;line.add_child(title)
  var count:=label("%d / 8"%[index+1],_learning_font(21),true)
  count.name="AwarenessLessonCount";count.autowrap_mode=TextServer.AUTOWRAP_OFF;line.add_child(count)
@@ -156,7 +179,7 @@ func _learning(parent: VBoxContainer) -> void:
    var panel: Control=stack.get_parent()
    if panel.custom_minimum_size.distance_to(target)>1:panel.custom_minimum_size=target
  split.resized.connect(fit_frames);photo.resized.connect(fit_frames);fit_frames.call_deferred()
- var note:=PanelContainer.new();note.name="AwarenessExplanationCard";note.custom_minimum_size.y=maxf(90,_learning_font(100))
+ var note:=PanelContainer.new();note.name="AwarenessExplanationCard";note.custom_minimum_size.y=maxf(68,_learning_font(74))
  note.add_theme_stylebox_override("panel",_clean_box(Color.WHITE));main.add_child(note)
  var row:=HBoxContainer.new();row.add_theme_constant_override("separation",10);note.add_child(row)
  var idea:=TextureRect.new();idea.custom_minimum_size=Vector2(28,32);idea.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;idea.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;idea.size_flags_vertical=Control.SIZE_SHRINK_CENTER
