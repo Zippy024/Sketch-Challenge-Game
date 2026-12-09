@@ -234,7 +234,7 @@ func _footer() -> void:
  var old=find_child("GameFooterInstruction",true,false)
  if old==null:return
  var panel: Node=old.get_parent();panel.remove_child(old);old.queue_free()
- var footer_style:=_clean_box();footer_style.content_margin_top=6;footer_style.content_margin_bottom=6
+ var footer_style:=_clean_box();footer_style.content_margin_top=4;footer_style.content_margin_bottom=4
  panel.add_theme_stylebox_override("panel",footer_style)
  var row:=HBoxContainer.new();row.add_theme_constant_override("separation",12);panel.add_child(row)
  var back:=UI.button(tr_text("← Back","← နောက်သို့","← 戻る"),_back,false,110,14);back.add_theme_font_size_override("font_size",_learning_font(20));back.name="Stage7Back";row.add_child(back);_crisp_navigation(back,false)

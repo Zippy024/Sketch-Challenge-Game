@@ -34,6 +34,19 @@ func run() -> void:
 				for i in range(frames.size()):
 					assert(frames[i].is_equal_approx(expected[i]),"Frame moved: %s/%s/phase %d frame %d: %s vs %s"%[dimensions,language,phase,i,frames[i],expected[i]])
 					assert(root.get_visible_rect().grow(1).encloses(frames[i]),"Frame outside viewport: %s in %s"%[frames[i],root.get_visible_rect()])
+			var shared_workspace:=rect(current_scene,"GameWorkspaceBounds")
+			var shared_header= current_scene.find_child("GameHeader",true,false)
+			var shared_items: Dictionary={}
+			for item in ["HeaderBrandTitle","ReachNode01","ReachNode07","GameMenuButton","GameLanguageStatus"]:
+				shared_items[item]=rect(shared_header,item)
+			P.open_stage(7)
+			assert(change_scene_to_file(P.scene_for_stage(7))==OK)
+			await settle()
+			assert(rect(current_scene,"GameHeader").is_equal_approx(expected[0]),"Stage 7 must use the shared stage bar height and bounds")
+			assert(rect(current_scene,"GameWorkspaceBounds").is_equal_approx(shared_workspace),"Stage 7 must use the shared outer workspace bounds: %s vs %s"%[rect(current_scene,"GameWorkspaceBounds"),shared_workspace])
+			assert(rect(current_scene,"GameFooterBounds").is_equal_approx(expected[4]),"Stage 7 must use the shared footer bounds: %s vs %s"%[rect(current_scene,"GameFooterBounds"),expected[4]])
+			for item in shared_items:
+				assert(rect(current_scene,item).is_equal_approx(shared_items[item]),"Stage 7 header item differs: "+item)
 			print("STAGE_FRAME_STABLE ",dimensions," ",language)
 	print("STAGE_LAYOUT_OK: identical header, customer, reference, workspace and footer bounds across all playable stages and phases")
 	quit()
