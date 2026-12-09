@@ -638,9 +638,8 @@ func _build_ui() -> void:
 	name_plate.add_theme_stylebox_override("panel", identity_box)
 	UI.Gloss.bind_panel(name_plate,"name",name_plate.get_theme_stylebox("panel"))
 	avatar_column.add_child(name_plate)
-	speaker_name_label = _label(DIALOGUE_TEXTS[current_lang]["speaker"], 14 if current_lang=="jp" else 18, "173b61")
-	_stage1_bold(speaker_name_label)
-	var name_font=UI.font(true).duplicate();name_font.spacing_top=0;name_font.spacing_bottom=0;speaker_name_label.add_theme_font_override("font",name_font)
+	speaker_name_label = _label(DIALOGUE_TEXTS[current_lang]["speaker"], 16, "173b61")
+	UI.style_customer_name(speaker_name_label)
 	speaker_name_label.name = "Stage1CustomerName"
 	speaker_name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	speaker_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -896,7 +895,7 @@ func _build_ui() -> void:
 	ok_button.add_theme_color_override("font_disabled_color",Color("e1f0ff"))
 	ok_button.add_theme_color_override("icon_disabled_color",Color("e1f0ff"))
 	var check_font=UI.font(true).duplicate();check_font.spacing_top=0;check_font.spacing_bottom=0;ok_button.add_theme_font_override("font",check_font)
-	ok_button.add_theme_font_size_override("font_size",18 if current_lang=="mm" else (20 if current_lang=="jp" else 22))
+	ok_button.add_theme_font_size_override("font_size",18)
 	footer.add_child(ok_button)
 
 	_build_reference_popup(loaded_tex)
@@ -909,7 +908,7 @@ func _style_request_text() -> void:
 	dialogue_font.spacing_bottom=0
 	request_label.add_theme_font_override("normal_font",dialogue_font)
 	request_label.add_theme_font_size_override("normal_font_size",16)
-	request_label.add_theme_constant_override("line_separation",7 if current_lang=="mm" else 6)
+	request_label.add_theme_constant_override("line_separation",6)
 
 func _update_lang_buttons_style() -> void:
 	if is_instance_valid(request_label):
@@ -934,6 +933,7 @@ func _switch_language(lang: String) -> void:
 	current_lang = lang
 	_update_lang_buttons_style()
 	speaker_name_label.text = DIALOGUE_TEXTS[current_lang]["speaker"]
+	UI.style_customer_name(speaker_name_label)
 	_sync_stage1_retry_text()
 	if last_eval_state == "correct":
 		request_label.visible = false

@@ -88,6 +88,29 @@ static func fitted_caption_size(value: String, face: Font, requested: int, avail
 		result -= 1
 	return result
 
+# Shared name plates keep one size and font policy on first entry and after
+# an in-game language change. Only the displayed text and its script change.
+static func style_customer_name(control: Label) -> void:
+	control.language = language_code(control.text)
+	var face := font_for_text(control.text,true).duplicate() as FontVariation
+	face.spacing_top=0
+	face.spacing_bottom=0
+	control.add_theme_font_override("font",face)
+	control.add_theme_font_size_override("font_size",fitted_caption_size(control.text,face,16,136.0,12))
+	control.custom_minimum_size.y=26
+	control.autowrap_mode=TextServer.AUTOWRAP_OFF
+	control.clip_text=true
+	control.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	control.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	control.set_meta("locale_preserve_font_role",true)
+
+static func style_dialogue_label(control: Label, lang: String) -> void:
+	control.language={"jp":"ja","mm":"my","en":"en"}[lang]
+	control.add_theme_font_override("font",font(false,lang))
+	control.add_theme_font_size_override("font_size",16)
+	control.add_theme_constant_override("line_spacing",6)
+	control.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY if lang=="jp" else TextServer.AUTOWRAP_WORD_SMART
+
 static func make_theme() -> Theme:
 	var result := preload("res://WebBilingualTheme.tres").duplicate() as Theme
 	result.default_font = font()
@@ -504,9 +527,8 @@ static func customer(parent: Control) -> Dictionary:
 	plate.add_theme_stylebox_override("panel",customer_plate())
 	Gloss.bind_panel(plate,"name",plate.get_theme_stylebox("panel"))
 	identity.add_child(plate)
-	var customer_name := label("Ms. Hosokawa",14 if Progress.get_language()=="jp" else 18,true)
-	var name_font=font(true).duplicate();name_font.spacing_top=0;name_font.spacing_bottom=0;customer_name.add_theme_font_override("font",name_font)
-	customer_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var customer_name := label("Ms. Hosokawa",16,true)
+	style_customer_name(customer_name)
 	plate.add_child(customer_name)
 	var talk := VBoxContainer.new()
 	talk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -529,11 +551,9 @@ static func customer(parent: Control) -> Dictionary:
 	dialogue.add_theme_constant_override("separation",9)
 	scroller.add_child(dialogue)
 	add_customer_feedback(bubble,dialogue)
-	var question := label("",16 if Progress.get_language()=="mm" else 15,false,Color("15335e"))
+	var question := label("",16,false,Color("15335e"))
 	question.set_script(preload("res://SharpDialogueLabel.gd"))
-	question.add_theme_constant_override("line_spacing",6 if Progress.get_language()=="mm" else 5)
-	question.language={"jp":"ja","mm":"my","en":"en"}[Progress.get_language()]
-	if Progress.get_language()=="jp":question.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY
+	style_dialogue_label(question,Progress.get_language())
 	question.set_meta("locale_ignore",true)
 	dialogue.add_child(question)
 	var voice := HBoxContainer.new()
@@ -823,8 +843,10 @@ static func update_language_switcher(row: Control, language: String) -> void:
 	if picker==null:return
 	picker.text=str({"jp":"日本語","mm":"မြန်မာ","en":"English"}.get(language,"English"))
 	picker.tooltip_text=text("Language")
-	picker.add_theme_font_override("font",font(true))
-	picker.get_popup().add_theme_font_override("font",font())
+	picker.language=language_code(picker.text)
+	picker.add_theme_font_override("font",font_for_text(picker.text,true))
+	# The popup always shows all three languages, regardless of selection.
+	picker.get_popup().add_theme_font_override("font",font(false,"mm"))
 	for i in range(3):picker.get_popup().set_item_checked(i,["jp","mm","en"][i]==language)
 
 static func reference_action(button: Button) -> void:

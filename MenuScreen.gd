@@ -308,10 +308,12 @@ func _build_levels() -> void:
 		_card(n,Rect2(78+column*260,198+row*264,244,248))
 	var back:=_back_button("Back to Game" if paused_game else "Go to Main Menu","back")
 	back.name="BackFromLevels"
+	back.clip_text=true
 	_put(_design,back,Rect2(54,754,248,42))
 	if paused_game:
 		var home:=_button("Go to Main Menu",false,15)
 		home.name="LevelsMainMenu"
+		home.clip_text=true
 		home.icon=UI.icon("home")
 		home.add_theme_color_override("icon_normal_color",UI.INK)
 		home.add_theme_color_override("icon_hover_color",UI.TEAL)
@@ -361,7 +363,8 @@ func _level_font(bold: bool = false) -> FontVariation:
 
 func _level_label(parent: Control, message: String, rect: Rect2, font_size: int, color: Color = Color.WHITE, center: bool = true, bold: bool = false) -> Label:
 	var label := _label(parent,message,rect,font_size,color,center)
-	label.add_theme_font_override("font",_level_font(bold))
+	label.language=UI.language_code(label.text)
+	label.add_theme_font_override("font",UI.font_for_text(label.text,bold))
 	label.size = rect.size
 	return label
 

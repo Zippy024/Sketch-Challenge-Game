@@ -469,6 +469,8 @@ func _change_language(lang: String) -> void:
 	_update_lang_buttons_style()
 	var d: Dictionary = QUESTIONS[lang]
 	name_label.text = str(d["name"])
+	UI.style_customer_name(name_label)
+	UI.style_dialogue_label(question_label,lang)
 	answer_title.text = UI.text("Plan Q&A")
 	answer_input.placeholder_text = str(d["answer_hint"])
 	submit_button.text = "OK"

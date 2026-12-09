@@ -27,6 +27,16 @@ func _run() -> void:
 	assert(UI.text_locale("Kitchen Layout Awareness")=="en")
 	assert(UI.text_locale("キッチンレイアウト")=="jp")
 	assert(UI.text_locale("မီးဖိုချောင် / Kitchen")=="mm")
+	var switcher := UI.language_switcher(func(_lang: String): pass)
+	root.add_child(switcher)
+	for selected in ["en","jp","mm"]:
+		UI.update_language_switcher(switcher,selected)
+		var popup := (switcher.find_child("LanguageMenu",true,false) as MenuButton).get_popup()
+		var popup_face := popup.get_theme_font("font")
+		for sample in ["မြန်မာ","日本語","English"]:
+			for i in range(sample.length()):
+				assert(popup_face.has_char(sample.unicode_at(i)), "Language picker missing glyph: "+sample)
+	switcher.queue_free()
 	for sample in ["Kitchen", "キッチン", "ချာချာ ချောင် ပြောင်းလဲ"]:
 		var face := UI.font_for_text(sample)
 		for index in range(sample.length()):
@@ -389,6 +399,8 @@ func _run() -> void:
 		game.call("_on_voice_finished")
 		await _wait()
 		assert(game.get("speaker_name_label").text==customer_name)
+		var restored_name := game.get("speaker_name_label") as Label
+		assert((restored_name.get_theme_font("font") as FontVariation).base_font==UI.font_for_text(restored_name.text,true).base_font)
 		_collect(game,"stage1")
 		# The real six-wall validator must reject a 1 mm error and accept the exact plan.
 		var vertices := [Vector2(0,0),Vector2(7380,0),Vector2(7380,2360),Vector2(7680,2360),Vector2(7680,3400),Vector2(0,3400)]

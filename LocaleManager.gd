@@ -142,22 +142,39 @@ func _sync_typography(node: Node) -> void:
 	var stamp := language + "|" + value
 	if node.get_meta("locale_typography_stamp","") == stamp: return
 	node.set_meta("locale_typography_stamp",stamp)
+	if value.strip_edges().is_empty(): return
 	var code := UI.language_code(value)
 	if node is Label or node is Button or node is RichTextLabel:
 		node.language = code
+	if node is Label and node.get_meta("locale_preserve_font_role",false):
+		UI.style_customer_name(node)
+		return
 	if node is Label or node is Button:
 		var control := node as Control
 		var current := control.get_theme_font("font")
+		var bold: bool = node is Button
 		var managed: bool = not control.has_theme_font_override("font") or current == control.get_meta("locale_managed_font",null)
-		if not managed:
+		var variation := current as FontVariation
+		if variation != null:
+			if control.has_theme_font_override("font"):
+				bold = float(variation.variation_opentype.get(2003265652,600.0 if bold else 400.0)) >= 500.0
 			for lang in ["en","jp","mm"]:
-				if current == UI.font(node is Button,lang):
+				if variation.base_font == UI.font(false,lang).base_font:
 					managed = true
 					break
 		if managed:
-			var face := UI.font_for_text(value,node is Button)
-			control.add_theme_font_override("font",face)
-			control.set_meta("locale_managed_font",face)
+			var face := UI.font_for_text(value,bold)
+			# Do not replace a custom heading/number font merely because locale
+			# changed. Retarget only when the visible script actually changed.
+			if variation == null or variation.base_font != face.base_font or not control.has_theme_font_override("font"):
+				if variation != null and control.has_theme_font_override("font"):
+					var updated := variation.duplicate() as FontVariation
+					updated.base_font = face.base_font
+					updated.fallbacks = face.fallbacks
+					updated.variation_opentype = face.variation_opentype
+					face = updated
+				control.add_theme_font_override("font",face)
+				control.set_meta("locale_managed_font",face)
 	if node is Button:
 		var caption := node.get_node_or_null("CenteredButtonContent/ActionCaption") as Label
 		if caption != null:
@@ -165,7 +182,10 @@ func _sync_typography(node: Node) -> void:
 			caption.language = code
 			var previous := caption.get_theme_font("font")
 			var face := UI.font_for_text(value,true)
-			if previous != face: caption.add_theme_font_override("font",face)
+			if previous is FontVariation and previous.base_font != face.base_font:
+				caption.add_theme_font_override("font",face)
+			elif not previous is FontVariation:
+				caption.add_theme_font_override("font",face)
 
 func _localize(node: Node) -> void:
 	if not is_instance_valid(node) or node.is_queued_for_deletion():return
