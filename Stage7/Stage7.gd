@@ -137,7 +137,7 @@ func _learning(parent: VBoxContainer) -> void:
  var line:=HBoxContainer.new();line.add_theme_constant_override("separation",10);main.add_child(line)
  var layout_type: String=Data.text(AWARENESS_TYPES[index],language)
  var lesson_name: String=Data.text(Data.LESSONS[index].title,language)
- var combined_title: String=lesson_name if layout_type==lesson_name or index==5 else layout_type+" · "+lesson_name
+ var combined_title: String=lesson_name if lesson_name.begins_with(layout_type) or index==5 else layout_type+" · "+lesson_name
  var title:=label("%02d · "%[index+1]+combined_title,_learning_font(29),true)
  title.name="AwarenessLessonTitle";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;line.add_child(title)
  var count:=label("%d / 8"%[index+1],_learning_font(21),true)
