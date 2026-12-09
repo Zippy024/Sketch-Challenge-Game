@@ -148,7 +148,7 @@ func _select(stage: int) -> void:
 	selected_stage=stage;set_meta("selected_stage",stage)
 	var available=P.is_level_unlocked(stage)
 	_number.text="%02d"%stage;_title.text=UI.text("Stage %02d")%stage
-	_caption.text=UI.text(["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1]) if stage<=3 else UI.text("Kitchen Parts") if stage==4 else {"en":"Kitchen Layout Awareness","mm":"မီးဖိုချောင်ပုံစံများ လေ့လာခြင်း","jp":"キッチンレイアウト学習"}.get(P.get_language(),"Kitchen Layout Awareness") if stage==7 else UI.text("Coming soon")
+	_caption.text=UI.text(["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1]) if stage<=3 else UI.text("Kitchen Parts") if stage==4 else {"en":"Kitchen Layout Awareness","mm":"မီးဖိုချောင်ပုံစံများ လေ့လာခြင်း","jp":"キッチンレイアウト学習"}.get(P.get_language(),"Kitchen Layout Awareness") if stage==7 else {"en":"Dishwasher & Drawing","mm":"ပန်းကန်ဆေးစက်နှင့် Drawing","jp":"食洗機と図面"}.get(P.get_language(),"Dishwasher & Drawing") if stage==5 else UI.text("Coming soon")
 	var face := UI.font_for_text(_caption.text,true)
 	_caption.language=UI.language_code(_caption.text)
 	_caption.add_theme_font_override("font",face)

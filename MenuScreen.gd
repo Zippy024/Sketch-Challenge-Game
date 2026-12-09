@@ -370,7 +370,7 @@ func _level_label(parent: Control, message: String, rect: Rect2, font_size: int,
 
 
 func _thumbnail(stage: int) -> Texture2D:
-	if stage==1:return preload("res://Refrence image.png")
+	if stage in [1,5]:return preload("res://Refrence image.png")
 	if stage==7:return load("res://Stage7/Assets/lesson-06.png")
 	var atlas:=preload("res://MenuAssets/mission-thumbnails.webp")
 	var index: int=clampi(stage-2,0,7) if stage<10 else 1

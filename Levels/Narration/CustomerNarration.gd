@@ -1,0 +1,25 @@
+extends AudioStreamPlayer
+# Packaged, language-matched TTS clips work offline and in exported Web builds.
+const MANIFEST = preload("res://Levels/Narration/manifest.json")
+var last_text: String = ""
+var last_language: String = ""
+var clips: Dictionary = {}
+
+func _ready() -> void:
+	name = "CustomerNarration"
+	clips = MANIFEST.data
+	volume_db = -3.0
+
+func speak(text: String, language: String) -> bool:
+	stop()
+	last_text = text.replace("\u00a0"," ").trim_prefix("•").strip_edges().strip_edges()
+	last_language = language
+	var path: String = clips.get(language+"|"+last_text, "")
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return false
+	stream = load(path) as AudioStream
+	play()
+	return true
+
+func replay() -> void:
+	if stream != null: play()

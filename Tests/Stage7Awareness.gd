@@ -9,8 +9,8 @@ func settle() -> void:await create_timer(.22).timeout
 func run() -> void:
  root.size=Vector2i(1440,810)
  P.reset_progress();P.set_language("en")
- assert(P.available_stage_ids()==[1,2,3,4,7] and P.get_highest_unlocked()==7)
- for n in [5,6,8,9,10]:assert(not P.is_level_unlocked(n))
+ assert(P.available_stage_ids()==[1,2,3,4,5,7] and P.get_highest_unlocked()==7)
+ for n in [6,8,9,10]:assert(not P.is_level_unlocked(n))
  P.complete(7);assert(not P.is_completed(7))
  assert(not P.awareness_begin_quiz() and not P.awareness_answer(0,0))
  var equipment: Array[String]=[];equipment.assign(EquipmentRequest.CHOICES)

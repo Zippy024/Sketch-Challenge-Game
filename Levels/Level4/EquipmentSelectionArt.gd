@@ -9,11 +9,16 @@ const REGIONS = {
 5:[Rect2(18,42,241,179),Rect2(294,42,241,179),Rect2(570,42,241,179),Rect2(846,42,241,179),Rect2(18,354,241,183),Rect2(294,354,241,183),Rect2(570,354,241,183),Rect2(846,354,241,183)],
 7:[Rect2(36,98,202,131),Rect2(258,98,200,131),Rect2(478,98,200,131),Rect2(740,98,170,131),Rect2(933,98,171,131),Rect2(1127,98,177,131),Rect2(1328,98,177,131),Rect2(38,440,231,126),Rect2(292,440,222,126),Rect2(539,440,222,126),Rect2(783,440,220,126),Rect2(1027,440,220,126),Rect2(1272,440,222,126),Rect2(77,777,303,107),Rect2(406,777,302,107),Rect2(928,777,453,107)],
 }
+const HIGH_QUALITY_SINK = preload("res://Levels/Level4/Assets/SelectionBoards/SinkHighQualityWithFaucet.png")
 static var _textures: Dictionary = {}
 static func preview(category: int, index: int) -> AtlasTexture:
  var atlas := AtlasTexture.new()
- atlas.atlas = BOARDS[category]
- atlas.region = REGIONS[category][index]
+ if category == 0 and index == 1:
+  atlas.atlas = HIGH_QUALITY_SINK
+  atlas.region = Rect2(Vector2.ZERO,HIGH_QUALITY_SINK.get_size())
+ else:
+  atlas.atlas = BOARDS[category]
+  atlas.region = REGIONS[category][index]
  atlas.filter_clip = true
  return atlas
 

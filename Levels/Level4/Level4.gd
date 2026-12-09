@@ -6,6 +6,7 @@ const Catalog = preload("res://Levels/Level4/EquipmentCatalog.gd")
 const KitchenModel = preload("res://Levels/Level4/EquipmentKitchenModel.gd")
 const Preview = preload("res://Levels/Level4/EquipmentPreview.gd")
 const Request = preload("res://Levels/Level4/EquipmentRequest.gd")
+var _voice: AudioStreamPlayer
 var _last_result: Dictionary = {}
 var _customer_bubble: PanelContainer
 var _customer_question: Label
@@ -58,7 +59,7 @@ func _category(index: int) -> String:
 	return Catalog.CATEGORIES[index].title[Catalog.language_index(Progress.get_language())]
 
 func _option_label(option: Array) -> String:
-	# Product names stay Japanese while the surrounding UI follows the chosen language.
+	# Item names use the supplied English names in every UI language.
 	return str(option[3])
 
 func _build() -> void:
@@ -68,7 +69,11 @@ func _build() -> void:
 	if _result_reveal != null: _result_reveal.kill()
 	if is_instance_valid(_review_model): _review_pose = _review_model.view_state()
 	_review_model = null
+	if not is_instance_valid(_voice):
+		_voice = preload("res://Levels/Narration/CustomerNarration.gd").new()
+		add_child(_voice)
 	for child in get_children():
+		if child == _voice: continue
 		remove_child(child)
 		child.queue_free()
 	var page := UI.page(self,4,_tr("Equipment selection","ပစ္စည်းအမျိုးအစား ရွေးချယ်ခြင်း","設備の種類を選択"),_open_game_menu,_change_lang,_retry)
@@ -97,8 +102,14 @@ func _build() -> void:
 	_feedback_rows.add_theme_constant_override("separation",6)
 	_feedback_scroll.add_child(_feedback_rows)
 
-	customer.question.text = UI.bullet_text(_tr("Please follow the request sheet to choose the sink, faucet, stove, hood, cabinet color, handles, counter color and floor color.","ကျွန်မရဲ့ မီးဖိုချောင်အတွက် လိုအပ်တဲ့ ပစ္စည်း စာရင်းပေးပါ့မယ်၊ ဒီဇိုင်းလေး မှန်မှန်ကန်ကန်ဆွဲပြီး ပြပေးနိုင်လားရှင့်။","仕様シートを参考に、シンク、水栓、加熱機器、フード、扉カラー、取っ手、カウンターカラー、床カラーを選んでください。"))
+	customer.question.text = UI.bullet_text(_tr("I'll provide a list of items for my kitchen. Could you draw the design accurately and show it to me?","ကျွန်မရဲ့ မီးဖိုချောင်အတွက် လိုအပ်တဲ့ ပစ္စည်း စာရင်းပေးပါ့မယ်၊ ဒီဇိုင်းလေး မှန်မှန်ကန်ကန်ဆွဲပြီး ပြပေးနိုင်လားရှင့်။","キッチンに必要な設備のリストをお渡しします。内容に合わせて正確にデザインして、見せていただけますか？"))
 	_question_reveal = _reveal_caption(_customer_question,previous_shown if previous_text == _customer_question.text else 0)
+	if previous_text != _customer_question.text: _voice.speak(_customer_question.text,Progress.get_language())
+	var replay := UI.button("▶",func(): _voice.speak(_customer_question.text,Progress.get_language()),false,34,12)
+	replay.name = "ReplayCustomerQuestion"
+	replay.tooltip_text = _tr("Replay question","မေးခွန်းအသံ ပြန်နားထောင်မယ်","質問をもう一度聞く")
+	replay.size_flags_horizontal = Control.SIZE_SHRINK_END
+	customer.dialogue.add_child(replay)
 
 	var brief := UI.card_stack(left,true)
 	brief.get_parent().name = "EquipmentReferenceCard"
@@ -303,7 +314,7 @@ func _build_choices(parent: Control) -> void:
 		var option_id: String = option[0]
 		var card := Button.new()
 		card.name = "EquipmentOption_"+option_id
-		card.custom_minimum_size = Vector2(80,128)
+		card.custom_minimum_size = Vector2(80,162)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		card.tooltip_text = _option_label(option)
@@ -331,10 +342,10 @@ func _build_choices(parent: Control) -> void:
 		var caption := UI.label(_option_label(option),11,false,UI.INK)
 		caption.text = _option_label(option)
 		caption.set_meta("locale_ignore",true)
-		caption.add_theme_font_override("font",UI.font(false,"jp"))
+		caption.add_theme_font_override("font",UI.font(false,"en"))
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		caption.custom_minimum_size.y = 36
-		caption.max_lines_visible = 2
+		caption.custom_minimum_size.y = 62
+		caption.max_lines_visible = 4
 		caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		caption.name = "EquipmentCaption_"+option_id
@@ -412,6 +423,7 @@ func _show_result(animate_new: bool = false) -> void:
 		_feedback_rows.add_child(_feedback)
 		if animate_new and row == _feedback_history.size()-1:
 			_result_reveal = _reveal_caption(_feedback)
+			_voice.speak(_feedback.text,Progress.get_language())
 	_feedback_scroll.custom_minimum_size.y = mini(3,_feedback_history.size())*32+maxi(0,mini(3,_feedback_history.size())-1)*6
 	_feedback_scroll.set_deferred("scroll_vertical",100000)
 	_review_model.set_error_categories(_last_result.mismatches)

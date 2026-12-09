@@ -3,7 +3,7 @@ const Equipment=preload("res://Levels/Level4/EquipmentCatalog.gd")
 const EquipmentRequest=preload("res://Levels/Level4/EquipmentRequest.gd")
 const Rating=preload("res://StageRating.gd")
 const Awareness=preload("res://Stage7/Stage7Data.gd")
-const AVAILABLE_STAGE_IDS: Array[int]=[1,2,3,4,7]
+const AVAILABLE_STAGE_IDS: Array[int]=[1,2,3,4,5,7]
 const Parts=preload("res://Stage3Assets/Model/JapaneseParts.gd")
 # Shared language and level progress. Works in desktop builds and in Web user:// storage.
 const STAGE_IDS: Array[int] = [1,2,3,4,5,6,7,8,9,10]
@@ -15,6 +15,8 @@ static var _stage3_cleared: bool = false
 static var _stage3_verified_pass: bool = false
 const KITCHEN_CORRECT: Array[int]=[2,1]
 static var _stage4_cleared: bool = false
+static var _stage5_cleared: bool=false
+static var _dishwasher: Dictionary={}
 static var _stage7_cleared: bool=false
 static var _stage7_visited: Array[bool]=[false,false,false,false,false,false,false,false]
 static var _stage7_lesson: int=0
@@ -54,6 +56,8 @@ static func _ensure_loaded() -> void:
 		_stage3_cleared = bool(config.get_value("progress", "stage3_cleared", false))
 		_stage3_verified_pass=bool(config.get_value("progress","stage3_verified_pass",false))
 		_stage4_cleared = bool(config.get_value("progress","stage4_cleared",false))
+		_dishwasher=_validated_dishwasher_state(config.get_value("dishwasher","state",{}))
+		_stage5_cleared=bool(config.get_value("progress","stage5_cleared",false)) and _dishwasher.phase==3
 		_stage7_cleared = bool(config.get_value("progress","stage7_cleared",false))
 		var viewed: Variant=config.get_value("awareness","visited",[])
 		if viewed is Array and viewed.size()==8:
@@ -148,6 +152,8 @@ static func _save() -> void:
 	config.set_value("progress", "stage3_cleared", _stage3_cleared)
 	config.set_value("progress","stage3_verified_pass",_stage3_verified_pass)
 	config.set_value("progress","stage4_cleared",_stage4_cleared)
+	config.set_value("progress","stage5_cleared",_stage5_cleared)
+	config.set_value("dishwasher","state",_dishwasher)
 	config.set_value("progress","stage7_cleared",_stage7_cleared)
 	config.set_value("awareness","visited",_stage7_visited)
 	config.set_value("awareness","lesson",_stage7_lesson)
@@ -209,7 +215,7 @@ static func get_highest_unlocked() -> int:
 
 static func is_completed(stage: int) -> bool:
 	_ensure_loaded()
-	return _stage1_cleared if stage == 1 else (_stage2_cleared if stage == 2 else (_stage3_cleared if stage == 3 else (_stage4_cleared if stage == 4 else (_stage7_cleared if stage==7 else false))))
+	return _stage1_cleared if stage == 1 else (_stage2_cleared if stage == 2 else (_stage3_cleared if stage == 3 else (_stage4_cleared if stage == 4 else (_stage5_cleared if stage==5 else (_stage7_cleared if stage==7 else false)))))
 
 static func complete(stage: int) -> void:
 	_ensure_loaded()
@@ -222,11 +228,14 @@ static func complete(stage: int) -> void:
 	elif stage == 4:
 		if not EquipmentRequest.evaluate(_equipment_choices).correct: return
 		_stage4_cleared = true
+	elif stage == 5:
+		if _validated_dishwasher_state(_dishwasher).phase!=3:return
+		_stage5_cleared=true
 	elif stage == 7:
 		if not awareness_passed():return
 		_stage7_cleared=true
 	else: return
-	_resume_stage = {1:2,2:3,3:4,4:7,7:7}[stage]
+	_resume_stage = {1:2,2:3,3:4,4:5,5:7,7:7}[stage]
 	if stage==1:
 		_stage1_draft.clear()
 		_stage2_draft=""
@@ -239,7 +248,7 @@ static func complete(stage: int) -> void:
 
 static func completed_count() -> int:
 	_ensure_loaded()
-	return int(_stage1_cleared)+int(_stage2_cleared)+int(_stage3_cleared)+int(_stage4_cleared)+int(_stage7_cleared)
+	return int(_stage1_cleared)+int(_stage2_cleared)+int(_stage3_cleared)+int(_stage4_cleared)+int(_stage5_cleared)+int(_stage7_cleared)
 
 static func next_stage() -> int:
 	for stage in AVAILABLE_STAGE_IDS:
@@ -255,6 +264,8 @@ static func reset_progress(keep_best_scores: bool=false) -> void:
 	_stage3_cleared = false
 	_stage3_verified_pass = false
 	_stage4_cleared = false
+	_stage5_cleared=false
+	_dishwasher.clear()
 	_stage7_cleared = false
 	_reset_awareness_attempt()
 	_equipment_choices.assign(Equipment.empty_choices())
@@ -370,7 +381,7 @@ static func score_kitchen_parts() -> void:
 
 
 static func scene_for_stage(stage: int) -> String:
-	return {1:"res://main.tscn",2:"res://stage_2.tscn",3:"res://stage_3.tscn",4:"res://Levels/Level4/Level4.tscn",7:"res://Stage7/Stage7.tscn"}.get(stage,"")
+	return {1:"res://main.tscn",2:"res://stage_2.tscn",3:"res://stage_3.tscn",4:"res://Levels/Level4/Level4.tscn",5:"res://Levels/Level5/Level5.tscn",7:"res://Stage7/Stage7.tscn"}.get(stage,"")
 
 
 static func equipment_choices() -> Dictionary:
@@ -501,3 +512,26 @@ static func awareness_retry_incorrect() -> bool:
 		if _stage7_answers[i]!=Awareness.CORRECT[i]:_stage7_answers[i]=-1
 	_stage7_scored=false;_stage7_phase=1
 	_stage7_question=maxi(0,_stage7_answers.find(-1));_save();return true
+
+
+static func _validated_dishwasher_state(value: Dictionary) -> Dictionary:
+	var choice: String = str(value.get("drawing",""))
+	if choice not in ["match","plain_drawer","middle_drawers"]: choice=""
+	var dimensions: Dictionary={}
+	var raw: Variant=value.get("dimensions",{})
+	if raw is Dictionary:
+		for key in ["left_cabinet","right_cabinet","hood_width","wall_from_floor","overall_height","total"]:dimensions[key]=str(raw.get(key,"")).substr(0,5)
+	var phase: int=1
+	if choice=="match" and int(value.get("phase",1))>=2:phase=2
+	if phase==2 and int(value.get("phase",1))==3 and preload("res://Levels/Level5/DimensionMission.gd").evaluate(dimensions).correct:phase=3
+	return {"version":7,"phase":phase,"drawing":choice,"dimensions":dimensions,"seed":maxi(1,int(value.get("seed",1))),"mistakes":maxi(0,int(value.get("mistakes",0)))}
+
+static func dishwasher_state() -> Dictionary:
+	_ensure_loaded()
+	return _dishwasher.duplicate(true)
+
+static func save_dishwasher_state(value: Dictionary) -> void:
+	_ensure_loaded()
+	_dishwasher = _validated_dishwasher_state(value)
+	if _dishwasher.phase!=3:_stage5_cleared=false
+	_save()
