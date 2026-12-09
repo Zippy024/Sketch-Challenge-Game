@@ -14,7 +14,14 @@ func run() -> void:
   assert(checklist.size.y<=64,"Checklist too tall: %s %s"%[lang,checklist.size])
   for i in range(8):
    var button=game.find_child("Stage3PartProgress%d"%(i+1),true,false)
-   assert(button.size.y<=33 and checklist.get_global_rect().encloses(button.get_global_rect()))
+   assert(button.size.y>=30 and button.size.y<=33 and checklist.get_global_rect().encloses(button.get_global_rect()))
+   assert(button.mouse_default_cursor_shape==Control.CURSOR_POINTING_HAND and button.icon!=null)
+   assert(button.icon_alignment==HORIZONTAL_ALIGNMENT_RIGHT and button.get_theme_font_size("font_size")>=10)
+   var normal: StyleBoxFlat=button.get_theme_stylebox("normal")
+   var hover: StyleBoxFlat=button.get_theme_stylebox("hover")
+   var pressed: StyleBoxFlat=button.get_theme_stylebox("pressed")
+   assert(normal.shadow_size==0 and normal.border_width_bottom==2)
+   assert(normal.bg_color!=hover.bg_color and hover.bg_color!=pressed.bg_color)
   for i in range(3):
    var caption=game.find_child("Stage3SectionCaption%d"%i,true,false)
    var parent=caption.get_parent()

@@ -55,6 +55,8 @@ var _popup_revision: int=0
 var _hover_block_until: int=0
 var _hover_revision: int=0
 var _parts_count_label: Label
+var _finish_parts_button: Button
+var _awaiting_confirmation: bool=false
 var _part_checklist: Array[Button]=[]
 var _challenge_count: Label
 var _parts_model: Control
@@ -76,13 +78,14 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if Progress.resume_stage()!=3: Progress.open_stage(3)
 	step=Progress.kitchen_step()
+	_awaiting_confirmation=Progress.kitchen_confirmation_pending()
 	var saved:=Progress.kitchen_parts()
 	_parts_answers.assign(saved.answers)
 	_parts_solved.assign(saved.solved)
 	_parts_submitted.assign(saved.submitted)
 	for i in range(Parts.COUNT):
 		if _parts_submitted[i]:_parts_states[i]="saved"
-	if step<Parts.CHALLENGE_STEPS:StageRating.begin(3)
+	if step<Parts.CHALLENGE_STEPS or _awaiting_confirmation:StageRating.begin(3)
 	_refresh()
 
 
@@ -117,6 +120,7 @@ func _clear() -> void:
 	if is_instance_valid(_parts_model):_model_pose=_parts_model.view_state()
 	_parts_model=null
 	_answer_popover=null
+	_finish_parts_button=null
 	_part_checklist.clear()
 	_feedback_revision+=1
 	_popup_revision+=1
@@ -132,12 +136,13 @@ func _clear() -> void:
 
 func _refresh() -> void:
 	_clear()
-	if step >= Parts.CHALLENGE_STEPS:
+	var completed: bool=step>=Parts.CHALLENGE_STEPS and not _awaiting_confirmation
+	if completed:
 		_settle_attempt()
-		UI.background(self,true)
-		if Progress.kitchen_attempt_passed():_show_completion()
-		else:_show_attempt_review()
-		return
+		if not Progress.kitchen_attempt_passed():
+			UI.background(self,true)
+			_show_attempt_review()
+			return
 	var page := UI.page(self,3,"S-Class Kitchen Selection",_open_game_menu,_change_lang,_retry_stage)
 	var split:=UI.workspace_split(page)
 	var left := VBoxContainer.new()
@@ -154,8 +159,8 @@ func _refresh() -> void:
 	_speech.dialogue_started.connect(func():_set_speech_ready(false))
 	_speech.dialogue_finished.connect(func():_set_speech_ready(true))
 	customer.question.visible_characters_behavior=TextServer.VC_CHARS_AFTER_SHAPING
-	customer.question.visible_characters=0
-	_begin_question_speech.call_deferred(_speech,customer.question,Speech.voice_path(current_lang,mini(step,2)))
+	customer.question.visible_characters=-1 if completed else 0
+	if not completed:_begin_question_speech.call_deferred(_speech,customer.question,Speech.voice_path(current_lang,mini(step,2)))
 	UI.set_customer_feedback(_customer_bubble,_answer_state)
 	var reference := UI.card_stack(left,true)
 	UI.frame_card(reference,"sidebar")
@@ -170,28 +175,20 @@ func _refresh() -> void:
 		checklist.add_theme_constant_override("v_separation",3)
 		reference.add_child(checklist)
 		for i in range(Parts.COUNT):
-			var caption:=str(i+1)+" · "+(_parts_answers[i] if _parts_submitted[i] else UI.text("Not answered"))
 			var item:=Button.new()
 			item.pressed.connect(_select_part.bind(i))
-			item.add_theme_font_override("font",UI.font(false))
-			item.add_theme_font_size_override("font_size",11)
-			for state in ["normal","hover","pressed","disabled"]:
-				var frame:=UI.box(UI.INPUT,UI.EDGE,8,0)
-				frame.content_margin_left=7
-				frame.content_margin_right=7
-				frame.content_margin_top=0
-				frame.content_margin_bottom=0
-				item.add_theme_stylebox_override(state,frame)
-			item.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
-			item.text=str(i+1)+" · "+("•" if _parts_submitted[i] else "—")
-			item.custom_minimum_size=Vector2(0,24)
+			item.custom_minimum_size=Vector2(0,30)
 			item.alignment=HORIZONTAL_ALIGNMENT_LEFT
+			item.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+			item.icon=UI.icon("pencil",16)
+			item.icon_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+			item.expand_icon=true
+			item.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			item.add_theme_constant_override("icon_max_width",15)
+			item.add_theme_constant_override("h_separation",5)
 			item.clip_text=true
 			item.toggle_mode=true
 			item.disabled=not _speech_ready
-			item.tooltip_text=caption
-			item.add_theme_color_override("font_color",UI.MUTED)
-			item.add_theme_color_override("font_disabled_color",UI.MUTED)
 			item.mouse_entered.connect(_hover_checklist_part.bind(i))
 			item.mouse_exited.connect(_hover_checklist_part.bind(-1))
 			item.name="Stage3PartProgress%d"%(i+1)
@@ -199,6 +196,7 @@ func _refresh() -> void:
 			item.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 			checklist.add_child(item)
 			_part_checklist.append(item)
+			_style_part_entry(i)
 	var right := UI.card_stack(split,true)
 	UI.frame_card(right,"workspace")
 	right.get_parent().name="Stage3AnswerCard"
@@ -268,6 +266,61 @@ func _refresh() -> void:
 	progress.add_child(_challenge_count)
 	if _last_phase>=0 and _last_phase!=phase:_enter_phase(right.get_parent())
 	_last_phase=phase
+	if completed:
+		_set_speech_ready(false)
+		_show_completion()
+
+func _style_part_entry(index: int) -> void:
+	var item: Button=_part_checklist[index]
+	var saved: bool=_parts_submitted[index]
+	item.text=str(index+1)+" · "+(_parts_answers[index] if saved else "—")
+	item.tooltip_text=item.text if saved else str(index+1)+" · "+UI.text("Not answered")
+	item.add_theme_font_override("font",UI.font_for_text(item.text,true))
+	item.add_theme_font_size_override("font_size",14)
+	var ink: Color=Color("175b43") if saved else Color("174c6b")
+	var edge: Color=Color("32876a") if saved else Color("508cb0")
+	var base: Color=Color("dff4e9") if saved else Color("f5fbff")
+	for state in ["normal","hover","pressed","disabled"]:
+		var fill: Color=base
+		var border: Color=edge
+		match state:
+			"hover":
+				fill=Color("c7eddb") if saved else Color("dbeffc")
+				border=Color("187354") if saved else Color("087eae")
+			"pressed":
+				fill=Color("b3e1cc") if saved else Color("c1e5fa")
+				border=Color("17684d") if saved else Color("066590")
+			"disabled":
+				fill=base.lerp(Color("e7edf0"),.28)
+		var frame:=UI.box(fill,border,7,0)
+		frame.set_border_width_all(1)
+		frame.border_width_bottom=2
+		frame.shadow_size=0
+		frame.anti_aliasing=true
+		frame.anti_aliasing_size=1.0
+		frame.corner_detail=16
+		frame.content_margin_left=7;frame.content_margin_right=7
+		frame.content_margin_top=2;frame.content_margin_bottom=2
+		item.add_theme_stylebox_override(state,frame)
+	var focus:=UI.box(Color.TRANSPARENT,Color("087eae"),7,0)
+	focus.set_border_width_all(2)
+	focus.shadow_size=0
+	item.add_theme_stylebox_override("focus",focus)
+	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
+		item.add_theme_color_override(state,ink)
+	item.add_theme_color_override("font_disabled_color",ink.lerp(UI.MUTED,.25))
+	for state in ["icon_normal_color","icon_hover_color","icon_pressed_color","icon_focus_color","icon_hover_pressed_color","icon_disabled_color"]:
+		item.add_theme_color_override(state,edge)
+	# Keep full answer text and a distinct edit affordance without growing the grid.
+	var item_ref: WeakRef=weakref(item)
+	var fit:=func():
+		var live_item: Button=item_ref.get_ref() as Button
+		if live_item==null or live_item.size.x<30:return
+		live_item.add_theme_font_size_override("font_size",UI.fitted_caption_size(live_item.text,live_item.get_theme_font("font"),14,live_item.size.x-36,10))
+	if not item.has_meta("answer_fit"):
+		item.set_meta("answer_fit",true)
+		item.resized.connect(fit)
+	fit.call_deferred()
 
 func _set_speech_ready(ready: bool) -> void:
 	_speech_ready=ready
@@ -276,16 +329,18 @@ func _set_speech_ready(ready: bool) -> void:
 	for i in range(_part_checklist.size()):
 		var button:=_part_checklist[i]
 		if is_instance_valid(button):button.disabled=not ready
+	if is_instance_valid(_finish_parts_button):_finish_parts_button.disabled=not ready
 
 func _hover_checklist_part(which: int) -> void:
 	if not is_instance_valid(_parts_model) or not _speech_ready:return
 	if which<0:
 		_hover_revision+=1
-		_parts_model.review_part(-1)
+		if not is_instance_valid(_answer_popover) or not _answer_popover.visible:
+			_parts_model.review_part(-1)
+			_sync_checklist_selection(-1)
 		_parts_model.set_hovered(-1)
-		if not is_instance_valid(_answer_popover) or not _answer_popover.visible:_sync_checklist_selection(-1)
 	elif _parts_submitted[which]:
-		_review_part_location(which)
+		if not is_instance_valid(_answer_popover) or not _answer_popover.visible:_review_part_location(which)
 	else:
 		_parts_model.review_part(-1)
 		var same: bool=_parts_model.hovered==which
@@ -363,6 +418,7 @@ func _retry_stage() -> void:
 	StageRating.begin(3,true)
 	Progress.open_stage(3)
 	step=0
+	_awaiting_confirmation=false
 	last_wrong=false
 	_answer_state="neutral"
 	_last_phase=-1
@@ -588,6 +644,11 @@ func _draw_parts() -> void:
 	_parts_count_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_parts_count_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	toolbar.add_child(_parts_count_label)
+	_finish_parts_button=UI.button(_tr("Submit answers","အဖြေစစ်မည်","回答を確定"),_finish_written_parts,true,0,13)
+	_finish_parts_button.name="Stage3SubmitParts"
+	_finish_parts_button.visible=_awaiting_confirmation
+	_finish_parts_button.disabled=not _speech_ready
+	toolbar.add_child(_finish_parts_button)
 	model.part_selected.connect(_select_part)
 	model.part_hovered.connect(_hover_model_part)
 	model.interaction_started.connect(_close_answer)
@@ -611,10 +672,7 @@ func _select_part(which: int) -> void:
 	_open_answer(which,true)
 
 func _open_answer(which: int, focus_input: bool=true) -> void:
-	if not _speech_ready or _transitioning or step<2 or step>=Parts.CHALLENGE_STEPS or which<0 or which>=Parts.COUNT:return
-	if _parts_submitted[which]:
-		_review_part_location(which)
-		return
+	if not _speech_ready or _transitioning or step<2 or (step>=Parts.CHALLENGE_STEPS and not _awaiting_confirmation) or which<0 or which>=Parts.COUNT:return
 	if not is_instance_valid(_answer_popover):return
 	_hover_revision+=1
 	_parts_model.review_part(-1)
@@ -622,10 +680,12 @@ func _open_answer(which: int, focus_input: bool=true) -> void:
 	_popup_revision+=1
 	_feedback_revision+=1
 	_expire_verdict(_feedback_revision)
-	_parts_model.set_selected(which)
+	if _parts_submitted[which]:
+		_parts_model.review_part(which)
+	else:_parts_model.set_selected(which)
 	_sync_checklist_selection(which)
 	if _answer_popover.part_index!=which or not _answer_popover.visible or _answer_popover.is_showing_result():
-		_answer_popover.configure(which,_parts_answers[which],_parts_submitted[which])
+		_answer_popover.configure(which,_parts_answers[which],false)
 	_answer_popover.show()
 	_position_answer.call_deferred()
 	if focus_input:_answer_popover.input.grab_focus()
@@ -658,9 +718,10 @@ func _popover_draft_changed(value: String) -> void:
 	Progress.save_kitchen_parts(_parts_answers,_parts_solved,_parts_submitted)
 
 func _submit_part_answer(value: String) -> void:
-	if not _speech_ready or _transitioning or step<2 or step>=Parts.CHALLENGE_STEPS:return
+	if not _speech_ready or _transitioning or step<2 or (step>=Parts.CHALLENGE_STEPS and not _awaiting_confirmation):return
 	var index: int=_parts_selected
-	if index<0 or index>=Parts.COUNT or _parts_submitted[index] or Parts.normalize(value).is_empty():return
+	if index<0 or index>=Parts.COUNT or Parts.normalize(value).is_empty():return
+	if not is_instance_valid(_answer_popover) or not _answer_popover.visible or _answer_popover.part_index!=index:return
 	if Parts.needs_conversion(value) and not Parts.conversion_candidates(value).is_empty():
 		_answer_popover.request_conversion()
 		return
@@ -669,24 +730,31 @@ func _submit_part_answer(value: String) -> void:
 	_parts_solved[index]=Parts.is_correct(index,value)
 	_parts_states[index]="saved"
 	step=2+_parts_submitted.count(true)
-	Progress.save_kitchen_parts(_parts_answers,_parts_solved,_parts_submitted)
+	_awaiting_confirmation=step==Parts.CHALLENGE_STEPS
+	Progress.save_kitchen_parts(_parts_answers,_parts_solved,_parts_submitted,_awaiting_confirmation)
 	_parts_model.set_solved(_parts_submitted)
-	_part_checklist[index].text=str(index+1)+" · •"
-	_part_checklist[index].tooltip_text=str(index+1)+" · "+value
+	_style_part_entry(index)
 	_part_checklist[index].set_pressed_no_signal(false)
 	_close_answer()
 	_parts_count_label.text=_tr("%d / %d answered","%d / %d ခု ဖြေပြီး","%d / %d 回答済み")%[_parts_submitted.count(true),Parts.COUNT]
 	_progress_bar.value=Progress.kitchen_answered_count()
 	_challenge_count.text="%d / %d"%[Progress.kitchen_answered_count(),Parts.CHALLENGE_STEPS]
-	if step==Parts.CHALLENGE_STEPS:
-		_settle_attempt()
-		_refresh.call_deferred()
+	_finish_parts_button.visible=_awaiting_confirmation
 
 func _after_part_correct(revision: int) -> void:
 	if revision==_popup_revision:_close_answer()
 
 func _finish_written_parts() -> void:
-	if step==Parts.CHALLENGE_STEPS:_refresh()
+	if not _awaiting_confirmation or not _speech_ready or _transitioning or _parts_submitted.count(true)!=Parts.COUNT:return
+	_awaiting_confirmation=false
+	_close_answer()
+	_set_speech_ready(false)
+	_finish_parts_button.hide()
+	Progress.save_kitchen_parts(_parts_answers,_parts_solved,_parts_submitted,false)
+	_settle_attempt()
+	# Keep the completed workspace behind the shared translucent success overlay.
+	if Progress.kitchen_attempt_passed():_show_completion()
+	else:_refresh()
 
 
 func _change_lang(lang: String) -> void:
@@ -749,6 +817,7 @@ func _show_attempt_review() -> void:
 
 func _retry_failed_sections() -> void:
 	step=Progress.retry_failed_kitchen_sections()
+	_awaiting_confirmation=false
 	_parts_answers.assign(Progress.kitchen_parts().answers)
 	_parts_solved.assign(Progress.kitchen_parts().solved)
 	_parts_submitted.assign(Progress.kitchen_parts().submitted)
@@ -790,9 +859,9 @@ func _go_stage_four() -> void:
 
 func _save_session() -> void:
 	if _session_save_suspended or Progress.resume_stage()!=3:return
-	if is_instance_valid(_answer_popover) and _answer_popover.visible and _answer_popover.part_index>=0:
+	if is_instance_valid(_answer_popover) and _answer_popover.visible and _answer_popover.part_index>=0 and not _parts_submitted[_answer_popover.part_index]:
 		_parts_answers[_answer_popover.part_index]=_answer_popover.input.text
-	if step>=2:Progress.save_kitchen_parts(_parts_answers,_parts_solved,_parts_submitted)
+	if step>=2:Progress.save_kitchen_parts(_parts_answers,_parts_solved,_parts_submitted,_awaiting_confirmation)
 	Progress.save_kitchen_step(step)
 
 func _suspend_session_save() -> void:

@@ -19,6 +19,8 @@ func run() -> void:
  change_scene_to_file("res://stage_3.tscn");await create_timer(.5).timeout
  game=current_scene;game._speech.player.stop();game._speech._finished()
  game._open_answer(7,true);game._submit_part_answer(Parts.NAMES[7])
+ assert(P.kitchen_confirmation_pending())
+ game.find_child("Stage3SubmitParts",true,false).pressed.emit()
  assert(not P.is_completed(3) and P.is_level_unlocked(4) and int(Rating.current(3).mistakes)==2)
  P.score_kitchen_choices();assert(int(Rating.current(3).mistakes)==2)
  assert(Rating.best(3).is_empty())
