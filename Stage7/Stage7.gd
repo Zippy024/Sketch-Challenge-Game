@@ -3,6 +3,7 @@ const UI=preload("res://KitchenUI.gd")
 const P=preload("res://GameProgress.gd")
 const Rating=preload("res://StageRating.gd")
 const Data=preload("res://Stage7/Stage7Data.gd")
+const Questions=preload("res://Stage7/Stage7Questions.gd")
 const Diagram=preload("res://Stage7/Stage7View.gd")
 const AWARENESS_SHORT_NAMES=[
  ["I型 + Wall-backed","I型 + နောက်ဘက်နံရံကပ်","I型 + 壁付け"],
@@ -16,6 +17,7 @@ const AWARENESS_SHORT_NAMES=[
 ]
 var language: String="en"
 var state: Dictionary={}
+var _spoken_key: String=""
 var _pause_menu: Control
 var _zoom_overlay: Control
 var _session_save_suspended: bool=false
@@ -197,48 +199,72 @@ func _learning(parent: VBoxContainer) -> void:
 
 func _quiz(parent: VBoxContainer) -> void:
  var index: int=int(state.question)
- var row:=HBoxContainer.new();parent.add_child(row)
- var title:=label(tr_text("Question %d of 3","မေးခွန်း %d / 3","問題 %d / 3")%[index+1],21,true);title.name="Stage7QuestionCount";title.autowrap_mode=TextServer.AUTOWRAP_OFF;row.add_child(title)
- var source:=label(tr_text("New drawing" if index<2 else "Original Reference Plan","Drawing အသစ်" if index<2 else "မူရင်း Reference Plan","新しい図面" if index<2 else "元の参考図面"),14,false,UI.MUTED)
- source.size_flags_horizontal=Control.SIZE_EXPAND_FILL;source.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT;row.add_child(source)
- var question:=label(tr_text("Which kitchen layout is shown in this drawing?","ဒီ drawing မှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်အမျိုးအစားလဲ။","この図面に示されたキッチンは、どのレイアウトですか？"),20,true)
- question.name="Stage7QuestionText";parent.add_child(question)
- var split:=HBoxContainer.new();split.name="Stage7QuizColumns";split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",16);parent.add_child(split)
- var image_card:=_card(split,tr_text("Drawing","Drawing ပုံ","図面"));image_card.get_parent().name="Stage7QuestionCard"
+ var heading:=find_child("Stage7Title",true,false) as Label
+ heading.text=tr_text("Stage 7 · Customer questions","အဆင့် ၇ · Customer မေးခွန်းများ","ステージ7・お客様のご要望")
+ var split:=HBoxContainer.new();split.name="Stage7QuizColumns";split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",14);parent.add_child(split)
+ var left:=VBoxContainer.new();split.add_child(left)
+ var customer:=UI.customer(left)
+ left.get_child(0).size_flags_vertical=Control.SIZE_EXPAND_FILL
+ customer.voice.get_parent().remove_child(customer.voice);left.add_child(customer.voice)
+ customer.question.name="Stage7CustomerQuestion"
+ customer.question.text=Data.text(Questions.QUESTIONS[index].request,language)
+ customer.question.set_meta("locale_ignore",true)
+ customer.bubble.custom_minimum_size.y=200
+ var speech:=preload("res://Stage7/Stage7CustomerVoice.gd").new();customer.voice.add_child(speech);speech.name="Stage7CustomerSpeech"
+ var path: String="res://Stage7/Assets/Quiz/question-%02d-%s.mp3"%[index+1,language]
+ var key: String="%d:%s"%[index,language]
+ if _spoken_key!=key:
+  _spoken_key=key;speech.start.call_deferred(customer.question,path)
+ else:
+  speech.caption=customer.question;speech.player.stream=load(path);customer.question.visible_characters=-1
+ var replay:=UI.button("",speech.replay_question,false,44,16);replay.name="Stage7ReplayRequest";replay.tooltip_text=tr_text("Replay request","မေးခွန်းအသံ ပြန်နားထောင်မယ်","ご要望をもう一度聞く");customer.voice.add_child(replay);_crisp_navigation(replay,false)
+ replay.icon=UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><path d="M5 5A7 7 0 1 1 3 10M5 1V6H0" fill="none" stroke="#0876bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+ var pause:=UI.button("",speech.toggle_pause,false,44,16);pause.name="Stage7PauseRequest";pause.tooltip_text=tr_text("Pause / resume voice","အသံ ခဏရပ် / ဆက်နားထောင်မယ်","音声を一時停止・再開");customer.voice.add_child(pause);_crisp_navigation(pause,false)
+ pause.icon=UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><path d="M6 3V17M14 3V17" stroke="#0876bd" stroke-width="3" stroke-linecap="round"/></svg>')
+ var hint:=label(tr_text("Read my request and study the drawing. Select the matching kitchen type.","Customer ရဲ့ လိုအပ်ချက်နှင့် ပုံကိုကြည့်ပြီး ကိုက်ညီသော မီးဖိုချောင်ပုံစံကို ရွေးပါ။","ご要望と図面を確認し、合うキッチンの種類を選んでください。"),16,false,UI.MUTED);left.add_child(hint)
+ var right:=VBoxContainer.new();right.size_flags_horizontal=Control.SIZE_EXPAND_FILL;right.add_theme_constant_override("separation",8);split.add_child(right)
+ var split_ref: WeakRef=weakref(split);var left_ref: WeakRef=weakref(left)
+ var fit_columns:=func():
+  var live_split=split_ref.get_ref();var live_left=left_ref.get_ref()
+  if live_split==null or live_left==null:return
+  live_left.custom_minimum_size.x=roundf((live_split.size.x-14)/3.0)
+ split.resized.connect(fit_columns);fit_columns.call_deferred()
+ var count:=label(tr_text("Question %d / 5","မေးခွန်း %d / 5","問題 %d / 5")%[index+1],21,true);count.name="Stage7QuestionCount";right.add_child(count)
+ var image_card:=_card(right,tr_text("Plan view","အပေါ်စီးပုံ","平面図"));image_card.get_parent().name="Stage7QuestionCard"
+ var image_heading: Control=image_card.get_child(0);image_card.remove_child(image_heading)
+ var image_tools:=HBoxContainer.new();image_card.add_child(image_tools);image_tools.add_child(image_heading);image_heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ var enlarge:=UI.button("↗",_open_zoom.bind(index),false,44,18);enlarge.name="Stage7EnlargeDrawing";image_tools.add_child(enlarge);_crisp_navigation(enlarge,false)
  var drawing:=Diagram.new();drawing.name="Stage7QuizDrawing";drawing.question=index;drawing.language=language
- drawing.custom_minimum_size=Vector2(280,210);drawing.size_flags_vertical=Control.SIZE_EXPAND_FILL;drawing.open_requested.connect(_open_zoom.bind(index));image_card.add_child(drawing)
- var enlarge:=UI.button(tr_text("Enlarge drawing","ပုံကို အကြီးချဲ့ကြည့်မယ်","図面を拡大"),_open_zoom.bind(index),false,0,14);enlarge.name="Stage7EnlargeDrawing";image_card.add_child(enlarge)
- var choices:=VBoxContainer.new();choices.size_flags_horizontal=Control.SIZE_EXPAND_FILL;choices.add_theme_constant_override("separation",12);split.add_child(choices)
- var spacer:=Control.new();spacer.size_flags_vertical=Control.SIZE_EXPAND_FILL;choices.add_child(spacer)
+ drawing.custom_minimum_size=Vector2(280,180);drawing.size_flags_vertical=Control.SIZE_EXPAND_FILL;drawing.open_requested.connect(_open_zoom.bind(index));image_card.add_child(drawing)
+
+ var choices:=GridContainer.new();choices.columns=2;choices.add_theme_constant_override("h_separation",10);choices.add_theme_constant_override("v_separation",8);right.add_child(choices)
  for i in range(4):
   var type_index: int=Data.QUIZ_OPTIONS[index][i]
   var selected: bool=int(state.answers[index])==type_index
-  var text: String=char(65+i)+" · "+Data.text(Data.TYPES[type_index],language)
-  var choice:=UI.button(text,_answer.bind(type_index),selected,0,18)
+  var choice:=UI.button(char(65+i)+" · "+Data.text(Data.TYPES[type_index],language),_answer.bind(type_index),selected,0,18)
   choice.name="Stage7Answer%d"%i;choice.set_meta("type_index",type_index);choice.set_meta("selected",selected)
-  choice.size_flags_horizontal=Control.SIZE_EXPAND_FILL;choice.custom_minimum_size.y=62
+  choice.size_flags_horizontal=Control.SIZE_EXPAND_FILL;choice.custom_minimum_size.y=48
+  _crisp_navigation(choice,selected)
   if int(state.answers[index])>=0:
    choice.disabled=true
-   choice.add_theme_stylebox_override("disabled",UI.box(UI.TEAL if selected else UI.INPUT,UI.TEAL if selected else UI.EDGE,12,10))
    choice.add_theme_color_override("font_disabled_color",Color.WHITE if selected else UI.INK)
   choices.add_child(choice)
- var saved:=label(tr_text("Answer saved. Results appear after all 3 questions." if int(state.answers[index])>=0 else "Select one answer. Results appear at the end.","အဖြေမှတ်ထားပြီးပါပြီ။ ၃ ခုလုံးဖြေပြီးမှ result ပြပါမယ်။" if int(state.answers[index])>=0 else "အဖြေတစ်ခု ရွေးပါ။ နောက်ဆုံးမှ result ပြပါမယ်။","回答を保存しました。3問すべての回答後に結果を表示します。" if int(state.answers[index])>=0 else "答えを1つ選んでください。結果は最後に表示します。"),14,false,UI.MUTED)
- saved.name="Stage7SavedAnswerHint";choices.add_child(saved)
- var end_spacer:=Control.new();end_spacer.size_flags_vertical=Control.SIZE_EXPAND_FILL;choices.add_child(end_spacer)
+ var saved:=label(tr_text("Answer saved. Results appear after all 5 questions." if int(state.answers[index])>=0 else "Select one answer. Results appear after all 5 questions.","အဖြေမှတ်ထားပြီးပါပြီ။ ၅ ခုလုံးဖြေပြီးမှ ရလဒ်ပြပါမယ်။" if int(state.answers[index])>=0 else "အဖြေတစ်ခု ရွေးပါ။ ၅ ခုလုံးဖြေပြီးမှ ရလဒ်ပြပါမယ်။","回答を保存しました。5問の回答後に結果を表示します。" if int(state.answers[index])>=0 else "答えを1つ選んでください。結果は5問の回答後に表示します。"),14,false,UI.MUTED)
+ saved.name="Stage7SavedAnswerHint";right.add_child(saved)
 
 func _results(parent: VBoxContainer) -> void:
  var passed: bool=P.awareness_passed()
  var correct: int=0
- for i in range(3):
+ for i in range(5):
   if int(state.answers[i])==int(Data.CORRECT[i]):correct+=1
  var title:=label(tr_text("Stage 7 complete!" if passed else "Review your answers","အဆင့် ၇ အောင်မြင်ပါပြီ။" if passed else "အဖြေများကို ပြန်ကြည့်မယ်","ステージ7クリア！" if passed else "回答を確認しよう"),25,true,Color("167044") if passed else UI.INK)
  title.name="Stage7ResultTitle";parent.add_child(title)
- var score:=label(tr_text("%d / 3 correct","%d / 3 ခု မှန်ကန်ပါတယ်။","3問中 %d 問正解")%correct,19,true)
+ var score:=label(tr_text("%d / 5 correct","%d / 5 ခု မှန်ကန်ပါတယ်။","5問中 %d 問正解")%correct,19,true)
  score.name="Stage7ResultScore";parent.add_child(score)
- if not passed:parent.add_child(label(tr_text("Answer all 3 correctly to complete Stage 7. Retry only the incorrect questions.","အဆင့် ၇ အောင်ရန် ၃ ခုလုံး မှန်ရပါမယ်။ မှားခဲ့တဲ့မေးခွန်းကိုပဲ ပြန်ဖြေနိုင်ပါတယ်။","3問すべて正解するとクリアです。間違えた問題だけやり直せます。"),15))
+ if not passed:parent.add_child(label(tr_text("Answer all 5 correctly to complete Stage 7. Retry only the incorrect questions.","အဆင့် ၇ အောင်ရန် ၅ ခုလုံး မှန်ရပါမယ်။ မှားခဲ့တဲ့မေးခွန်းကိုပဲ ပြန်ဖြေနိုင်ပါတယ်။","5問すべて正解するとクリアです。間違えた問題だけやり直せます。"),15))
  var scroll:=ScrollContainer.new();scroll.name="Stage7ResultReview";scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;parent.add_child(scroll)
  var rows:=VBoxContainer.new();rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL;rows.add_theme_constant_override("separation",10);scroll.add_child(rows)
- for i in range(3):
+ for i in range(5):
   var valid: bool=int(state.answers[i])==int(Data.CORRECT[i]);var ink:=Color("167044") if valid else Color("a92d46")
   var card:=PanelContainer.new();card.name="Stage7QuestionResult%d"%i;card.set_meta("correct",valid)
   card.add_theme_stylebox_override("panel",UI.box(Color("e8f7ef") if valid else Color("fff0f3"),ink,12,12));rows.add_child(card)
@@ -262,16 +288,16 @@ func _footer() -> void:
  back.disabled=int(state.phase)==0 and int(state.lesson)==0
  var progress_column:=VBoxContainer.new();progress_column.size_flags_horizontal=Control.SIZE_EXPAND_FILL;progress_column.add_theme_constant_override("separation",2);row.add_child(progress_column)
  var bar:=ProgressBar.new();bar.name="Stage7Progress";bar.size_flags_horizontal=Control.SIZE_EXPAND_FILL;bar.size_flags_vertical=Control.SIZE_SHRINK_CENTER;bar.custom_minimum_size.y=8
- bar.show_percentage=false;bar.max_value=8 if int(state.phase)==0 else 3
- bar.value=state.visited.count(true) if int(state.phase)==0 else 3-state.answers.count(-1)
+ bar.show_percentage=false;bar.max_value=8 if int(state.phase)==0 else 5
+ bar.value=state.visited.count(true) if int(state.phase)==0 else 5-state.answers.count(-1)
  bar.add_theme_stylebox_override("background",UI.box(Color("c3dce9"),Color.TRANSPARENT,4,0));bar.add_theme_stylebox_override("fill",UI.box(UI.TEAL,Color.TRANSPARENT,4,0));progress_column.add_child(bar)
- var status: String=tr_text("%d / 8 explored","%d / 8 ခု လေ့လာပြီး","8件中 %d 件学習済み")%state.visited.count(true) if int(state.phase)==0 else tr_text("%d / 3 answered","%d / 3 ခု ဖြေပြီး","3問中 %d 問回答済み")%(3-state.answers.count(-1))
+ var status: String=tr_text("%d / 8 explored","%d / 8 ခု လေ့လာပြီး","8件中 %d 件学習済み")%state.visited.count(true) if int(state.phase)==0 else tr_text("%d / 5 answered","%d / 5 ခု ဖြေပြီး","5問中 %d 問回答済み")%(5-state.answers.count(-1))
  var status_label:=label("%d / %d"%[int(bar.value),int(bar.max_value)],_learning_font(18),true);status_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;status_label.autowrap_mode=TextServer.AUTOWRAP_OFF;progress_column.add_child(status_label)
  var caption: String
  if int(state.phase)==0:
   caption=tr_text("Next lesson →","နောက်တစ်ခု →","次のレッスン →") if int(state.lesson)<7 else tr_text("Start quiz →","မေးခွန်း ဖြေမယ် →","確認問題へ →")
  elif int(state.phase)==1:
-  caption=tr_text("Next question →","နောက်မေးခွန်း →","次の問題 →") if int(state.question)<2 else tr_text("Submit answers","အဖြေများ စစ်မယ်","回答を送信")
+  caption=tr_text("Next question →","နောက်မေးခွန်း →","次の問題 →") if int(state.question)<4 else tr_text("Submit answers","အဖြေများ စစ်မယ်","回答を送信")
  else:caption=tr_text("Finish learning","လေ့လာမှု ပြီးဆုံးမယ်","学習を終了") if P.awareness_passed() else tr_text("Retry incorrect questions","မှားခဲ့တာ ပြန်ဖြေမယ်","間違えた問題をやり直す")
  var next:=UI.button(caption,_next,true,0,15);next.add_theme_font_size_override("font_size",_learning_font(20));next.name="Stage7Next";row.add_child(next);_crisp_navigation(next,true)
  if int(state.phase)==0 and int(state.lesson)==7:next.disabled=state.visited.count(true)<8
@@ -296,13 +322,13 @@ func _next() -> void:
   else:_start_quiz()
  elif int(state.phase)==1:
   if int(state.answers[int(state.question)])<0:return
-  if int(state.question)<2:
+  if int(state.question)<4:
    P.awareness_set_question(int(state.question)+1);_build()
   elif P.awareness_submit():_build()
  elif P.awareness_passed():_go_levels()
  elif P.awareness_retry_incorrect():_build()
 func _retry_all() -> void:
- P.open_stage(7);_build()
+ _spoken_key="";P.open_stage(7);_build()
 func _change_language(lang: String) -> void:
  language=lang;P.set_language(lang);_build()
 func _go_levels() -> void:
@@ -347,7 +373,7 @@ func _open_zoom(index: int) -> void:
  var card:=PanelContainer.new();card.add_theme_stylebox_override("panel",UI.box(UI.PANEL,UI.EDGE,16,12));margin.add_child(card)
  var stack:=VBoxContainer.new();card.add_child(stack)
  var tools:=HBoxContainer.new();stack.add_child(tools)
- var title:=label(tr_text("Reference Plan" if index==2 else "Drawing","မူရင်း Reference Plan" if index==2 else "Drawing ပုံ","参考図面" if index==2 else "図面"),19,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tools.add_child(title)
+ var title:=label(tr_text("Plan view","အပေါ်စီးပုံ","平面図"),19,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tools.add_child(title)
  var view:=Diagram.new();view.name="Stage7EnlargedDrawing";view.question=index;view.language=language;view.interactive=true;view.size_flags_vertical=Control.SIZE_EXPAND_FILL
  tools.add_child(UI.button("+",view.zoom_by.bind(1.25),false,40,19));tools.add_child(UI.button("−",view.zoom_by.bind(.8),false,40,19))
  tools.add_child(UI.button(tr_text("Reset","မူလအတိုင်း","リセット"),view.reset_view,false,90,14))
@@ -373,3 +399,4 @@ func _suspend_session_save() -> void:
  _session_save_suspended=true
 func _exit_tree() -> void:
  _save_session()
+
