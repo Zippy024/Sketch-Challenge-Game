@@ -177,9 +177,15 @@ func _refresh() -> void:
 		for i in range(Parts.COUNT):
 			var item:=Button.new()
 			item.pressed.connect(_select_part.bind(i))
-			item.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
-			item.custom_minimum_size=Vector2(0,24)
+			item.custom_minimum_size=Vector2(0,30)
 			item.alignment=HORIZONTAL_ALIGNMENT_LEFT
+			item.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+			item.icon=UI.icon("pencil",16)
+			item.icon_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+			item.expand_icon=true
+			item.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			item.add_theme_constant_override("icon_max_width",15)
+			item.add_theme_constant_override("h_separation",5)
 			item.clip_text=true
 			item.toggle_mode=true
 			item.disabled=not _speech_ready
@@ -269,22 +275,46 @@ func _style_part_entry(index: int) -> void:
 	var saved: bool=_parts_submitted[index]
 	item.text=str(index+1)+" · "+(_parts_answers[index] if saved else "—")
 	item.tooltip_text=item.text if saved else str(index+1)+" · "+UI.text("Not answered")
-	item.add_theme_font_override("font",UI.font_for_text(item.text,false))
-	item.add_theme_font_size_override("font_size",11)
+	item.add_theme_font_override("font",UI.font_for_text(item.text,true))
+	item.add_theme_font_size_override("font_size",14)
+	var ink: Color=Color("175b43") if saved else Color("174c6b")
+	var edge: Color=Color("32876a") if saved else Color("508cb0")
+	var base: Color=Color("dff4e9") if saved else Color("f5fbff")
 	for state in ["normal","hover","pressed","disabled"]:
-		var fill: Color=Color("dff4e9") if saved else UI.INPUT
-		var edge: Color=Color("78bca0") if saved else UI.EDGE
-		if state=="hover" or state=="pressed":fill=fill.darkened(.05 if state=="hover" else .10)
-		var frame:=UI.box(fill,edge,8,0)
-		frame.content_margin_left=5;frame.content_margin_right=5
-		frame.content_margin_top=0;frame.content_margin_bottom=0
+		var fill: Color=base
+		var border: Color=edge
+		match state:
+			"hover":
+				fill=Color("c7eddb") if saved else Color("dbeffc")
+				border=Color("187354") if saved else Color("087eae")
+			"pressed":
+				fill=Color("b3e1cc") if saved else Color("c1e5fa")
+				border=Color("17684d") if saved else Color("066590")
+			"disabled":
+				fill=base.lerp(Color("e7edf0"),.28)
+		var frame:=UI.box(fill,border,7,0)
+		frame.set_border_width_all(1)
+		frame.border_width_bottom=2
+		frame.shadow_size=0
+		frame.anti_aliasing=true
+		frame.anti_aliasing_size=1.0
+		frame.corner_detail=16
+		frame.content_margin_left=7;frame.content_margin_right=7
+		frame.content_margin_top=2;frame.content_margin_bottom=2
 		item.add_theme_stylebox_override(state,frame)
-	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_disabled_color"]:
-		item.add_theme_color_override(state,Color("24694d") if saved else UI.MUTED)
-	# Keep the compact 4-column grid; long answers remain complete in the editor/tooltip.
+	var focus:=UI.box(Color.TRANSPARENT,Color("087eae"),7,0)
+	focus.set_border_width_all(2)
+	focus.shadow_size=0
+	item.add_theme_stylebox_override("focus",focus)
+	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
+		item.add_theme_color_override(state,ink)
+	item.add_theme_color_override("font_disabled_color",ink.lerp(UI.MUTED,.25))
+	for state in ["icon_normal_color","icon_hover_color","icon_pressed_color","icon_focus_color","icon_hover_pressed_color","icon_disabled_color"]:
+		item.add_theme_color_override(state,edge)
+	# Keep full answer text and a distinct edit affordance without growing the grid.
 	var fit:=func():
-		if not is_instance_valid(item) or item.size.x<15:return
-		item.add_theme_font_size_override("font_size",UI.fitted_caption_size(item.text,item.get_theme_font("font"),13,item.size.x-12,10))
+		if not is_instance_valid(item) or item.size.x<30:return
+		item.add_theme_font_size_override("font_size",UI.fitted_caption_size(item.text,item.get_theme_font("font"),14,item.size.x-36,10))
 	if not item.has_meta("answer_fit"):
 		item.set_meta("answer_fit",true)
 		item.resized.connect(fit)
