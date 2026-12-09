@@ -48,7 +48,7 @@ func _ready() -> void:
    var frame=UI.box(Color.WHITE,callout_color,8,6);frame.shadow_size=0
    annotation.add_theme_stylebox_override("panel",frame)
    annotation.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(annotation)
-   var caption:=UI.label(Data.text(entry.text,language),15,true,callout_color)
+   var caption:=UI.label(Data.text(entry.text,language),roundi(22*clampf(get_viewport_rect().size.x/1672.0,.82,1.15)),true,callout_color)
    caption.name="AwarenessArrowText";caption.set_meta("locale_ignore",true)
    caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
    caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;annotation.add_child(caption)
@@ -68,7 +68,9 @@ func _layout() -> void:
   for i in range(_annotations.size()):
    var annotation: PanelContainer=_annotations[i]
    var caption: Label=annotation.get_child(0)
-   var text_width: float=caption.get_theme_font("font").get_string_size(caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
+   var font_size: int=caption.get_theme_font_size("font_size")
+   height=maxf(height,46*float(font_size)/15)
+   var text_width: float=caption.get_theme_font("font").get_string_size(caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
    var width: float=minf(available-6,maxf(160,text_width+24))
    annotation.position=Vector2(roundf(12+i*available+(available-width)*.5),8)
    annotation.size=Vector2(maxf(60,width),height)
@@ -108,7 +110,16 @@ func _draw() -> void:
  else:_draw_quiz()
  if question<0:
   var wall_colors: Array[Color]=[Color("1677b8"),Color("00977b"),Color("d97a16")]
+  for region in Data.LESSONS[lesson].wall_regions:
+   var polygon:=PackedVector2Array()
+   for uv in region.points:polygon.append(plot_rect.position+plot_rect.size*Vector2(float(uv[0]),float(uv[1])))
+   var pulse: float=.04+.96*(.5+.5*cos(_pulse_time/2.4*TAU))
+   var ink: Color=wall_colors[int(region.kind)]
+   draw_colored_polygon(polygon,Color(ink,pulse*.58))
+   var outline:=polygon.duplicate();outline.append(polygon[0])
+   draw_polyline(outline,Color(ink,pulse),2.5,true)
   for wall in Data.LESSONS[lesson].walls:
+   if int(wall[0])!=2:continue
    var points:=PackedVector2Array()
    for uv in wall[1]:points.append(plot_rect.position+plot_rect.size*Vector2(float(uv[0]),float(uv[1])))
    var pulse: float=.12+.88*(.5+.5*cos(_pulse_time/2.4*TAU))

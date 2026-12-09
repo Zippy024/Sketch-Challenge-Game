@@ -122,17 +122,18 @@ func _ready() -> void:
 func _fit() -> void:
 	if design==null or not _controls_ready or _fitting or size.x<1:return
 	_fitting=true
-	var factor: float=maxf(1.0,size.x-24.0)/REFERENCE_SIZE.x
-	design.position=Vector2(12,6);design.size=(Vector2(REFERENCE_SIZE.x,HEADER_ART_HEIGHT)*factor).round()
+	var width_factor: float=maxf(1.0,size.x-24.0)/REFERENCE_SIZE.x
+	var factor: float=minf(width_factor,1.05) if stage==7 else width_factor
+	design.position=Vector2(12,6);design.size=Vector2(REFERENCE_SIZE.x*width_factor,HEADER_ART_HEIGHT*factor).round()
 	frame.position=Vector2.ZERO
-	frame.size=(Vector2(REFERENCE_SIZE.x,HEADER_ART_HEIGHT)*factor).round()
+	frame.size=Vector2(REFERENCE_SIZE.x*width_factor,HEADER_ART_HEIGHT*factor).round()
 	frame.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	for child in design.get_children():
 		if child==frame or not child is Control:continue
 		if not child.has_meta("header_base_rect"):child.set_meta("header_base_rect",Rect2(child.position,child.size))
 		var rect: Rect2=child.get_meta("header_base_rect")
-		child.position=(Vector2(rect.position.x,HEADER_CENTER_Y-rect.size.y*0.5)*factor).round()
-		child.size=(rect.size*factor).round()
+		child.position=Vector2(rect.position.x*width_factor,(HEADER_CENTER_Y-rect.size.y*0.5)*factor).round()
+		child.size=Vector2(rect.size.x*width_factor,rect.size.y*factor).round()
 		if child.has_meta("stage"):
 			var kind="active" if child.get_meta("current") else ("locked" if child.get_meta("locked") else ("done" if child.get_meta("completed") else "available"))
 			# Align the shared tab geometry in physical viewport pixels. Do not
@@ -153,7 +154,8 @@ func _fit() -> void:
 			if marker:marker.visible=false
 			for icon in child.find_children("*","TextureRect",true,false):
 				var base: Rect2=icon.get_meta("decoration_rect")
-				icon.position=(base.position*factor).round();icon.size=(base.size*factor).round()
+				icon.size=(base.size*factor).round()
+				icon.position=Vector2((base.position.x+base.size.x*.5)*width_factor-icon.size.x*.5,base.position.y*factor).round() if stage==7 else (base.position*factor).round()
 				icon.position=UI.Gloss.pixel_rect(child,Rect2(icon.position,icon.size)).position
 				UI.Gloss.fit_icon_pixels(icon)
 			var lock:=child.get_node_or_null("LockedStageCorner") as TextureRect
@@ -166,7 +168,7 @@ func _fit() -> void:
 				UI.Gloss.fit_icon_pixels(lock)
 
 		elif child.name=="HeaderBrandTitle":
-			child.add_theme_font_size_override("font_size",maxi(10,roundi(14*factor)))
+			child.add_theme_font_size_override("font_size",maxi(10,roundi(minf(22,14*width_factor) if stage==7 else 14*factor)))
 
 		elif child.has_meta("ribbon_surface"):
 			child.texture=ribbon_texture(str(child.get_meta("ribbon_surface")),roundi(child.size.x),roundi(child.size.y))
@@ -210,7 +212,7 @@ func _fit() -> void:
 			caption.custom_minimum_size.x=maxf(0,minf(available_width,ceilf(face.get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x)))
 			# Keep the accessible native name without its line box growing the pill.
 			button.add_theme_font_size_override("font_size",1)
-			button.size=(rect.size*factor).round()
+			button.size=Vector2(rect.size.x*width_factor,rect.size.y*factor).round()
 			row.anchor_top=0.5;row.anchor_bottom=0.5
 			var half_height=row.get_combined_minimum_size().y*0.5
 			row.offset_top=-half_height;row.offset_bottom=half_height
