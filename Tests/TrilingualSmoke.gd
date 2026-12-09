@@ -708,7 +708,8 @@ func _run() -> void:
 		assert(not model._pointers[0].visible and not editor.visible)
 		assert(not game.find_child("Stage3AnswerFeedback",true,false).visible)
 		game.call("_open_answer",0,true)
-		assert(not editor.visible and model.reviewed_part==0)
+		assert(editor.visible and editor.input.editable and model.reviewed_part==0)
+		assert(editor.input.text=="countertop")
 		game.call("_popover_draft_changed","changed")
 		assert(game.get("_parts_answers")[0]=="countertop")
 		game.call("_open_answer",3,true)
@@ -775,6 +776,7 @@ func _run() -> void:
 		for index in range(8):
 			game._open_answer(index,true)
 			game._submit_part_answer(preload("res://Stage3Assets/Model/JapaneseParts.gd").NAMES[index])
+		game.find_child("Stage3SubmitParts",true,false).pressed.emit()
 		await _wait()
 		assert(Progress.is_completed(3) and Progress.is_level_unlocked(4))
 		_collect(game,"stage3-complete")

@@ -38,6 +38,7 @@ static var _stage3_answers: Array[String]=["","","","","","","",""]
 static var _stage3_solved: Array[bool]=[false,false,false,false,false,false,false,false]
 static var _stage3_submitted: Array[bool]=[false,false,false,false,false,false,false,false]
 static var _stage3_parts_scored: bool=false
+static var _stage3_confirmation_pending: bool=false
 static var _language: String = "jp"
 static var show_levels_on_open: bool = false
 static var show_home_on_open: bool = false
@@ -129,6 +130,7 @@ static func _ensure_loaded() -> void:
 			if submitted is Array and submitted.size()==Parts.COUNT:
 				for i in range(Parts.COUNT):_stage3_submitted[i]=bool(submitted[i]) and not Parts.normalize(_stage3_answers[i]).is_empty()
 		_stage3_parts_scored=bool(config.get_value("session","parts_scored",false)) if version>=5 else false
+		_stage3_confirmation_pending=bool(config.get_value("session","parts_confirmation_pending",false)) and _stage3_submitted.count(true)==Parts.COUNT and not _stage3_parts_scored
 		# Completed old attempts retain their results; partial attempts keep verified answers.
 		if version<2 and _stage3_cleared and _stage3_step==7:
 			_stage3_step=Parts.CHALLENGE_STEPS
@@ -176,6 +178,7 @@ static func _save() -> void:
 	config.set_value("session","parts_version",5)
 	config.set_value("session","parts_submitted",_stage3_submitted)
 	config.set_value("session","parts_scored",_stage3_parts_scored)
+	config.set_value("session","parts_confirmation_pending",_stage3_confirmation_pending)
 	config.set_value("session","parts_answers",_stage3_answers)
 	config.set_value("session","parts_solved",_stage3_solved)
 	var result := config.save(SAVE_PATH)
@@ -222,7 +225,7 @@ static func complete(stage: int) -> void:
 	if stage == 1: _stage1_cleared = true
 	elif stage == 2: _stage2_cleared = true
 	elif stage == 3:
-		if not kitchen_attempt_passed():return
+		if _stage3_confirmation_pending or not kitchen_attempt_passed():return
 		_stage3_cleared = true
 		_stage3_verified_pass = true
 	elif stage == 4:
@@ -355,25 +358,31 @@ static func _reset_kitchen_parts() -> void:
 	_stage3_solved.assign([false,false,false,false,false,false,false,false])
 	_stage3_submitted.assign([false,false,false,false,false,false,false,false])
 	_stage3_parts_scored=false
+	_stage3_confirmation_pending=false
+
+static func kitchen_confirmation_pending() -> bool:
+	_ensure_loaded()
+	return _stage3_confirmation_pending
 
 static func kitchen_parts() -> Dictionary:
 	_ensure_loaded()
 	return {"answers":_stage3_answers.duplicate(),"solved":_stage3_solved.duplicate(),"submitted":_stage3_submitted.duplicate()}
 
-static func save_kitchen_parts(answers: Array[String], solved: Array[bool], submitted: Array[bool]=[]) -> void:
+static func save_kitchen_parts(answers: Array[String], solved: Array[bool], submitted: Array[bool]=[], await_confirmation: bool=false) -> void:
 	_ensure_loaded()
 	if answers.size()!=Parts.COUNT or solved.size()!=Parts.COUNT:return
 	var committed: Array[bool]=solved.duplicate() if submitted.is_empty() else submitted.duplicate()
 	if committed.size()!=Parts.COUNT:return
 	_stage3_answers=answers.duplicate()
 	_stage3_submitted=committed
+	_stage3_confirmation_pending=await_confirmation and committed.count(true)==Parts.COUNT
 	for i in range(Parts.COUNT):_stage3_solved[i]=committed[i] and Parts.is_correct(i,answers[i])
 	if _stage3_step>=2:_stage3_step=2+_stage3_submitted.count(true)
 	_save()
 
 static func score_kitchen_parts() -> void:
 	_ensure_loaded()
-	if _stage3_parts_scored or _stage3_submitted.count(true)!=Parts.COUNT:return
+	if _stage3_confirmation_pending or _stage3_parts_scored or _stage3_submitted.count(true)!=Parts.COUNT:return
 	for i in range(Parts.COUNT):
 		if not Parts.is_correct(i,_stage3_answers[i]):Rating.mistake(3)
 	_stage3_parts_scored=true
@@ -445,6 +454,7 @@ static func retry_failed_kitchen_sections() -> int:
 		if _stage3_solved[i] and not Parts.is_correct(i,_stage3_answers[i]):_stage3_solved[i]=false
 	_stage3_submitted.assign(_stage3_solved)
 	_stage3_parts_scored=false
+	_stage3_confirmation_pending=false
 	_stage3_step=next_kitchen_step()
 	_resume_stage=3
 	_save()
