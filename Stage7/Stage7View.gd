@@ -108,7 +108,16 @@ func _draw() -> void:
  else:_draw_quiz()
  if question<0:
   var wall_colors: Array[Color]=[Color("1677b8"),Color("00977b"),Color("d97a16")]
+  for region in Data.LESSONS[lesson].wall_regions:
+   var polygon:=PackedVector2Array()
+   for uv in region.points:polygon.append(plot_rect.position+plot_rect.size*Vector2(float(uv[0]),float(uv[1])))
+   var pulse: float=.04+.96*(.5+.5*cos(_pulse_time/2.4*TAU))
+   var ink: Color=wall_colors[int(region.kind)]
+   draw_colored_polygon(polygon,Color(ink,pulse*.58))
+   var outline:=polygon.duplicate();outline.append(polygon[0])
+   draw_polyline(outline,Color(ink,pulse),2.5,true)
   for wall in Data.LESSONS[lesson].walls:
+   if int(wall[0])!=2:continue
    var points:=PackedVector2Array()
    for uv in wall[1]:points.append(plot_rect.position+plot_rect.size*Vector2(float(uv[0]),float(uv[1])))
    var pulse: float=.12+.88*(.5+.5*cos(_pulse_time/2.4*TAU))

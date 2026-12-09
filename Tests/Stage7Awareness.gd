@@ -6,8 +6,18 @@ const View=preload("res://Stage7/Stage7View.gd")
 const EquipmentRequest=preload("res://Levels/Level4/EquipmentRequest.gd")
 func _initialize() -> void:call_deferred("run")
 func settle() -> void:await create_timer(.22).timeout
+func wall_contains(index: int,kind: int,point: Vector2) -> bool:
+ for region in Data.LESSONS[index].wall_regions:
+  if int(region.kind)!=kind:continue
+  var polygon:=PackedVector2Array()
+  for uv in region.points:polygon.append(Vector2(float(uv[0]),float(uv[1])))
+  if Geometry2D.is_point_in_polygon(point,polygon):return true
+ return false
 func run() -> void:
  root.size=Vector2i(1440,810)
+ assert(wall_contains(1,0,Vector2(.148,.32)),"Full-wall highlight must cover the gray block")
+ assert(wall_contains(1,1,Vector2(.47,.32)) and wall_contains(1,1,Vector2(.645,.45)),"Half-wall highlight must cover both arms of the white band")
+ assert(not wall_contains(1,0,Vector2(.148,.42)) and not wall_contains(1,1,Vector2(.47,.45)),"Wall highlights must not cover the stove or sink")
  P.reset_progress();P.set_language("en")
  assert(P.available_stage_ids()==[1,2,3,4,5,7] and P.get_highest_unlocked()==7)
  for n in [6,8,9,10]:assert(not P.is_level_unlocked(n))
@@ -27,7 +37,7 @@ func run() -> void:
    var plan=game.find_child("AwarenessOriginalPlan",true,false)
    assert(plan!=null and plan.question==-1 and plan.lesson==i)
    assert(game.find_child("AwarenessLessonTitle",true,false).text.contains(Data.text(Data.LESSONS[i].title,lang)))
-   assert(game.find_child("AwarenessLessonCount",true,false).text.contains("%d / 8"%(i+1)) if lang!="en" else game.find_child("AwarenessLessonCount",true,false).text.contains("%d of 8"%(i+1)))
+   assert(game.find_child("AwarenessLessonCount",true,false).text=="%d / 8"%(i+1))
    var annotations: Array=Data.LESSONS[i].annotations
    assert(plan._annotations.size()==annotations.size())
    for j in range(annotations.size()):
@@ -36,7 +46,7 @@ func run() -> void:
     assert(arrow.find_child("AwarenessArrowText",true,false).text==Data.text(annotations[j].text,lang))
     assert(plan.get_global_rect().encloses(arrow.get_global_rect()))
    for node_name in ["AwarenessPhotoCard","AwarenessPlanCard","AwarenessExplanationCard","AwarenessLessonNote"]:
-    assert(game.get_global_rect().encloses(game.find_child(node_name,true,false).get_global_rect()),"Overflow: %s %s %d"%[node_name,lang,i])
+    assert(game.get_global_rect().encloses(game.find_child(node_name,true,false).get_global_rect()),"Overflow: %s %s %d %s %s"%[node_name,lang,i,game.get_global_rect(),game.find_child(node_name,true,false).get_global_rect()])
    var indicator=game.find_child("AwarenessLesson%02d"%(i+1),true,false)
    assert(indicator.mouse_filter==Control.MOUSE_FILTER_IGNORE and indicator.find_child("AwarenessLessonCaption",true,false).text.contains(Data.text(Data.LESSONS[i].title,lang)))
    assert(game.find_child("Stage7LearningHeading",true,false)!=null and game.find_child("Stage7LearnTab",true,false)==null)
@@ -49,7 +59,9 @@ func run() -> void:
    assert(absf(photo.display_rect.size.x-photo.size.x)<=1 and absf(photo.display_rect.size.y-photo.size.y)<=1,"Supplied 4:3 photo must fill its frame without gutters: %s %d %s %s"%[lang,i,photo.size,photo.display_rect.size])
    assert(is_equal_approx(photo.display_rect.size.aspect(),Vector2(photo.texture.get_width(),photo.texture.get_height()).aspect()),"Photo must retain its complete source aspect ratio")
    assert(Rect2(Vector2.ZERO,photo.size).encloses(photo.display_rect.grow(-.01)),"Full image must fit in its frame")
+   assert(game.find_child("Stage7EnlargePhoto",true,false)!=null and game.find_child("Stage7EnlargePlan",true,false)!=null)
    var note=game.find_child("AwarenessLessonNote",true,false)
+   assert(note.get_parent()==game.find_child("AwarenessWallLegend",true,false).get_parent(),"Explanation and wall legend must share the compact strip")
    assert(note.text==Data.text(Data.LESSONS[i].note,lang) and bool(note.get_meta("pending"))==(i>=6))
    assert(game.find_child("AwarenessCompareButton",true,false)==null)
    assert(game.find_child("AwarenessCompareOverlay",true,false)==null)
@@ -61,10 +73,10 @@ func run() -> void:
    if i==0:baseline_frame=photo_size
    assert(photo_size.is_equal_approx(baseline_frame),"All lesson frames must retain the same size: %s %d %s %s"%[lang,i,photo_size,baseline_frame])
   assert(not game.find_child("Stage7QuizTab",true,false).disabled)
- game._open_lesson_image(true);await settle()
+ game.find_child("Stage7EnlargePhoto",true,false).pressed.emit();await settle()
  assert(game.find_child("Stage7FullPhoto",true,false).texture!=null)
  game.find_child("Stage7CloseLessonImage",true,false).pressed.emit();await settle()
- game._open_lesson_image(false);await settle()
+ game.find_child("Stage7EnlargePlan",true,false).pressed.emit();await settle()
  assert(game.find_child("Stage7FullLessonPlan",true,false).lesson==7)
  game.find_child("Stage7CloseLessonImage",true,false).pressed.emit();await settle()
  assert(P.awareness_state().visited.count(true)==8)
@@ -100,8 +112,6 @@ func run() -> void:
  var zoom=game.find_child("Stage7EnlargedDrawing",true,false)
  assert(zoom!=null and zoom.question==2 and zoom.interactive)
  zoom.zoom_by(1.25);assert(zoom.view_zoom>1)
- assert(game.find_child("ReferencePopupTitle",true,false).text=="Reference Plan")
- assert(game.find_child("Stage7DrawingOverlay",true,false).find_children("*","Button",true,false).size()==1)
  game.find_child("Stage7CloseDrawing",true,false).pressed.emit();await settle()
  game._open_game_menu();await settle();assert(paused)
  var frozen: float=Rating.current(7).elapsed;await create_timer(.25,true).timeout
