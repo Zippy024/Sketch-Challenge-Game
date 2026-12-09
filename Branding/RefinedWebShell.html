@@ -7,6 +7,9 @@ $GODOT_HEAD_INCLUDE
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#075479;font-family:system-ui,sans-serif;color:white}
 /* Keep fractional DPR rounding from leaving a 1px strip; Godot owns the buffer. */
 #canvas{width:100vw!important;height:100vh!important;display:block;outline:none;touch-action:none;image-rendering:auto}
+/* Only touch/mobile browsers use a fitted 16:9 canvas. Desktop keeps its original sizing. */
+html.mobile-game #canvas{position:fixed;left:var(--game-x,0px);top:var(--game-y,0px);width:var(--game-w,100vw)!important;height:var(--game-h,100dvh)!important}
+#game-safe-area{position:fixed;inset:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #sketch-loading{position:fixed;inset:0;z-index:10000;overflow:hidden;background:#00bfff;transition:opacity .35s,visibility .35s;border:1px solid #bfefff}
 .loading-art{position:absolute;inset:0;background:url("assets/loading-kitchen.webp?v=$GODOT_URL") center/cover;filter:url(#deep-sky-grade)}
 .loading-wash{position:absolute;inset:0;background:#00bfff29}
@@ -25,6 +28,7 @@ $GODOT_HEAD_INCLUDE
 @media(prefers-reduced-motion:reduce){#sketch-loading,.progress-bar{transition:none}.loading-logo,.loading-ring,.loading-sparks i,.loading-line:before,.loading-line:after{animation:none}.loading-sparks{display:none}}
 </style></head><body>
 <canvas id="canvas" tabindex="0">A browser with WebGL is required.</canvas>
+<div id="game-safe-area" aria-hidden="true"></div>
 <div id="sketch-loading" role="status" aria-live="polite" aria-label="Loading Kitchen Decoration Game">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="deep-sky-grade" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1.3 -.3 0 0 0 .12 .88 0 0 0 -.16 .16 1 0 0 0 0 0 1 0"/></filter></defs></svg>
 <div class="loading-art" aria-hidden="true"></div>
@@ -45,18 +49,52 @@ $GODOT_HEAD_INCLUDE
       const track = document.querySelector('.loading-track');
       let lastProgress = 0;
       const loadingPrefix = '';
+      const touchMedia = matchMedia('(hover: none) and (pointer: coarse)');
+      const mobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const safeArea = document.getElementById('game-safe-area');
+      let mobileRect = null;
+      // Keep the whole original 1440x810 scene visible, even when mobile browser
+      // toolbars or a notch reduce the usable viewport. Never stretch the game.
+      function fitGameRect(view, safe) {
+        const width = Math.max(1, view.width - safe.left - safe.right);
+        const height = Math.max(1, view.height - safe.top - safe.bottom);
+        const scale = Math.min(width / 1440, height / 810);
+        const w = 1440 * scale, h = 810 * scale;
+        return { x: view.left + safe.left + (width - w) / 2,
+          y: view.top + safe.top + (height - h) / 2, width: w, height: h };
+      }
+      function fitMobileViewport() {
+        const mobile = mobileDevice || touchMedia.matches;
+        document.documentElement.classList.toggle('mobile-game', mobile);
+        if (!mobile) { mobileRect = null; return; }
+        const vv = window.visualViewport;
+        const view = { width: vv && vv.width > 0 ? vv.width : innerWidth,
+          height: vv && vv.height > 0 ? vv.height : innerHeight,
+          left: vv ? vv.offsetLeft : 0, top: vv ? vv.offsetTop : 0 };
+        const style = getComputedStyle(safeArea);
+        const px = value => parseFloat(value) || 0;
+        mobileRect = fitGameRect(view, { left:px(style.paddingLeft), right:px(style.paddingRight),
+          top:px(style.paddingTop), bottom:px(style.paddingBottom) });
+        const root = document.documentElement.style;
+        for (const [key,value] of [['x',mobileRect.x],['y',mobileRect.y],['w',mobileRect.width],['h',mobileRect.height]]) {
+          root.setProperty('--game-'+key, value+'px');
+        }
+      }
+      fitMobileViewport();
       function fitLoading() {
-        const scale = Math.min(innerWidth / 1440, innerHeight / 810);
+        const area = mobileRect || {x:0,y:0,width:innerWidth,height:innerHeight};
+        const scale = Math.min(area.width / 1440, area.height / 810);
         const dpr = devicePixelRatio || 1;
         const snap = value => Math.round(value * dpr) / dpr;
         splash.style.setProperty('--loading-scale', scale);
         const ui = splash.querySelector('.loading-ui');
-        ui.style.left = snap((innerWidth - 1440 * scale) * 0.5) + 'px';
-        ui.style.top = snap((innerHeight - 810 * scale) * 0.5) + 'px';
+        ui.style.left = snap(area.x + (area.width - 1440 * scale) * 0.5) + 'px';
+        ui.style.top = snap(area.y + (area.height - 810 * scale) * 0.5) + 'px';
         ui.style.transformOrigin = 'top left';
         ui.style.transform = 'scale(' + scale + ')';
       }
-      addEventListener('resize',fitLoading); fitLoading();
+      fitLoading();
       caption.textContent = loadingPrefix + '0%';
       const canvas = document.getElementById('canvas');
       // One sizing owner: the browser supplies exact physical canvas pixels.
@@ -80,16 +118,29 @@ $GODOT_HEAD_INCLUDE
       const observer = new ResizeObserver(entries => resizeCanvas(entries[0]));
       try { observer.observe(canvas, {box:'device-pixel-content-box'}); }
       catch (_) { observer.observe(canvas); }
-      addEventListener('resize', () => resizeCanvas());
+      function onViewportChange() {
+        fitMobileViewport();
+        resizeCanvas();
+        if (splash.isConnected) fitLoading();
+      }
+      addEventListener('resize', onViewportChange);
+      addEventListener('orientationchange', onViewportChange);
+      touchMedia.addEventListener('change', onViewportChange);
+      if (window.visualViewport) {
+        visualViewport.addEventListener('resize', onViewportChange);
+        visualViewport.addEventListener('scroll', onViewportChange);
+      }
       function watchPixelRatio() {
         const query = matchMedia('(resolution: ' + (devicePixelRatio || 1) + 'dppx)');
-        query.addEventListener('change', () => { resizeCanvas(); watchPixelRatio(); }, {once:true});
+        query.addEventListener('change', () => { onViewportChange(); watchPixelRatio(); }, {once:true});
       }
       watchPixelRatio();
       window.kitchenRenderMetrics = () => {
         const bounds = canvas.getBoundingClientRect();
         return {
           cssWidth: bounds.width, cssHeight: bounds.height,
+          mobileFit: !!mobileRect, canvasTop: bounds.top, canvasBottom: bounds.bottom,
+          visibleHeight: window.visualViewport?.height || innerHeight,
           bufferWidth: canvas.width, bufferHeight: canvas.height,
           devicePixelRatio: devicePixelRatio || 1, pixelSource,
           effectiveScaleX: bounds.width ? canvas.width / bounds.width : 0,
@@ -126,7 +177,7 @@ $GODOT_HEAD_INCLUDE
           caption.textContent = loadingPrefix + '100%';
           fill.style.width = '100%'; track.setAttribute('aria-valuenow','100');
           splash.classList.add('hide');
-          setTimeout(() => { removeEventListener('resize',fitLoading); splash.remove(); },450);
+          setTimeout(() => { splash.remove(); },450);
         }));
       }
       engine.startGame({canvas, canvasResizePolicy: 0, onProgress: setProgress})
