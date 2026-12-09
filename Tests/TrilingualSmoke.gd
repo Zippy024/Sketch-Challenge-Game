@@ -44,6 +44,24 @@ func _run() -> void:
 		assert(face.get_string_size(sample,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x>0)
 	var face := UI.font_for_text("Continue Game",true)
 	assert(UI.fitted_caption_size("Continue Game",face,24,120.0,10)<=24)
+	# Identical name-plate geometry on cold entry and repeated in-game switches.
+	var locale_plate := PanelContainer.new()
+	locale_plate.add_theme_stylebox_override("panel",UI.customer_plate())
+	locale_plate.custom_minimum_size.x=180
+	var locale_name := UI.label("Ms. Hosokawa",16,true)
+	UI.style_customer_name(locale_name)
+	locale_plate.add_child(locale_name);root.add_child(locale_plate)
+	var plate_height: float=-1
+	for lang in ["en","mm","jp","en","jp","mm"]:
+		Progress.set_language(lang)
+		locale_name.text={"en":"Ms. Hosokawa","mm":"ဟိုဆိုကာဝါ","jp":"細川様"}[lang]
+		UI.style_customer_name(locale_name)
+		await process_frame;await process_frame
+		assert(locale_name.get_theme_font_size("font_size")==16)
+		var height: float=locale_plate.get_combined_minimum_size().y
+		if plate_height<0:plate_height=height
+		assert(is_equal_approx(height,plate_height),"Customer plate changed height after locale switch")
+	locale_plate.queue_free()
 	var parts=preload("res://Stage3Assets/Model/JapaneseParts.gd")
 	assert(parts.is_correct(0," かうんたー　"))
 	assert(parts.is_correct(1,"ﾊﾝﾄﾞﾙ"))
