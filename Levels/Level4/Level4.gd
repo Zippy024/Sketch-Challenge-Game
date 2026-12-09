@@ -43,9 +43,10 @@ var _finish_button: Button
 var _elapsed: float = 0.0
 var _mistakes: int = 0
 var _launching_next: bool = false
+var _speech_ready: bool = false
 
 func _process(delta: float) -> void:
-	if not _last_result.get("correct", false):
+	if _speech_ready and not _last_result.get("correct", false):
 		_elapsed += maxf(0.0, delta)
 
 func _ready() -> void:
@@ -87,6 +88,7 @@ func _build() -> void:
 	_technical_plan = null
 	if not is_instance_valid(_voice):
 		_voice = preload("res://Levels/Narration/CustomerNarration.gd").new()
+		_voice.finished.connect(_on_voice_finished)
 		add_child(_voice)
 	for child in get_children():
 		if child == _voice: continue
@@ -117,7 +119,10 @@ func _build() -> void:
 
 	customer.question.text = UI.bullet_text(_tr("I'll provide a list of items for my kitchen. Could you draw the design accurately and show it to me?","ကျွန်မရဲ့ မီးဖိုချောင်အတွက် လိုအပ်တဲ့ ပစ္စည်း စာရင်းပေးပါ့မယ်၊ ဒီဇိုင်းလေး မှန်မှန်ကန်ကန်ဆွဲပြီး ပြပေးနိုင်လားရှင့်။","キッチンに必要な設備のリストをお渡しします。内容に合わせて正確にデザインして、見せていただけますか？"))
 	_question_reveal = _reveal_caption(_customer_question,previous_shown if previous_text == _customer_question.text else 0)
-	if previous_text != _customer_question.text: _voice.speak(_customer_question.text,Progress.get_language())
+	if previous_text != _customer_question.text:
+		_speech_ready = not _voice.speak(_customer_question.text,Progress.get_language())
+	else:
+		_speech_ready = not _voice.playing
 	var meter:=preload("res://SpeakingMeter.gd").new()
 	meter.audio_player=_voice
 	meter.size_flags_horizontal=Control.SIZE_SHRINK_END
@@ -195,6 +200,7 @@ func _build() -> void:
 		tab.expand_icon = true
 		tab.add_theme_constant_override("icon_max_width",20)
 		tab.custom_minimum_size = Vector2(26,28)
+		tab.disabled = not _speech_ready
 		for state in ["normal","hover","pressed","focus"]:
 			var style := UI.box(UI.INPUT,UI.EDGE,8,2)
 			style.shadow_size = 0
@@ -354,7 +360,9 @@ func _update_elevation_controls() -> void:
 	_technical_controls.visible=_view_mode=="2d"
 	var show_drawing: bool=_view_mode=="2d" and _technical_mode
 	if is_instance_valid(_review_model):_review_model.visible=not show_drawing
-	if is_instance_valid(_view_hint) and show_drawing:
+	if is_instance_valid(_view_hint) and not _speech_ready:
+		_view_hint.text=_tr("Please wait for Ms. Hosokawa to finish speaking.","ဟိုဆိုကာဝါစံ စကားပြောပြီးသည်အထိ ခဏစောင့်ပါ။","細川さんのお話が終わるまでお待ちください。")
+	elif is_instance_valid(_view_hint) and show_drawing:
 		_view_hint.text=_tr("Drawer opening lines · Arrows: change elevation","အံဆွဲဖွင့်ပုံမျဉ်း · မြှားဖြင့် မြင်ကွင်းပြောင်းပါ","引き出しの開き方・矢印で立面を切替")
 	elif is_instance_valid(_view_hint):
 		_view_hint.text=_tr("Drag: rotate · Middle drag: pan · Scroll: zoom","ဆွဲ၍လှည့်ပါ · အလယ်ခလုတ်ဆွဲ၍ရွှေ့ပါ · Scroll ဖြင့်ချဲ့ပါ","ドラッグで回転・中ボタンで移動・スクロールで拡大")
@@ -366,7 +374,7 @@ func _update_elevation_controls() -> void:
 
 func _update_completion() -> void:
 	_progress_label.text = "%d / %d"%[Catalog.COUNT-selections.count(""),Catalog.COUNT]
-	_finish_button.disabled = selections.has("")
+	_finish_button.disabled = (not _speech_ready) or selections.has("")
 	var done: bool = _preview_completed if _editor_preview else Progress.is_completed(4)
 	_finish_button.text = _tr("Saved","သိမ်းပြီး","保存済み") if done else "Finish"
 	for i in range(Catalog.COUNT):
@@ -399,6 +407,7 @@ func _build_choices(parent: Control) -> void:
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		card.tooltip_text = _option_label(option)
+		card.disabled = not _speech_ready
 		card.pressed.connect(_select.bind(option_id))
 		card.add_theme_stylebox_override("normal",UI.box(Color.WHITE,UI.TEAL if selections[mini(step,Catalog.COUNT-1)] == option_id else UI.EDGE,12,0))
 		card.add_theme_stylebox_override("hover",UI.box(Color("e9f5ff"),UI.TEAL,9,5))
@@ -455,6 +464,7 @@ func _first_unselected() -> int:
 	return Catalog.COUNT
 
 func _select(option_id: String) -> void:
+	if not _speech_ready: return
 	var category: int = mini(step,Catalog.COUNT-1)
 	if not Catalog.valid_selection(category,option_id): return
 	step = category
@@ -469,13 +479,14 @@ func _select(option_id: String) -> void:
 	_update_completion()
 
 func _go_step(target: int) -> void:
+	if not _speech_ready: return
 	step = clampi(target,0,Catalog.COUNT-1)
 	_save_session()
 	_refresh_choices()
 	_update_completion()
 
 func _finish() -> void:
-	if _first_unselected() < Catalog.COUNT: return
+	if not _speech_ready or _first_unselected() < Catalog.COUNT: return
 	_last_result = Request.evaluate(selections)
 	_feedback_history.append(bool(_last_result.correct))
 	if _last_result.correct: step = Catalog.COUNT
@@ -523,7 +534,6 @@ func _show_result(animate_new: bool = false) -> void:
 
 func _show_completion() -> void:
 	if find_child("Stage4CompleteOverlay",true,false) != null: return
-	StageWarmup.request(Progress.scene_for_stage(5))
 	var popup := preload("res://StageCompleteOverlay.gd").new()
 	popup.name = "Stage4CompleteOverlay"
 	popup.stage_index = 4
@@ -555,6 +565,21 @@ func _go_home() -> void:
 	Progress.show_home_on_open = true
 	Progress.show_levels_on_open = false
 	get_tree().change_scene_to_file("res://GameMenu.tscn")
+
+func _on_voice_finished() -> void:
+	_set_speech_ready(true)
+
+func _set_speech_ready(ready: bool) -> void:
+	_speech_ready = ready
+	if is_instance_valid(_sidebar):
+		for i in Catalog.MENU_ORDER:
+			var tab := _sidebar.rail.get_node_or_null("EquipmentCategory%d"%i) as Button
+			if tab != null: tab.disabled = not ready
+	if is_instance_valid(_choice_content):
+		for button in _choice_content.find_children("EquipmentOption_*","Button",true,false):
+			(button as Button).disabled = not ready
+	if is_instance_valid(_finish_button): _update_completion()
+	_update_elevation_controls()
 
 func _reveal_caption(caption: Label, shown: int = 0) -> Tween:
 	# Reveal the shaped text without changing wrapping or Burmese glyph layout.

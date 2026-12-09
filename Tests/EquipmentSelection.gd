@@ -20,6 +20,13 @@ func _run() -> void:
  var game := PreviewLevel.new()
  get_tree().root.add_child(game)
  await get_tree().process_frame
+ assert(not game._speech_ready and game.find_child("EquipmentOption_sk001",true,false).disabled)
+ game._select("sk001")
+ assert(game.selections[0].is_empty())
+ game._voice.seek(game._voice.stream.get_length()-0.05)
+ await game._voice.finished
+ await get_tree().process_frame
+ assert(game._speech_ready and not game.find_child("EquipmentOption_sk001",true,false).disabled)
  var sidebar: Control = game.find_child("EquipmentSidebar",true,false)
  assert(sidebar.get_parent().name == "EquipmentWorkspace")
  assert(game.find_child("EquipmentLayout",true,false).get_theme_constant("separation")==14)

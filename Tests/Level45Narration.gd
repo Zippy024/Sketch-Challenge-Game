@@ -33,6 +33,7 @@ func run() -> void:
 		assert(level4.find_child("SpeakingMeter",true,false).speaking)
 		voice.stop();await get_tree().process_frame
 		assert(not level4.find_child("SpeakingMeter",true,false).speaking)
+		level4._voice.stop();level4._on_voice_finished()
 		level4.selections.assign(level4.Request.CHOICES);level4._finish()
 		assert(voice.last_text==level4._feedback.text)
 		level4.queue_free();await get_tree().process_frame
@@ -41,6 +42,7 @@ func run() -> void:
 		assert(level5._voice.playing and level5._voice.last_language==language)
 		level5.phase=2
 		for step in range(5):
+			level5._voice.stop();level5._on_voice_finished()
 			level5._go_calculation(step)
 			assert(level5._voice.last_language==language and level5._voice.playing)
 			assert(level5._voice.last_text==level5._question.text.replace("\u00a0"," ").trim_prefix("•").strip_edges())

@@ -27,6 +27,9 @@ var _reference_image: TextureRect
 var _reference_title: Label
 var _action: Button
 var _cards: Array[Button]=[]
+var _gate_buttons: Array[Button]=[]
+var _speech_hint: Label
+var _speech_ready: bool=false
 var _pause_menu: Control
 
 func _ready() -> void:
@@ -49,11 +52,12 @@ func _build() -> void:
  var previous_question: String=_question.text if is_instance_valid(_question) else ""
  var shown: int=_question.visible_characters if is_instance_valid(_question) else 0
  if not is_instance_valid(_voice):
-  _voice=preload("res://Levels/Narration/CustomerNarration.gd").new();add_child(_voice)
+  _voice=preload("res://Levels/Narration/CustomerNarration.gd").new();_voice.finished.connect(_on_voice_finished);add_child(_voice)
  for child in get_children():
   if child==_voice:continue
   remove_child(child);child.queue_free()
  _cards.clear()
+ _gate_buttons.clear()
  _dimension_fields.clear()
  var page:=UI.page(self,5,_tr("Dishwasher drawing match","Dishwasher Drawing ရွေးချယ်ခြင်း","食洗機の配置図を選ぶ"),_open_game_menu,_language,_retry)
  var split:=HBoxContainer.new();split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",16);page.add_child(split)
@@ -66,7 +70,9 @@ func _build() -> void:
  elif phase==3:_question.text=UI.bullet_text(_tr("Thank you for working out my kitchen plan.","ကျွန်မ မီးဖိုချောင်အတွက် တွက်ချက်ပေးလို့ ကျေးဇူးတင်ပါတယ်။","キッチンの計画を考えてくださってありがとうございます。"))
  if previous_question!=_question.text:
   shown=0
-  _voice.speak(_question.text,Progress.get_language())
+  _speech_ready=not _voice.speak(_question.text,Progress.get_language())
+ else:
+  _speech_ready=not _voice.playing
  var meter:=preload("res://SpeakingMeter.gd").new()
  meter.audio_player=_voice;meter.size_flags_horizontal=Control.SIZE_SHRINK_END;customer.voice.add_child(meter)
  if shown<0:_question.visible_characters=-1
@@ -80,6 +86,10 @@ func _build() -> void:
  if phase==3:_build_complete(right)
  elif phase==2:_build_dimension_exercise(right)
  else:_build_choices(right)
+ _speech_hint=_label(_tr("Please wait for Ms. Hosokawa to finish speaking.","ဟိုဆိုကာဝါစံ စကားပြောပြီးသည်အထိ ခဏစောင့်ပါ။","細川さんのお話が終わるまでお待ちください。"),12)
+ _speech_hint.add_theme_color_override("font_color",UI.MUTED)
+ _speech_hint.visible=not _speech_ready and phase!=3
+ right.add_child(_speech_hint)
 func _build_reference(parent: VBoxContainer) -> void:
  var reference:=UI.card_stack(parent,true);reference.get_parent().name="Level5ReferenceFrame"
  var heading:=HBoxContainer.new();reference.add_child(heading)
@@ -109,7 +119,7 @@ func _build_choices(parent: VBoxContainer) -> void:
  var options: Array[Dictionary]=Mission.candidates(seed_value)
  for i in range(options.size()):
   var option: Dictionary=options[i]
-  var button:=Button.new();button.name="Drawing_"+str(option.id);button.text="";button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;button.size_flags_vertical=Control.SIZE_EXPAND_FILL;button.custom_minimum_size=Vector2(150,350);_style_card(button,drawing==option.id);button.pressed.connect(_choose_drawing.bind(str(option.id)));grid.add_child(button);_cards.append(button)
+  var button:=Button.new();button.name="Drawing_"+str(option.id);button.text="";button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;button.size_flags_vertical=Control.SIZE_EXPAND_FILL;button.custom_minimum_size=Vector2(150,350);button.disabled=not _speech_ready;_style_card(button,drawing==option.id);button.pressed.connect(_choose_drawing.bind(str(option.id)));grid.add_child(button);_cards.append(button)
   var stack:=VBoxContainer.new();stack.mouse_filter=Control.MOUSE_FILTER_IGNORE;button.add_child(stack);stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);stack.offset_left=12;stack.offset_right=-12;stack.offset_top=12;stack.offset_bottom=-12;stack.add_theme_constant_override("separation",2)
   var badge:=_label("0%d"%(i+1),18,true);badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge.add_theme_color_override("font_color",UI.TEAL);stack.add_child(badge)
   var plan:=Drawing.new();plan.specification=option.duplicate();plan.specification["hide_measurements"]=true;plan.size_flags_vertical=Control.SIZE_EXPAND_FILL;stack.add_child(plan)
@@ -122,35 +132,51 @@ func _build_dimension_exercise(parent: VBoxContainer) -> void:
  var key: String=Dimensions.KEYS[_calculation_step]
  var tools:=HBoxContainer.new();parent.add_child(tools)
  var hint:=_label(_tr("Calculation %d / 5 · mm","တွက်ချက်မှု %d / 5 · mm","計算 %d / 5 · mm")%(_calculation_step+1),16,true);hint.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tools.add_child(hint)
- if _calculation_step>0:tools.add_child(UI.button("←",func():_go_calculation(_calculation_step-1),false,38,16))
- tools.add_child(UI.button(_tr("Check all answers","အဖြေအားလုံး စစ်မယ်","すべて確認") if _calculation_step==Dimensions.KEYS.size()-1 else _tr("Next →","ရှေ့ဆက်မယ် →","次へ →"),_check_dimensions,true,140,15))
+ if _calculation_step>0:
+  var back:=UI.button("←",func():_go_calculation(_calculation_step-1),false,38,16)
+  back.disabled=not _speech_ready;tools.add_child(back);_gate_buttons.append(back)
+ var submit:=UI.button(_tr("Check all answers","အဖြေအားလုံး စစ်မယ်","すべて確認") if _calculation_step==Dimensions.KEYS.size()-1 else _tr("Next →","ရှေ့ဆက်မယ် →","次へ →"),_check_dimensions,true,140,15)
+ submit.disabled=not _speech_ready;tools.add_child(submit);_gate_buttons.append(submit)
  var navigation:=HBoxContainer.new();navigation.add_theme_constant_override("separation",7);parent.add_child(navigation)
  for i in range(Dimensions.KEYS.size()):
   var jump:=UI.button(str(i+1),_go_calculation.bind(i),i==_calculation_step,36,14)
+  jump.disabled=not _speech_ready;_gate_buttons.append(jump)
   if not _dimension_review.is_empty() and Dimensions.KEYS[i] in _dimension_review.mismatches:jump.add_theme_stylebox_override("normal",UI.box(Color("fff0f0"),Color("d34d59"),6,3))
   navigation.add_child(jump)
  _dimension_plan=ReasoningDrawing.new();_dimension_plan.name="Level5DimensionDrawing";_dimension_plan.active=key;_dimension_plan.answers=dimension_values.duplicate();_dimension_plan.reviewed=not _dimension_review.is_empty();_dimension_plan.incorrect.assign(_dimension_review.get("mismatches",[]));_dimension_plan.size_flags_vertical=Control.SIZE_EXPAND_FILL;parent.add_child(_dimension_plan)
- var field:=LineEdit.new();field.name="Dimension_"+key;field.placeholder_text="? mm";field.text=str(dimension_values.get(key,""));field.alignment=HORIZONTAL_ALIGNMENT_CENTER;field.virtual_keyboard_type=LineEdit.KEYBOARD_TYPE_NUMBER;field.max_length=5;field.add_theme_font_override("font",UI.font(false,"en"));field.add_theme_font_size_override("font_size",18);field.add_theme_color_override("font_color",UI.INK);field.add_theme_color_override("font_placeholder_color",Color("718999"));field.add_theme_stylebox_override("normal",UI.box(Color.WHITE,UI.EDGE,5,4));field.add_theme_stylebox_override("focus",UI.box(Color.WHITE,UI.TEAL,5,4));_dimension_plan.add_child(field);_dimension_fields[key]=field
+ var field:=LineEdit.new();field.name="Dimension_"+key;field.placeholder_text="? mm";field.text=str(dimension_values.get(key,""));field.editable=_speech_ready;field.alignment=HORIZONTAL_ALIGNMENT_CENTER;field.virtual_keyboard_type=LineEdit.KEYBOARD_TYPE_NUMBER;field.max_length=5;field.add_theme_font_override("font",UI.font(false,"en"));field.add_theme_font_size_override("font_size",18);field.add_theme_color_override("font_color",UI.INK);field.add_theme_color_override("font_placeholder_color",Color("718999"));field.add_theme_stylebox_override("normal",UI.box(Color.WHITE,UI.EDGE,5,4));field.add_theme_stylebox_override("focus",UI.box(Color.WHITE,UI.TEAL,5,4));_dimension_plan.add_child(field);_dimension_fields[key]=field
  field.text_changed.connect(func(value: String):dimension_values[key]=value;_dimension_review.clear();_dimension_plan.reviewed=false;_dimension_plan.queue_redraw();field.add_theme_stylebox_override("normal",UI.box(Color.WHITE,UI.EDGE,5,4));_save_session())
  field.text_submitted.connect(func(_value: String):_check_dimensions())
  _dimension_plan.resized.connect(_position_dimension_fields);_position_dimension_fields.call_deferred();_focus_answer.call_deferred()
 func _focus_answer() -> void:
- if phase!=2 or get_tree().paused:return
+ if phase!=2 or not _speech_ready or get_tree().paused:return
  var key: String=Dimensions.KEYS[_calculation_step]
  var field: LineEdit=_dimension_fields.get(key)
  if not is_instance_valid(field):return
  field.grab_focus()
  if not field.text.is_empty():field.select_all()
+func _on_voice_finished() -> void:
+ _set_speech_ready(true)
+func _set_speech_ready(ready: bool) -> void:
+ _speech_ready=ready
+ if is_instance_valid(_speech_hint):_speech_hint.visible=not ready and phase!=3
+ for card in _cards:
+  if is_instance_valid(card):card.disabled=not ready
+ for button in _gate_buttons:
+  if is_instance_valid(button):button.disabled=not ready
+ for field in _dimension_fields.values():
+  if is_instance_valid(field):field.editable=ready
+ if ready and phase==2:_focus_answer.call_deferred()
 func _position_dimension_fields() -> void:
  if not is_instance_valid(_dimension_plan) or _dimension_fields.is_empty():return
  var key: String=Dimensions.KEYS[_calculation_step]
  var field: LineEdit=_dimension_fields[key];field.size=Vector2(90,34);field.position=_dimension_plan.field_center(key)-field.size*.5
 func _go_calculation(index: int) -> void:
- if phase!=2:return
+ if phase!=2 or not _speech_ready:return
  if is_instance_valid(_dimension_plan):_dimension_plan.stop_guides()
  _calculation_step=clampi(index,0,Dimensions.KEYS.size()-1);_save_session();_build()
 func _check_dimensions() -> void:
- if phase!=2:return
+ if phase!=2 or not _speech_ready:return
  var key: String=Dimensions.KEYS[_calculation_step]
  var value: String=str(dimension_values.get(key,"")).strip_edges()
  if not value.is_valid_int():
@@ -185,7 +211,7 @@ func _style_card(button: Button,selected: bool) -> void:
   var highlight: bool=selected or state in ["hover","pressed"]
   button.add_theme_stylebox_override(state,UI.box(Color("e9f7ff") if highlight else Color.WHITE,UI.TEAL if highlight else Color("c2d5e3"),16,8))
 func _choose_drawing(value: String) -> void:
- if phase!=1:return
+ if phase!=1 or not _speech_ready:return
  drawing=value
  _save_session()
  for card in _cards:_style_card(card,card.name=="Drawing_"+value)

@@ -9,6 +9,7 @@ func run() -> void:
 	Progress._loaded=true
 	var game:=Preview.new();add_child(game)
 	await get_tree().process_frame
+	game._voice.stop();game._on_voice_finished()
 	assert(game._view_mode=="2d" and game._technical_plan.visible)
 	assert(not is_instance_valid(game._review_model))
 	assert(game.find_children("*","SubViewport",true,false).is_empty())

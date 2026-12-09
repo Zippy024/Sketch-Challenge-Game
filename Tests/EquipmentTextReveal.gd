@@ -20,6 +20,7 @@ func run() -> void:
  assert(game._customer_question.visible_characters==shown)
  game._question_reveal.custom_step(10.0)
  assert(game._customer_question.visible_characters==-1)
+ game._voice.stop();game._on_voice_finished()
  game.selections.assign(Request.CHOICES)
  game.selections[0]="sk001"
  game._finish()

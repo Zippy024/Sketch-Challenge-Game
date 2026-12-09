@@ -49,6 +49,12 @@ func run() -> void:
  var previous_completion: bool=Progress._stage5_cleared
  var game:=PreviewLevel.new();get_tree().root.add_child(game);await get_tree().process_frame
  assert(game.phase==1 and game._cards.size()==3)
+ assert(not game._speech_ready and game._cards[0].disabled)
+ game._choose_drawing("match");assert(game.phase==1 and game.drawing.is_empty())
+ game._voice.seek(game._voice.stream.get_length()-0.05)
+ await game._voice.finished
+ await get_tree().process_frame
+ assert(game._speech_ready and not game._cards[0].disabled)
  assert(not game._action.visible and game._reference_index==0)
  game._action.pressed.emit();assert(game._reference_index==0)
  assert(game._question.visible_characters>=0)
@@ -57,9 +63,14 @@ func run() -> void:
  assert(game.phase==2 and game._cards.is_empty() and game._dimension_fields.size()==1 and game._calculation_step==0)
  assert(game._dimension_fields.has("right_cabinet"))
  assert(game.find_child("Level5DrawingChoices",true,false)==null and not game._action.visible)
+ assert(not game._speech_ready and not game._dimension_fields["right_cabinet"].editable)
+ game._voice.stop();game._on_voice_finished();await get_tree().process_frame
+ assert(game._speech_ready and game._dimension_fields["right_cabinet"].editable)
  game._check_dimensions();assert(game.phase==2 and game.mistakes==1 and game._calculation_step==0)
  for i in range(Dimensions.KEYS.size()):
   var key: String=Dimensions.KEYS[i]
+  if not game._speech_ready:
+   game._voice.stop();game._on_voice_finished();await get_tree().process_frame
   assert(game._calculation_step==i and game._dimension_fields[key].has_focus())
   assert(game._dimension_plan._guides_visible)
   var field: LineEdit=game._dimension_fields[key];field.text="1";field.text_changed.emit("1")
@@ -71,10 +82,13 @@ func run() -> void:
  assert(game.phase==1 and game.mistakes==2 and game.drawing.is_empty())
  assert(game.dimension_values.is_empty() and game._dimension_review.is_empty())
  assert(game._calculation_step==0 and game._cards.size()==3)
+ game._voice.stop();game._on_voice_finished();await get_tree().process_frame
  game._choose_drawing("match");await get_tree().process_frame
  assert(game.phase==2 and game._dimension_fields.size()==1 and game._calculation_step==0)
  for i in range(Dimensions.KEYS.size()):
   var key: String=Dimensions.KEYS[i]
+  if not game._speech_ready:
+   game._voice.stop();game._on_voice_finished();await get_tree().process_frame
   var field: LineEdit=game._dimension_fields[key];field.text=str(Dimensions.EXPECTED[key]);field.text_changed.emit(field.text)
   if i<Dimensions.KEYS.size()-1:
    field.text_submitted.emit(field.text);await get_tree().process_frame
