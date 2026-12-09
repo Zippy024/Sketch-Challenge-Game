@@ -4,6 +4,7 @@ const UI=preload("res://KitchenUI.gd")
 const Data=preload("res://Stage7/Stage7Data.gd")
 const INK=Color("155c9c")
 const PAPER=Color("fff1d6")
+var _pulse_time: float=0.0
 var lesson: int=0
 var question: int=-1
 var language: String="en"
@@ -28,6 +29,11 @@ static func texture(path: String) -> Texture2D:
    _textures[path]=ImageTexture.create_from_image(img)
   else:_textures[path]=source
  return _textures[path]
+
+func _process(delta: float) -> void:
+ if question>=0 or lesson>=6:return
+ _pulse_time=fmod(_pulse_time+delta,2.4)
+ queue_redraw()
 
 func _ready() -> void:
  clip_contents=true
@@ -55,7 +61,7 @@ func _layout() -> void:
  var top: float=12.0
  if not _annotations.is_empty():
   var available: float=(size.x-24)/float(_annotations.size())
-  var height: float=68.0 if language=="mm" else 56.0
+  var height: float=(46.0 if _annotations.size()==1 else 64.0) if language=="mm" else (36.0 if _annotations.size()==1 else 48.0)
   for i in range(_annotations.size()):
    var annotation: PanelContainer=_annotations[i]
    var caption: Label=annotation.get_child(0)
@@ -63,7 +69,7 @@ func _layout() -> void:
    var width: float=minf(available-6,maxf(160,text_width+24))
    annotation.position=Vector2(roundf(12+i*available+(available-width)*.5),8)
    annotation.size=Vector2(maxf(60,width),height)
-  top=height+28
+  top=height+20
  var area:=Rect2(12,top,maxf(1,size.x-24),maxf(1,size.y-top-12))
  var aspect: float=1.30
  if _texture!=null:aspect=float(_texture.get_width())/float(_texture.get_height())
@@ -102,10 +108,12 @@ func _draw() -> void:
   for wall in Data.LESSONS[lesson].walls:
    var points:=PackedVector2Array()
    for uv in wall[1]:points.append(plot_rect.position+plot_rect.size*Vector2(float(uv[0]),float(uv[1])))
-   draw_polyline(points,wall_colors[int(wall[0])],4,true)
+   var pulse: float=.45+.55*(.5+.5*cos(_pulse_time/2.4*TAU))
+   var ink: Color=wall_colors[int(wall[0])]
+   draw_polyline(points,Color(ink,pulse),4,true)
   if lesson==5:
    for pair in [[Vector2(.22,.22),Vector2(.72,.22)],[Vector2(.78,.57),Vector2(.22,.57)],[Vector2(.13,.50),Vector2(.13,.27)],[Vector2(.84,.27),Vector2(.84,.51)]]:
-    _arrow(plot_rect.position+plot_rect.size*pair[0],plot_rect.position+plot_rect.size*pair[1],Color("138bb3"))
+    _arrow(plot_rect.position+plot_rect.size*pair[0],plot_rect.position+plot_rect.size*pair[1],Color(Color("138bb3"),.45+.55*(.5+.5*cos(_pulse_time/2.4*TAU))))
   for i in range(_annotations.size()):
    var uv: Array=Data.LESSONS[lesson].annotations[i].target
    var tip:=plot_rect.position+plot_rect.size*Vector2(float(uv[0]),float(uv[1]))
