@@ -312,9 +312,11 @@ func _style_part_entry(index: int) -> void:
 	for state in ["icon_normal_color","icon_hover_color","icon_pressed_color","icon_focus_color","icon_hover_pressed_color","icon_disabled_color"]:
 		item.add_theme_color_override(state,edge)
 	# Keep full answer text and a distinct edit affordance without growing the grid.
+	var item_ref: WeakRef=weakref(item)
 	var fit:=func():
-		if not is_instance_valid(item) or item.size.x<30:return
-		item.add_theme_font_size_override("font_size",UI.fitted_caption_size(item.text,item.get_theme_font("font"),14,item.size.x-36,10))
+		var live_item: Button=item_ref.get_ref() as Button
+		if live_item==null or live_item.size.x<30:return
+		live_item.add_theme_font_size_override("font_size",UI.fitted_caption_size(live_item.text,live_item.get_theme_font("font"),14,live_item.size.x-36,10))
 	if not item.has_meta("answer_fit"):
 		item.set_meta("answer_fit",true)
 		item.resized.connect(fit)
