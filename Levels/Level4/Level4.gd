@@ -3,9 +3,10 @@ const Progress = preload("res://GameProgress.gd")
 const UI = preload("res://KitchenUI.gd")
 const Sidebar = preload("res://Stage4Assets/SlideSidebar.gd")
 const Catalog = preload("res://Levels/Level4/EquipmentCatalog.gd")
-const KitchenModel = preload("res://Levels/Level4/EquipmentKitchenModel.gd")
 const Preview = preload("res://Levels/Level4/EquipmentPreview.gd")
 const Request = preload("res://Levels/Level4/EquipmentRequest.gd")
+const KITCHEN_MODEL_PATH := "res://Levels/Level4/EquipmentKitchenModel.gd"
+var _kitchen_model_script: Script
 var _voice: AudioStreamPlayer
 var _last_result: Dictionary = {}
 var _customer_bubble: PanelContainer
@@ -39,6 +40,13 @@ var _elevation_controls: HBoxContainer
 var _elevation_label: Label
 var _view_hint: Label
 var _finish_button: Button
+var _elapsed: float = 0.0
+var _mistakes: int = 0
+var _launching_next: bool = false
+
+func _process(delta: float) -> void:
+	if not _last_result.get("correct", false):
+		_elapsed += maxf(0.0, delta)
 
 func _ready() -> void:
 	theme = UI.make_theme()
@@ -327,7 +335,9 @@ func _refresh_model() -> void:
 	_model_host.add_child(_technical_plan)
 	# First entry stays entirely in 2D; no 3D viewport/mesh work until requested.
 	if _view_mode=="3d" or not _technical_mode:
-		var model:=KitchenModel.new()
+		if _kitchen_model_script == null:
+			_kitchen_model_script = load(KITCHEN_MODEL_PATH)
+		var model: Control = _kitchen_model_script.new()
 		model.name="EquipmentKitchenReview";model.choices.assign(selections)
 		model.custom_minimum_size=Vector2(150,220)
 		model.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -433,6 +443,9 @@ func _retry() -> void:
 	selections.assign(Catalog.empty_choices())
 	step = 0
 	_preview_completed = false
+	_elapsed = 0.0
+	_mistakes = 0
+	_launching_next = false
 	_save_session()
 	_build()
 
@@ -466,6 +479,7 @@ func _finish() -> void:
 	_last_result = Request.evaluate(selections)
 	_feedback_history.append(bool(_last_result.correct))
 	if _last_result.correct: step = Catalog.COUNT
+	else: _mistakes += 1
 	_save_session()
 	if _editor_preview:
 		_preview_completed = _last_result.correct
@@ -502,9 +516,45 @@ func _show_result(animate_new: bool = false) -> void:
 	UI.set_customer_feedback(_customer_bubble,"correct" if correct else "incorrect")
 	if correct:
 		_progress_label.text = _tr("Stage 4 complete!","အဆင့် ၄ အောင်မြင်ပါပြီ။","ステージ4 クリア！")
+		if animate_new: _show_completion()
 	else:
 		_go_step(int(_last_result.mismatches[0]))
 	_apply_error_blink()
+
+func _show_completion() -> void:
+	if find_child("Stage4CompleteOverlay",true,false) != null: return
+	StageWarmup.request(Progress.scene_for_stage(5))
+	var popup := preload("res://StageCompleteOverlay.gd").new()
+	popup.name = "Stage4CompleteOverlay"
+	popup.stage_index = 4
+	var stars: int = 3 if _mistakes == 0 else (2 if _mistakes <= 2 else 1)
+	popup.result_override = {"stars":stars,"seconds":maxi(1,ceili(_elapsed)),"mistakes":_mistakes}
+	popup.configure("","",_tr("Continue to Stage 5","အဆင့် ၅ သို့ ဆက်သွားမည်","ステージ5へ進む"),"View Levels")
+	popup.next_requested.connect(_go_stage_five)
+	popup.home_requested.connect(_go_home)
+	popup.levels_requested.connect(_go_levels)
+	popup.retry_requested.connect(_retry)
+	add_child(popup)
+
+func _go_stage_five() -> void:
+	if _launching_next or not _last_result.get("correct",false) or not Progress.is_level_unlocked(5): return
+	_launching_next = true
+	var next_button = find_child("CompletionNext",true,false)
+	if next_button != null: next_button.disabled = true
+	var scene: PackedScene = await StageWarmup.obtain(Progress.scene_for_stage(5))
+	if scene == null:
+		_launching_next = false
+		if next_button != null: next_button.disabled = false
+		return
+	_session_save_suspended = true
+	Progress.open_stage(5)
+	get_tree().change_scene_to_packed(scene)
+
+func _go_home() -> void:
+	_save_session()
+	Progress.show_home_on_open = true
+	Progress.show_levels_on_open = false
+	get_tree().change_scene_to_file("res://GameMenu.tscn")
 
 func _reveal_caption(caption: Label, shown: int = 0) -> Tween:
 	# Reveal the shaped text without changing wrapping or Burmese glyph layout.

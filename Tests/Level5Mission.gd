@@ -68,15 +68,16 @@ func run() -> void:
    field.text_submitted.emit(field.text);assert(not previous_plan._guides_visible);await get_tree().process_frame
    assert(game.mistakes==1 and game._dimension_review.is_empty() and not game._dimension_plan.reviewed)
  game._check_dimensions();await get_tree().process_frame
- assert(game.phase==2 and game.mistakes==2 and game._dimension_review.mismatches.size()==5)
- assert(game._calculation_step==0 and game._dimension_plan.reviewed)
+ assert(game.phase==1 and game.mistakes==2 and game.drawing.is_empty())
+ assert(game.dimension_values.is_empty() and game._dimension_review.is_empty())
+ assert(game._calculation_step==0 and game._cards.size()==3)
+ game._choose_drawing("match");await get_tree().process_frame
+ assert(game.phase==2 and game._dimension_fields.size()==1 and game._calculation_step==0)
  for i in range(Dimensions.KEYS.size()):
-  game._go_calculation(i);await get_tree().process_frame
   var key: String=Dimensions.KEYS[i]
   var field: LineEdit=game._dimension_fields[key];field.text=str(Dimensions.EXPECTED[key]);field.text_changed.emit(field.text)
- game._go_calculation(0);await get_tree().process_frame
- assert(game._dimension_fields[Dimensions.KEYS[0]].text==str(Dimensions.EXPECTED[Dimensions.KEYS[0]]))
- game._go_calculation(Dimensions.KEYS.size()-1);await get_tree().process_frame
+  if i<Dimensions.KEYS.size()-1:
+   field.text_submitted.emit(field.text);await get_tree().process_frame
  game._dimension_fields[Dimensions.KEYS[-1]].text_submitted.emit(str(Dimensions.EXPECTED[Dimensions.KEYS[-1]]));await get_tree().process_frame
  assert(game.phase==3 and Progress._stage5_cleared==previous_completion)
  assert(Dimensions.evaluate(game.dimension_values).correct)

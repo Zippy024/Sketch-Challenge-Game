@@ -166,10 +166,15 @@ func _check_dimensions() -> void:
   _build()
  else:
   mistakes+=1
-  _calculation_step=Dimensions.KEYS.find(_dimension_review.mismatches[0]);_save_session();_build()
-  _show_feedback(_tr("Some answers are different. Review the highlighted measurements and check again after all entries.","နည်းနည်းလေးလွဲနေသလိုပဲ နော်။ အနီရောင်ပြထားတဲ့ အတိုင်းအတာတွေကို ပြန်စစ်ပြီး အားလုံးဖြည့်ပြီးမှ ထပ်စစ်ပေးပါ။","赤い寸法を見直し、すべて入力してからもう一度確認してください。"),false)
-  var field: LineEdit=_dimension_fields[Dimensions.KEYS[_calculation_step]]
-  field.add_theme_stylebox_override("normal",UI.box(Color("fff0f0"),Color("d34d59"),5,3))
+  phase=1
+  drawing=""
+  dimension_values.clear()
+  _dimension_review.clear()
+  _calculation_step=0
+  seed_value=Mission.next_visit_seed(seed_value)
+  _save_session()
+  _build()
+  _show_feedback(_tr("Something is a little different. Please start again from the beginning.","နည်းနည်းလေးလွဲနေသလိုပဲ နော်။ အစကနေ ပြန်စပြီး ဖြေဆိုပေးပါ။","少し違うところがありますね。最初からやり直してください。"),false,_tr("Something is a little different.","နည်းနည်းလေးလွဲနေသလိုပဲ နော်။","少し違うところがありますね。"))
 
 func _style_card(button: Button,selected: bool) -> void:
  var indicator:=button.find_child("SelectionIndicator",true,false) as Label
@@ -199,10 +204,13 @@ func _finish() -> void:
   _build()
 
  else:
-  mistakes+=1;_save_session()
+  mistakes+=1
+  drawing=""
+  _save_session()
   _show_feedback(_tr("Not quite. Look at how the middle door is represented in the other drawing.","နည်းနည်းလေး လွဲနေသလိုပဲ နော်။ နောက်တစ်ပုံရဲ့ အလယ်တံခါး ဖော်ပြထားပုံကို ပြန်ကြည့်ပါ။","少し違うようです。もう一方の図の中央の扉の表し方を見てください。"),false)
   var card:=find_child("Drawing_"+choice,true,false) as Button
   if card!=null:
+   _style_card(card,false)
    var pulse:=create_tween().set_loops(3);pulse.tween_property(card,"modulate",Color("ff8888"),.25);pulse.tween_property(card,"modulate",Color.WHITE,.25)
 func _build_complete(parent: VBoxContainer) -> void:
  parent.add_child(_label(_tr("Stage 5 complete!","အဆင့် ၅ အောင်မြင်ပါပြီ။","ステージ5 クリア！"),27,true))
@@ -213,8 +221,8 @@ func _build_complete(parent: VBoxContainer) -> void:
 func _reveal_label(label: Label,shown: int=0) -> void:
  label.visible_characters_behavior=TextServer.VC_CHARS_AFTER_SHAPING;label.visible_characters=shown
  var reveal:=create_tween().bind_node(label);reveal.tween_property(label,"visible_characters",label.get_total_character_count(),clampf((label.get_total_character_count()-shown)/36.0,.4,6.0));reveal.tween_callback(func():label.visible_characters=-1)
-func _show_feedback(text: String,correct: bool) -> void:
- _feedback.text=text;_feedback.add_theme_color_override("font_color",Color("16704d") if correct else Color("b23c4e"));UI.set_customer_feedback(_bubble,"correct" if correct else "incorrect");_reveal_label(_feedback);_voice.speak(text,Progress.get_language())
+func _show_feedback(text: String,correct: bool,voice_text: String="") -> void:
+ _feedback.text=text;_feedback.add_theme_color_override("font_color",Color("16704d") if correct else Color("b23c4e"));UI.set_customer_feedback(_bubble,"correct" if correct else "incorrect");_reveal_label(_feedback);_voice.speak(text if voice_text.is_empty() else voice_text,Progress.get_language())
 func _save_session() -> void:
  if _editor_preview or _session_save_suspended:return
  Progress.save_dishwasher_state({"version":7,"phase":phase,"drawing":drawing,"dimensions":dimension_values,"seed":seed_value,"mistakes":mistakes})

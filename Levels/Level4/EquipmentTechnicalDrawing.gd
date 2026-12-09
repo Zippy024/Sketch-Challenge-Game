@@ -1,9 +1,30 @@
 extends Control
-const Model=preload("res://Levels/Level4/EquipmentKitchenModel.gd")
 const Catalog=preload("res://Levels/Level4/EquipmentCatalog.gd")
+const WORKTOP_WIDTH := 2.550
+const WORKTOP_DEPTH := 0.652
+const WORKTOP_HEIGHT := 0.850
+const COUNTER_THICKNESS := 0.040
+const LOW_WALL_HEIGHT := 0.349
+const SINK_CENTER_X := 0.750
+const COOKTOP_WIDTH := 0.750
+const COOKTOP_CENTER_X := -WORKTOP_WIDTH*0.5+COOKTOP_WIDTH*0.5
+const HOOD_CENTER_X := -0.825
+const DRAWING_TOP := 2.400
+const LOWER_WIDTHS := [0.750,0.750,1.050]
+const HOOD_BOTTOM := 1.650
+const COOKTOP_PROFILES := {
+ "es0001":{"zones":2,"gas":false,"wide":false,"color":"14191c"},
+ "es0002":{"zones":2,"gas":false,"wide":false,"color":"bbc1c3"},
+ "es0003":{"zones":2,"gas":false,"wide":false,"color":"60696c"},
+ "es0004":{"zones":2,"gas":false,"wide":false,"color":"202629"},
+ "gs0001":{"zones":3,"gas":true,"wide":false,"color":"272522"},
+ "gs0002":{"zones":3,"gas":true,"wide":false,"color":"7b8588"},
+ "gs0003":{"zones":3,"gas":true,"wide":true,"color":"81766b"},
+ "gs0004":{"zones":3,"gas":true,"wide":true,"color":"b3aa98"},
+}
 var choices: Array[String]=Catalog.empty_choices()
 var elevation_side: int=0
-var module_widths: Array=Model.LOWER_WIDTHS.duplicate()
+var module_widths: Array=LOWER_WIDTHS.duplicate()
 # Stage 4 has drawers here. A V is drawn only for an actual 450 mm dishwasher.
 var dishwasher_column: int=-1
 var _scale: float=1.0
@@ -38,18 +59,18 @@ func _draw() -> void:
  var u:=.29
  var left:=150.0
  var floor_y:=925.0
- var ceiling:=floor_y-Model.DRAWING_TOP*1000*u
- var top:=floor_y-Model.WORKTOP_HEIGHT*1000*u
+ var ceiling:=floor_y-DRAWING_TOP*1000*u
+ var top:=floor_y-WORKTOP_HEIGHT*1000*u
  var toe:=floor_y-80*u
  var side: bool=elevation_side%2==1
- var width: float=(Model.WORKTOP_DEPTH if side else Model.WORKTOP_WIDTH)*1000*u
+ var width: float=(WORKTOP_DEPTH if side else WORKTOP_WIDTH)*1000*u
  var right:=left+width
- var low:=floor_y-(Model.WORKTOP_HEIGHT+Model.LOW_WALL_HEIGHT)*1000*u
- var hood_bottom:=floor_y-Model.HOOD_BOTTOM*1000*u
+ var low:=floor_y-(WORKTOP_HEIGHT+LOW_WALL_HEIGHT)*1000*u
+ var hood_bottom:=floor_y-HOOD_BOTTOM*1000*u
  if side:
   left=450;right=left+width
   _rect(Rect2(left,top,width,floor_y-top))
-  _line(Vector2(left,top-Model.LOW_WALL_HEIGHT*1000*u),Vector2(left,top))
+  _line(Vector2(left,top-LOW_WALL_HEIGHT*1000*u),Vector2(left,top))
   _line(Vector2(left,low),Vector2(left+12,low))
   if elevation_side==1:
    # Sink section and waste pipe at the sink end.
@@ -65,7 +86,7 @@ func _draw() -> void:
   _rect(Rect2(left,ceiling,350*u,hood_bottom-ceiling))
  else:
   var reversed: bool=elevation_side==2
-  var hood_x:=left+(Model.HOOD_CENTER_X+Model.WORKTOP_WIDTH*.5)*1000*u
+  var hood_x:=left+(HOOD_CENTER_X+WORKTOP_WIDTH*.5)*1000*u
   if reversed:hood_x=right-(hood_x-left)
   var hood_half:=450*u
   var hood_left:=hood_x-hood_half
@@ -83,12 +104,12 @@ func _draw() -> void:
   _line(Vector2(hood_right if not reversed else hood_left,ceiling),Vector2(hood_right if not reversed else hood_left,low))
   _line(Vector2(hood_right if not reversed else left,low),Vector2(right if not reversed else hood_left,low))
   _line(Vector2(left,low) if reversed else Vector2(right,low),Vector2(left,top) if reversed else Vector2(right,top))
-  _rect(Rect2(left,top,width,Model.COUNTER_THICKNESS*1000*u))
+  _rect(Rect2(left,top,width,COUNTER_THICKNESS*1000*u))
   var edges: Array[float]=[left]
   var modules: Array=module_widths.duplicate()
   if reversed:modules.reverse()
   for module: float in modules:edges.append(edges[-1]+module*1000*u)
-  var row_top:=top+Model.COUNTER_THICKNESS*1000*u
+  var row_top:=top+COUNTER_THICKNESS*1000*u
   for i in range(modules.size()):
    var x: float=edges[i];var w: float=edges[i+1]-x
    if i==dishwasher_column and is_equal_approx(float(modules[i]),.450):
@@ -103,14 +124,14 @@ func _draw() -> void:
    _line(Vector2(x,floor_y+6),Vector2(x,floor_y+72),.7)
    _dim(Vector2(x,floor_y+30),Vector2(x+w,floor_y+30),str(roundi(modules[i]*1000)))
   _rect(Rect2(left,toe,width,floor_y-toe))
-  var sink_x:=left+(Model.SINK_CENTER_X+Model.WORKTOP_WIDTH*.5)*1000*u
-  var stove_x:=left+(Model.COOKTOP_CENTER_X+Model.WORKTOP_WIDTH*.5)*1000*u
+  var sink_x:=left+(SINK_CENTER_X+WORKTOP_WIDTH*.5)*1000*u
+  var stove_x:=left+(COOKTOP_CENTER_X+WORKTOP_WIDTH*.5)*1000*u
   if reversed:sink_x=right-(sink_x-left);stove_x=right-(stove_x-left)
   _line(Vector2(sink_x-80,top-3),Vector2(sink_x+80,top-3))
   _line(Vector2(sink_x+20,top-3),Vector2(sink_x+20,top-48))
   _line(Vector2(sink_x+20,top-48),Vector2(sink_x-5,top-48))
   _line(Vector2(sink_x-5,top-48),Vector2(sink_x-5,top-39))
-  var profile: Dictionary=Model.COOKTOP_PROFILES.get(_choice(3),Model.COOKTOP_PROFILES.gs0001)
+  var profile: Dictionary=COOKTOP_PROFILES.get(_choice(3),COOKTOP_PROFILES.gs0001)
   var stove_width:=900*u if profile.wide else 600*u
   _rect(Rect2(stove_x-stove_width*.5,top-6,stove_width,5))
   for zone in range(int(profile.zones)):
@@ -125,9 +146,9 @@ func _draw() -> void:
   _dim(Vector2(hood_left,ceiling-20),Vector2(hood_right,ceiling-20),"900")
  _line(Vector2(left,floor_y),Vector2(left,floor_y+76),.7)
  _line(Vector2(right,floor_y),Vector2(right,floor_y+76),.7)
- _dim(Vector2(left,floor_y+67),Vector2(right,floor_y+67),"%d mm"%roundi((Model.WORKTOP_DEPTH if side else Model.WORKTOP_WIDTH)*1000))
+ _dim(Vector2(left,floor_y+67),Vector2(right,floor_y+67),"%d mm"%roundi((WORKTOP_DEPTH if side else WORKTOP_WIDTH)*1000))
  _dim(Vector2(left-45,top),Vector2(left-45,floor_y),"850")
  _dim(Vector2(right+44,ceiling),Vector2(right+44,floor_y),"2400")
  _dim(Vector2(left-45,ceiling),Vector2(left-45,hood_bottom),"750")
  _dim(Vector2(left-45,hood_bottom),Vector2(left-45,top),"800")
- _dim(Vector2(right+4,low),Vector2(right+4,top),str(roundi(Model.LOW_WALL_HEIGHT*1000)))
+ _dim(Vector2(right+4,low),Vector2(right+4,top),str(roundi(LOW_WALL_HEIGHT*1000)))

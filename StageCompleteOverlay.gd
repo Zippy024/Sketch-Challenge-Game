@@ -12,6 +12,7 @@ var stage_index: int = 1
 var title_text: String = "Stage complete!"
 var next_text: String = "Next Stage"
 var levels_text: String = "View Levels"
+var result_override: Dictionary = {}
 var _design: Control
 
 func configure(title_value: String, _subtitle: String = "", next_value: String = "Next Stage", levels_value: String = "View Levels") -> void:
@@ -81,7 +82,7 @@ func _ready() -> void:
 	theme = UI.make_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var result: Dictionary = Rating.finish(stage_index)
+	var result: Dictionary = result_override if not result_override.is_empty() else Rating.finish(stage_index)
 	var stars: int = int(result["stars"])
 	var seconds: int = int(result["seconds"])
 	var errors: int = int(result["mistakes"])
@@ -113,8 +114,8 @@ func _ready() -> void:
 	blueprint.name = "CompletionBlueprintGraphic"
 	blueprint.stage_index = stage_index
 	_put(_design, blueprint, Rect2(72, 156, 218, 192))
-	var missions := ["LDK Boundary Drawing", "Pipe Shaft Q&A", "S-Class Kitchen Selection"]
-	var mission := _caption(UI.text(missions[stage_index-1]), Rect2(344, 128, 482, 38), 17, true)
+	var missions := ["LDK Boundary Drawing", "Pipe Shaft Q&A", "S-Class Kitchen Selection", "Kitchen Equipment Selection"]
+	var mission := _caption(UI.text(missions[clampi(stage_index-1, 0, missions.size()-1)]), Rect2(344, 128, 482, 38), 17, true)
 	mission.name = "CompletionMission"
 	for i in range(3):
 		var star := _svg("ResultStar%d" % (i+1), _star(i<stars), Rect2(432+i*110, 174, 88, 88))

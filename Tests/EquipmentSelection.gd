@@ -115,6 +115,8 @@ func _run() -> void:
   game._select(request.CHOICES[category])
  game._finish()
  assert(game._preview_completed and game._last_result.correct and game._last_result.matched == 8)
+ var complete_popup = game.find_child("Stage4CompleteOverlay",true,false)
+ assert(complete_popup != null and complete_popup.find_child("CompletionNext",true,false) != null)
  for category in range(Catalog.COUNT):
   var changed: Array[String] = request.CHOICES.duplicate()
   changed[category] = Catalog.CATEGORIES[category].options[(request.variant(category)+1)%Catalog.CATEGORIES[category].options.size()][0]
