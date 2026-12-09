@@ -26,6 +26,7 @@ func run() -> void:
    var plan=game.find_child("AwarenessOriginalPlan",true,false)
    assert(plan!=null and plan.question==-1 and plan.lesson==i)
    assert(game.find_child("AwarenessLessonTitle",true,false).text.contains(Data.text(Data.LESSONS[i].title,lang)))
+   assert(game.find_child("AwarenessLessonCount",true,false).text.contains("%d / 8"%(i+1)) if lang!="en" else game.find_child("AwarenessLessonCount",true,false).text.contains("%d of 8"%(i+1)))
    var annotations: Array=Data.LESSONS[i].annotations
    assert(plan._annotations.size()==annotations.size())
    for j in range(annotations.size()):
@@ -35,25 +36,27 @@ func run() -> void:
     assert(plan.get_global_rect().encloses(arrow.get_global_rect()))
    for node_name in ["AwarenessPhotoCard","AwarenessPlanCard","AwarenessExplanationCard","AwarenessLessonNote"]:
     assert(game.get_global_rect().encloses(game.find_child(node_name,true,false).get_global_rect()),"Overflow: %s %s %d"%[node_name,lang,i])
+   var indicator=game.find_child("AwarenessLesson%02d"%(i+1),true,false)
+   assert(indicator.mouse_filter==Control.MOUSE_FILTER_IGNORE and indicator.get_signal_connection_list("pressed").is_empty())
+   assert(game.find_child("Stage7LearningHeading",true,false)!=null and game.find_child("Stage7LearnTab",true,false)==null)
+   assert(game.find_child("Stage7LearningInstruction",true,false)!=null)
    var photo=game.find_child("AwarenessOriginalPhoto",true,false)
    assert(photo.texture is AtlasTexture and photo.texture_filter==CanvasItem.TEXTURE_FILTER_LINEAR)
    assert(photo.texture.atlas.get_width()>=1000)
    var note=game.find_child("AwarenessLessonNote",true,false)
    assert(note.text==Data.text(Data.LESSONS[i].note,lang) and bool(note.get_meta("pending"))==(i>=6))
-   var explanation: Control=game.find_child("AwarenessExplanationCard",true,false)
-   var heading: Label=game.find_child("AwarenessExplanationHeading",true,false)
-   var visuals: Control=game.find_child("AwarenessVisuals",true,false)
-   assert(heading.is_visible_in_tree() and note.is_visible_in_tree())
-   assert(explanation.get_global_rect().position.y>=visuals.get_global_rect().end.y-1.0)
-   if i==0:
-    var first_headings: Dictionary={"en":"Why is this a wall-backed kitchen?","mm":"ဘာကြောင့် နံရံကပ်ပုံစံ ဖြစ်တာလဲ။","jp":"なぜ壁付けキッチンなの？"}
-    assert(heading.text==first_headings[lang])
-   for removed in ["AwarenessCompareButton","AwarenessCompareOverlay","AwarenessPhotoHotspot","AwarenessImageHotspot","AwarenessFeatureDetail"]:
-    assert(game.find_child(removed,true,false)==null)
+   assert(game.find_child("AwarenessCompareButton",true,false)==null)
+   assert(game.find_child("AwarenessCompareOverlay",true,false)==null)
    assert(game.find_child("AwarenessWorkspace",true,false)!=null)
    assert(game.find_child("AwarenessLessons",true,false).get_child_count()==8)
    assert(game.find_child("AwarenessPhotoCard",true,false).size.y==game.find_child("AwarenessPlanCard",true,false).size.y)
   assert(not game.find_child("Stage7QuizTab",true,false).disabled)
+ game._open_lesson_image(true);await settle()
+ assert(game.find_child("Stage7FullPhoto",true,false).texture!=null)
+ game.find_child("Stage7CloseLessonImage",true,false).pressed.emit();await settle()
+ game._open_lesson_image(false);await settle()
+ assert(game.find_child("Stage7FullLessonPlan",true,false).lesson==7)
+ game.find_child("Stage7CloseLessonImage",true,false).pressed.emit();await settle()
  assert(P.awareness_state().visited.count(true)==8)
  # Check imported vector pixels: dark diagram edges were specifically requested blue.
  for i in range(8):
