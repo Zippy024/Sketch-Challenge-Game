@@ -21,6 +21,7 @@ func run() -> void:
  assert(game.find_child("Stage7QuizTab",true,false).disabled)
  for lang in ["en","mm","jp"]:
   game._change_language(lang);await settle()
+  var baseline_frame:=Vector2.ZERO
   for i in range(8):
    game._visit_lesson(i);await process_frame;await process_frame
    var plan=game.find_child("AwarenessOriginalPlan",true,false)
@@ -53,7 +54,11 @@ func run() -> void:
    assert(game.find_child("AwarenessCompareOverlay",true,false)==null)
    assert(game.find_child("AwarenessWorkspace",true,false)!=null)
    assert(game.find_child("AwarenessLessons",true,false).get_child_count()==8)
-   assert(game.find_child("AwarenessPhotoCard",true,false).size.y==game.find_child("AwarenessPlanCard",true,false).size.y)
+   var photo_size: Vector2=game.find_child("AwarenessPhotoCard",true,false).size
+   var plan_size: Vector2=game.find_child("AwarenessPlanCard",true,false).size
+   assert(absf(photo_size.x-plan_size.x)<=1 and is_equal_approx(photo_size.y,plan_size.y),"Equal columns may differ by only one rounding pixel")
+   if i==0:baseline_frame=photo_size
+   assert(photo_size.is_equal_approx(baseline_frame),"All lesson frames must retain the same size: %s %d %s %s"%[lang,i,photo_size,baseline_frame])
   assert(not game.find_child("Stage7QuizTab",true,false).disabled)
  game._open_lesson_image(true);await settle()
  assert(game.find_child("Stage7FullPhoto",true,false).texture!=null)

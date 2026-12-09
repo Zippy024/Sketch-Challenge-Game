@@ -93,18 +93,6 @@ func _learning(parent: VBoxContainer) -> void:
  var photo:=preload("res://Stage7/Stage7Photo.gd").new();photo.name="AwarenessOriginalPhoto";photo.texture=atlas
  photo.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
  photo.size_flags_vertical=Control.SIZE_EXPAND_FILL;photo.custom_minimum_size=Vector2(240,180);photo_card.add_child(photo)
- var photo_panel: Control=photo_card.get_parent()
- photo_panel.size_flags_horizontal=Control.SIZE_FILL
- var photo_ref: WeakRef=weakref(photo);var panel_ref: WeakRef=weakref(photo_panel);var split_ref: WeakRef=weakref(split)
- var photo_aspect: float=float(atlas.get_width())/atlas.get_height()
- var fit_card:=func():
-  var live_photo: Control=photo_ref.get_ref();var live_panel: Control=panel_ref.get_ref();var live_split: Control=split_ref.get_ref()
-  if live_photo==null or live_panel==null or live_split==null:return
-  if live_photo.is_queued_for_deletion() or live_panel.is_queued_for_deletion():return
-  var preferred: float=clampf(live_photo.size.y*photo_aspect+32,240,maxf(240,live_split.size.x*.55))
-  if absf(live_panel.custom_minimum_size.x-preferred)>1:live_panel.custom_minimum_size.x=preferred
- photo.resized.connect(fit_card)
- fit_card.call_deferred()
  photo.mouse_filter=Control.MOUSE_FILTER_STOP;photo.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
  photo.tooltip_text=tr_text("Click to view the full photo","ပုံအပြည့်ကို အကြီးချဲ့ကြည့်ရန် ထောက်ပါ","クリックで写真全体を拡大")
  photo.gui_input.connect(func(event: InputEvent):
