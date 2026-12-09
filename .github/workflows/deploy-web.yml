@@ -125,7 +125,7 @@ jobs:
         shell: python
         run: |
           import subprocess
-          for scene, marker in [("EquipmentSelection", "EQUIPMENT_WORKSPACE_OK"), ("EquipmentTextReveal", "EQUIPMENT_TEXT_REVEAL_OK"), ("Level5Mission", "LEVEL5_MISSION_OK"), ("Level45Narration", "LEVEL45_NARRATION_OK")]:
+          for scene, marker in [("EquipmentTwoD", "EQUIPMENT_TWO_D_OK"), ("EquipmentSelection", "EQUIPMENT_WORKSPACE_OK"), ("EquipmentTextReveal", "EQUIPMENT_TEXT_REVEAL_OK"), ("Level5Mission", "LEVEL5_MISSION_OK"), ("Level45Narration", "LEVEL45_NARRATION_OK")]:
               result = subprocess.run(["godot", "--headless", "--audio-driver", "Dummy", "--path", ".", "res://Tests/" + scene + ".tscn", "--max-fps", "120", "--quit-after", "14400"], capture_output=True, text=True, timeout=150)
               log = result.stdout + result.stderr
               print(log, flush=True)

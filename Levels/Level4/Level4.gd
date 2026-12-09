@@ -31,8 +31,12 @@ var _choice_content: VBoxContainer
 var _model_host: VBoxContainer
 var _progress_label: Label
 var _view_mode: String = "3d"
+var _technical_mode: bool=false
+var _technical_plan: Control
+var _technical_controls: HBoxContainer
 var _elevation_controls: HBoxContainer
 var _elevation_label: Label
+var _view_hint: Label
 var _finish_button: Button
 
 func _ready() -> void:
@@ -69,6 +73,7 @@ func _build() -> void:
 	if _result_reveal != null: _result_reveal.kill()
 	if is_instance_valid(_review_model): _review_pose = _review_model.view_state()
 	_review_model = null
+	_technical_plan = null
 	if not is_instance_valid(_voice):
 		_voice = preload("res://Levels/Narration/CustomerNarration.gd").new()
 		add_child(_voice)
@@ -213,6 +218,21 @@ func _build() -> void:
 		view_button.button_group = views
 		view_button.button_pressed = mode == _view_mode
 		toolbar.add_child(view_button)
+	_technical_controls = HBoxContainer.new()
+	_technical_controls.name = "TwoDStyleControls"
+	_technical_controls.add_theme_constant_override("separation",4)
+	toolbar.add_child(_technical_controls)
+	var styles := ButtonGroup.new()
+	for item in [["Rendered","လက်ရှိပုံစံ","現在の表示",false],["Drawing","Drawing","図面",true]]:
+		var drawing_style: bool=item[3]
+		var style_button:=UI.button(_tr(item[0],item[1],item[2]),func():
+			_technical_mode=drawing_style
+			_update_elevation_controls()
+		,false,66,12)
+		style_button.name="TechnicalDrawing" if drawing_style else "RenderedElevation"
+		style_button.toggle_mode=true;style_button.button_group=styles
+		style_button.button_pressed=_technical_mode==drawing_style
+		_technical_controls.add_child(style_button)
 	_elevation_controls = HBoxContainer.new()
 	_elevation_controls.add_theme_constant_override("separation",4)
 	toolbar.add_child(_elevation_controls)
@@ -238,6 +258,8 @@ func _build() -> void:
 	var hint := UI.label(_tr("Drag: rotate · Middle drag: pan · Scroll: zoom","ဆွဲ၍လှည့်ပါ · အလယ်ခလုတ်ဆွဲ၍ရွှေ့ပါ · Scroll ဖြင့်ချဲ့ပါ","ドラッグで回転・中ボタンで移動・スクロールで拡大"),12,false,UI.MUTED)
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(hint)
+	_view_hint=hint
+	_update_elevation_controls()
 	_finish_button = UI.button("Finish",_finish,true,100,14)
 	_finish_button.name = "EquipmentSave"
 	footer.add_child(_finish_button)
@@ -265,6 +287,9 @@ func _refresh_choices() -> void:
 	_build_choices(_choice_content)
 
 func _refresh_model() -> void:
+	if is_instance_valid(_technical_plan):
+		_model_host.remove_child(_technical_plan)
+		_technical_plan.queue_free()
 	if is_instance_valid(_review_model):
 		_review_pose = _review_model.view_state()
 		_model_host.remove_child(_review_model)
@@ -277,6 +302,12 @@ func _refresh_model() -> void:
 	model.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_model_host.add_child(model)
 	_review_model = model
+	_technical_plan=preload("res://Levels/Level4/EquipmentTechnicalDrawing.gd").new()
+	_technical_plan.choices.assign(selections)
+	_technical_plan.custom_minimum_size=Vector2(150,220)
+	_technical_plan.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_technical_plan.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	_model_host.add_child(_technical_plan)
 	model.apply_view_state(_review_pose)
 	_update_elevation_controls()
 	if model.flat_view != (_view_mode == "2d"): model.set_view(_view_mode)
@@ -285,6 +316,17 @@ func _refresh_model() -> void:
 func _update_elevation_controls() -> void:
 	if not is_instance_valid(_elevation_controls) or not is_instance_valid(_review_model): return
 	_elevation_controls.visible = _view_mode == "2d"
+	_technical_controls.visible = _view_mode == "2d"
+	var show_drawing: bool=_view_mode=="2d" and _technical_mode
+	_review_model.visible=not show_drawing
+	if is_instance_valid(_view_hint) and show_drawing:
+		_view_hint.text=_tr("Drawer opening lines · Arrows: change elevation","အံဆွဲဖွင့်ပုံမျဉ်း · မြှားဖြင့် မြင်ကွင်းပြောင်းပါ","引き出しの開き方・矢印で立面を切替")
+	elif is_instance_valid(_view_hint):
+		_view_hint.text=_tr("Drag: rotate · Middle drag: pan · Scroll: zoom","ဆွဲ၍လှည့်ပါ · အလယ်ခလုတ်ဆွဲ၍ရွှေ့ပါ · Scroll ဖြင့်ချဲ့ပါ","ドラッグで回転・中ボタンで移動・スクロールで拡大")
+	if is_instance_valid(_technical_plan):
+		_technical_plan.visible=show_drawing
+		_technical_plan.elevation_side=_review_model.elevation_side
+		_technical_plan.queue_redraw()
 	var sides: Array = [_tr("Front","ရှေ့","正面"),_tr("Right","ညာ","右側面"),_tr("Rear","နောက်","背面"),_tr("Left","ဘယ်","左側面")]
 	_elevation_label.text = sides[_review_model.elevation_side]
 
