@@ -108,22 +108,20 @@ func _run() -> void:
  game._finish()
  assert(not game._preview_completed and not game._last_result.correct)
  assert(game.selections == before_finish)
- assert(game.find_child("EquipmentResultMessage",true,false) != null)
- assert(game.find_child("EquipmentResultOverlay",true,false) == null)
- assert(game._feedback.visible and game._blink != null)
- assert(game._review_model._error_meshes.size() > 0)
- assert(game._feedback.get_theme_font_size("font_size") == game._customer_question.get_theme_font_size("font_size"))
- game._finish()
- assert(game._feedback_rows.get_child_count() == 2)
- assert(game._feedback_history.size() == 2)
- await get_tree().process_frame
+ assert(game._customer_question.visible and not game._feedback_scroll.visible)
+ assert(game._finish_button.text=="Feedback" and game._blink!=null)
+ assert(game._review_model._error_meshes.size()>0)
+ game._voice.stop();game._on_voice_finished()
  for category in range(Catalog.COUNT):
   game._go_step(category)
   game._select(request.CHOICES[category])
  game._finish()
- assert(game._preview_completed and game._last_result.correct and game._last_result.matched == 8)
- var complete_popup = game.find_child("Stage4CompleteOverlay",true,false)
- assert(complete_popup != null and complete_popup.find_child("CompletionNext",true,false) != null)
+ assert(game._preview_completed and game._last_result.correct and game._last_result.matched==8)
+ assert(game.find_child("Stage4CompleteOverlay",true,false)==null)
+ game._voice.stop();game._on_voice_finished()
+ await get_tree().create_timer(2.0).timeout
+ var complete_popup=game.find_child("Stage4CompleteOverlay",true,false)
+ assert(complete_popup!=null and complete_popup.find_child("CompletionNext",true,false)!=null)
  for category in range(Catalog.COUNT):
   var changed: Array[String] = request.CHOICES.duplicate()
   changed[category] = Catalog.CATEGORIES[category].options[(request.variant(category)+1)%Catalog.CATEGORIES[category].options.size()][0]

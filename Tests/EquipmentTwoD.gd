@@ -28,6 +28,8 @@ func run() -> void:
 	game._build()
 	assert(game._technical_plan.visible and game._technical_mode)
 	game.find_child("KitchenView3D",true,false).pressed.emit()
+	assert(is_equal_approx(game._review_model.yaw,0.04))
+	assert(is_equal_approx(game._review_model.pitch,0.12))
 	assert(not game._technical_plan.visible and not game._technical_controls.visible and game._review_model.visible)
 	game.find_child("KitchenView2D",true,false).pressed.emit()
 	assert(game._technical_plan.visible)

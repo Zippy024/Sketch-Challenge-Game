@@ -44,6 +44,34 @@ var _elapsed: float = 0.0
 var _mistakes: int = 0
 var _launching_next: bool = false
 var _speech_ready: bool = false
+var _completion_pending: bool = false
+var _feedback_opening: bool = false
+class ReviewPins:
+	extends Control
+	var anchors:Array[Vector2]=[]
+	var texture_size:=Vector2.ONE
+	var categories:Array[int]=[]
+	func _draw() -> void:
+		var factor:float=minf(size.x/texture_size.x,size.y/texture_size.y)
+		var drawn:Vector2=texture_size*factor
+		var offset:Vector2=(size-drawn)*0.5
+		var red:=Color("d75c4d")
+		var slots={2:Vector2(0.02,0.22),3:Vector2(0.02,0.57),4:Vector2(0.02,0.69),5:Vector2(0.02,0.81),1:Vector2(0.78,0.47),0:Vector2(0.78,0.59),7:Vector2(0.78,0.80),6:Vector2(0.78,0.94)}
+		var names=["Sink","Faucet","Hood","Cooktop","Counter","Handle","Floor","Drawer"]
+		for i in range(anchors.size()):
+			var category:int=categories[i]
+			var target:Vector2=offset+anchors[i]*factor
+			var pos:Vector2=offset+slots[category]*drawn
+			var rect:=Rect2(pos,Vector2(94,26))
+			var right:bool=category in [0,1,6,7]
+			var edge:Vector2=rect.position+Vector2(0 if right else rect.size.x,13)
+			draw_line(edge,target,Color(0.84,0.36,0.30,0.7),1.2,true)
+			draw_circle(target,3,red)
+			var style:=StyleBoxFlat.new();style.bg_color=Color("263f51");style.border_color=Color("263f51");style.set_border_width_all(1);style.set_corner_radius_all(8)
+			draw_style_box(style,rect)
+			draw_rect(Rect2(pos,Vector2(3,26)),red)
+			draw_string(ThemeDB.fallback_font,pos+Vector2(7,18),str(i+1).pad_zeros(2)+"  "+names[category],HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color.WHITE)
+
 
 func _process(delta: float) -> void:
 	if _speech_ready and not _last_result.get("correct", false):
@@ -315,7 +343,14 @@ func _switch_view(which: String) -> void:
 		_refresh_model()
 	elif is_instance_valid(_review_model):
 		_review_model.set_view(which)
+	if which=="3d": _set_front_3d_pose()
 	_update_elevation_controls()
+
+func _set_front_3d_pose() -> void:
+	if not is_instance_valid(_review_model): return
+	_review_model.yaw=0.04
+	_review_model.pitch=0.12
+	_review_model._update_camera()
 
 func _turn_elevation(direction: int) -> void:
 	_elevation_side=posmod(_elevation_side+direction,4)
@@ -351,6 +386,7 @@ func _refresh_model() -> void:
 		_model_host.add_child(model);_review_model=model
 		model.apply_view_state(_review_pose);model.elevation_side=_elevation_side
 		model.set_view(_view_mode)
+		if _view_mode=="3d": _set_front_3d_pose()
 		if not _last_result.is_empty():model.set_error_categories(_last_result.mismatches)
 	_update_elevation_controls()
 
@@ -376,7 +412,7 @@ func _update_completion() -> void:
 	_progress_label.text = "%d / %d"%[Catalog.COUNT-selections.count(""),Catalog.COUNT]
 	_finish_button.disabled = (not _speech_ready) or selections.has("")
 	var done: bool = _preview_completed if _editor_preview else Progress.is_completed(4)
-	_finish_button.text = _tr("Saved","သိမ်းပြီး","保存済み") if done else "Finish"
+	_finish_button.text = "Feedback" if not _last_result.is_empty() and not _last_result.get("correct",false) else (_tr("Saved","သိမ်းပြီး","保存済み") if done else "Finish")
 	for i in range(Catalog.COUNT):
 		var tab := _sidebar.rail.get_node("EquipmentCategory%d"%i) as Button
 		var selected:=i == mini(step,Catalog.COUNT-1)
@@ -447,6 +483,7 @@ func _open_reference() -> void:
 	add_child(preload("res://Levels/Level4/EquipmentRequestOverlay.gd").new())
 
 func _retry() -> void:
+	_completion_pending=false
 	_last_result.clear()
 	_feedback_history.clear()
 	selections.assign(Catalog.empty_choices())
@@ -486,6 +523,9 @@ func _go_step(target: int) -> void:
 	_update_completion()
 
 func _finish() -> void:
+	if _completion_pending or _last_result.get("correct",false):return
+	if not _last_result.is_empty() and not _last_result.get("correct",false):
+		_open_feedback();return
 	if not _speech_ready or _first_unselected() < Catalog.COUNT: return
 	_last_result = Request.evaluate(selections)
 	_feedback_history.append(bool(_last_result.correct))
@@ -501,33 +541,24 @@ func _finish() -> void:
 
 func _show_result(animate_new: bool = false) -> void:
 	var correct: bool = _last_result.correct
-	_customer_question.visible = not correct
-	_feedback_scroll.visible = not _feedback_history.is_empty()
-	for child in _feedback_rows.get_children():
-		_feedback_rows.remove_child(child)
-		child.queue_free()
+	_customer_question.visible = true
+	_feedback_scroll.visible = false
 	if _result_reveal != null: _result_reveal.kill()
-	for row in range(_feedback_history.size()):
-		var verdict: bool = _feedback_history[row]
-		_feedback = UI.label(_tr("You understood it well!","ကောင်းကောင်းနားလည်သွားပါပြီ။","よく理解できました。") if verdict else _tr("Something is a little different.","နည်းနည်းလေးလွဲနေသလိုပဲ နော်။","少し違うところがありますね。"),14,false)
-		_feedback.name = "EquipmentResultMessage"
-		_feedback.custom_minimum_size.y = 32
-		_feedback.autowrap_mode = TextServer.AUTOWRAP_OFF
-		_feedback.add_theme_font_size_override("font_size",_customer_question.get_theme_font_size("font_size"))
-		_feedback.add_theme_font_override("font",_customer_question.get_theme_font("font"))
-		_feedback.add_theme_color_override("font_color",Color("14532d") if verdict else Color("b91c1c"))
-		_feedback_rows.add_child(_feedback)
-		if animate_new and row == _feedback_history.size()-1:
-			_result_reveal = _reveal_caption(_feedback)
-			_voice.speak(_feedback.text,Progress.get_language())
-	_feedback_scroll.custom_minimum_size.y = mini(3,_feedback_history.size())*32+maxi(0,mini(3,_feedback_history.size())-1)*6
-	_feedback_scroll.set_deferred("scroll_vertical",100000)
+	if animate_new:
+		var verdict_text:=_tr("You understood it well!","ကောင်းကောင်းနားလည်သွားပါပြီ။","よく理解できました。") if correct else _tr("Something is a little different.","နည်းနည်းလေးလွဲနေသလိုပဲ နော်။","少し違うところがありますね。")
+		_customer_question.text=UI.bullet_text(verdict_text)
+		_result_reveal=_reveal_caption(_customer_question)
+		_completion_pending=correct
+		_speech_ready=not _voice.speak(verdict_text,Progress.get_language())
+		if correct and _speech_ready:_complete_after_speech.call_deferred()
+		get_tree().create_timer(1.0,false).timeout.connect(func():
+			if is_instance_valid(_customer_bubble):UI.set_customer_feedback(_customer_bubble,"neutral"))
 	if is_instance_valid(_review_model): _review_model.set_error_categories(_last_result.mismatches)
 
 	UI.set_customer_feedback(_customer_bubble,"correct" if correct else "incorrect")
 	if correct:
 		_progress_label.text = _tr("Stage 4 complete!","အဆင့် ၄ အောင်မြင်ပါပြီ။","ステージ4 クリア！")
-		if animate_new: _show_completion()
+		# The shared completion overlay opens after the verdict narration finishes.
 	else:
 		_go_step(int(_last_result.mismatches[0]))
 	_apply_error_blink()
@@ -568,6 +599,13 @@ func _go_home() -> void:
 
 func _on_voice_finished() -> void:
 	_set_speech_ready(true)
+	if _completion_pending:_complete_after_speech()
+
+func _complete_after_speech() -> void:
+	if _result_reveal != null and _result_reveal.is_running():await _result_reveal.finished
+	if not is_inside_tree() or not _completion_pending or not _last_result.get("correct",false):return
+	_completion_pending=false
+	_show_completion()
 
 func _set_speech_ready(ready: bool) -> void:
 	_speech_ready = ready
@@ -646,3 +684,89 @@ func _open_game_menu() -> void:
 	_pause_menu = menu
 	add_child(menu)
 	get_tree().paused = true
+
+func _open_feedback() -> void:
+	if _feedback_opening or find_child("EquipmentFeedbackOverlay",true,false)!=null:return
+	_feedback_opening=true
+	if not is_instance_valid(_review_model) or _review_model.flat_view:_switch_view("3d")
+	# Capture the player's actual selections with original materials, then resume blinking.
+	var snapshot:Image
+	if is_instance_valid(_review_model) and DisplayServer.get_name()!="headless":
+		_review_model.set_error_categories([])
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		snapshot=_review_model.viewport.get_texture().get_image()
+		_review_model.set_error_categories(_last_result.get("mismatches",[]))
+	_feedback_opening=false
+	var layer:=CanvasLayer.new();layer.name="EquipmentFeedbackOverlay";layer.layer=30;add_child(layer)
+	var shade:=ColorRect.new();shade.color=Color(0,0,0,0.6);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);layer.add_child(shade)
+	var margin:=MarginContainer.new();margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left","right","top","bottom"]:margin.add_theme_constant_override("margin_"+side,40)
+	shade.add_child(margin)
+	var panel:=PanelContainer.new();panel.add_theme_stylebox_override("panel",UI.box(Color("f5f9fc"),UI.EDGE,20,24));margin.add_child(panel)
+	var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",16);panel.add_child(stack)
+	var header:=HBoxContainer.new();stack.add_child(header)
+	var icon_frame:=PanelContainer.new();icon_frame.add_theme_stylebox_override("panel",UI.box(Color("fff0eb"),Color("efc7bb"),12,10));header.add_child(icon_frame)
+	var review_icon:=UI.label("!",22,true);review_icon.add_theme_color_override("font_color",Color("ba5949"));review_icon.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;review_icon.custom_minimum_size=Vector2(22,26);icon_frame.add_child(review_icon)
+	header.add_theme_constant_override("separation",14)
+	var title:=UI.label("Feedback",26,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(title)
+	var count:=UI.label(_tr("%d items to review","ပြန်စစ်ရန် %d မျိုး","確認が必要な項目：%d")%_last_result.mismatches.size(),16,true)
+	count.autowrap_mode=TextServer.AUTOWRAP_OFF
+	count.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	count.add_theme_color_override("font_color",Color("a55243"))
+	var count_badge:=PanelContainer.new();count_badge.size_flags_vertical=Control.SIZE_SHRINK_CENTER;count_badge.add_theme_stylebox_override("panel",UI.box(Color("fff2ed"),Color("ebc8bd"),16,12));header.add_child(count_badge);count_badge.add_child(count)
+	stack.add_child(UI.label(_tr("These selected types differ from the request. Please check them carefully.","အောက်ပါနေရာတွေမှာ ရွေးထားတဲ့အမျိုးအစားက တောင်းဆိုထားတာနဲ့ လွဲနေပါတယ်။ သေချာပြန်စစ်ပေးပါ။","次の箇所で、選んだ種類がご希望の種類と異なっています。もう一度よく確認してください。"),16,false))
+	var columns:=HBoxContainer.new();columns.size_flags_vertical=Control.SIZE_EXPAND_FILL;columns.add_theme_constant_override("separation",24);stack.add_child(columns)
+	var image_card:=PanelContainer.new();image_card.size_flags_horizontal=Control.SIZE_EXPAND_FILL;image_card.size_flags_stretch_ratio=1.1
+	image_card.add_theme_stylebox_override("panel",UI.box(Color.WHITE,Color("dbe6ee"),14,14));columns.add_child(image_card)
+	var image_stack:=VBoxContainer.new();image_card.add_child(image_stack)
+	image_stack.add_child(UI.label(_tr("Your kitchen plan","သင်ရွေးထားသော မီးဖိုချောင်","選択したキッチンプラン"),18,true))
+	var picture:=TextureRect.new();picture.name="FeedbackKitchenPicture";picture.size_flags_horizontal=Control.SIZE_EXPAND_FILL;picture.size_flags_stretch_ratio=1;picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;image_stack.add_child(picture);picture.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	if snapshot!=null and not snapshot.is_empty():picture.texture=ImageTexture.create_from_image(snapshot)
+	elif not is_instance_valid(_review_model):
+		var drawing:=preload("res://Levels/Level4/EquipmentTechnicalDrawing.gd").new();drawing.choices.assign(selections);drawing.size_flags_horizontal=Control.SIZE_EXPAND_FILL;drawing.size_flags_vertical=Control.SIZE_EXPAND_FILL;image_stack.remove_child(picture);picture.queue_free();image_stack.add_child(drawing)
+	if is_instance_valid(_review_model):
+		var pins:=ReviewPins.new();pins.mouse_filter=Control.MOUSE_FILTER_IGNORE;pins.texture_size=Vector2(_review_model.viewport.size)
+		for category in _last_result.mismatches:
+			# Semantic surface anchors avoid the centre of a shared cabinet group.
+			var points=[Vector3(.75,.86,.03),_review_model._faucet_mount()+Vector3(0,.07,0),Vector3(-.9,1.96,-.1),Vector3(-.9,.86,.02),Vector3(-.12,.85,.21),Vector3(-.15,.547,.35),Vector3(1.10,0,.55),Vector3(.75,.445,.318)]
+			pins.categories.append(category)
+			var world:Vector3=points[category]+_review_model.INSTALL_OFFSET
+			if category in [5,7]:
+				var nearest:float=INF
+				var group:Node3D=_review_model._groups[Catalog.PART_INDICES[category]]
+				for mesh in group.find_children("*","MeshInstance3D",true,false):
+					if category==7 and not mesh.has_meta("drawer_column"):continue
+					var center:Vector3=mesh.global_transform*mesh.get_aabb().get_center()
+					var distance:float=center.distance_squared_to(points[category]+_review_model.INSTALL_OFFSET)
+					if distance<nearest:nearest=distance;world=center
+			pins.anchors.append(_review_model.camera.unproject_position(world))
+		picture.add_child(pins);pins.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);pins.resized.connect(pins.queue_redraw)
+	var scroll:=ScrollContainer.new();scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL;columns.add_child(scroll)
+	var list:=VBoxContainer.new();list.size_flags_horizontal=Control.SIZE_EXPAND_FILL;list.add_theme_constant_override("separation",16);scroll.add_child(list)
+	for category in _last_result.get("mismatches",[]):
+		var selected_name: String=""
+		for option in Catalog.CATEGORIES[category].options:
+			if option[0]==selections[category]:selected_name=str(option[1])
+		var card:=PanelContainer.new();card.add_theme_stylebox_override("panel",UI.box(Color.WHITE,Color("dbe6ee"),12,14));list.add_child(card)
+		var row:=HBoxContainer.new();row.add_theme_constant_override("separation",12);card.add_child(row)
+		var marker:=UI.label(str(_last_result.mismatches.find(category)+1).pad_zeros(2),20,true);marker.add_theme_color_override("font_color",Color("c15a49"));marker.custom_minimum_size.x=24;row.add_child(marker)
+		var body:=VBoxContainer.new();body.size_flags_horizontal=Control.SIZE_EXPAND_FILL;body.add_theme_constant_override("separation",5);row.add_child(body)
+		body.add_child(UI.label(_category(category),17,true))
+		body.add_child(UI.label(selected_name,15,false))
+		var note:=UI.label(_tr("Type differs from the request. Please check again.","တောင်းဆိုထားသောအမျိုးအစားနှင့် လွဲနေပါတယ်။ ပြန်စစ်ပေးပါ။","ご希望の種類と異なります。再確認してください。"),13,false)
+		note.add_theme_color_override("font_color",Color("8c5b54"));body.add_child(note)
+	var divider:=HSeparator.new();divider.add_theme_color_override("separator",Color("dce6ed"));stack.add_child(divider)
+	var buttons:=HBoxContainer.new();buttons.alignment=BoxContainer.ALIGNMENT_END;buttons.add_theme_constant_override("separation",12);stack.add_child(buttons)
+	var menu_button:=UI.button("Level Menu",_go_levels,false,160,16);buttons.add_child(menu_button)
+	var retry_button:=UI.button("Try Again",func():
+		layer.queue_free();_last_result.clear();_feedback_history.clear();_build(),true,170,16);buttons.add_child(retry_button)
+	for button in [menu_button,retry_button]:
+		button.custom_minimum_size.y=48
+		for state in ["normal","hover","pressed","focus"]:
+			var primary:bool=button==retry_button
+			var fill:=Color("263f51") if primary else Color.WHITE
+			if state=="hover":fill=Color("35566d") if primary else Color("edf4fa")
+			var style:=UI.box(fill,Color("263f51") if primary else Color("c7d7e3"),12,12);style.shadow_size=0;button.add_theme_stylebox_override(state,style)
+		button.add_theme_color_override("font_color",Color.WHITE if button==retry_button else Color("263f51"))
+		button.add_theme_color_override("font_hover_color",Color.WHITE if button==retry_button else Color("263f51"))

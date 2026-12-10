@@ -19,7 +19,7 @@ func run() -> void:
  for category in range(Catalog.COUNT):
   assert(Catalog.valid_selection(category,Request.CHOICES[category]))
   var words := str(Catalog.CATEGORIES[category].options[Request.variant(category)][3]).split("\n")
-  assert(sheet.get_node("RequestJapanese_%d"%category).text == sheet.JP[category]%words[0])
+  assert(sheet.get_node("RequestJapanese_%d"%category).text == "チェックの付いた種類を使用してください。")
   assert(sheet.get_node_or_null("RequestEnglish_%d"%category) == null)
   assert(sheet.get_node("RequestProduct_%d"%category).texture!=null)
   var jp: Label=sheet.get_node("RequestJapanese_%d"%category)

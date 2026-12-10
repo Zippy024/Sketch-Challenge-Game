@@ -5,6 +5,8 @@ const Catalog = preload("res://Levels/Level4/EquipmentCatalog.gd")
 var choices: Array[String] = Catalog.empty_choices()
 var hide_handles: bool = false
 var use_baked_basins: bool = true
+const INITIAL_3D_YAW := 0.04
+const INITIAL_3D_PITCH := 0.12
 const BASIN_GEOMETRY=preload("res://Levels/Level4/Assets/Geometry/basins.json")
 
 const COOKTOP_PROFILES := {
@@ -53,8 +55,8 @@ const INSTALL_OFFSET := Vector3(ROOM_LEFT_X+WORKTOP_WIDTH*0.5,0,0.50)
 var _installation: Node3D
 
 func _ready() -> void:
- yaw = 0.65
- pitch = 0.50
+ yaw = INITIAL_3D_YAW
+ pitch = INITIAL_3D_PITCH
  super._ready()
  var dimensions := preload("res://Levels/Level4/EquipmentDimensions.gd").new()
  dimensions.name = "EquipmentDimensions"
@@ -72,8 +74,8 @@ func set_view(which: String) -> void:
   yaw = elevation_side*PI*0.5
   pitch = 0.0
  else:
-  yaw = 0.65
-  pitch = 0.50
+  yaw = INITIAL_3D_YAW
+  pitch = INITIAL_3D_PITCH
  for child in scene.get_children():
   if child is Node3D and not child is Light3D: child.visible = not flat_view or child == _installation
  _update_camera()
@@ -1196,7 +1198,7 @@ func set_error_categories(categories: Array) -> void:
  var red := StandardMaterial3D.new()
  red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
  red.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
- red.albedo_color = Color(1.0,0.04,0.03,0.18)
+ red.albedo_color = Color(1.0,0.04,0.03,0.85)
  red.no_depth_test = false
  red.cull_mode = BaseMaterial3D.CULL_DISABLED
  for category in categories:
@@ -1204,5 +1206,12 @@ func set_error_categories(categories: Array) -> void:
    mesh.material_overlay = red
    _error_meshes.append(mesh)
  _error_tween = create_tween().set_loops()
- _error_tween.tween_property(red,"albedo_color",Color(1.0,0.04,0.03,0.95),0.5)
- _error_tween.tween_property(red,"albedo_color",Color(1.0,0.04,0.03,0.18),0.5)
+ _error_tween.tween_callback(_show_error_overlay.bind(red))
+ _error_tween.tween_interval(0.5)
+ _error_tween.tween_callback(_show_error_overlay.bind(null))
+ _error_tween.tween_interval(0.5)
+
+func _show_error_overlay(material: Material) -> void:
+ for mesh in _error_meshes:
+  if is_instance_valid(mesh):mesh.material_overlay=material
+ viewport.render_target_update_mode=SubViewport.UPDATE_ONCE
