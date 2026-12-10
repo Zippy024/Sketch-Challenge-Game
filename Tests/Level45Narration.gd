@@ -35,7 +35,14 @@ func run() -> void:
 		assert(not level4.find_child("SpeakingMeter",true,false).speaking)
 		level4._voice.stop();level4._on_voice_finished()
 		level4.selections.assign(level4.Request.CHOICES);level4._finish()
-		assert(voice.last_text==level4._feedback.text)
+		assert(voice.last_text==level4._customer_question.text.replace("\u00a0"," ").trim_prefix("•").strip_edges())
+		assert(voice.playing and level4._completion_pending)
+		assert(level4.find_child("Stage4CompleteOverlay",true,false)==null)
+		voice.stop();level4._completion_pending=false;level4._last_result.clear()
+		level4.selections[0]="sk001";level4._on_voice_finished();level4._finish()
+		assert(voice.playing and not level4._last_result.correct)
+		assert(voice.last_text==level4._customer_question.text.replace("\u00a0"," ").trim_prefix("•").strip_edges())
+		assert(voice.stream.resource_path==Narration.MANIFEST.data[language+"|"+voice.last_text])
 		level4.queue_free();await get_tree().process_frame
 		var level5:=Preview5.new();add_child(level5)
 		await get_tree().process_frame
