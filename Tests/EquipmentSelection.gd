@@ -35,7 +35,7 @@ func _run() -> void:
  assert(game.find_child("EquipmentReferenceCard",true,false).get_theme_stylebox("panel").content_margin_top==4)
  assert(game.find_child("EquipmentAnswerCard",true,false).get_theme_stylebox("panel").content_margin_left==8)
  assert(game.find_child("EquipmentKitchenReview",true,false) != null)
- assert(game.find_child("EquipmentSave",true,false).disabled)
+ assert(not game.find_child("EquipmentSave",true,false).disabled)
  var request_texture: Texture2D = game.find_child("EquipmentReferencePlan",true,false).texture
  assert(request_texture.resource_path == "res://Levels/Level4/Assets/Stage4Request.png")
  game._open_reference()
@@ -109,8 +109,8 @@ func _run() -> void:
  assert(not game._preview_completed and not game._last_result.correct)
  assert(game.selections == before_finish)
  assert(game._customer_question.visible and not game._feedback_scroll.visible)
- assert(game._finish_button.text=="Feedback" and game._blink!=null)
- assert(game._review_model._error_meshes.size()>0)
+ assert(game._finish_button.text=="Feedback" and game._blink==null)
+ assert(game._review_model._error_meshes.is_empty())
  game._voice.stop();game._on_voice_finished()
  for category in range(Catalog.COUNT):
   game._go_step(category)

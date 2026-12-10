@@ -14,12 +14,18 @@ func speak(text: String, language: String) -> bool:
 	stop()
 	last_text = text.replace("\u00a0"," ").trim_prefix("•").strip_edges().strip_edges()
 	last_language = language
-	var path: String = clips.get(language+"|"+last_text, "")
+	var path: String = clip_path(last_text,language)
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return false
 	stream = load(path) as AudioStream
 	play()
 	return true
+
+static func clip_path(text: String, language: String) -> String:
+	var lookup:=text
+	# A typography-only correction keeps the existing, identically spoken clip.
+	if language=="mm":lookup=lookup.replace("နည်းနည်းလေးလွဲနေသလိုပဲနော်။","နည်းနည်းလေးလွဲနေသလိုပဲ နော်။")
+	return MANIFEST.data.get(language+"|"+lookup,"")
 
 func replay() -> void:
 	if stream != null: play()
