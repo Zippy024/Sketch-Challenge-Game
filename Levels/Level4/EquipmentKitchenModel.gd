@@ -360,17 +360,34 @@ func _place_in_room() -> void:
   if child == _installation or child == floor_mesh or child == _groups[3] or child is Light3D: continue
   if child is Node3D: child.reparent(_installation)
  _installation.position = INSTALL_OFFSET
- # Open room cutaway: background walls do not enclose the orbit camera.
- for wall in [[Vector2(5.0,2.65),Vector3(0,1.325,ROOM_BACK_Z),0.0],[Vector2(3.42,2.65),Vector3(ROOM_LEFT_X,1.325,0.59),PI/2]]:
-  var panel := MeshInstance3D.new()
-  var face := QuadMesh.new()
-  face.size = wall[0]
-  panel.mesh = face
-  panel.position = wall[1]
-  panel.rotation.y = wall[2]
-  panel.material_override = _material(Color("f6f6f2"),0.0,0.85)
-  panel.name = "RoomCutawayWall"
-  scene.add_child(panel)
+ for room_environment in scene.find_children("*","WorldEnvironment",true,false):
+  room_environment.environment.background_color=Color.WHITE
+ # An open architectural frame keeps the room readable without opaque walls.
+ var room_frame:=Node3D.new()
+ room_frame.name="RoomOutline"
+ scene.add_child(room_frame)
+ var x0:float=ROOM_LEFT_X
+ var x1:float=ROOM_LEFT_X+5.0
+ var z0:float=ROOM_BACK_Z
+ var z1:float=ROOM_BACK_Z+3.42
+ var height:float=2.65
+ var stroke:=StandardMaterial3D.new()
+ stroke.albedo_color=Color("899296")
+ stroke.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+ var edges:Array=[]
+ for y in [0.0,height]:
+  edges.append([Vector3(x0,y,z0),Vector3(x1,y,z0)])
+  edges.append([Vector3(x0,y,z1),Vector3(x1,y,z1)])
+  edges.append([Vector3(x0,y,z0),Vector3(x0,y,z1)])
+  edges.append([Vector3(x1,y,z0),Vector3(x1,y,z1)])
+ for x in [x0,x1]:
+  for z in [z0,z1]:edges.append([Vector3(x,0,z),Vector3(x,height,z)])
+ for edge in edges:
+  var delta:Vector3=edge[1]-edge[0]
+  var line:=_box(room_frame,Vector3(maxf(absf(delta.x),0.004),maxf(absf(delta.y),0.004),maxf(absf(delta.z),0.004)),(edge[0]+edge[1])*.5,Color("899296"),-1,0.0,false)
+  line.name="RoomOutlineEdge"
+  line.material_override=stroke
+  line.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _apply_finishes() -> void:
  for category in [4,6,7]:

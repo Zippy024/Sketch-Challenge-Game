@@ -88,6 +88,8 @@ func _run() -> void:
   assert(entry.material.get_shader_parameter("use_source"))
   assert(not entry.material.get_shader_parameter("wood"))
  var kitchen: Control = game._review_model
+ assert(kitchen.find_children("RoomCutawayWall","MeshInstance3D",true,false).is_empty())
+ assert(kitchen.find_children("RoomOutlineEdge*","MeshInstance3D",true,false).size()==12)
  sidebar.set_open(false,false)
  await get_tree().process_frame
  await get_tree().process_frame
