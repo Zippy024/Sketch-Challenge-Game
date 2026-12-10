@@ -103,6 +103,14 @@ func run() -> void:
  assert(Progress._validated_dishwasher_state({"phase":3,"drawing":"match","dimensions":{"total":"2550"}}).phase==2)
  game._retry();assert(game.phase==1 and game.dimension_values.is_empty() and game.mistakes==2)
  game._restart();assert(game.phase==1 and game.mistakes==0)
+ game.mistakes=4;game.drawing="match"
+ game._request_restart();assert(game._restart_confirmation!=null and get_tree().paused)
+ game._restart_confirmation.canceled.emit()
+ assert(not get_tree().paused and game.mistakes==4 and game.drawing=="match")
+ await get_tree().process_frame
+ game._request_restart();game._restart_confirmation.confirmed.emit()
+ assert(not get_tree().paused and game.phase==1 and game.mistakes==0 and game.drawing.is_empty())
+
  for language in ["en","mm","jp"]:
   game._language(language);assert(game._cards.size()==3 and not game._action.visible)
  game.queue_free();await get_tree().process_frame
