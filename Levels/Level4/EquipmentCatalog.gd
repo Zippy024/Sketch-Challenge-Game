@@ -130,3 +130,12 @@ static func valid_selection(category: int, option_id: String) -> bool:
 	for option in CATEGORIES[category].options:
 		if option[0] == option_id: return true
 	return false
+
+static func display_name(option: Array, language: String) -> String:
+	var original:=str(option[1])
+	if language!="jp":return original
+	var names={"Stainless steel-Standard":"ステンレス（標準）","Stainless steel-High Quality":"ステンレス（高品質）","Artificial Marble":"人工大理石","Ceramic light":"セラミック（ライト）","Ceramic White":"セラミック（ホワイト）","Composite Material":"複合素材","Dark Wood":"ダークウッド","White Wood":"ホワイトウッド","Medium Wood":"ミディアムウッド","Gray Stone Wood":"グレーストーンウッド","Light Wood":"ライトウッド"}
+	return names.get(original,original.replace(" SERIES (","シリーズ（").replace(")","）") if " SERIES (" in original else original)
+
+static func request_texture(language: String) -> Texture2D:
+	return load("res://Levels/Level4/Assets/Stage4RequestJP.png" if language=="jp" else "res://Levels/Level4/Assets/Stage4Request.png") as Texture2D

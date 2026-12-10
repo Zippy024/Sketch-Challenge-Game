@@ -20,6 +20,13 @@ func run() -> void:
 		Progress._language=language
 		var level4:=Preview4.new();add_child(level4)
 		await get_tree().process_frame
+		assert(level4._option_label(level4.Catalog.CATEGORIES[0].options[0])==("ステンレス（標準）" if language=="jp" else "Stainless steel-Standard"))
+		assert(level4._option_label(level4.Catalog.CATEGORIES[6].options[0])==("ダークウッド" if language=="jp" else "Dark Wood"))
+		var expected_sheet="res://Levels/Level4/Assets/Stage4RequestJP.png" if language=="jp" else "res://Levels/Level4/Assets/Stage4Request.png"
+		assert(level4.find_child("EquipmentReferencePlan",true,false).texture.resource_path==expected_sheet)
+		level4._open_reference()
+		assert(level4.find_child("Stage4RequestOverlay",true,false).viewer.texture.resource_path==expected_sheet)
+		level4.find_child("Stage4RequestOverlay",true,false).queue_free()
 		assert(level4._voice.playing and level4._voice.last_language==language)
 		assert(level4._voice.last_text==level4._customer_question.text.replace("\u00a0"," ").trim_prefix("•").strip_edges())
 		var voice=level4._voice
@@ -47,7 +54,7 @@ func run() -> void:
 		assert(level4.find_child("CustomerAnswerLabel",true,false).text==level4.UI.text("Incorrect"))
 		if language=="mm":assert("ပဲနော်။" in level4._feedback.text and not "ပဲ နော်။" in level4._feedback.text)
 		level4._request_restart()
-		assert(level4._restart_confirmation.dialog_text==level4._restart_confirmation.title+"\n\n"+level4._tr("Your selections, mistake count and elapsed time will be cleared. Stage 4 will start again from the beginning.\n\nDo you want to restart?","ရွေးထားသောပစ္စည်းများ၊ မှားခဲ့သောအကြိမ်ရေနှင့် ကစားချိန်ကို ရှင်းလင်းပြီး Level 4 ကို အစမှ ပြန်စပါမည်။\n\nပြန်စမည်လား။","選択した設備、間違えた回数、経過時間をリセットし、ステージ4を最初からやり直します。\n\nやり直しますか？"))
+		assert(level4._restart_confirmation.find_child("RestartExplanation",true,false).text==level4._tr("Start Stage 4 again? Your selections, mistake count and elapsed time will be reset.","Level 4 ကို အစမှ ပြန်စပါမည်။ ရွေးထားသောပစ္စည်းများ၊ မှားခဲ့သောအကြိမ်ရေနှင့် ကစားချိန်ကို ရှင်းလင်းပါမည်။","ステージ4を最初からやり直します。選択した設備、間違えた回数、経過時間がリセットされます。"))
 		level4._cancel_restart()
 		assert(not get_tree().paused)
 		level4.queue_free();await get_tree().process_frame
