@@ -66,6 +66,12 @@ func run() -> void:
  assert(not game._speech_ready and not game._dimension_fields["right_cabinet"].editable)
  game._voice.stop();game._on_voice_finished();await get_tree().process_frame
  assert(game._speech_ready and game._dimension_fields["right_cabinet"].editable)
+ var numeric:LineEdit=game._dimension_fields["right_cabinet"]
+ for pair in [["0900","900"],["00045","45"],["00000","0"],["0","0"],["900","900"],["",""]]:
+  numeric.text=pair[0];numeric.text_changed.emit(pair[0])
+  assert(numeric.text==pair[1] and game.dimension_values["right_cabinet"]==pair[1])
+ numeric.text="";numeric.text_changed.emit("")
+
  game._check_dimensions();assert(game.phase==2 and game.mistakes==1 and game._calculation_step==0)
  for i in range(Dimensions.KEYS.size()):
   var key: String=Dimensions.KEYS[i]
@@ -82,10 +88,11 @@ func run() -> void:
  assert(game.phase==1 and game.mistakes==2 and game.drawing.is_empty())
  assert(game.dimension_values.is_empty() and game._dimension_review.is_empty())
  assert(game._calculation_step==0 and game._cards.size()==3)
+ assert(game._failure_rows.get_child_count()==2)
  var retry_seed:=game.seed_value
  game._retry();await get_tree().process_frame
  assert(game.phase==1 and game.mistakes==2 and game.dimension_values.is_empty() and game.drawing.is_empty())
- assert(game.seed_value!=retry_seed)
+ assert(game.seed_value!=retry_seed and game._failure_rows.get_child_count()==2)
  game._voice.stop();game._on_voice_finished();await get_tree().process_frame
  game._choose_drawing("match");await get_tree().process_frame
  assert(game.phase==2 and game._dimension_fields.size()==1 and game._calculation_step==0)
@@ -98,11 +105,12 @@ func run() -> void:
    field.text_submitted.emit(field.text);await get_tree().process_frame
  game._dimension_fields[Dimensions.KEYS[-1]].text_submitted.emit(str(Dimensions.EXPECTED[Dimensions.KEYS[-1]]));await get_tree().process_frame
  assert(game.phase==3 and Progress._stage5_cleared==previous_completion)
+ assert(game._failure_rows.get_child_count()==2)
  assert(Dimensions.evaluate(game.dimension_values).correct)
  assert(Progress._validated_dishwasher_state({"phase":3,"drawing":"match","dimensions":game.dimension_values}).phase==3)
  assert(Progress._validated_dishwasher_state({"phase":3,"drawing":"match","dimensions":{"total":"2550"}}).phase==2)
  game._retry();assert(game.phase==1 and game.dimension_values.is_empty() and game.mistakes==2)
- game._restart();assert(game.phase==1 and game.mistakes==0)
+ game._restart();assert(game.phase==1 and game.mistakes==0 and game._failure_rows.get_child_count()==0)
  game.mistakes=4;game.drawing="match"
  game._request_restart();assert(game._restart_confirmation!=null and get_tree().paused)
  game._restart_confirmation.canceled.emit()
