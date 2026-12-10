@@ -24,6 +24,7 @@ var mistakes: int=0
 var _bubble: PanelContainer
 var _question: Label
 var _feedback: Label
+var _failure_rows: VBoxContainer
 var _reference_index: int=0
 var _reference_image: TextureRect
 var _reference_title: Label
@@ -79,6 +80,8 @@ func _build() -> void:
  meter.audio_player=_voice;meter.size_flags_horizontal=Control.SIZE_SHRINK_END;customer.voice.add_child(meter)
  if shown<0:_question.visible_characters=-1
  else:_reveal_label(_question,shown)
+ _failure_rows=VBoxContainer.new();_failure_rows.name="Level5FailureHistory";_failure_rows.add_theme_constant_override("separation",8);customer.dialogue.add_child(_failure_rows)
+ _render_failure_history()
  _feedback=_label("",14);customer.dialogue.add_child(_feedback)
  _build_reference(left)
  var right:=UI.card_stack(split,true);right.get_parent().size_flags_stretch_ratio=13
@@ -147,7 +150,7 @@ func _build_dimension_exercise(parent: VBoxContainer) -> void:
   navigation.add_child(jump)
  _dimension_plan=ReasoningDrawing.new();_dimension_plan.name="Level5DimensionDrawing";_dimension_plan.active=key;_dimension_plan.answers=dimension_values.duplicate();_dimension_plan.reviewed=not _dimension_review.is_empty();_dimension_plan.incorrect.assign(_dimension_review.get("mismatches",[]));_dimension_plan.size_flags_vertical=Control.SIZE_EXPAND_FILL;parent.add_child(_dimension_plan)
  var field:=LineEdit.new();field.name="Dimension_"+key;field.placeholder_text="? mm";field.text=str(dimension_values.get(key,""));field.editable=_speech_ready;field.alignment=HORIZONTAL_ALIGNMENT_CENTER;field.virtual_keyboard_type=LineEdit.KEYBOARD_TYPE_NUMBER;field.max_length=5;field.add_theme_font_override("font",UI.font(false,"en"));field.add_theme_font_size_override("font_size",18);field.add_theme_color_override("font_color",UI.INK);field.add_theme_color_override("font_placeholder_color",Color("718999"));field.add_theme_stylebox_override("normal",UI.box(Color.WHITE,UI.EDGE,5,4));field.add_theme_stylebox_override("focus",UI.box(Color.WHITE,UI.TEAL,5,4));_dimension_plan.add_child(field);_dimension_fields[key]=field
- field.text_changed.connect(func(value: String):dimension_values[key]=value;_dimension_review.clear();_dimension_plan.reviewed=false;_dimension_plan.queue_redraw();field.add_theme_stylebox_override("normal",UI.box(Color.WHITE,UI.EDGE,5,4));_save_session())
+ field.text_changed.connect(func(value: String):dimension_values[key]=_normalize_measurement(field,value);_dimension_review.clear();_dimension_plan.reviewed=false;_dimension_plan.queue_redraw();field.add_theme_stylebox_override("normal",UI.box(Color.WHITE,UI.EDGE,5,4));_save_session())
  field.text_submitted.connect(func(_value: String):_check_dimensions())
  _dimension_plan.resized.connect(_position_dimension_fields);_position_dimension_fields.call_deferred();_focus_answer.call_deferred()
 func _focus_answer() -> void:
@@ -249,7 +252,43 @@ func _build_complete(parent: VBoxContainer) -> void:
 func _reveal_label(label: Label,shown: int=0) -> void:
  label.visible_characters_behavior=TextServer.VC_CHARS_AFTER_SHAPING;label.visible_characters=shown
  var reveal:=create_tween().bind_node(label);reveal.tween_property(label,"visible_characters",label.get_total_character_count(),clampf((label.get_total_character_count()-shown)/36.0,.4,6.0));reveal.tween_callback(func():label.visible_characters=-1)
+func _failure_text() -> String:
+ return _tr("Something is a little different.","နည်းနည်းလေးလွဲနေသလိုပဲနော်။","少し違うところがありますね。")
+func _render_failure_history() -> Label:
+ if not is_instance_valid(_failure_rows):return null
+ for child in _failure_rows.get_children():
+  _failure_rows.remove_child(child);child.queue_free()
+ var last:Label=null
+ for index in range(mistakes):
+  var entry:=VBoxContainer.new();entry.add_theme_constant_override("separation",6);_failure_rows.add_child(entry)
+  var line:=HSeparator.new();entry.add_child(line)
+  last=_label(_failure_text(),16);last.name="Level5Failure_%d"%index
+  last.set_meta("failure_history",true)
+  UI.style_dialogue_label(last,Progress.get_language())
+  last.add_theme_color_override("font_color",Color("b23c4e"));entry.add_child(last)
+ if mistakes>0:_scroll_failure_history.call_deferred()
+ return last
+func _scroll_failure_history() -> void:
+ await get_tree().process_frame
+ await get_tree().process_frame
+ if not is_instance_valid(_failure_rows):return
+ var scroll:=_failure_rows.get_parent().get_parent() as ScrollContainer
+ if scroll!=null:scroll.scroll_vertical=int(scroll.get_v_scroll_bar().max_value)
+func _normalize_measurement(field:LineEdit,value:String) -> String:
+ var normalized:=value
+ if value.is_valid_int():
+  while normalized.length()>1 and normalized.begins_with("0"):normalized=normalized.substr(1)
+ if normalized!=value:
+  var caret:int=maxi(0,field.caret_column-(value.length()-normalized.length()))
+  field.set_text(normalized);field.caret_column=caret
+ return normalized
 func _show_feedback(text: String,correct: bool,voice_text: String="") -> void:
+ if not correct:
+  if is_instance_valid(_feedback) and not _feedback.has_meta("failure_history"):_feedback.hide()
+  _feedback=_render_failure_history()
+  text=_failure_text();voice_text=text
+ elif _feedback.has_meta("failure_history"):
+  _feedback=_label("",14);_failure_rows.get_parent().add_child(_feedback)
  _feedback.text=text;_feedback.add_theme_color_override("font_color",Color("16704d") if correct else Color("b23c4e"));UI.set_customer_feedback(_bubble,"correct" if correct else "incorrect");_reveal_label(_feedback);_voice.speak(text if voice_text.is_empty() else voice_text,Progress.get_language())
 func _save_session() -> void:
  if _editor_preview or _session_save_suspended:return
