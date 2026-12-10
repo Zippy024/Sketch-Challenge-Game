@@ -37,7 +37,7 @@ func _run() -> void:
  assert(game.find_child("EquipmentKitchenReview",true,false) != null)
  assert(not game.find_child("EquipmentSave",true,false).disabled)
  var request_texture: Texture2D = game.find_child("EquipmentReferencePlan",true,false).texture
- assert(request_texture.resource_path == "res://Levels/Level4/Assets/Stage4Request.png")
+ assert(request_texture.resource_path == Catalog.request_texture(Progress.get_language()).resource_path)
  game._open_reference()
  await get_tree().process_frame
  var request_overlay = game.find_child("Stage4RequestOverlay",true,false)
