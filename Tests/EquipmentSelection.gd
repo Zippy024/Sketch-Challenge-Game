@@ -35,9 +35,9 @@ func _run() -> void:
  assert(game.find_child("EquipmentReferenceCard",true,false).get_theme_stylebox("panel").content_margin_top==4)
  assert(game.find_child("EquipmentAnswerCard",true,false).get_theme_stylebox("panel").content_margin_left==8)
  assert(game.find_child("EquipmentKitchenReview",true,false) != null)
- assert(game.find_child("EquipmentSave",true,false).disabled)
+ assert(not game.find_child("EquipmentSave",true,false).disabled)
  var request_texture: Texture2D = game.find_child("EquipmentReferencePlan",true,false).texture
- assert(request_texture.resource_path == "res://Levels/Level4/Assets/Stage4Request.png")
+ assert(request_texture.resource_path == Catalog.request_texture(Progress.get_language()).resource_path)
  game._open_reference()
  await get_tree().process_frame
  var request_overlay = game.find_child("Stage4RequestOverlay",true,false)
@@ -88,6 +88,8 @@ func _run() -> void:
   assert(entry.material.get_shader_parameter("use_source"))
   assert(not entry.material.get_shader_parameter("wood"))
  var kitchen: Control = game._review_model
+ assert(kitchen.find_children("RoomCutawayWall","MeshInstance3D",true,false).is_empty())
+ assert(kitchen.find_children("RoomOutlineEdge*","MeshInstance3D",true,false).size()==12)
  sidebar.set_open(false,false)
  await get_tree().process_frame
  await get_tree().process_frame
@@ -109,8 +111,8 @@ func _run() -> void:
  assert(not game._preview_completed and not game._last_result.correct)
  assert(game.selections == before_finish)
  assert(game._customer_question.visible and not game._feedback_scroll.visible)
- assert(game._finish_button.text=="Feedback" and game._blink!=null)
- assert(game._review_model._error_meshes.size()>0)
+ assert(game._finish_button.text=="Feedback" and game._blink==null)
+ assert(game._review_model._error_meshes.is_empty())
  game._voice.stop();game._on_voice_finished()
  for category in range(Catalog.COUNT):
   game._go_step(category)

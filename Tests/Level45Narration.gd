@@ -20,6 +20,13 @@ func run() -> void:
 		Progress._language=language
 		var level4:=Preview4.new();add_child(level4)
 		await get_tree().process_frame
+		assert(level4._option_label(level4.Catalog.CATEGORIES[0].options[0])==("ステンレス（標準）" if language=="jp" else "Stainless steel-Standard"))
+		assert(level4._option_label(level4.Catalog.CATEGORIES[6].options[0])==("ダークウッド" if language=="jp" else "Dark Wood"))
+		var expected_sheet="res://Levels/Level4/Assets/Stage4RequestJP.png" if language=="jp" else "res://Levels/Level4/Assets/Stage4Request.png"
+		assert(level4.find_child("EquipmentReferencePlan",true,false).texture.resource_path==expected_sheet)
+		level4._open_reference()
+		assert(level4.find_child("Stage4RequestOverlay",true,false).viewer.texture.resource_path==expected_sheet)
+		level4.find_child("Stage4RequestOverlay",true,false).queue_free()
 		assert(level4._voice.playing and level4._voice.last_language==language)
 		assert(level4._voice.last_text==level4._customer_question.text.replace("\u00a0"," ").trim_prefix("•").strip_edges())
 		var voice=level4._voice
@@ -35,14 +42,21 @@ func run() -> void:
 		assert(not level4.find_child("SpeakingMeter",true,false).speaking)
 		level4._voice.stop();level4._on_voice_finished()
 		level4.selections.assign(level4.Request.CHOICES);level4._finish()
-		assert(voice.last_text==level4._customer_question.text.replace("\u00a0"," ").trim_prefix("•").strip_edges())
+		assert(voice.last_text==level4._feedback.text.replace("\u00a0"," ").trim_prefix("•").strip_edges())
 		assert(voice.playing and level4._completion_pending)
 		assert(level4.find_child("Stage4CompleteOverlay",true,false)==null)
 		voice.stop();level4._completion_pending=false;level4._last_result.clear()
 		level4.selections[0]="sk001";level4._on_voice_finished();level4._finish()
 		assert(voice.playing and not level4._last_result.correct)
-		assert(voice.last_text==level4._customer_question.text.replace("\u00a0"," ").trim_prefix("•").strip_edges())
-		assert(voice.stream.resource_path==Narration.MANIFEST.data[language+"|"+voice.last_text])
+		assert(voice.last_text==level4._feedback.text.replace("\u00a0"," ").trim_prefix("•").strip_edges())
+		assert(voice.stream.resource_path==Narration.clip_path(voice.last_text,language))
+		assert(level4._customer_bubble.get_meta("feedback_badge").visible)
+		assert(level4.find_child("CustomerAnswerLabel",true,false).text==level4.UI.text("Incorrect"))
+		if language=="mm":assert("ပဲနော်။" in level4._feedback.text and not "ပဲ နော်။" in level4._feedback.text)
+		level4._request_restart()
+		assert(level4._restart_confirmation.find_child("RestartExplanation",true,false).text==level4._tr("Start Stage 4 again? Your selections, mistake count and elapsed time will be reset.","Level 4 ကို အစမှ ပြန်စပါမည်။ ရွေးထားသောပစ္စည်းများ၊ မှားခဲ့သောအကြိမ်ရေနှင့် ကစားချိန်ကို ရှင်းလင်းပါမည်။","ステージ4を最初からやり直します。選択した設備、間違えた回数、経過時間がリセットされます。"))
+		level4._cancel_restart()
+		assert(not get_tree().paused)
 		level4.queue_free();await get_tree().process_frame
 		var level5:=Preview5.new();add_child(level5)
 		await get_tree().process_frame

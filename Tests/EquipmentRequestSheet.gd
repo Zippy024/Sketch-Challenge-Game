@@ -16,16 +16,24 @@ func run() -> void:
     assert(option[language]==approved)
    checked+=1
  assert(checked==64)
+ for language in ["en","mm","jp"]:
+  for category in range(Catalog.COUNT):
+   for option in Catalog.CATEGORIES[category].options:
+    var display:=Catalog.display_name(option,language)
+    assert(not display.is_empty())
+    if language in ["en","mm"]:assert(display==option[1])
+  assert(Catalog.request_texture(language)!=null)
+ var total:=0
  for category in range(Catalog.COUNT):
-  assert(Catalog.valid_selection(category,Request.CHOICES[category]))
-  var words := str(Catalog.CATEGORIES[category].options[Request.variant(category)][3]).split("\n")
-  assert(sheet.get_node("RequestJapanese_%d"%category).text == "チェックの付いた種類を使用してください。")
-  assert(sheet.get_node_or_null("RequestEnglish_%d"%category) == null)
-  assert(sheet.get_node("RequestProduct_%d"%category).texture!=null)
-  var jp: Label=sheet.get_node("RequestJapanese_%d"%category)
-  var art: TextureRect=sheet.get_node("RequestProduct_%d"%category)
-  assert(not art.get_rect().intersects(jp.get_rect()))
-  assert(sheet.get_node_or_null("RequestCode_%d"%category)==null)
+  var ticks:=0
+  for index in range(Catalog.CATEGORIES[category].options.size()):
+   assert(sheet.get_node("RequestOption_%d_%d"%[category,index]).text==sheet.option_name(category,index))
+   if sheet.get_node("RequestCheck_%d_%d"%[category,index]).checked:ticks+=1
+   total+=1
+  assert(ticks==1)
+ assert(total==64)
+ assert(Catalog.display_name(Catalog.CATEGORIES[0].options[0],"jp")=="ステンレス（標準）")
+ assert(Catalog.display_name(Catalog.CATEGORIES[6].options[0],"jp")=="ダークウッド")
  var myanmar:=RegEx.new();myanmar.compile("[\u1000-\u109f\uaa60-\uaa7f]")
  for label in sheet.find_children("*","Label",true,false):assert(myanmar.search(label.text)==null)
  assert(Request.evaluate(Request.CHOICES).correct)
