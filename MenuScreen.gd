@@ -514,8 +514,9 @@ func _card(stage: int, rect: Rect2) -> void:
 		wash.color=Color(0.86,0.95,0.99,0.54)
 		wash.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		_put(image_frame,wash,Rect2(2,2,220,88))
-	var caption: String=["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1] if stage<=3 else ("Kitchen Parts" if stage==4 else ({"en":"Layout Awareness","mm":"မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","jp":"レイアウトを学ぼう"}.get(Progress.get_language(),"Layout Awareness") if stage==7 else ""))
-	var caption_view:=_level_label(card,caption,Rect2(7,137,230,28),12 if Progress.get_language()=="mm" else 14,UI.INK,true,true)
+	var caption: String=["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1] if stage<=3 else ("Kitchen Parts" if stage==4 else (LocaleManager.text("Dishwasher & Kitchen Dimensions") if stage==5 else ({"en":"Layout Awareness","mm":"မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","jp":"レイアウトを学ぼう"}.get(Progress.get_language(),"Layout Awareness") if stage==7 else "")))
+	var caption_size: int=UI.fitted_caption_size(caption,UI.font_for_text(caption,true),12 if Progress.get_language()=="mm" else 14,218.0,9) if not caption.is_empty() else 12
+	var caption_view:=_level_label(card,caption,Rect2(7,137,230,28),caption_size,UI.INK,true,true)
 	caption_view.name="StageCaption"
 	if available:
 		var stars:=Decor.new()

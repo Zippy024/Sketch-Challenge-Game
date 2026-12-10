@@ -114,7 +114,7 @@ func _ready() -> void:
 	blueprint.name = "CompletionBlueprintGraphic"
 	blueprint.stage_index = stage_index
 	_put(_design, blueprint, Rect2(72, 156, 218, 192))
-	var missions := ["LDK Boundary Drawing", "Pipe Shaft Q&A", "S-Class Kitchen Selection", "Kitchen Equipment Selection"]
+	var missions := ["LDK Boundary Drawing", "Pipe Shaft Q&A", "S-Class Kitchen Selection", "Kitchen Equipment Selection", "Dishwasher & Kitchen Dimensions"]
 	var mission := _caption(UI.text(missions[clampi(stage_index-1, 0, missions.size()-1)]), Rect2(344, 128, 482, 38), 17, true)
 	mission.name = "CompletionMission"
 	for i in range(3):

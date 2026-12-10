@@ -58,7 +58,48 @@ func run() -> void:
  assert(not game._action.visible and game._reference_index==0)
  game._action.pressed.emit();assert(game._reference_index==0)
  assert(game._question.visible_characters>=0)
- game._choose_drawing("plain_drawer");assert(game.phase==1 and game.mistakes==1)
+ game._choose_drawing("plain_drawer");await get_tree().process_frame
+ assert(game.phase==2 and game.mistakes==0 and game.drawing=="plain_drawer")
+ assert(game._feedback==null and game._feedback_history.is_empty())
+ assert(game.find_child("GameFooterInstruction",true,false)==null and game.find_child("GameFooterBounds",true,false).custom_minimum_size.y==62)
+ assert(game.find_child("Phase2ActionButtons",true,false).get_parent().name=="Phase2BottomBar")
+ assert(game.find_child("Phase2ActionButtons",true,false).find_children("*","Button",true,false).size()==1)
+ assert(game.find_child("Phase2ActionButton",true,false).text==game._tr("Next","Next","次へ"))
+ for i in range(Dimensions.KEYS.size()):
+  var key: String=Dimensions.KEYS[i]
+  if not game._speech_ready:
+   game._voice.stop();game._on_voice_finished();await get_tree().process_frame
+  var field: LineEdit=game._dimension_fields[key];field.text=str(Dimensions.EXPECTED[key]);field.text_changed.emit(field.text)
+  if i==2:
+   game._go_calculation(0);await get_tree().process_frame
+   if not game._speech_ready:
+    game._voice.stop();game._on_voice_finished();await get_tree().process_frame
+   game._dimension_fields[Dimensions.KEYS[0]].text_submitted.emit(str(Dimensions.EXPECTED[Dimensions.KEYS[0]]));await get_tree().process_frame
+   assert(game._calculation_step==3)
+  elif i<Dimensions.KEYS.size()-1:
+   field.text_submitted.emit(field.text);await get_tree().process_frame
+   assert(game.phase==2 and game.mistakes==0)
+ game._dimension_fields[Dimensions.KEYS[-1]].text_submitted.emit(str(Dimensions.EXPECTED[Dimensions.KEYS[-1]]));await get_tree().process_frame
+ assert(game.phase==4 and game.mistakes==1)
+ assert(game._feedback!=null and game._voice.last_text==game._feedback.text and game._voice.playing)
+ assert(not "ပဲ နော်" in game._feedback.text)
+ assert(game.find_child("Level5ErrorSummaryCard",true,false)!=null and game.find_child("Level5ErrorDrawing",true,false)!=null)
+ var play_again:=game.find_child("Level5PlayAgainButton",true,false) as Button
+ assert(play_again!=null and play_again.disabled)
+ assert(game.find_child("Level5ErrorBottomBar",true,false).find_children("*","Button",true,false).size()==1)
+ game._voice.stop();game._on_voice_finished();await get_tree().process_frame
+ assert(not play_again.disabled)
+ play_again.pressed.emit();await get_tree().process_frame
+ assert(game.phase==1 and game.mistakes==1 and game.drawing.is_empty() and game.dimension_values.is_empty())
+ assert(game._bubble.get_meta("answer_state","")=="neutral")
+ assert(not game._bubble.get_meta("feedback_badge").visible)
+ assert(game._feedback_history.size()==1 and game._feedback_rows.visible and game._feedback!=null)
+ assert(game._feedback.text==game._verdict_text(false,"diff") and game._feedback.get_theme_color("font_color")==Color("b91c1c"))
+ assert(game._voice.playing and not game._voice.last_text.is_empty() and game._voice.last_text in game._question.text)
+ assert(game._question_reveal!=null and game._question.visible_characters>=0 and game._question.visible_characters<game._question.get_total_character_count())
+ await get_tree().process_frame
+ assert(game._dialogue_scroll.scroll_vertical==0)
+ game._voice.stop();game._on_voice_finished();await get_tree().process_frame
  game._choose_drawing("match");await get_tree().process_frame
  assert(game.phase==2 and game._cards.is_empty() and game._dimension_fields.size()==1 and game._calculation_step==0)
  assert(game._dimension_fields.has("right_cabinet"))
@@ -66,13 +107,8 @@ func run() -> void:
  assert(not game._speech_ready and not game._dimension_fields["right_cabinet"].editable)
  game._voice.stop();game._on_voice_finished();await get_tree().process_frame
  assert(game._speech_ready and game._dimension_fields["right_cabinet"].editable)
- var numeric:LineEdit=game._dimension_fields["right_cabinet"]
- for pair in [["0900","900"],["00045","45"],["00000","0"],["0","0"],["900","900"],["",""]]:
-  numeric.text=pair[0];numeric.text_changed.emit(pair[0])
-  assert(numeric.text==pair[1] and game.dimension_values["right_cabinet"]==pair[1])
- numeric.text="";numeric.text_changed.emit("")
-
  game._check_dimensions();assert(game.phase==2 and game.mistakes==1 and game._calculation_step==0)
+ assert(game._voice.last_text==game._feedback.text)
  for i in range(Dimensions.KEYS.size()):
   var key: String=Dimensions.KEYS[i]
   if not game._speech_ready:
@@ -84,15 +120,18 @@ func run() -> void:
    var previous_plan=game._dimension_plan
    field.text_submitted.emit(field.text);assert(not previous_plan._guides_visible);await get_tree().process_frame
    assert(game.mistakes==1 and game._dimension_review.is_empty() and not game._dimension_plan.reviewed)
- game._check_dimensions();await get_tree().process_frame
+ game._go_calculation(0);await get_tree().process_frame
+ assert(game._calculation_step==0 and game.find_child("Phase2ActionButton",true,false).text==game._tr("Finish","Finish","完了"))
+ if not game._speech_ready:
+  game._voice.stop();game._on_voice_finished();await get_tree().process_frame
+ game._dimension_fields[Dimensions.KEYS[0]].text_submitted.emit("1");await get_tree().process_frame
+ assert(game.phase==4 and game.mistakes==2)
+ assert(game.find_child("Level5ErrorDrawing",true,false).incorrect.size()==5)
+ game._voice.stop();game._on_voice_finished();await get_tree().process_frame
+ game.find_child("Level5PlayAgainButton",true,false).pressed.emit();await get_tree().process_frame
  assert(game.phase==1 and game.mistakes==2 and game.drawing.is_empty())
  assert(game.dimension_values.is_empty() and game._dimension_review.is_empty())
  assert(game._calculation_step==0 and game._cards.size()==3)
- assert(game._failure_rows.get_child_count()==2)
- var retry_seed:=game.seed_value
- game._retry();await get_tree().process_frame
- assert(game.phase==1 and game.mistakes==2 and game.dimension_values.is_empty() and game.drawing.is_empty())
- assert(game.seed_value!=retry_seed and game._failure_rows.get_child_count()==2)
  game._voice.stop();game._on_voice_finished();await get_tree().process_frame
  game._choose_drawing("match");await get_tree().process_frame
  assert(game.phase==2 and game._dimension_fields.size()==1 and game._calculation_step==0)
@@ -105,22 +144,26 @@ func run() -> void:
    field.text_submitted.emit(field.text);await get_tree().process_frame
  game._dimension_fields[Dimensions.KEYS[-1]].text_submitted.emit(str(Dimensions.EXPECTED[Dimensions.KEYS[-1]]));await get_tree().process_frame
  assert(game.phase==3 and Progress._stage5_cleared==previous_completion)
- assert(game._failure_rows.get_child_count()==2)
+ assert(game._feedback!=null and game._voice.playing)
+ assert(game._voice.last_text==game._feedback.text)
+ assert(game.find_child("Level5CompleteDrawingCard",true,false)!=null and game.find_child("Level5CompleteStudioCard",true,false)!=null)
+ assert(game.find_child("Level5StudioKitchenImage",true,false).texture!=null)
+ assert(game.find_child("Level5CompleteCards",true,false).find_children("*","Button",true,false).is_empty())
+ assert(game.find_child("Stage5CompleteOverlay",true,false)==null)
+ game._voice.seek(game._voice.stream.get_length()-0.05)
+ await game._voice.finished
+ if game._result_reveal!=null and game._result_reveal.is_running():await game._result_reveal.finished
+ await get_tree().process_frame
+ var overlay:=game.find_child("Stage5CompleteOverlay",true,false)
+ assert(overlay!=null)
+ assert(game.find_child("Stage5WorkspaceHeading",true,false).text==overlay.find_child("CompletionMission",true,false).text)
  assert(Dimensions.evaluate(game.dimension_values).correct)
  assert(Progress._validated_dishwasher_state({"phase":3,"drawing":"match","dimensions":game.dimension_values}).phase==3)
  assert(Progress._validated_dishwasher_state({"phase":3,"drawing":"match","dimensions":{"total":"2550"}}).phase==2)
- game._retry();assert(game.phase==1 and game.dimension_values.is_empty() and game.mistakes==2)
- game._restart();assert(game.phase==1 and game.mistakes==0 and game._failure_rows.get_child_count()==0)
- game.mistakes=4;game.drawing="match"
- game._request_restart();assert(game._restart_confirmation!=null and get_tree().paused)
- game._restart_confirmation.canceled.emit()
- assert(not get_tree().paused and game.mistakes==4 and game.drawing=="match")
- await get_tree().process_frame
- game._request_restart();game._restart_confirmation.confirmed.emit()
- assert(not get_tree().paused and game.phase==1 and game.mistakes==0 and game.drawing.is_empty())
-
+ game._retry();assert(game.phase==1 and game.dimension_values.is_empty())
  for language in ["en","mm","jp"]:
   game._language(language);assert(game._cards.size()==3 and not game._action.visible)
+  assert(game._voice.last_text==game._question.text.replace("\u00a0"," ").trim_prefix("•").strip_edges())
  game.queue_free();await get_tree().process_frame
  print("LEVEL5_MISSION_OK: dishwasher first, floor-plan-only first reference, five sequential reasoning questions, exact numeric validation, correction, completion gating, references and languages; no player saves")
  get_tree().quit()

@@ -5,6 +5,7 @@ const POINTS={"left_cabinet":Vector2(337.5,1040),"right_cabinet":Vector2(787.5,1
 var active: String=""
 var answers: Dictionary={}
 var reviewed: bool=false
+var highlight_errors: bool=false
 var incorrect: Array[String]=[]
 var font: Font=preload("res://KitchenUI.gd").font(false,"en")
 var _scale: float=1.0
@@ -83,6 +84,19 @@ func _mark(key: String) -> void:
  if key==active:return
  var color: Color=DIM
  if reviewed and answers.has(key):color=Color("c64050") if key in incorrect else Color("15744e")
+ if reviewed and highlight_errors and key in incorrect:
+  var center: Vector2=POINTS[key]
+  var box_rect:=Rect2(center-Vector2(66,26),Vector2(132,52))
+  draw_rect(box_rect,Color(0.94,0.27,0.27,0.13),true)
+  draw_rect(box_rect,Color("ef4444"),false,2.2/_scale,true)
+  var step_idx: int=["right_cabinet","left_cabinet","hood_width","wall_from_floor","overall_height"].find(key)
+  if step_idx>=0:
+   var badge_pos:=box_rect.position+Vector2(box_rect.size.x,0)
+   draw_circle(badge_pos,18,Color("ef4444"))
+   var bfs: int=maxi(20,ceili(11.0/_scale))
+   var btxt:=str(step_idx+1)
+   var bw: float=font.get_string_size(btxt,HORIZONTAL_ALIGNMENT_LEFT,-1,bfs).x
+   draw_string(font,badge_pos+Vector2(-bw*.5,bfs*.34),btxt,HORIZONTAL_ALIGNMENT_LEFT,-1,bfs,Color.WHITE)
  _text(str(answers[key]) if answers.has(key) else "?",POINTS[key],color)
 func _dim(a: Vector2,b: Vector2,value: String="",label: Vector2=Vector2.INF) -> void:
  _line(a,b,DIM,1.3)

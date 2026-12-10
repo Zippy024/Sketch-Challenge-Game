@@ -629,6 +629,8 @@ func _try_again() -> void:
 	_completion_pending=false;_launching_next=false
 	_pending_review_categories.clear();_last_result.clear()
 	selections.assign(Catalog.empty_choices());step=0;_preview_completed=false
+	if is_instance_valid(_voice):_voice.stop()
+	if is_instance_valid(_customer_question):_customer_question.text=""
 	_save_session();_build()
 
 func _first_unselected() -> int:
@@ -711,7 +713,7 @@ func _show_result(animate_new: bool = false) -> void:
 
 func _restore_customer_verdict() -> void:
 	var state:String="neutral"
-	if not _feedback_history.is_empty():state="correct" if _feedback_history.back() else "incorrect"
+	if not _last_result.is_empty():state="correct" if bool(_last_result.get("correct",false)) else "incorrect"
 	UI.set_customer_feedback(_customer_bubble,state,false)
 
 func _render_feedback_history(animate_new: bool) -> void:
@@ -741,7 +743,7 @@ func _scroll_latest_feedback() -> void:
 	# Wait for wrapped text and the dialogue container to finish layout.
 	await get_tree().process_frame
 	await get_tree().process_frame
-	if not is_instance_valid(scroller) or scroller!=_dialogue_scroll:return
+	if not is_instance_valid(scroller) or scroller!=_dialogue_scroll or _last_result.is_empty():return
 	var bar:=scroller.get_v_scroll_bar()
 	var target:int=maxi(0,int(bar.max_value-bar.page))
 	create_tween().tween_property(scroller,"scroll_vertical",target,0.25).set_trans(Tween.TRANS_SINE)

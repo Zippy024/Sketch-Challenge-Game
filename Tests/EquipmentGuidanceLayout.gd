@@ -22,8 +22,10 @@ func run() -> void:
  game._feedback_history.append(false);game._mistakes=3;game._elapsed=15
  game._try_again();await settle()
  assert(game._mistakes==3 and game._elapsed>=15 and game._elapsed<16 and game.selections.count("")==8)
- assert(game._customer_bubble.get_meta("feedback_badge").visible)
- assert(game._customer_bubble.get_meta("answer_state")=="incorrect")
+ assert(not game._customer_bubble.get_meta("feedback_badge").visible)
+ assert(game._customer_bubble.get_meta("answer_state")=="neutral")
+ assert(game._voice.playing and game._question_reveal.is_running())
+ assert(game._feedback_history==[false] and game._feedback.text==game._tr("Something is a little different.","နည်းနည်းလေးလွဲနေသလိုပဲနော်။","少し違うところがありますね。"))
  if DisplayServer.get_name()!="headless":
   await RenderingServer.frame_post_draw
   get_viewport().get_texture().get_image().save_png("res://.godot/footer-retry-preview.png")

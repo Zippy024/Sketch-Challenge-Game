@@ -32,8 +32,10 @@ func run() -> void:
  var mistakes_before:int=game._mistakes
  game.find_child("FeedbackTryAgain",true,false).pressed.emit()
  assert(game._mistakes==mistakes_before)
- assert(game._customer_bubble.get_meta("feedback_badge").visible)
- assert(game._customer_bubble.get_meta("answer_state")=="incorrect")
+ assert(game._voice.playing and game._customer_question.visible_characters>=0)
+ assert(not game._feedback_history.is_empty())
+ assert(not game._customer_bubble.get_meta("feedback_badge").visible)
+ assert(game._customer_bubble.get_meta("answer_state")=="neutral")
  assert(game.selections.count("")==8 and game._missing_glow_categories.is_empty())
  assert(not game._floor_prompt_armed and not game._missing_prompt_requested)
  assert(game._pending_review_categories.is_empty())

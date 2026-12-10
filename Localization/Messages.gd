@@ -179,6 +179,12 @@ const MESSAGES = [
 		"aliases": []
 	},
 	{
+		"en": "Dishwasher & Kitchen Dimensions",
+		"mm": "Dishwasher နှင့် မီးဖိုချောင် အတိုင်းအတာ",
+		"jp": "食洗機とキッチン寸法",
+		"aliases": ["Dishwasher & Drawing"]
+	},
+	{
 		"en": "Open stage",
 		"mm": "အဆင့်ဖွင့်မည်",
 		"jp": "ステージを開く",
