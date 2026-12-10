@@ -90,6 +90,13 @@ func turn_elevation(direction: int) -> void:
 
 func _update_camera() -> void:
  if not is_instance_valid(camera): return
+ # Restore the floor independently when returning from a flat elevation or orbiting.
+ # The wire room must never inherit the flat-view floor visibility.
+ if _groups.size()>3:
+  var room_floor:=_groups[3].get_node_or_null("RoomOakFloor") as MeshInstance3D
+  if is_instance_valid(room_floor):
+   _groups[3].visible=not flat_view
+   room_floor.visible=not flat_view
  viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
  var target: Vector3 = Vector3(0,DRAWING_TOP*0.5,0)+INSTALL_OFFSET
  camera.position = target+Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*6.0

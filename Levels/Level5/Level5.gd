@@ -59,7 +59,7 @@ func _build() -> void:
  _cards.clear()
  _gate_buttons.clear()
  _dimension_fields.clear()
- var page:=UI.page(self,5,_tr("Dishwasher drawing match","Dishwasher Drawing ရွေးချယ်ခြင်း","食洗機の配置図を選ぶ"),_open_game_menu,_language,_retry)
+ var page:=UI.page(self,5,_tr("Dishwasher drawing match","Dishwasher Drawing ရွေးချယ်ခြင်း","食洗機の配置図を選ぶ"),_open_game_menu,_language,_restart)
  var split:=HBoxContainer.new();split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",16);page.add_child(split)
  var left:=VBoxContainer.new();left.size_flags_horizontal=Control.SIZE_EXPAND_FILL;left.size_flags_stretch_ratio=7;left.add_theme_constant_override("separation",12);split.add_child(left)
  var customer:=UI.customer(left);_bubble=customer.bubble;_question=customer.question;_bubble.custom_minimum_size.y=135
@@ -200,7 +200,7 @@ func _check_dimensions() -> void:
   seed_value=Mission.next_visit_seed(seed_value)
   _save_session()
   _build()
-  _show_feedback(_tr("Something is a little different. Please start again from the beginning.","နည်းနည်းလေးလွဲနေသလိုပဲ နော်။ အစကနေ ပြန်စပြီး ဖြေဆိုပေးပါ။","少し違うところがありますね。最初からやり直してください。"),false,_tr("Something is a little different.","နည်းနည်းလေးလွဲနေသလိုပဲ နော်။","少し違うところがありますね。"))
+  _show_feedback(_tr("Something is a little different.","နည်းနည်းလေးလွဲနေသလိုပဲနော်။","少し違うところがありますね。"),false)
 
 func _style_card(button: Button,selected: bool) -> void:
  var indicator:=button.find_child("SelectionIndicator",true,false) as Label
@@ -253,8 +253,11 @@ func _save_session() -> void:
  if _editor_preview or _session_save_suspended:return
  Progress.save_dishwasher_state({"version":7,"phase":phase,"drawing":drawing,"dimensions":dimension_values,"seed":seed_value,"mistakes":mistakes})
 func _suspend_session_save() -> void:_session_save_suspended=true
+func _restart() -> void:
+ mistakes=0
+ _retry()
 func _retry() -> void:
- phase=1;drawing="";dimension_values.clear();_dimension_review.clear();_calculation_step=0;mistakes=0;seed_value=Mission.next_visit_seed(seed_value);_save_session();_build()
+ phase=1;drawing="";dimension_values.clear();_dimension_review.clear();_calculation_step=0;seed_value=Mission.next_visit_seed(seed_value);_save_session();_build()
 func _language(value: String) -> void:
  if _editor_preview:Progress._language=value
  else:Progress.set_language(value)

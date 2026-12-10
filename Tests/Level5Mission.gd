@@ -82,6 +82,10 @@ func run() -> void:
  assert(game.phase==1 and game.mistakes==2 and game.drawing.is_empty())
  assert(game.dimension_values.is_empty() and game._dimension_review.is_empty())
  assert(game._calculation_step==0 and game._cards.size()==3)
+ var retry_seed:=game.seed_value
+ game._retry();await get_tree().process_frame
+ assert(game.phase==1 and game.mistakes==2 and game.dimension_values.is_empty() and game.drawing.is_empty())
+ assert(game.seed_value!=retry_seed)
  game._voice.stop();game._on_voice_finished();await get_tree().process_frame
  game._choose_drawing("match");await get_tree().process_frame
  assert(game.phase==2 and game._dimension_fields.size()==1 and game._calculation_step==0)
@@ -97,7 +101,8 @@ func run() -> void:
  assert(Dimensions.evaluate(game.dimension_values).correct)
  assert(Progress._validated_dishwasher_state({"phase":3,"drawing":"match","dimensions":game.dimension_values}).phase==3)
  assert(Progress._validated_dishwasher_state({"phase":3,"drawing":"match","dimensions":{"total":"2550"}}).phase==2)
- game._retry();assert(game.phase==1 and game.dimension_values.is_empty())
+ game._retry();assert(game.phase==1 and game.dimension_values.is_empty() and game.mistakes==2)
+ game._restart();assert(game.phase==1 and game.mistakes==0)
  for language in ["en","mm","jp"]:
   game._language(language);assert(game._cards.size()==3 and not game._action.visible)
  game.queue_free();await get_tree().process_frame

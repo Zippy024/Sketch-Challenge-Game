@@ -68,6 +68,14 @@ func run() -> void:
 			assert(level5._voice.last_language==language and level5._voice.playing)
 			assert(level5._voice.last_text==level5._question.text.replace("\u00a0"," ").trim_prefix("•").strip_edges())
 			assert(level5._voice.stream.resource_path.get_file().begins_with(language+"-"))
+		level5._voice.stop();level5._on_voice_finished()
+		level5.drawing="match"
+		for key in level5.Dimensions.KEYS:level5.dimension_values[key]=str(level5.Dimensions.EXPECTED[key])
+		level5.dimension_values["right_cabinet"]="1"
+		level5._check_dimensions()
+		assert(level5._voice.playing)
+		assert(level5._voice.last_text==level5._feedback.text)
+		assert(level5._voice.stream.resource_path==Narration.clip_path(level5._voice.last_text,language))
 		get_tree().paused=true
 		var position: float=level5._voice.get_playback_position()
 		await get_tree().create_timer(.1,true).timeout

@@ -1,4 +1,5 @@
 shader_type spatial;
+render_mode cull_disabled;
 uniform vec4 finish_color : source_color = vec4(0.74,0.58,0.41,1.0);
 uniform sampler2D surface_texture : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool use_source = false;
