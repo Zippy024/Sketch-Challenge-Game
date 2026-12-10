@@ -66,5 +66,14 @@ func run() -> void:
 	assert(game._technical_plan.visible)
 	game.find_child("RenderedElevation",true,false).pressed.emit()
 	assert(not game._technical_plan.visible and game._review_model.visible)
+	game.find_child("KitchenView3D",true,false).pressed.emit()
+	var model=game._review_model
+	var floor_mesh=model.find_child("RoomOakFloor",true,false)
+	assert(floor_mesh!=null and floor_mesh.is_visible_in_tree())
+	for angle in [0.12,0.7,1.2]:
+		model._groups[3].hide()
+		model.apply_view_state({"flat_view":false,"pitch":angle,"yaw":-0.7})
+		assert(floor_mesh.is_visible_in_tree())
+		assert(floor_mesh.material_override is ShaderMaterial)
 	print("EQUIPMENT_TWO_D_OK: rendered and technical drawings, 750/750/1050 modules, drawers without a fictitious dishwasher, four elevations, selection and rebuild; no save writes")
 	get_tree().quit()
