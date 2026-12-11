@@ -243,7 +243,7 @@ func _build() -> void:
 	_progress_label.custom_minimum_size.x = 56
 	_progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	header.add_child(_progress_label)
-	var top_instruction := UI.label(_tr("Read the request, choose an item in each category, then press Finish.","တောင်းဆိုချက်ကိုကြည့်ပြီး menu မှ ပစ္စည်းအမျိုးအစားတစ်ခုစီကို ရွေးပါ။ အားလုံးရွေးပြီးလျှင် Finish ကိုနှိပ်ပါ။","ご依頼の内容を確認し、各カテゴリーから設備を選んでください。選び終えたら Finish を押してください。"),13,false,UI.MUTED)
+	var top_instruction := UI.label(_tr("Read the request, choose an item in each category, then press Check Answer.","တောင်းဆိုချက်ကိုကြည့်ပြီး menu မှ ပစ္စည်းအမျိုးအစားတစ်ခုစီကို ရွေးပါ။ အားလုံးရွေးပြီးလျှင် အဖြေစစ်မည် ကိုနှိပ်ပါ။","ご依頼の内容を確認し、各カテゴリーから設備を選んでください。選び終えたら 「回答を確認」を押してください。"),13,false,UI.MUTED)
 	top_instruction.name = "Stage4TopInstruction"
 	top_instruction.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	right.add_child(top_instruction)
@@ -382,10 +382,10 @@ func _build() -> void:
 	_missing_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;_missing_label.clip_text=true;_missing_label.max_lines_visible=2
 	_view_hint=hint
 	_update_elevation_controls()
-	_finish_button = UI.button("Finish",_finish,true,140,15)
+	_finish_button = UI.answer_button(_finish)
 	_finish_button.name = "EquipmentSave"
 	_finish_button.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-	_finish_button.custom_minimum_size.y=38
+	UI.style_answer_button(_finish_button)
 	footer.add_child(_finish_button)
 	_update_completion()
 	if not _last_result.is_empty(): _show_result()
@@ -520,7 +520,7 @@ func _update_completion() -> void:
 			if selections[category].is_empty():missing.append(GUIDANCE_NAMES[category])
 		_missing_panel.visible=true
 		if missing.size()==Catalog.COUNT:
-			_missing_label.text=_tr("Read the request, choose an item in each category, then press Finish.","တောင်းဆိုချက်ကိုကြည့်ပြီး menu မှ ပစ္စည်းအမျိုးအစားတစ်ခုစီကို ရွေးပါ။ အားလုံးရွေးပြီးလျှင် Finish ကိုနှိပ်ပါ။","ご依頼の内容を確認し、各カテゴリーから設備を選んでください。選び終えたら Finish を押してください。")
+			_missing_label.text=_tr("Read the request, choose an item in each category, then press Check Answer.","တောင်းဆိုချက်ကိုကြည့်ပြီး menu မှ ပစ္စည်းအမျိုးအစားတစ်ခုစီကို ရွေးပါ။ အားလုံးရွေးပြီးလျှင် အဖြေစစ်မည် ကိုနှိပ်ပါ။","ご依頼の内容を確認し、各カテゴリーから設備を選んでください。選び終えたら「回答を確認」を押してください。")
 		elif not missing.is_empty():
 			_missing_label.text=_tr("Not changed: ","မပြောင်းလဲရသေးသော — ","未変更：")+" | ".join(missing)
 		elif not _pending_review_categories.is_empty():
@@ -528,22 +528,15 @@ func _update_completion() -> void:
 			for category in _pending_review_categories:review.append(GUIDANCE_NAMES[category])
 			_missing_label.text=_tr("Review these selections: ","ပြန်စစ်ရန် အမျိုးအစားများ — ","再確認する項目：")+" | ".join(review)
 		else:
-			_missing_label.text=_tr("All items selected. Review your choices, then press Finish.","ပစ္စည်းအားလုံး ရွေးပြီးပါပြီ။ ရွေးထားသည်များကို ပြန်စစ်ပြီး Finish ကိုနှိပ်ပါ။","すべて選択しました。内容を確認して Finish を押してください。")
+			_missing_label.text=_tr("All items selected. Review your choices, then press Check Answer.","ပစ္စည်းအားလုံး ရွေးပြီးပါပြီ။ ရွေးထားသည်များကို ပြန်စစ်ပြီး အဖြေစစ်မည် ကိုနှိပ်ပါ။","すべて選択しました。内容を確認して「回答を確認」を押してください。")
 		_missing_label.tooltip_text=_missing_label.text
 	_progress_label.text = "%d / %d"%[Catalog.COUNT-selections.count(""),Catalog.COUNT]
 	var incomplete:bool=selections.has("")
 	if not incomplete:
 		_missing_prompt_requested=false;_floor_prompt_armed=false
 	_finish_button.disabled = not _speech_ready
-	UI.style_button(_finish_button,not incomplete,15)
-	if incomplete:
-		UI.Gloss.disable_button(_finish_button)
-		for state in ["normal","hover","pressed","focus","disabled"]:
-			var finish_skin:=UI.box(Color.WHITE,Color("9fc6e4"),20,8);finish_skin.shadow_size=0
-			_finish_button.add_theme_stylebox_override(state,finish_skin)
-		_finish_button.add_theme_color_override("font_color",UI.INK)
-	var done: bool = _preview_completed if _editor_preview else Progress.is_completed(4)
-	_finish_button.text = "Feedback" if not _last_result.is_empty() and not _last_result.get("correct",false) else (_tr("Saved","သိမ်းပြီး","保存済み") if done else "Finish")
+	UI.style_answer_button(_finish_button)
+
 	for i in range(Catalog.COUNT):
 		var tab := _sidebar.rail.get_node("EquipmentCategory%d"%i) as Button
 		var selected:=i == mini(step,Catalog.COUNT-1)

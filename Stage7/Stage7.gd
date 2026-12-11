@@ -97,7 +97,7 @@ func _build() -> void:
  quiz.name="Stage7QuizTab";quiz.disabled=state.visited.count(true)!=8;quiz.visible=false;heading.add_child(quiz)
  if int(state.phase)==0:
   page.add_theme_constant_override("separation",6)
-  title.text=tr_text("01. Learn about kitchen layouts","01. မီးဖိုချောင်ပုံစံအကြောင်း လေ့လာမယ်","01. キッチンの配置を学びましょう")
+  title.text=tr_text("Part 1 · Learn about kitchen layouts","Part 1 · မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","パート1 · キッチンの配置を学ぼう")
   title.name="Stage7LearningHeading";title.add_theme_font_size_override("font_size",_learning_font(25))
  if int(state.phase)==0:_learning(page)
  elif int(state.phase)==1:_quiz(page)
@@ -234,30 +234,32 @@ func _learning(parent: VBoxContainer) -> void:
 
 
 func _quiz(parent: VBoxContainer) -> void:
- var index: int=int(state.question)
+ var position: int=int(state.question)
+ var index: int=int(state.order[position])
+ var reference: bool=Questions.QUESTIONS[index].get("reference",false)
  var heading:=find_child("Stage7Title",true,false) as Label
- heading.text=tr_text("Stage 7 · Customer questions","အဆင့် ၇ · Customer မေးခွန်းများ","ステージ7・お客様のご要望")
+ heading.text=tr_text("Part 2 · Questions","Part 2 · မေးခွန်းများ","パート2 · 確認問題")
  var split:=UI.workspace_split(parent);split.name="Stage7QuizColumns"
  var left:=VBoxContainer.new();left.size_flags_horizontal=Control.SIZE_FILL;split.add_child(left)
  var customer:=UI.customer(left)
  customer.bubble.custom_minimum_size.y=260
  customer.name.get_parent().get_parent().get_child(0).name="Stage7CustomerPortrait"
  var question: Label=customer.question;question.name="Stage7CustomerQuestion"
- question.text=UI.bullet_text(Data.text(Questions.COMMON_REQUEST,language));question.visible_characters=-1
+ question.text=UI.bullet_text(Data.text(Questions.QUESTIONS[index].request,language));question.visible_characters=-1
  customer.voice.hide()
  var speech:=preload("res://Stage7/Stage7CustomerVoice.gd").new();left.add_child(speech);speech.name="Stage7CustomerSpeech";speech.hide()
- var path: String="res://Stage7/Assets/Quiz/common-%s.mp3"%language
+ var path: String="res://Stage7/Assets/Quiz/%s-%s.mp3"%["reference" if reference else "common",language]
  var key: String="%d:%s"%[index,language]
  if _spoken_key!=key:
   _spoken_key=key;speech.start.call_deferred(question,path)
  else:
   speech.caption=question;speech.player.stream=load(path);question.visible_characters=-1
  var right:=VBoxContainer.new();right.size_flags_horizontal=Control.SIZE_EXPAND_FILL;right.add_theme_constant_override("separation",8);split.add_child(right)
- var count:=label(tr_text("Question %d / 5","မေးခွန်း %d / 5","問題 %d / 5")%[index+1],21,true);count.name="Stage7QuestionCount";right.add_child(count)
- var hint:=UI.workspace_guidance(tr_text("Compare the photograph and top view, then choose one answer.","ဓာတ်ပုံနှင့် အပေါ်စီးပုံကို ယှဉ်ကြည့်ပြီး အဖြေရွေးပါ။","写真と平面図を見比べ、答えを選んでください。"));hint.name="Stage7QuestionGuidance";right.add_child(hint)
+ var count:=label(tr_text("Question %d / 6","မေးခွန်း %d / 6","問題 %d / 6")%[position+1],21,true);count.name="Stage7QuestionCount";right.add_child(count)
+ var hint:=UI.workspace_guidance(tr_text("Study the reference plan, then choose the kitchen type.","မူရင်း Reference Plan ကိုကြည့်ပြီး Kitchen type ရွေးပါ။","参考図面を見て、キッチンタイプを選んでください。") if reference else tr_text("Compare the photograph and top view, then choose one answer.","ဓာတ်ပုံနှင့် အပေါ်စီးပုံကို ယှဉ်ကြည့်ပြီး အဖြေရွေးပါ။","写真と平面図を見比べ、答えを選んでください。"));hint.name="Stage7QuestionGuidance";right.add_child(hint)
  var pair:=MarginContainer.new();pair.name="Stage7QuestionCard";pair.size_flags_vertical=Control.SIZE_EXPAND_FILL;right.add_child(pair)
  var visuals:=HBoxContainer.new();visuals.name="Stage7QuestionPair";visuals.add_theme_constant_override("separation",14);pair.add_child(visuals)
- for photo in [true,false]:
+ for photo in ([false] if reference else [true,false]):
   var image_panel:=PanelContainer.new();image_panel.name="Stage7QuizPhotoCard" if photo else "Stage7QuizPlanCard";image_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
   var image_skin:=_clean_box(Color.WHITE);image_skin.border_color=UI.EDGE;image_panel.add_theme_stylebox_override("panel",image_skin);visuals.add_child(image_panel)
   var column:=VBoxContainer.new();column.add_theme_constant_override("separation",6);image_panel.add_child(column)
@@ -272,6 +274,9 @@ func _quiz(parent: VBoxContainer) -> void:
    )
   else:
    var drawing:=Diagram.new();drawing.name="Stage7QuizDrawing";drawing.question=index;drawing.language=language;drawing.custom_minimum_size=Vector2(180,180);drawing.size_flags_vertical=Control.SIZE_EXPAND_FILL;drawing.open_requested.connect(_open_zoom.bind(index));column.add_child(drawing)
+ if reference:
+  var reference_title:=visuals.get_child(0).get_child(0).get_child(0).get_child(0) as Label
+  reference_title.text=tr_text("Reference Plan","မူရင်း Reference Plan","参考図面")
  var choices:=GridContainer.new();choices.name="Stage7AnswerChoices";choices.columns=2;choices.add_theme_constant_override("h_separation",10);choices.add_theme_constant_override("v_separation",8);right.add_child(choices)
  for i in range(4):
   var type_index: int=Data.QUIZ_OPTIONS[index][i]
@@ -286,13 +291,13 @@ func _quiz(parent: VBoxContainer) -> void:
   var row:=HBoxContainer.new();row.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_theme_constant_override("separation",10);margin.add_child(row)
   var badge_box:=PanelContainer.new();badge_box.custom_minimum_size=Vector2(30,32);badge_box.size_flags_vertical=Control.SIZE_SHRINK_CENTER;badge_box.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge_box.add_theme_stylebox_override("panel",UI.box(UI.TEAL if selected else Color("e4f3ff"),Color("b3d5ed"),4,2));row.add_child(badge_box)
   var badge:=label(char(65+i),18,true,Color.WHITE if selected else UI.INK);badge.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge_box.add_child(badge)
-  var caption:=label(Data.text(Data.LESSONS[type_index].title,language),16,true);caption.size_flags_horizontal=Control.SIZE_EXPAND_FILL;caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(caption)
+  var caption:=label(Data.answer_name(type_index,language),16,true);caption.text=Data.answer_name(type_index,language);caption.size_flags_horizontal=Control.SIZE_EXPAND_FILL;caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(caption)
   if selected:
    var tick:=label("✓",18,true,UI.TEAL);tick.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(tick)
   choice.tooltip_text=caption.text
   choice.disabled=int(state.answers[index])>=0
   choices.add_child(choice)
- var saved:=label(tr_text("Answer saved. Results appear after all 5 questions." if int(state.answers[index])>=0 else "Select one answer.","အဖြေမှတ်ထားပြီးပါပြီ။ ၅ ခုလုံးဖြေပြီးမှ ရလဒ်ပြပါမယ်။" if int(state.answers[index])>=0 else "အဖြေတစ်ခု ရွေးပါ။","回答を保存しました。5問の回答後に結果を表示します。" if int(state.answers[index])>=0 else "答えを1つ選んでください。"),14,false,UI.MUTED);saved.name="Stage7SavedAnswerHint";right.add_child(saved)
+ var saved:=label(tr_text("Answer saved. Results appear after all 6 questions." if int(state.answers[index])>=0 else "Select one answer.","အဖြေမှတ်ထားပြီးပါပြီ။ ၆ ခုလုံးဖြေပြီးမှ ရလဒ်ပြပါမယ်။" if int(state.answers[index])>=0 else "အဖြေတစ်ခု ရွေးပါ။","回答を保存しました。6問の回答後に結果を表示します。" if int(state.answers[index])>=0 else "答えを1つ選んでください。"),14,false,UI.MUTED);saved.name="Stage7SavedAnswerHint";right.add_child(saved)
 
 func _open_question_image(index: int, photo: bool) -> void:
  if not photo:_open_zoom(index);return
@@ -308,23 +313,24 @@ func _open_question_image(index: int, photo: bool) -> void:
 func _results(parent: VBoxContainer) -> void:
  var passed: bool=P.awareness_passed()
  var correct: int=0
- for i in range(5):
+ for i in range(6):
   if int(state.answers[i])==int(Data.CORRECT[i]):correct+=1
  var title:=label(tr_text("Stage 7 complete!" if passed else "Review your answers","အဆင့် ၇ အောင်မြင်ပါပြီ။" if passed else "အဖြေများကို ပြန်ကြည့်မယ်","ステージ7クリア！" if passed else "回答を確認しよう"),25,true,Color("167044") if passed else UI.INK)
  title.name="Stage7ResultTitle";parent.add_child(title)
- var score:=label(tr_text("%d / 5 correct","%d / 5 ခု မှန်ကန်ပါတယ်။","5問中 %d 問正解")%correct,19,true)
+ var score:=label(tr_text("%d / 6 correct","%d / 6 ခု မှန်ကန်ပါတယ်။","6問中 %d 問正解")%correct,19,true)
  score.name="Stage7ResultScore";parent.add_child(score)
- if not passed:parent.add_child(label(tr_text("Answer all 5 correctly to complete Stage 7. Retry only the incorrect questions.","အဆင့် ၇ အောင်ရန် ၅ ခုလုံး မှန်ရပါမယ်။ မှားခဲ့တဲ့မေးခွန်းကိုပဲ ပြန်ဖြေနိုင်ပါတယ်။","5問すべて正解するとクリアです。間違えた問題だけやり直せます。"),15))
+ if not passed:parent.add_child(label(tr_text("Answer all 6 correctly to complete Stage 7. Retry only the incorrect questions.","အဆင့် ၇ အောင်ရန် ၆ ခုလုံး မှန်ရပါမယ်။ မှားခဲ့တဲ့မေးခွန်းကိုပဲ ပြန်ဖြေနိုင်ပါတယ်။","6問すべて正解するとクリアです。間違えた問題だけやり直せます。"),15))
  var scroll:=ScrollContainer.new();scroll.name="Stage7ResultReview";scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;parent.add_child(scroll)
  var rows:=VBoxContainer.new();rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL;rows.add_theme_constant_override("separation",10);scroll.add_child(rows)
- for i in range(5):
+ for position in range(6):
+  var i: int=int(state.order[position])
   var valid: bool=int(state.answers[i])==int(Data.CORRECT[i]);var ink:=Color("167044") if valid else Color("a92d46")
-  var card:=PanelContainer.new();card.name="Stage7QuestionResult%d"%i;card.set_meta("correct",valid)
+  var card:=PanelContainer.new();card.name="Stage7QuestionResult%d"%position;card.set_meta("correct",valid)
   card.add_theme_stylebox_override("panel",UI.box(Color("e8f7ef") if valid else Color("fff0f3"),ink,12,12));rows.add_child(card)
   var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",5);card.add_child(stack)
-  stack.add_child(label(("✓ " if valid else "× ")+tr_text("Question %d","မေးခွန်း %d","問題 %d")%[i+1],17,true,ink))
-  var selected: String=Data.text(Data.LESSONS[int(state.answers[i])].title,language)
-  var correct_name: String=Data.text(Data.LESSONS[int(Data.CORRECT[i])].title,language)
+  stack.add_child(label(("✓ " if valid else "× ")+tr_text("Question %d","မေးခွန်း %d","問題 %d")%[position+1],17,true,ink))
+  var selected: String=Data.answer_name(int(state.answers[i]),language)
+  var correct_name: String=Data.answer_name(int(Data.CORRECT[i]),language)
   stack.add_child(label(tr_text("Your answer: ","သင်ရွေးခဲ့သည့်အဖြေ — ","あなたの回答：")+selected,15))
   if not valid:stack.add_child(label(tr_text("Correct answer: ","အဖြေမှန် — ","正解：")+correct_name,15,true))
   stack.add_child(label(Data.text(Data.EXPLANATIONS[i],language),15))
@@ -342,20 +348,21 @@ func _footer() -> void:
  back.disabled=int(state.lesson)==0
  var progress_column:=VBoxContainer.new();progress_column.size_flags_horizontal=Control.SIZE_EXPAND_FILL;progress_column.add_theme_constant_override("separation",2);row.add_child(progress_column)
  var bar:=ProgressBar.new();bar.name="Stage7Progress";bar.size_flags_horizontal=Control.SIZE_EXPAND_FILL;bar.size_flags_vertical=Control.SIZE_SHRINK_CENTER;bar.custom_minimum_size.y=8
- bar.show_percentage=false;bar.max_value=8 if int(state.phase)==0 else 5
- bar.value=state.visited.count(true) if int(state.phase)==0 else 5-state.answers.count(-1)
+ bar.show_percentage=false;bar.max_value=8 if int(state.phase)==0 else 6
+ bar.value=state.visited.count(true) if int(state.phase)==0 else 6-state.answers.count(-1)
  bar.add_theme_stylebox_override("background",UI.box(Color("c3dce9"),Color.TRANSPARENT,4,0));bar.add_theme_stylebox_override("fill",UI.box(UI.TEAL,Color.TRANSPARENT,4,0));progress_column.add_child(bar)
- var status: String=tr_text("%d / 8 explored","%d / 8 ခု လေ့လာပြီး","8件中 %d 件学習済み")%state.visited.count(true) if int(state.phase)==0 else tr_text("%d / 5 answered","%d / 5 ခု ဖြေပြီး","5問中 %d 問回答済み")%(5-state.answers.count(-1))
+ var status: String=tr_text("%d / 8 explored","%d / 8 ခု လေ့လာပြီး","8件中 %d 件学習済み")%state.visited.count(true) if int(state.phase)==0 else tr_text("%d / 6 answered","%d / 6 ခု ဖြေပြီး","6問中 %d 問回答済み")%(6-state.answers.count(-1))
  var status_label:=label("%d / %d"%[int(bar.value),int(bar.max_value)],_learning_font(18),true);status_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;status_label.autowrap_mode=TextServer.AUTOWRAP_OFF;progress_column.add_child(status_label)
  var caption: String
  if int(state.phase)==0:
   caption=tr_text("Next lesson →","နောက်တစ်ခု →","次のレッスン →") if int(state.lesson)<7 else tr_text("Start quiz →","မေးခွန်း ဖြေမယ် →","確認問題へ →")
  elif int(state.phase)==1:
-  caption=tr_text("Next question →","နောက်မေးခွန်း →","次の問題 →") if int(state.question)<4 else tr_text("Submit answers","အဖြေများ စစ်မယ်","回答を送信")
+  caption=tr_text("Next question →","နောက်မေးခွန်း →","次の問題 →") if int(state.question)<5 else tr_text("Submit answers","အဖြေများ စစ်မယ်","回答を送信")
  else:caption=tr_text("Finish learning","လေ့လာမှု ပြီးဆုံးမယ်","学習を終了") if P.awareness_passed() else tr_text("Retry incorrect questions","မှားခဲ့တာ ပြန်ဖြေမယ်","間違えた問題をやり直す")
  var next:=UI.button(caption,_next,true,0,15);next.add_theme_font_size_override("font_size",_learning_font(18));next.name="Stage7Next";row.add_child(next);_crisp_navigation(next,true)
+ if int(state.phase)==1 and int(state.question)==5:UI.style_answer_button(next)
  if int(state.phase)==0 and int(state.lesson)==7:next.disabled=state.visited.count(true)<8
- elif int(state.phase)==1:next.disabled=int(state.answers[int(state.question)])<0
+ elif int(state.phase)==1:next.disabled=int(state.answers[int(state.order[int(state.question)])])<0
 
 func _visit_lesson(index: int) -> void:
  if int(state.get("phase",0))!=0:return
@@ -366,7 +373,7 @@ func _show_lessons() -> void:
 func _start_quiz() -> void:
  if P.awareness_begin_quiz():_build()
 func _answer(type_index: int) -> void:
- if P.awareness_answer(int(state.question),type_index):_build()
+ if P.awareness_answer(int(state.order[int(state.question)]),type_index):_build()
 func _back() -> void:
  if int(state.phase)!=0:return
  _visit_lesson(maxi(0,int(state.lesson)-1))
@@ -375,8 +382,8 @@ func _next() -> void:
   if int(state.lesson)<7:_visit_lesson(int(state.lesson)+1)
   else:_start_quiz()
  elif int(state.phase)==1:
-  if int(state.answers[int(state.question)])<0:return
-  if int(state.question)<4:
+  if int(state.answers[int(state.order[int(state.question)])])<0:return
+  if int(state.question)<5:
    P.awareness_set_question(int(state.question)+1);_build()
   elif P.awareness_submit():_build()
  elif P.awareness_passed():_go_levels()

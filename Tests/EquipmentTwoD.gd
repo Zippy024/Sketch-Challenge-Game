@@ -18,7 +18,7 @@ func run() -> void:
 	game._finish()
 	assert(game._last_result.is_empty() and game._feedback_history.is_empty())
 	assert(game._missing_glow_categories.size()==8 and game._missing_prompt_requested)
-	assert(game._finish_button.text=="Finish")
+	assert(game._finish_button.text==game.UI.answer_caption())
 	game._try_again()
 	assert(game.selections.count("")==8 and game._missing_glow_categories.is_empty())
 	assert(not game._missing_prompt_requested and not game._floor_prompt_armed)

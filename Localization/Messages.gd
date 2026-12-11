@@ -227,10 +227,10 @@ const MESSAGES = [
 		"aliases": []
 	},
 	{
-		"en": "Use the grid tools to sketch the requested walls and press OK to check your layout.",
-		"mm": "ဇယားကွက်ပေါ်တွင် တောင်းဆိုထားသော နံရံများကို ဆွဲပြီး အတည်ပြုမည် ခလုတ်ကို နှိပ်ပါ။",
+		"en": "Use the grid tools to sketch the requested walls and press Check Answer to check your layout.",
+		"mm": "ဇယားကွက်ပေါ်တွင် တောင်းဆိုထားသော နံရံများကို ဆွဲပြီး အဖြေစစ်မည် ခလုတ်ကို နှိပ်ပါ။",
 		"jp": "グリッドに指定の壁を描き、確認ボタンで図面を確認してください。",
-		"aliases": []
+		"aliases": ["Use the grid tools to sketch the requested walls and press OK to check your layout."]
 	},
 	{
 		"en": "03  ANSWER THE CUSTOMER",

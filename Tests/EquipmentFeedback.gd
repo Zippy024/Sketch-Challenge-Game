@@ -11,7 +11,7 @@ func run() -> void:
  for category in range(8):game.selections[category]=game.Catalog.CATEGORIES[category].options[0][0]
  game._switch_view("3d")
  game._finish()
- assert(game._finish_button.text=="Feedback")
+ assert(game._finish_button.text==game.UI.answer_caption())
  assert(not game._feedback_scroll.visible)
  game._voice.stop();game._on_voice_finished()
  await get_tree().process_frame

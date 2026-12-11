@@ -29,7 +29,7 @@ func run() -> void:
  game._result_reveal.custom_step(.20)
  assert(game._feedback.visible_characters>0 and game._feedback.visible_characters<game._feedback.get_total_character_count())
  assert(not game._feedback_scroll.visible)
- assert(game._finish_button.text=="Feedback")
+ assert(game._finish_button.text==game.UI.answer_caption())
  game._result_reveal.custom_step(10.0)
  assert(game._feedback.visible_characters==-1)
  assert(game._feedback_rows.get_child_count()==1)

@@ -647,7 +647,7 @@ func _draw_parts() -> void:
 	_parts_count_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_parts_count_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	toolbar.add_child(_parts_count_label)
-	_finish_parts_button=UI.button(_tr("Submit answers","အဖြေစစ်မည်","回答を確定"),_finish_written_parts,true,0,13)
+	_finish_parts_button=UI.answer_button(_finish_written_parts)
 	_finish_parts_button.name="Stage3SubmitParts"
 	_finish_parts_button.visible=_awaiting_confirmation
 	_finish_parts_button.disabled=not _speech_ready

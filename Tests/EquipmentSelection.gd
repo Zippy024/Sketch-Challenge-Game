@@ -118,7 +118,7 @@ func _run() -> void:
  assert(not game._preview_completed and not game._last_result.correct)
  assert(game.selections == before_finish)
  assert(game._customer_question.visible and not game._feedback_scroll.visible)
- assert(game._finish_button.text=="Feedback" and game._blink==null)
+ assert(game._finish_button.text==game.UI.answer_caption() and game._blink==null)
  assert(game._review_model._error_meshes.is_empty())
  game._voice.stop();game._on_voice_finished()
  for category in range(Catalog.COUNT):

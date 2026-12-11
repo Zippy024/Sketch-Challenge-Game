@@ -40,6 +40,7 @@ var _reference_image: TextureRect
 var _reference_title: Label
 var _action: Button
 var _cards: Array[Button]=[]
+var _drawing_submit: Button
 var _gate_buttons: Array[Button]=[]
 var _speech_ready: bool=false
 var _retry_feedback_pending: bool=false
@@ -75,6 +76,7 @@ func _build() -> void:
  for child in get_children():
   if child==_voice:continue
   remove_child(child);child.queue_free()
+ _drawing_submit=null
  _cards.clear()
  _gate_buttons.clear()
  _dimension_fields.clear()
@@ -83,10 +85,11 @@ func _build() -> void:
  var frame_root:=page.get_meta("frame_root",null) as Control
  var footer_bounds:=frame_root.get_node_or_null("GameFooterBounds") as Control if frame_root!=null else null
  if footer_bounds!=null:
+  footer_bounds.hide()
   for child in footer_bounds.get_children():
    footer_bounds.remove_child(child);child.queue_free()
- var split:=HBoxContainer.new();split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",16);page.add_child(split)
- var left:=VBoxContainer.new();left.size_flags_horizontal=Control.SIZE_EXPAND_FILL;left.size_flags_stretch_ratio=7;left.add_theme_constant_override("separation",12);split.add_child(left)
+ var split:=UI.workspace_split(page)
+ var left:=VBoxContainer.new();left.size_flags_horizontal=Control.SIZE_EXPAND_FILL;left.add_theme_constant_override("separation",18);split.add_child(left)
  var customer:=UI.customer(left);_bubble=customer.bubble;_question=customer.question;_bubble.custom_minimum_size.y=0
  _dialogue_scroll=customer.dialogue.get_parent() as ScrollContainer
  var verdict_badge:=_bubble.get_meta("feedback_badge",null) as PanelContainer
@@ -128,7 +131,7 @@ func _build() -> void:
   _render_feedback_history(false)
   _restore_customer_verdict()
  _build_reference(left)
- var right:=UI.card_stack(split,true);UI.frame_card(right,"workspace");right.get_parent().size_flags_stretch_ratio=13
+ var right:=UI.card_stack(split,true);UI.frame_card(right,"workspace")
  var title_row:=HBoxContainer.new();title_row.size_flags_horizontal=Control.SIZE_EXPAND_FILL;title_row.add_theme_constant_override("separation",10);right.add_child(title_row)
  var title:=_label(_tr("Dishwasher & Kitchen Dimensions","Dishwasher နှင့် မီးဖိုချောင် အတိုင်းအတာ","食洗機とキッチン寸法"),20,true);title.name="Stage5WorkspaceHeading";UI.decorate_heading(title,"plan");UI.inset_text(title);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;title.size_flags_vertical=Control.SIZE_SHRINK_CENTER;title_row.add_child(title)
  if phase==3:
@@ -149,9 +152,9 @@ func _build() -> void:
  else:
   _build_choices(right)
 func _build_reference(parent: VBoxContainer) -> void:
- var reference:=UI.card_stack(parent,true);reference.get_parent().name="Level5ReferenceFrame"
+ var reference:=UI.card_stack(parent,true);UI.frame_card(reference,"sidebar");reference.get_parent().name="Level5ReferenceFrame"
  var heading:=HBoxContainer.new();reference.add_child(heading)
- _reference_title=_label("",16,true);_reference_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;heading.add_child(_reference_title)
+ _reference_title=_label("",20,true);UI.reference_heading(_reference_title);_reference_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;heading.add_child(_reference_title)
  _action=UI.button("→",func():_reference_index=(_reference_index+1)%2;_update_reference(),false,36,20);_action.name="Level5Next";heading.add_child(_action)
  _reference_image=TextureRect.new();_reference_image.name="Level5ReferenceImage";_reference_image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;_reference_image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;_reference_image.size_flags_vertical=Control.SIZE_EXPAND_FILL;_reference_image.custom_minimum_size.y=220;reference.add_child(_reference_image)
  _reference_image.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
@@ -173,11 +176,11 @@ func _open_reference() -> void:
  overlay.name="Level5ReferenceOverlay"
  overlay.tree_exited.connect(func():_focus_answer.call_deferred())
 func _build_choices(parent: VBoxContainer) -> void:
- var grid:=GridContainer.new();grid.name="Level5DrawingChoices";grid.columns=3;grid.size_flags_vertical=Control.SIZE_SHRINK_CENTER;grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL;grid.add_theme_constant_override("h_separation",12);grid.add_theme_constant_override("v_separation",9);parent.add_child(grid)
+ var grid:=GridContainer.new();grid.name="Level5DrawingChoices";grid.columns=3;grid.size_flags_vertical=Control.SIZE_EXPAND_FILL;grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL;grid.add_theme_constant_override("h_separation",12);grid.add_theme_constant_override("v_separation",9);parent.add_child(grid)
  var options: Array[Dictionary]=Mission.candidates(seed_value)
  for i in range(options.size()):
   var option: Dictionary=options[i]
-  var button:=Button.new();button.name="Drawing_"+str(option.id);button.text="";button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;button.size_flags_vertical=Control.SIZE_EXPAND_FILL;button.custom_minimum_size=Vector2(150,350);button.disabled=not _speech_ready;_style_card(button,drawing==option.id);button.pressed.connect(_choose_drawing.bind(str(option.id)));grid.add_child(button);_cards.append(button)
+  var button:=Button.new();button.name="Drawing_"+str(option.id);button.text="";button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;button.size_flags_vertical=Control.SIZE_EXPAND_FILL;button.custom_minimum_size=Vector2(150,260);button.disabled=not _speech_ready;_style_card(button,drawing==option.id);button.pressed.connect(_select_drawing.bind(str(option.id)));grid.add_child(button);_cards.append(button)
   var stack:=VBoxContainer.new();stack.mouse_filter=Control.MOUSE_FILTER_IGNORE;button.add_child(stack);stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);stack.offset_left=12;stack.offset_right=-12;stack.offset_top=12;stack.offset_bottom=-12;stack.add_theme_constant_override("separation",2)
   var badge:=_label("0%d"%(i+1),18,true);badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge.add_theme_color_override("font_color",UI.TEAL);stack.add_child(badge)
   var plan:=Drawing.new();plan.specification=option.duplicate();plan.specification["hide_measurements"]=true;plan.size_flags_vertical=Control.SIZE_EXPAND_FILL;stack.add_child(plan)
@@ -185,6 +188,16 @@ func _build_choices(parent: VBoxContainer) -> void:
   var caption:=_label(_tr("Picture %d","ပုံ %d","図 %d")%(i+1),15,true);caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;caption.size_flags_horizontal=Control.SIZE_EXPAND_FILL;foot.add_child(caption)
   var indicator:=_label("○",22,true);indicator.name="SelectionIndicator";indicator.autowrap_mode=TextServer.AUTOWRAP_OFF;indicator.size_flags_horizontal=Control.SIZE_SHRINK_END;indicator.custom_minimum_size.x=28;indicator.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;indicator.mouse_filter=Control.MOUSE_FILTER_IGNORE;foot.add_child(indicator)
   _style_card(button,drawing==option.id)
+
+ var actions:=HBoxContainer.new();actions.name="Stage5DrawingActions";parent.add_child(actions)
+ var space:=Control.new();space.size_flags_horizontal=Control.SIZE_EXPAND_FILL;actions.add_child(space)
+ _drawing_submit=UI.answer_button(_finish);_drawing_submit.name="Stage5DrawingSubmit";_drawing_submit.disabled=not _speech_ready or drawing.is_empty();actions.add_child(_drawing_submit)
+
+func _select_drawing(value: String) -> void:
+ if phase!=1 or not _speech_ready:return
+ drawing=value;_save_session()
+ for card in _cards:_style_card(card,card.name=="Drawing_"+value)
+ if is_instance_valid(_drawing_submit):_drawing_submit.disabled=false
 
 func _all_dimensions_entered() -> bool:
  for k in Dimensions.KEYS:
@@ -228,7 +241,7 @@ func _build_dimension_exercise(parent: VBoxContainer) -> void:
  var bottom_bar:=HBoxContainer.new();bottom_bar.name="Phase2BottomBar";bottom_bar.size_flags_horizontal=Control.SIZE_EXPAND_FILL;bottom_bar.add_theme_constant_override("separation",10);parent.add_child(bottom_bar)
  var spacer:=Control.new();spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL;bottom_bar.add_child(spacer)
  var actions:=HBoxContainer.new();actions.name="Phase2ActionButtons";actions.size_flags_horizontal=Control.SIZE_SHRINK_END;actions.alignment=BoxContainer.ALIGNMENT_END;actions.add_theme_constant_override("separation",8);bottom_bar.add_child(actions)
- var action_btn:=UI.button(_tr("Finish","Finish","完了") if _all_dimensions_entered() else _tr("Next","Next","次へ"),_check_dimensions,true,140,15)
+ var action_btn:=UI.answer_button(_check_dimensions)
  action_btn.name="Phase2ActionButton";action_btn.disabled=not _speech_ready
  actions.add_child(action_btn);_gate_buttons.append(action_btn)
  field.text_changed.connect(func(value: String):
@@ -239,7 +252,7 @@ func _build_dimension_exercise(parent: VBoxContainer) -> void:
   if is_instance_valid(lbl):
    lbl.text=normalized if not normalized.is_empty() else "—"
    lbl.add_theme_color_override("font_color",active_color if not normalized.is_empty() else Color("94a7b5"))
-  action_btn.text=_tr("Finish","Finish","完了") if _all_dimensions_entered() else _tr("Next","Next","次へ")
+  UI.style_answer_button(action_btn)
   _save_session()
  )
  field.text_submitted.connect(func(_value: String):_check_dimensions())
@@ -274,6 +287,7 @@ func _set_speech_ready(ready: bool) -> void:
   if is_instance_valid(button):button.disabled=not ready
  for field in _dimension_fields.values():
   if is_instance_valid(field):field.editable=ready
+ if is_instance_valid(_drawing_submit):_drawing_submit.disabled=not ready or drawing.is_empty()
  if ready and phase==2:_focus_answer.call_deferred()
 func _position_dimension_fields() -> void:
  if not is_instance_valid(_dimension_plan) or _dimension_fields.is_empty():return

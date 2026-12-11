@@ -1,6 +1,6 @@
 extends RefCounted
-const VERSION=3
-const COUNT=5
+const VERSION=4
+const COUNT=6
 const COMMON_REQUEST=["Which installation style matches this kitchen photograph and top view? Please select the most suitable answer.", "ဒီဓာတ်ပုံနဲ့ အပေါ်စီးပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်တပ်ဆင်ပုံစံနဲ့ ကိုက်ညီပါသလဲ။ သင့်တော်တဲ့အဖြေကို ရွေးပေးပါရှင့်။", "このキッチン写真と平面図に合う設置スタイルはどれですか。適切なものを選んでください。"]
 const QUESTIONS=[
  {
@@ -132,10 +132,26 @@ const QUESTIONS=[
    "カウンターに壁や腰壁が接していない独立型です。"
   ],
   "correct": 5
+ },
+ {
+  "plan": "res://Levels/Level5/Assets/BuildingPlan.png",
+  "reference": true,
+  "request": [
+   "Which kitchen type is shown in the original reference plan? Please select the most suitable answer.",
+   "ဒီအဆောက်အဦပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်အမျိုးအစားနဲ့ ကိုက်ညီပါသလဲ။ သင့်တော်တဲ့အဖြေကို ရွေးပေးပါရှင့်။",
+   "元の参考図面にあるキッチンはどのタイプですか。適切なものを選んでください。"
+  ],
+  "explanation": [
+   "The counter faces the living and dining area, with one end attached to the wall: 対面.",
+   "ကောင်တာက ဧည့်ခန်းနဲ့ ထမင်းစားခန်းဘက်ကို မျက်နှာမူပြီး အစွန်းတစ်ဖက်က နံရံနဲ့ ကပ်နေလို့ 対面 ပုံစံ ဖြစ်ပါတယ်။",
+   "カウンターがリビング・ダイニングに向き、片側が壁に接する対面タイプです。"
+  ],
+  "correct": 10
  }
 ]
-static func image(index: int, photo: bool) -> AtlasTexture:
+static func image(index: int, photo: bool) -> Texture2D:
  var entry: Dictionary=QUESTIONS[index]
+ if entry.get("reference",false):return load(entry.plan)
  var atlas:=AtlasTexture.new();atlas.atlas=load(entry.plan)
  var bounds: Array=entry.photo_rect if photo else entry.plan_rect
  atlas.region=Rect2(float(bounds[0]),float(bounds[1]),float(bounds[2]),float(bounds[3]))

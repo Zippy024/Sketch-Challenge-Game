@@ -863,17 +863,8 @@ func _build_ui() -> void:
 
 	var footer: HBoxContainer = HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 10)
-	var footer_margin:=MarginContainer.new()
-	footer_margin.name="GameFooterBounds"
-	footer_margin.custom_minimum_size.y=62
-	footer_margin.add_theme_constant_override("margin_left",12)
-	footer_margin.add_theme_constant_override("margin_right",12)
-	footer_margin.add_theme_constant_override("margin_bottom",8)
-	screen_layout.add_child(footer_margin)
-	var footer_surface:=PanelContainer.new()
-	footer_surface.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
-	footer_margin.add_child(footer_surface)
-	footer_surface.add_child(footer)
+	footer.name="Stage1ActionRow"
+	right.add_child(footer)
 
 	status_panel = PanelContainer.new()
 	status_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -906,18 +897,8 @@ func _build_ui() -> void:
 	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	status_row.add_child(status_label)
 
-	ok_button = _button("Check Answer", _confirm)
+	ok_button = UI.answer_button(_confirm)
 	ok_button.name = "Stage1CheckAnswer"
-	ok_button.icon = UI.icon("check")
-	ok_button.add_theme_constant_override("icon_max_width", 23)
-	ok_button.custom_minimum_size = Vector2(224, 42)
-	_compact_button_style(ok_button, false, true)
-	ok_button.set_meta("gloss_keep_primary_fill",true)
-	UI.Gloss.bind_button(ok_button,true)
-	ok_button.add_theme_color_override("font_disabled_color",Color("e1f0ff"))
-	ok_button.add_theme_color_override("icon_disabled_color",Color("e1f0ff"))
-	var check_font=UI.font(true).duplicate();check_font.spacing_top=0;check_font.spacing_bottom=0;ok_button.add_theme_font_override("font",check_font)
-	ok_button.add_theme_font_size_override("font_size",18)
 	footer.add_child(ok_button)
 
 	_build_reference_popup(loaded_tex)
@@ -1111,7 +1092,7 @@ func _reset_feedback_ui() -> void:
 	_stop_voice()
 	ok_button.disabled=false
 	stage_transition_running = false
-	ok_button.text = UI.text("Check Answer")
+	UI.style_answer_button(ok_button)
 	last_eval_state = "none"
 	request_label.visible = true
 	request_label.text = UI.bullet_text(DIALOGUE_TEXTS[current_lang]["request"])

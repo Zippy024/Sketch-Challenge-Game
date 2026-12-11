@@ -23,10 +23,10 @@ func run() -> void:
  legacy.set_value("progress","stage7_cleared",true)
  legacy.set_value("awareness","visited",[true,true,true,true,true,true,true,true])
  legacy.set_value("awareness","phase",2);legacy.set_value("awareness","question",2)
- legacy.set_value("awareness","answers",[0,2,4,3,1]);legacy.set_value("awareness","scored",true);legacy.set_value("awareness","quiz_version",2)
+ legacy.set_value("awareness","answers",[0,2,4,3,1]);legacy.set_value("awareness","scored",true);legacy.set_value("awareness","quiz_version",3)
  assert(legacy.save(P.SAVE_PATH)==OK);P._loaded=false
  var migrated:=P.awareness_state()
- assert(migrated.answers==[-1,-1,-1,-1,-1] and migrated.question==0 and migrated.phase==1 and not migrated.scored)
+ assert(migrated.answers==[-1,-1,-1,-1,-1,-1] and migrated.question==0 and migrated.phase==1 and not migrated.scored)
  assert(not P.is_completed(7),"An older quiz result cannot clear the new picture-pair assessment")
  assert(migrated.visited.count(true)==8,"Quiz migration must retain the eight studied lessons")
  P.reset_progress();P.set_language("en")
@@ -134,20 +134,23 @@ func run() -> void:
  assert(not game.find_child("Stage7Back",true,false).visible,"Quiz must not expose lesson Back")
  game._back();game._show_lessons();await settle()
  assert(P.awareness_state().phase==1 and P.awareness_state().question==0,"Quiz cannot return to lessons")
- assert(Data.CORRECT.size()==5)
- for number in range(1,6):
+ assert(Data.CORRECT.size()==6)
+ for number in range(1,7):
   for lang in ["en","mm","jp"]:
-   var clip=load("res://Stage7/Assets/Quiz/common-%s.mp3"%lang) as AudioStream
+   var clip=load("res://Stage7/Assets/Quiz/%s-%s.mp3"%["reference" if number==6 else "common",lang]) as AudioStream
    assert(clip!=null and clip.get_length()>1,"Each customer request needs packaged narration")
- assert(P.awareness_state().answers==[-1,-1,-1,-1,-1])
+ assert(P.awareness_state().answers==[-1,-1,-1,-1,-1,-1])
  assert(not P.awareness_submit())
- for index in range(5):
-  assert(P.awareness_state().question==index)
+ var order: Array=P.awareness_state().order.duplicate()
+ assert(P._valid_awareness_order(order) and order[5]==5)
+ for position in range(6):
+  var index: int=int(order[position])
+  assert(P.awareness_state().question==position)
   assert(game.find_child("Stage7Next",true,false).disabled)
   var drawing=game.find_child("Stage7QuizDrawing",true,false)
   assert(drawing.question==index and drawing._texture!=null)
-  assert(drawing._texture is AtlasTexture and drawing._texture.atlas.resource_path==preload("res://Stage7/Stage7Questions.gd").QUESTIONS[index].plan)
-  assert(game.find_child("Stage7QuizPhoto",true,false).texture.atlas==drawing._texture.atlas,"Photo and diagram must come from the same original pair")
+  if index<5:assert(drawing._texture is AtlasTexture and drawing._texture.atlas.resource_path==preload("res://Stage7/Stage7Questions.gd").QUESTIONS[index].plan)
+  if index<5:assert(game.find_child("Stage7QuizPhoto",true,false).texture.atlas==drawing._texture.atlas,"Photo and diagram must come from the same original pair")
   assert(game.find_child("Stage7PauseRequest",true,false)==null and game.find_child("Stage7ReplayRequest",true,false)==null)
   assert(drawing._annotations.is_empty(),"Quiz drawings must not reveal answers through lesson callouts")
   for lang in ["en","mm","jp"]:
@@ -162,26 +165,32 @@ func run() -> void:
    assert(game.find_child("CustomerConversation",true,false).global_position.x>portrait.get_global_rect().end.x)
    var photo_card=game.find_child("Stage7QuizPhotoCard",true,false)
    var plan_card=game.find_child("Stage7QuizPlanCard",true,false)
-   assert(photo_card is PanelContainer and plan_card is PanelContainer)
-   assert(plan_card.global_position.x-photo_card.get_global_rect().end.x>=12,"Photo and plan need distinct frames with a visible gap")
+   assert(plan_card is PanelContainer)
+   if index<5:
+    assert(photo_card is PanelContainer)
+    assert(plan_card.global_position.x-photo_card.get_global_rect().end.x>=12,"Photo and plan need distinct frames with a visible gap")
+   else:
+    assert(photo_card==null and game.find_child("Stage7QuestionPair",true,false).get_child_count()==1)
+    assert(game.find_child("Stage7QuizDrawing",true,false)._texture.resource_path=="res://Levels/Level5/Assets/BuildingPlan.png")
    assert(game.find_child("CustomerCard",true,false).get_global_rect().end.x<game.find_child("Stage7QuestionCard",true,false).global_position.x)
    assert(game.get_global_rect().encloses(game.find_child("Stage7Answer3",true,false).get_global_rect()))
-  game._open_question_image(index,true);await settle()
-  assert(game.find_child("Stage7FullQuestionPhoto",true,false).texture!=null)
-  game.find_child("Stage7CloseQuestionPhoto",true,false).pressed.emit();await settle()
+  if index<5:
+   game._open_question_image(index,true);await settle()
+   assert(game.find_child("Stage7FullQuestionPhoto",true,false).texture!=null)
+   game.find_child("Stage7CloseQuestionPhoto",true,false).pressed.emit();await settle()
   game._open_zoom(index);await settle()
   var zoom=game.find_child("Stage7EnlargedDrawing",true,false)
   assert(zoom.question==index and zoom._texture!=null)
   zoom.zoom_by(1.25);assert(zoom.view_zoom>1)
   game.find_child("Stage7CloseDrawing",true,false).pressed.emit();await settle()
-  var selected: int=Data.CORRECT[index] if index>0 else 1
+  var selected: int=Data.CORRECT[index] if position>0 else Data.QUIZ_OPTIONS[index][(Data.QUIZ_OPTIONS[index].find(Data.CORRECT[index])+1)%4]
   game._answer(selected);await settle()
   assert(P.awareness_state().answers[index]==selected and not P.awareness_answer(index,selected))
   assert(game.find_child("Stage7ResultTitle",true,false)==null)
-  if index==2:
+  if position==2:
    var answers=P.awareness_state().answers.duplicate()
    game._suspend_session_save();P._loaded=false
-   assert(P.awareness_state().answers==answers and P.awareness_state().question==2)
+   assert(P.awareness_state().answers==answers and P.awareness_state().question==2 and P.awareness_state().order==order)
    change_scene_to_file(P.scene_for_stage(7));await settle();game=current_scene
    game._open_game_menu();await settle();assert(paused)
    game._resume_from_menu();await settle();assert(not paused)
@@ -189,12 +198,13 @@ func run() -> void:
  assert(P.awareness_state().phase==2 and not P.awareness_passed() and not P.is_completed(7))
  assert(Rating.current(7).mistakes==1)
  assert(not game.find_child("Stage7QuestionResult0",true,false).get_meta("correct"))
- for index in range(1,5):assert(game.find_child("Stage7QuestionResult%d"%index,true,false).get_meta("correct"))
+ for index in range(1,6):assert(game.find_child("Stage7QuestionResult%d"%index,true,false).get_meta("correct"))
  assert(not P.awareness_submit())
  game._next();await settle()
- assert(P.awareness_state().answers==[-1]+Data.CORRECT.slice(1))
- game._answer(0);await settle()
- for index in range(5):game._next();await settle()
+ var retry_answers: Array=Data.CORRECT.duplicate();retry_answers[order[0]]=-1
+ assert(P.awareness_state().answers==retry_answers and P.awareness_state().order==order)
+ game._answer(Data.CORRECT[order[0]]);await settle()
+ for index in range(6):game._next();await settle()
  assert(P.awareness_passed() and P.is_completed(7) and P.completed_count()==1)
  assert(not Rating.best(7).is_empty() and Rating.best(7).stars==2)
  assert(P.equipment_choices().choices==equipment and P.equipment_choices().step==2)
@@ -209,6 +219,7 @@ func run() -> void:
  menu._start_level(7);await create_timer(.7).timeout
  assert(current_scene.get_script().resource_path=="res://Stage7/Stage7.gd")
  assert(P.is_completed(7) and P.awareness_state().phase==0 and P.awareness_state().visited.count(true)==1)
- print("STAGE7_AWARENESS_OK: original plans and blue edges; 8 lessons, 3 languages, five customer questions, reference zoom, pause/resume, wrong-only retry, validated completion and menu launch")
+ assert(P.awareness_state().order!=order and P.awareness_state().order[5]==5,"Fresh attempts shuffle the first five; reference stays sixth")
+ print("STAGE7_AWARENESS_OK: original plans and blue edges; 8 lessons, 3 languages, six customer questions with persisted shuffled order, reference zoom, pause/resume, wrong-only retry, validated completion and menu launch")
  quit()
 

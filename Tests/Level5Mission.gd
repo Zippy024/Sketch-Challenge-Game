@@ -58,13 +58,15 @@ func run() -> void:
  assert(not game._action.visible and game._reference_index==0)
  game._action.pressed.emit();assert(game._reference_index==0)
  assert(game._question.visible_characters>=0)
- game._choose_drawing("plain_drawer");await get_tree().process_frame
+ game._select_drawing("plain_drawer")
+ assert(game.phase==1 and not game.find_child("Stage5DrawingSubmit",true,false).disabled)
+ game.find_child("Stage5DrawingSubmit",true,false).pressed.emit();await get_tree().process_frame
  assert(game.phase==2 and game.mistakes==0 and game.drawing=="plain_drawer")
  assert(game._feedback==null and game._feedback_history.is_empty())
- assert(game.find_child("GameFooterInstruction",true,false)==null and game.find_child("GameFooterBounds",true,false).custom_minimum_size.y==62)
+ assert(game.find_child("GameFooterInstruction",true,false)==null and not game.find_child("GameFooterBounds",true,false).visible)
  assert(game.find_child("Phase2ActionButtons",true,false).get_parent().name=="Phase2BottomBar")
  assert(game.find_child("Phase2ActionButtons",true,false).find_children("*","Button",true,false).size()==1)
- assert(game.find_child("Phase2ActionButton",true,false).text==game._tr("Next","Next","次へ"))
+ assert(game.find_child("Phase2ActionButton",true,false).text==game.UI.answer_caption())
  for i in range(Dimensions.KEYS.size()):
   var key: String=Dimensions.KEYS[i]
   if not game._speech_ready:
@@ -123,7 +125,7 @@ func run() -> void:
    field.text_submitted.emit(field.text);assert(not previous_plan._guides_visible);await get_tree().process_frame
    assert(game.mistakes==1 and game._dimension_review.is_empty() and not game._dimension_plan.reviewed)
  game._go_calculation(0);await get_tree().process_frame
- assert(game._calculation_step==0 and game.find_child("Phase2ActionButton",true,false).text==game._tr("Finish","Finish","完了"))
+ assert(game._calculation_step==0 and game.find_child("Phase2ActionButton",true,false).text==game.UI.answer_caption())
  if not game._speech_ready:
   game._voice.stop();game._on_voice_finished();await get_tree().process_frame
  game._dimension_fields[Dimensions.KEYS[0]].text_submitted.emit("1");await get_tree().process_frame
