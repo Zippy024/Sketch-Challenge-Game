@@ -340,17 +340,17 @@ func _build() -> void:
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var footer_text:=VBoxContainer.new();footer_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL;footer_text.add_theme_constant_override("separation",6);footer.add_child(footer_text)
 	footer_text.add_child(hint);hint.hide()
-	_missing_panel=PanelContainer.new();_missing_panel.name="EquipmentMissingSelections";_missing_panel.custom_minimum_size.y=72;_missing_panel.add_theme_stylebox_override("panel",UI.box(Color("eaf5ff"),Color("b4d2e3"),8,8));footer_text.add_child(_missing_panel)
-	var guidance_area:=Control.new();guidance_area.custom_minimum_size.y=56;guidance_area.clip_contents=true;_missing_panel.add_child(guidance_area)
-	_missing_label=UI.label("",13,false);_missing_label.name="EquipmentMissingSelectionText";_missing_label.set_meta("locale_ignore",true);guidance_area.add_child(_missing_label)
+	_missing_panel=PanelContainer.new();_missing_panel.name="EquipmentMissingSelections";_missing_panel.custom_minimum_size.y=72;_missing_panel.add_theme_stylebox_override("panel",StyleBoxEmpty.new());right.add_child(_missing_panel);right.move_child(_missing_panel,1)
+	var guidance_area:=Control.new();guidance_area.custom_minimum_size.y=72;guidance_area.clip_contents=true;_missing_panel.add_child(guidance_area)
+	_missing_label=UI.workspace_guidance("");_missing_label.name="EquipmentMissingSelectionText";_missing_label.set_meta("locale_ignore",true);guidance_area.add_child(_missing_label)
 	_missing_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_missing_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;_missing_label.clip_text=true;_missing_label.max_lines_visible=2
 	_view_hint=hint
 	_update_elevation_controls()
-	_finish_button = UI.button("Finish",_finish,true,100,14)
+	_finish_button = UI.button("Finish",_finish,true,140,15)
 	_finish_button.name = "EquipmentSave"
 	_finish_button.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-	_finish_button.custom_minimum_size.y=44
+	_finish_button.custom_minimum_size.y=38
 	footer.add_child(_finish_button)
 	_update_completion()
 	if not _last_result.is_empty(): _show_result()
@@ -475,13 +475,7 @@ func _update_completion() -> void:
 	if not incomplete:
 		_missing_prompt_requested=false;_floor_prompt_armed=false
 	_finish_button.disabled = not _speech_ready
-	UI.style_button(_finish_button,not incomplete,14)
-	if incomplete:
-		UI.Gloss.disable_button(_finish_button)
-		for state in ["normal","hover","pressed","focus","disabled"]:
-			var finish_skin:=UI.box(Color.WHITE,Color("9fc6e4"),20,8);finish_skin.shadow_size=0
-			_finish_button.add_theme_stylebox_override(state,finish_skin)
-		_finish_button.add_theme_color_override("font_color",UI.INK)
+	UI.style_button(_finish_button,true,15)
 	var done: bool = _preview_completed if _editor_preview else Progress.is_completed(4)
 	_finish_button.text = "Feedback" if not _last_result.is_empty() and not _last_result.get("correct",false) else (_tr("Saved","သိမ်းပြီး","保存済み") if done else "Finish")
 	for i in range(Catalog.COUNT):
