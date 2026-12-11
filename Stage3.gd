@@ -222,6 +222,9 @@ func _refresh() -> void:
 	_feedback.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	_feedback_panel.add_child(_feedback)
 	_feedback_panel.hide()
+	var guidance:=UI.workspace_guidance("Select a kitchen and identify its components.")
+	guidance.name="Stage3WorkspaceGuidance"
+	right.add_child(guidance)
 	var phase:=mini(step,2)
 	var phases:=HBoxContainer.new()
 	phases.name="Stage3Sections"

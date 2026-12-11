@@ -64,7 +64,7 @@ func run() -> void:
    assert(game.find_child("Stage7LearningHeading",true,false)!=null and game.find_child("Stage7LearnTab",true,false)==null)
    var instruction=game.find_child("Stage7LearningInstruction",true,false)
    var sidebar=game.find_child("AwarenessSidebar",true,false)
-   assert(instruction!=null and sidebar.is_ancestor_of(instruction),"Instructions must sit under the left-hand lesson list")
+   assert(instruction!=null and game.find_child("AwarenessDetailPanel",true,false).is_ancestor_of(instruction),"Instructions must sit above the right-hand lesson visuals")
    var next_button=game.find_child("Stage7Next",true,false)
    assert(game.get_global_rect().encloses(next_button.get_global_rect()),"Next must stay visible below the images")
    assert(game.find_child("Stage7LearningHeading",true,false).get_theme_font_size("font_size")==game._learning_font(34))
