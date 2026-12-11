@@ -7,7 +7,6 @@ func _run() -> void:
 	root.size = Vector2i(1440, 810)
 	await process_frame
 	assert(root.has_node("UIRenderQuality"))
-	assert(root.msaa_2d==Viewport.MSAA_4X,"UI borders need four-sample antialiasing")
 	var host := Control.new()
 	host.scale = Vector2(1.25, 1.25)
 	root.add_child(host)
@@ -43,7 +42,7 @@ func _run() -> void:
 		for corner in [CORNER_TOP_LEFT, CORNER_TOP_RIGHT, CORNER_BOTTOM_LEFT, CORNER_BOTTOM_RIGHT]:
 			assert(rendered.get_corner_radius(corner) == source.get_corner_radius(corner))
 		var pixels := (panel.get_viewport_transform() * panel.get_global_transform()).get_scale().abs()
-		assert(is_equal_approx(rendered.anti_aliasing_size * maxf(pixels.x, pixels.y), 1.0))
+		assert(is_equal_approx(rendered.anti_aliasing_size * maxf(pixels.x, pixels.y), 1.25))
 	for index in range(12): await process_frame
 	assert(not root.get_node("UIRenderQuality").is_processing())
 	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="24"><rect width="32" height="24" rx="6" fill="#e1f3ff"/></svg>'

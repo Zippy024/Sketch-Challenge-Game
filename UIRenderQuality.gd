@@ -46,7 +46,9 @@ func _flush() -> void:
 		if not is_instance_valid(control) or not control.is_inside_tree(): continue
 		var transform := control.get_viewport_transform() * control.get_global_transform()
 		var scale := transform.get_scale().abs()
-		var aa := clampf(1.0 / maxf(0.01, maxf(scale.x, scale.y)), 0.01, 10.0)
+		
+		# A narrow 1.25-physical-pixel coverage ramp smooths fractional-scale edges.
+		var aa := clampf(1.25 / maxf(0.01, maxf(scale.x, scale.y)), 0.01, 10.0)
 		for state in STATES:
 			if not control.has_theme_stylebox(state): continue
 			var original := control.get_theme_stylebox(state)

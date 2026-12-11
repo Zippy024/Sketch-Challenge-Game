@@ -46,9 +46,6 @@ theme/custom="res://WebBilingualTheme.tres"
 
 [rendering]
 
-; Multisample UI geometry to smooth thin borders at fractional display scales.
-anti_aliasing/quality/msaa_2d=2
-
 textures/canvas_textures/default_texture_filter=1
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
