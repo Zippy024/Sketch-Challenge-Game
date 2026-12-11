@@ -401,7 +401,7 @@ func _run() -> void:
 		assert(game.get("again_button").visible)
 		for control_name in ["Stage1DrawingToolbar","Stage1CheckAnswer"]:
 			var control=game.find_child(control_name,true,false)
-			assert((game if control_name=="Stage1CheckAnswer" else drawing_card).get_global_rect().encloses(control.get_global_rect()))
+			assert(drawing_card.get_global_rect().encloses(control.get_global_rect()))
 		assert(active_header.get_global_rect().encloses(game.get("again_button").get_global_rect()))
 		game.get("again_button").pressed.emit()
 		assert(game.get("last_eval_state")=="none" and not drawing.drawing_enabled)

@@ -7,6 +7,8 @@ func _run() -> void:
 	root.size = Vector2i(1440, 810)
 	await process_frame
 	assert(root.has_node("UIRenderQuality"))
+	assert(ProjectSettings.get_setting("rendering/2d/snap/snap_2d_transforms_to_pixel")==true)
+	assert(ProjectSettings.get_setting("rendering/2d/snap/snap_2d_vertices_to_pixel")==false)
 	var host := Control.new()
 	host.scale = Vector2(1.25, 1.25)
 	root.add_child(host)
@@ -41,8 +43,19 @@ func _run() -> void:
 		for corner in [CORNER_TOP_LEFT, CORNER_TOP_RIGHT, CORNER_BOTTOM_LEFT, CORNER_BOTTOM_RIGHT]:
 			assert(rendered.get_corner_radius(corner) == source.get_corner_radius(corner))
 		var pixels := (panel.get_viewport_transform() * panel.get_global_transform()).get_scale().abs()
-		assert(is_equal_approx(rendered.anti_aliasing_size * maxf(pixels.x, pixels.y), 1.0))
+		assert(is_equal_approx(rendered.anti_aliasing_size * maxf(pixels.x, pixels.y), 0.75))
+		assert(rendered.corner_detail>=32)
+	var square:=Panel.new()
+	var square_style:=StyleBoxFlat.new()
+	square_style.set_border_width_all(1)
+	square_style.border_color=Color("609ac8")
+	square.add_theme_stylebox_override("panel",square_style)
+	host.add_child(square)
+	square.size=Vector2(100,40)
 	for index in range(12): await process_frame
+	var square_rendered:=square.get_theme_stylebox("panel") as StyleBoxFlat
+	assert(square_rendered.has_meta("physical_edge_aa") and square_rendered.corner_radius_top_left==0)
+	assert(square_rendered.border_width_top==1 and square_rendered.border_color==square_style.border_color)
 	assert(not root.get_node("UIRenderQuality").is_processing())
 	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="24"><rect width="32" height="24" rx="6" fill="#e1f3ff"/></svg>'
 	var vector := preload("res://GlossSurfaces.gd").vector(svg)
