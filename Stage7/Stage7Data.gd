@@ -714,9 +714,9 @@ const LESSONS=[
  }
 ]
 const TYPES=[["Type I", "I型", "I型"], ["L-shaped", "L型", "L型"], ["対面", "対面", "対面"], ["Type II", "Ⅱ型", "Ⅱ型"], ["Island", "アイランド", "アイランド"]]
-const QUIZ_OPTIONS=[[0,1,2,4],[1,2,3,4],[0,2,3,4],[0,1,3,4],[0,1,2,3]]
-const CORRECT=[0,2,4,3,1]
-const EXPLANATIONS=[["One straight counter run is installed against the rear wall.", "ကောင်တာတန်းတစ်တန်းကို နောက်ဘက်နံရံမှာ ကပ်တပ်ထားပါတယ်။", "背面の壁に沿った一直線のカウンターです。"], ["The counter faces the dining area and one end connects to a wall.", "ကောင်တာက ထမင်းစားခန်းဘက်ကို မျက်နှာမူပြီး ဘေးတစ်ဖက်က နံရံနဲ့ ဆက်နေပါတယ်။", "ダイニングに向かい、片側が壁につながるカウンターです。"], ["The counter is detached from the room walls, with circulation on all sides.", "ကောင်တာက အခန်းနံရံတွေနဲ့ မဆက်ဘဲ ပတ်လည်လွတ်နေပါတယ်။", "壁から独立し、四方に通路があります。"], ["Two counter runs face each other across a central aisle.", "ကောင်တာတန်းနှစ်တန်းက အလယ်လျှောက်လမ်းကို ခြားပြီး မျက်နှာချင်းဆိုင်ရှိပါတယ်။", "中央の通路を挟んで2列が向かい合っています。"], ["The connected counter arms turn a right-angle corner.", "ကောင်တာနှစ်ဖက်က ထောင့်မှန်ချိုး ချိတ်ဆက်ထားပါတယ်။", "カウンターが直角につながっています。"]]
+const QUIZ_OPTIONS=[[0, 1, 3, 5], [0, 1, 2, 3], [1, 2, 3, 4], [0, 2, 3, 5], [0, 3, 4, 5]]
+const CORRECT=[0, 1, 2, 3, 5]
+const EXPLANATIONS=[["The counter sits against a full-height rear wall.", "ကောင်တာကျောဘက်မှာ နံရံအပြည့် ရှိပါတယ်။", "背面に全面の壁がある設置です。"], ["The rear wall combines a full-height section and a half-height section.", "ကျောဘက်မှာ နံရံအပြည့်နဲ့ ခါးတဝက်နံရံ နှစ်မျိုး တွဲရှိပါတယ်။", "背面に壁と腰壁を組み合わせた設置です。"], ["A full-height side wall joins the low rear wall.", "ဘေးဘက်နံရံအပြည့်နဲ့ ကျောဘက်ခါးတဝက်နံရံ တွဲရှိပါတယ်။", "側面の壁と背面の腰壁を組み合わせた設置です。"], ["Low walls wrap around three sides of the counter.", "ကောင်တာနောက်နဲ့ ဘေးနှစ်ဖက်ကို ခါးတဝက်နံရံနဲ့ ကာထားပါတယ်။", "カウンターの三方を腰壁で囲んだ設置です。"], ["The counter stands independently, with no solid partition touching it.", "ကောင်တာကို နံရံနဲ့မကပ်ဘဲ ပတ်လည်လွတ်နေအောင် သီးသန့်ထားပါတယ်။", "カウンターに壁や腰壁が接していない独立型です。"]]
 static func text(values: Array, language: String) -> String:
  return str(values[{"en":0,"mm":1,"jp":2}.get(language,0)])
 

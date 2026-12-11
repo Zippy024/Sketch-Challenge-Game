@@ -20,12 +20,14 @@ func run() -> void:
  assert(not wall_contains(1,0,Vector2(.148,.42)) and not wall_contains(1,1,Vector2(.47,.45)),"Wall highlights must not cover the stove or sink")
  P.reset_progress()
  var legacy:=ConfigFile.new();assert(legacy.load(P.SAVE_PATH)==OK)
+ legacy.set_value("progress","stage7_cleared",true)
  legacy.set_value("awareness","visited",[true,true,true,true,true,true,true,true])
  legacy.set_value("awareness","phase",2);legacy.set_value("awareness","question",2)
- legacy.set_value("awareness","answers",[0,4,2]);legacy.set_value("awareness","scored",true);legacy.set_value("awareness","quiz_version",1)
+ legacy.set_value("awareness","answers",[0,2,4,3,1]);legacy.set_value("awareness","scored",true);legacy.set_value("awareness","quiz_version",2)
  assert(legacy.save(P.SAVE_PATH)==OK);P._loaded=false
  var migrated:=P.awareness_state()
  assert(migrated.answers==[-1,-1,-1,-1,-1] and migrated.question==0 and migrated.phase==1 and not migrated.scored)
+ assert(not P.is_completed(7),"An older quiz result cannot clear the new picture-pair assessment")
  assert(migrated.visited.count(true)==8,"Quiz migration must retain the eight studied lessons")
  P.reset_progress();P.set_language("en")
  assert(P.available_stage_ids()==[1,2,3,4,5,7] and P.get_highest_unlocked()==7)
@@ -135,7 +137,7 @@ func run() -> void:
  assert(Data.CORRECT.size()==5)
  for number in range(1,6):
   for lang in ["en","mm","jp"]:
-   var clip=load("res://Stage7/Assets/Quiz/question-%02d-%s.mp3"%[number,lang]) as AudioStream
+   var clip=load("res://Stage7/Assets/Quiz/common-%s.mp3"%lang) as AudioStream
    assert(clip!=null and clip.get_length()>1,"Each customer request needs packaged narration")
  assert(P.awareness_state().answers==[-1,-1,-1,-1,-1])
  assert(not P.awareness_submit())
@@ -144,7 +146,9 @@ func run() -> void:
   assert(game.find_child("Stage7Next",true,false).disabled)
   var drawing=game.find_child("Stage7QuizDrawing",true,false)
   assert(drawing.question==index and drawing._texture!=null)
-  assert(drawing._texture.get_width()==900 and drawing._texture.get_height()==560)
+  assert(drawing._texture is AtlasTexture and drawing._texture.atlas.resource_path==preload("res://Stage7/Stage7Questions.gd").QUESTIONS[index].plan)
+  assert(game.find_child("Stage7QuizPhoto",true,false).texture.atlas==drawing._texture.atlas,"Photo and diagram must come from the same original pair")
+  assert(game.find_child("Stage7PauseRequest",true,false)==null and game.find_child("Stage7ReplayRequest",true,false)==null)
   assert(drawing._annotations.is_empty(),"Quiz drawings must not reveal answers through lesson callouts")
   for lang in ["en","mm","jp"]:
    game._change_language(lang);await settle()
@@ -153,6 +157,9 @@ func run() -> void:
    assert(game.find_child("Stage7CustomerQuestion",true,false).text==Data.text(preload("res://Stage7/Stage7Questions.gd").QUESTIONS[index].request,lang))
    assert(game.find_child("CustomerCard",true,false).get_global_rect().end.x<game.find_child("Stage7QuestionCard",true,false).global_position.x)
    assert(game.get_global_rect().encloses(game.find_child("Stage7Answer3",true,false).get_global_rect()))
+  game._open_question_image(index,true);await settle()
+  assert(game.find_child("Stage7FullQuestionPhoto",true,false).texture!=null)
+  game.find_child("Stage7CloseQuestionPhoto",true,false).pressed.emit();await settle()
   game._open_zoom(index);await settle()
   var zoom=game.find_child("Stage7EnlargedDrawing",true,false)
   assert(zoom.question==index and zoom._texture!=null)
@@ -176,7 +183,7 @@ func run() -> void:
  for index in range(1,5):assert(game.find_child("Stage7QuestionResult%d"%index,true,false).get_meta("correct"))
  assert(not P.awareness_submit())
  game._next();await settle()
- assert(P.awareness_state().answers==[-1,2,4,3,1])
+ assert(P.awareness_state().answers==[-1]+Data.CORRECT.slice(1))
  game._answer(0);await settle()
  for index in range(5):game._next();await settle()
  assert(P.awareness_passed() and P.is_completed(7) and P.completed_count()==1)

@@ -1,0 +1,26 @@
+{
+  "source": "Original generated photograph/top-view pairs selected by the user",
+  "display": "Atlas regions display the photograph and matching diagram without the answer-bearing headings or legend. Source pixels are unchanged.",
+  "files": [
+    {
+      "path": "pair-01.png",
+      "sha256": "d33b618c65113754b303117a781799e2834a0d888f2bada526c27552fcadcc90"
+    },
+    {
+      "path": "pair-02.png",
+      "sha256": "44ffc6ced89d4500385269be125edb54430ae5c3da1605379d51808a6df6057f"
+    },
+    {
+      "path": "pair-03.png",
+      "sha256": "b59453c9f9976d6edd802d522d30db775b0dc88bc66861d7737b1b0601948702"
+    },
+    {
+      "path": "pair-04.png",
+      "sha256": "3f5c181710e936f6c1534805acbad20545017f2ffa8e604e260ea0a0c5cdcca1"
+    },
+    {
+      "path": "pair-05.png",
+      "sha256": "5c641f10ac9e0ebbaaf7a87831edec9ca56a61107320e1137af84bb3a76ed31a"
+    }
+  ]
+}

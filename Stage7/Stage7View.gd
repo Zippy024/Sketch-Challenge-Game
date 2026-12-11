@@ -56,7 +56,7 @@ func _ready() -> void:
    _annotations.append(annotation)
   if not _annotations.is_empty():_annotation=_annotations[0]
  elif question>=0 and question<preload("res://Stage7/Stage7Questions.gd").COUNT:
-  _texture=texture(preload("res://Stage7/Stage7Questions.gd").QUESTIONS[question].plan)
+  _texture=preload("res://Stage7/Stage7Questions.gd").image(question,false)
  resized.connect(_layout)
  _layout.call_deferred()
 
