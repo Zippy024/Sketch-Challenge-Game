@@ -292,8 +292,8 @@ static func page(parent: Control, stage: int, title: String, menu_action: Callab
 	content.add_theme_constant_override("separation",12)
 	margin.add_child(content)
 	content.set_meta("frame_root",root)
-	# Only Stage 7 uses an outer footer for lesson navigation.
-	if stage==7:
+	# Stage 7 uses navigation; Stages 4/5 hide their legacy footer themselves.
+	if stage in [4,5,7]:
 		var footer_margin:=MarginContainer.new()
 		footer_margin.name="GameFooterBounds"
 		footer_margin.custom_minimum_size.y=62
