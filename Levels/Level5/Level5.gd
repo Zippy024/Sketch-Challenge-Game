@@ -40,7 +40,6 @@ var _reference_image: TextureRect
 var _reference_title: Label
 var _action: Button
 var _cards: Array[Button]=[]
-var _drawing_submit: Button
 var _gate_buttons: Array[Button]=[]
 var _speech_ready: bool=false
 var _retry_feedback_pending: bool=false
@@ -76,7 +75,6 @@ func _build() -> void:
  for child in get_children():
   if child==_voice:continue
   remove_child(child);child.queue_free()
- _drawing_submit=null
  _cards.clear()
  _gate_buttons.clear()
  _dimension_fields.clear()
@@ -180,7 +178,7 @@ func _build_choices(parent: VBoxContainer) -> void:
  var options: Array[Dictionary]=Mission.candidates(seed_value)
  for i in range(options.size()):
   var option: Dictionary=options[i]
-  var button:=Button.new();button.name="Drawing_"+str(option.id);button.text="";button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;button.size_flags_vertical=Control.SIZE_EXPAND_FILL;button.custom_minimum_size=Vector2(150,260);button.disabled=not _speech_ready;_style_card(button,drawing==option.id);button.pressed.connect(_select_drawing.bind(str(option.id)));grid.add_child(button);_cards.append(button)
+  var button:=Button.new();button.name="Drawing_"+str(option.id);button.text="";button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;button.size_flags_vertical=Control.SIZE_EXPAND_FILL;button.custom_minimum_size=Vector2(150,260);button.disabled=not _speech_ready;_style_card(button,drawing==option.id);button.pressed.connect(_choose_drawing.bind(str(option.id)));grid.add_child(button);_cards.append(button)
   var stack:=VBoxContainer.new();stack.mouse_filter=Control.MOUSE_FILTER_IGNORE;button.add_child(stack);stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);stack.offset_left=12;stack.offset_right=-12;stack.offset_top=12;stack.offset_bottom=-12;stack.add_theme_constant_override("separation",2)
   var badge:=_label("0%d"%(i+1),18,true);badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge.add_theme_color_override("font_color",UI.TEAL);stack.add_child(badge)
   var plan:=Drawing.new();plan.specification=option.duplicate();plan.specification["hide_measurements"]=true;plan.size_flags_vertical=Control.SIZE_EXPAND_FILL;stack.add_child(plan)
@@ -188,16 +186,6 @@ func _build_choices(parent: VBoxContainer) -> void:
   var caption:=_label(_tr("Picture %d","ပုံ %d","図 %d")%(i+1),15,true);caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;caption.size_flags_horizontal=Control.SIZE_EXPAND_FILL;foot.add_child(caption)
   var indicator:=_label("○",22,true);indicator.name="SelectionIndicator";indicator.autowrap_mode=TextServer.AUTOWRAP_OFF;indicator.size_flags_horizontal=Control.SIZE_SHRINK_END;indicator.custom_minimum_size.x=28;indicator.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;indicator.mouse_filter=Control.MOUSE_FILTER_IGNORE;foot.add_child(indicator)
   _style_card(button,drawing==option.id)
-
- var actions:=HBoxContainer.new();actions.name="Stage5DrawingActions";parent.add_child(actions)
- var space:=Control.new();space.size_flags_horizontal=Control.SIZE_EXPAND_FILL;actions.add_child(space)
- _drawing_submit=UI.answer_button(_finish);_drawing_submit.name="Stage5DrawingSubmit";_drawing_submit.disabled=not _speech_ready or drawing.is_empty();actions.add_child(_drawing_submit)
-
-func _select_drawing(value: String) -> void:
- if phase!=1 or not _speech_ready:return
- drawing=value;_save_session()
- for card in _cards:_style_card(card,card.name=="Drawing_"+value)
- if is_instance_valid(_drawing_submit):_drawing_submit.disabled=false
 
 func _all_dimensions_entered() -> bool:
  for k in Dimensions.KEYS:
@@ -287,7 +275,6 @@ func _set_speech_ready(ready: bool) -> void:
   if is_instance_valid(button):button.disabled=not ready
  for field in _dimension_fields.values():
   if is_instance_valid(field):field.editable=ready
- if is_instance_valid(_drawing_submit):_drawing_submit.disabled=not ready or drawing.is_empty()
  if ready and phase==2:_focus_answer.call_deferred()
 func _position_dimension_fields() -> void:
  if not is_instance_valid(_dimension_plan) or _dimension_fields.is_empty():return

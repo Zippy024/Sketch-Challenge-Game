@@ -58,9 +58,8 @@ func run() -> void:
  assert(not game._action.visible and game._reference_index==0)
  game._action.pressed.emit();assert(game._reference_index==0)
  assert(game._question.visible_characters>=0)
- game._select_drawing("plain_drawer")
- assert(game.phase==1 and not game.find_child("Stage5DrawingSubmit",true,false).disabled)
- game.find_child("Stage5DrawingSubmit",true,false).pressed.emit();await get_tree().process_frame
+ assert(game.find_child("Stage5DrawingSubmit",true,false)==null)
+ game.find_child("Drawing_plain_drawer",true,false).pressed.emit();await get_tree().process_frame
  assert(game.phase==2 and game.mistakes==0 and game.drawing=="plain_drawer")
  assert(game._feedback==null and game._feedback_history.is_empty())
  assert(game.find_child("GameFooterInstruction",true,false)==null and not game.find_child("GameFooterBounds",true,false).visible)
