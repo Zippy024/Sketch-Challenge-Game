@@ -17,15 +17,15 @@ func _ready() -> void:
 func _build_pointers() -> void:
  _anchors = [
   Vector3(0.20,0.846,0.29)+INSTALL_OFFSET,
-  Vector3(-0.1275,0.547,0.345)+INSTALL_OFFSET,
+  Vector3(-0.15,0.547,0.345)+INSTALL_OFFSET,
   Vector3(HOOD_CENTER_X,HOOD_BOTTOM+0.10,0.01)+INSTALL_OFFSET,
-  Vector3(-0.25,0.0,1.18),
+  Vector3(0.45,0.003,0.65), # Clear floor beside the cabinet, away from its toe kick.
   Vector3(SINK_CENTER_X,0.79,0.02)+INSTALL_OFFSET,
   _groups[5].to_global(_faucet_mount()+Vector3(0,0.11,0.08)),
   Vector3(COOKTOP_CENTER_X,0.865,-0.02)+INSTALL_OFFSET,
-  Vector3(0.70,0.44,0.323)+INSTALL_OFFSET
+  Vector3(0.70,0.36,0.323)+INSTALL_OFFSET # Drawer face, below its handle.
  ]
- _pointer_offsets = [Vector2(40,-22),Vector2(-38,20),Vector2(-32,-28),Vector2(34,28),Vector2(36,-18),Vector2(38,-38),Vector2(-35,-20),Vector2(38,22)]
+ _pointer_offsets = [Vector2(40,-22),Vector2(-62,8),Vector2(-32,-28),Vector2(30,8),Vector2(36,-18),Vector2(38,-38),Vector2(-35,-20),Vector2(62,12)]
  for i in range(Quiz.COUNT):
   # Stage 4's review meshes need no physics. Add quiz bodies to their existing
   # meshes here, without changing geometry, materials or equipment selections.
@@ -152,8 +152,12 @@ func _draw() -> void:
  if not is_instance_valid(camera) or not camera.is_inside_tree():return
  for i in range(_pointers.size()):
   if not _pointers[i].visible:continue
-  draw_line(part_center(i),_pointers[i].position+Vector2(16,16),Color("549d94"),1.3,true)
-  draw_circle(part_center(i),2.3,Color("549d94"))
+  var tip:=part_center(i)
+  var start:=_pointers[i].position+Vector2(16,16)
+  draw_line(tip,start,Color("367f77"),1.6,true)
+  # A light halo keeps the exact target readable on dark handles and pale faces.
+  draw_circle(tip,3.8,Color.WHITE)
+  draw_circle(tip,2.3,Color("367f77"))
 
 func review_part(index: int) -> void:
  if index<0 or index>=Quiz.COUNT or not _solved[index]:
@@ -164,3 +168,4 @@ func review_part(index: int) -> void:
   _pending_pick=Vector2(-1,-1)
  _update_materials()
  queue_redraw()
+
