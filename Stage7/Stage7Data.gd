@@ -714,9 +714,13 @@ const LESSONS=[
  }
 ]
 const TYPES=[["Type I", "I型", "I型"], ["L-shaped", "L型", "L型"], ["対面", "対面", "対面"], ["Type II", "Ⅱ型", "Ⅱ型"], ["Island", "アイランド", "アイランド"]]
-const QUIZ_OPTIONS=[[0, 1, 3, 5], [0, 1, 2, 3], [1, 2, 3, 4], [0, 2, 3, 5], [0, 3, 4, 5]]
-const CORRECT=[0, 1, 2, 3, 5]
-const EXPLANATIONS=[["The counter sits against a full-height rear wall.", "ကောင်တာကျောဘက်မှာ နံရံအပြည့် ရှိပါတယ်။", "背面に全面の壁がある設置です。"], ["The rear wall combines a full-height section and a half-height section.", "ကျောဘက်မှာ နံရံအပြည့်နဲ့ ခါးတဝက်နံရံ နှစ်မျိုး တွဲရှိပါတယ်။", "背面に壁と腰壁を組み合わせた設置です。"], ["A full-height side wall joins the low rear wall.", "ဘေးဘက်နံရံအပြည့်နဲ့ ကျောဘက်ခါးတဝက်နံရံ တွဲရှိပါတယ်။", "側面の壁と背面の腰壁を組み合わせた設置です。"], ["Low walls wrap around three sides of the counter.", "ကောင်တာနောက်နဲ့ ဘေးနှစ်ဖက်ကို ခါးတဝက်နံရံနဲ့ ကာထားပါတယ်။", "カウンターの三方を腰壁で囲んだ設置です。"], ["The counter stands independently, with no solid partition touching it.", "ကောင်တာကို နံရံနဲ့မကပ်ဘဲ ပတ်လည်လွတ်နေအောင် သီးသန့်ထားပါတယ်။", "カウンターに壁や腰壁が接していない独立型です。"]]
+const QUIZ_OPTIONS=[[0, 1, 3, 5], [0, 1, 2, 3], [1, 2, 3, 4], [0, 2, 3, 5], [0, 3, 4, 5], [8, 9, 10, 12]]
+const CORRECT=[0, 1, 2, 3, 5, 10]
+const EXPLANATIONS=[["The counter sits against a full-height rear wall.", "ကောင်တာကျောဘက်မှာ နံရံအပြည့် ရှိပါတယ်။", "背面に全面の壁がある設置です。"], ["The rear wall combines a full-height section and a half-height section.", "ကျောဘက်မှာ နံရံအပြည့်နဲ့ ခါးတဝက်နံရံ နှစ်မျိုး တွဲရှိပါတယ်။", "背面に壁と腰壁を組み合わせた設置です。"], ["A full-height side wall joins the low rear wall.", "ဘေးဘက်နံရံအပြည့်နဲ့ ကျောဘက်ခါးတဝက်နံရံ တွဲရှိပါတယ်။", "側面の壁と背面の腰壁を組み合わせた設置です。"], ["Low walls wrap around three sides of the counter.", "ကောင်တာနောက်နဲ့ ဘေးနှစ်ဖက်ကို ခါးတဝက်နံရံနဲ့ ကာထားပါတယ်။", "カウンターの三方を腰壁で囲んだ設置です。"], ["The counter stands independently, with no solid partition touching it.", "ကောင်တာကို နံရံနဲ့မကပ်ဘဲ ပတ်လည်လွတ်နေအောင် သီးသန့်ထားပါတယ်။", "カウンターに壁や腰壁が接していない独立型です。"], ["The counter faces the living and dining area, with one end attached to the wall: 対面.", "ကောင်တာက ဧည့်ခန်းနဲ့ ထမင်းစားခန်းဘက်ကို မျက်နှာမူပြီး အစွန်းတစ်ဖက်က နံရံနဲ့ ကပ်နေလို့ 対面 ပုံစံ ဖြစ်ပါတယ်။", "カウンターがリビング・ダイニングに向き、片側が壁に接する対面タイプです。"]]
 static func text(values: Array, language: String) -> String:
  return str(values[{"en":0,"mm":1,"jp":2}.get(language,0)])
 
+
+static func answer_name(answer: int, language: String) -> String:
+ if answer<8:return text(LESSONS[answer].title,language)
+ return ["I型","L型","対面","Ⅱ型","アイランド"][answer-8]

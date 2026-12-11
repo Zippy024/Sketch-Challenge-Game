@@ -392,10 +392,10 @@ func _build_progress_panel(parent: VBoxContainer) -> void:
 	progress_description=UI.workspace_guidance("")
 	progress_description.name="Stage2AnswerStatusText"
 	progress_card.add_child(progress_description)
-	submit_button=_qa_button("OK",_check_ai_or_demo_answer,true,104,16)
+	submit_button=UI.answer_button(_check_ai_or_demo_answer)
 	submit_button.name="Stage2SubmitAnswer"
 	submit_button.set_meta("locale_ignore",true)
-	submit_button.text="OK"
+	UI.style_answer_button(submit_button)
 	footer.add_child(submit_button)
 	progress_actions=HBoxContainer.new()
 	footer.add_child(progress_actions)
@@ -416,7 +416,7 @@ func _replay_stage_two() -> void:
 
 func _set_progress_state(state: String,message: String="") -> void:
 	if progress_card==null:return
-	var text: String="Type your answer, then press OK."
+	var text: String="Type your answer, then press Check Answer."
 	var fill:=UI.INPUT
 	var edge:=UI.EDGE
 	var ink:=UI.INK
@@ -477,7 +477,7 @@ func _change_language(lang: String) -> void:
 	UI.style_dialogue_label(question_label,lang)
 	answer_title.text = UI.text("Plan Q&A")
 	answer_input.placeholder_text = str(d["answer_hint"])
-	submit_button.text = "OK"
+	UI.style_answer_button(submit_button)
 	status_label.text = "AI CHECK · 3 MODELS" if _is_ai_configured() else "LOCAL CHECK · OFFLINE"
 
 	if last_eval_state == "good":

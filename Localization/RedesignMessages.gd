@@ -443,9 +443,9 @@ const MESSAGES = [
 		"aliases": []
 	},
 	{
-		"en": "Type your answer, then press OK.",
-		"mm": "အဖြေရေးပြီး OK ကို နှိပ်ပါ။",
-		"jp": "回答を入力して、OKを押してください。",
+		"en": "Type your answer, then press Check Answer.",
+		"mm": "အဖြေရေးပြီး အဖြေစစ်မည် ကို နှိပ်ပါ။",
+		"jp": "回答を入力して、「回答を確認」を押してください。",
 		"aliases": []
 	},
 	{
@@ -455,9 +455,9 @@ const MESSAGES = [
 		"aliases": []
 	},
 	{
-		"en": "Read the reference plan, write your answer in your own words, then press OK.",
-		"mm": "ကိုးကားပုံစံကို ကြည့်ပြီး အဖြေကို ကိုယ့်စကားဖြင့် ရေးပါ။ ပြီးလျှင် OK ကို နှိပ်ပါ။",
-		"jp": "参考図面を見て、自分の言葉で回答を書き、OKを押してください。",
+		"en": "Read the reference plan, write your answer in your own words, then press Check Answer.",
+		"mm": "ကိုးကားပုံစံကို ကြည့်ပြီး အဖြေကို ကိုယ့်စကားဖြင့် ရေးပါ။ ပြီးလျှင် အဖြေစစ်မည် ကို နှိပ်ပါ။",
+		"jp": "参考図面を見て、自分の言葉で回答を書き、「回答を確認」を押してください。",
 		"aliases": []
 	},
 	{"en": "Choose your mission", "mm": "ကစားမည့် မစ်ရှင်ကို ရွေးပါ", "jp": "ミッションを選ぼう", "aliases": []},

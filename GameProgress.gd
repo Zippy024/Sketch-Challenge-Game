@@ -22,7 +22,8 @@ static var _stage7_visited: Array[bool]=[false,false,false,false,false,false,fal
 static var _stage7_lesson: int=0
 static var _stage7_phase: int=0
 static var _stage7_question: int=0
-static var _stage7_answers: Array[int]=[-1,-1,-1,-1,-1]
+static var _stage7_order: Array[int]=[0,1,2,3,4,5]
+static var _stage7_answers: Array[int]=[-1,-1,-1,-1,-1,-1]
 static var _stage7_scored: bool=false
 static var _equipment_choices: Array[String] = Equipment.empty_choices()
 static var _equipment_step: int = 0
@@ -65,14 +66,16 @@ static func _ensure_loaded() -> void:
 			for i in range(8):_stage7_visited[i]=bool(viewed[i])
 		_stage7_lesson=clampi(int(config.get_value("awareness","lesson",0)),0,7)
 		_stage7_phase=clampi(int(config.get_value("awareness","phase",0)),0,2)
-		_stage7_question=clampi(int(config.get_value("awareness","question",0)),0,4)
+		_stage7_question=clampi(int(config.get_value("awareness","question",0)),0,5)
+		var saved_order: Variant=config.get_value("awareness","order",[])
+		if _valid_awareness_order(saved_order):_stage7_order.assign(saved_order)
 		var quiz: Variant=config.get_value("awareness","answers",[])
-		if quiz is Array and quiz.size()==5 and int(config.get_value("awareness","quiz_version",0))==3:
-			for i in range(5):
+		if quiz is Array and quiz.size()==6 and int(config.get_value("awareness","quiz_version",0))==4:
+			for i in range(6):
 				var answer: int=int(quiz[i])
 				_stage7_answers[i]=answer if answer in Awareness.QUIZ_OPTIONS[i] else -1
-		_stage7_scored=bool(config.get_value("awareness","scored",false)) and int(config.get_value("awareness","quiz_version",0))==3
-		if int(config.get_value("awareness","quiz_version",0))!=3:
+		_stage7_scored=bool(config.get_value("awareness","scored",false)) and int(config.get_value("awareness","quiz_version",0))==4
+		if int(config.get_value("awareness","quiz_version",0))!=4:
 			_stage7_question=0
 			_stage7_cleared=false
 		if _stage7_visited.count(true)<8:_stage7_phase=0
@@ -165,7 +168,8 @@ static func _save() -> void:
 	config.set_value("awareness","phase",_stage7_phase)
 	config.set_value("awareness","question",_stage7_question)
 	config.set_value("awareness","answers",_stage7_answers)
-	config.set_value("awareness","quiz_version",3)
+	config.set_value("awareness","quiz_version",4)
+	config.set_value("awareness","order",_stage7_order)
 	config.set_value("awareness","scored",_stage7_scored)
 	config.set_value("equipment","choices",_equipment_choices)
 	config.set_value("equipment","step",_equipment_step)
@@ -472,11 +476,15 @@ static func kitchen_answered_count() -> int:
 static func _reset_awareness_attempt() -> void:
 	_stage7_visited.assign([false,false,false,false,false,false,false,false])
 	_stage7_lesson=0;_stage7_phase=0;_stage7_question=0
-	_stage7_answers.assign([-1,-1,-1,-1,-1]);_stage7_scored=false
+	var previous: Array[int]=_stage7_order.duplicate()
+	_stage7_order.assign([0,1,2,3,4]);_stage7_order.shuffle()
+	if _stage7_order==previous.slice(0,5):_stage7_order.append(_stage7_order.pop_front())
+	_stage7_order.append(5)
+	_stage7_answers.assign([-1,-1,-1,-1,-1,-1]);_stage7_scored=false
 
 static func awareness_state() -> Dictionary:
 	_ensure_loaded()
-	return {"visited":_stage7_visited.duplicate(),"lesson":_stage7_lesson,"phase":_stage7_phase,"question":_stage7_question,"answers":_stage7_answers.duplicate(),"scored":_stage7_scored}
+	return {"visited":_stage7_visited.duplicate(),"lesson":_stage7_lesson,"phase":_stage7_phase,"question":_stage7_question,"answers":_stage7_answers.duplicate(),"order":_stage7_order.duplicate(),"scored":_stage7_scored}
 
 static func awareness_visit(index: int) -> void:
 	_ensure_loaded()
@@ -491,18 +499,18 @@ static func awareness_begin_quiz() -> bool:
 	_ensure_loaded()
 	if _stage7_visited.count(true)!=8:return false
 	_stage7_phase=1
-	var unanswered: int=_stage7_answers.find(-1)
+	var unanswered: int=_awareness_first_unanswered()
 	_stage7_question=maxi(0,unanswered)
 	_save();return true
 
 static func awareness_set_question(index: int) -> void:
 	_ensure_loaded()
-	if index<0 or index>4 or _stage7_phase!=1:return
+	if index<0 or index>5 or _stage7_phase!=1:return
 	_stage7_question=index;_save()
 
 static func awareness_answer(index: int, value: int) -> bool:
 	_ensure_loaded()
-	if _stage7_phase!=1 or _stage7_visited.count(true)!=8 or index!=_stage7_question:return false
+	if _stage7_phase!=1 or _stage7_visited.count(true)!=8 or index!=_stage7_order[_stage7_question]:return false
 	if value not in Awareness.QUIZ_OPTIONS[index] or _stage7_answers[index]>=0:return false
 	_stage7_answers[index]=value;_save();return true
 
@@ -514,7 +522,7 @@ static func awareness_submit() -> bool:
 	_ensure_loaded()
 	if _stage7_phase!=1 or _stage7_visited.count(true)!=8 or _stage7_answers.has(-1):return false
 	if not _stage7_scored:
-		for i in range(5):
+		for i in range(6):
 			if _stage7_answers[i]!=Awareness.CORRECT[i]:Rating.mistake(7)
 		_stage7_scored=true
 	_stage7_phase=2;_save();return true
@@ -522,10 +530,10 @@ static func awareness_submit() -> bool:
 static func awareness_retry_incorrect() -> bool:
 	_ensure_loaded()
 	if _stage7_phase!=2 or awareness_passed():return false
-	for i in range(5):
+	for i in range(6):
 		if _stage7_answers[i]!=Awareness.CORRECT[i]:_stage7_answers[i]=-1
 	_stage7_scored=false;_stage7_phase=1
-	_stage7_question=maxi(0,_stage7_answers.find(-1));_save();return true
+	_stage7_question=maxi(0,_awareness_first_unanswered());_save();return true
 
 
 static func _validated_dishwasher_state(value: Dictionary) -> Dictionary:
@@ -550,3 +558,13 @@ static func save_dishwasher_state(value: Dictionary) -> void:
 	if _dishwasher.phase!=3:_stage5_cleared=false
 	_save()
 
+
+static func _awareness_first_unanswered() -> int:
+	for position in range(6):
+		if _stage7_answers[_stage7_order[position]]<0:return position
+	return -1
+
+static func _valid_awareness_order(value: Variant) -> bool:
+	if not value is Array or value.size()!=6 or int(value[5])!=5:return false
+	var ordered: Array=value.duplicate();ordered.sort()
+	return ordered==[0,1,2,3,4,5]

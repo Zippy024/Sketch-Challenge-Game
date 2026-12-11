@@ -184,6 +184,39 @@ static func button(value: String, action: Callable, primary: bool = false, width
 	if action.is_valid(): b.pressed.connect(action)
 	return b
 
+static func answer_caption() -> String:
+	return text("Check Answer")
+
+static func style_answer_button(button: Button) -> void:
+	Gloss.disable_button(button)
+	button.text=answer_caption()
+	button.set_meta("locale_ignore",true)
+	button.custom_minimum_size=Vector2(190,44)
+	button.icon=icon("check")
+	button.add_theme_constant_override("icon_max_width",20)
+	button.add_theme_constant_override("h_separation",8)
+	button.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+	var face:=font_for_text(button.text,true).duplicate() as FontVariation
+	face.spacing_top=0;face.spacing_bottom=0
+	button.add_theme_font_override("font",face)
+	button.add_theme_font_size_override("font_size",16)
+	for state in ["normal","hover","pressed","disabled","focus"]:
+		var fill:=Color("008fe8")
+		if state in ["hover","focus"]:fill=Color("007dcc")
+		elif state=="pressed":fill=Color("006db4")
+		elif state=="disabled":fill=Color("dce8ed")
+		var skin:=box(fill,Color("8bbdd9") if state=="disabled" else Color("1689cf"),8,8)
+		skin.shadow_size=0
+		button.add_theme_stylebox_override(state,skin)
+	for key in ["font_color","font_hover_color","font_pressed_color","font_focus_color","icon_normal_color","icon_hover_color","icon_pressed_color","icon_focus_color"]:button.add_theme_color_override(key,Color.WHITE)
+	button.add_theme_color_override("font_disabled_color",MUTED)
+	button.add_theme_color_override("icon_disabled_color",MUTED)
+
+static func answer_button(action: Callable) -> Button:
+	var result:=Button.new();style_answer_button(result)
+	if action.is_valid():result.pressed.connect(action)
+	return result
+
 static func _backdrop() -> Texture2D:
 	if _backdrop_texture != null: return _backdrop_texture
 	# The photograph is static. Blur it once, then reuse the rendered texture
