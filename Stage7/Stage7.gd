@@ -6,14 +6,46 @@ const Data=preload("res://Stage7/Stage7Data.gd")
 const Questions=preload("res://Stage7/Stage7Questions.gd")
 const Diagram=preload("res://Stage7/Stage7View.gd")
 const AWARENESS_SHORT_NAMES=[
- ["I型 + Wall-backed","I型 + နောက်ဘက်နံရံကပ်","I型 + 壁付け"],
- ["I型 + Partition","I型 + နံရံအကာ","I型 + 造作壁"],
- ["I型 + Side Hood","I型 + Side Hood","I型 + サイドフード"],
- ["I型 + Center Hood","I型 + Center Hood","I型 + センターフード"],
- ["対面 + Cookscreen","対面 + Cookscreen","対面 + クックスクリーン"],
- ["アイランド + Freestanding","アイランド + နံရံမကပ်","アイランド + 独立"],
- ["Ⅱ型 + Facing rows","Ⅱ型 + မျက်နှာချင်းဆိုင်","Ⅱ型 + 2列"],
- ["L型 + Corner","L型 + ထောင့်ချိုး","L型 + 直角"],
+ [
+  "I型 (Full-height rear wall)",
+  "I型 (ကျောဘက်နံရံအပြည့်ပုံစံ)",
+  "I型 (背面全面壁)"
+ ],
+ [
+  "I型 (Full-height wall + half-height wall)",
+  "I型 (နံရံအပြည့် + ခါးတဝက်နံရံ)",
+  "I型 (壁＋腰壁)"
+ ],
+ [
+  "I型 (Full-height side wall + half-height wall)",
+  "I型 (ဘေးဘက်နံရံအပြည့် + ခါးတဝက်နံရံ)",
+  "I型 (側面壁＋腰壁)"
+ ],
+ [
+  "I型 (Full-length half-height wall)",
+  "I型 (ခါးတဝက်နံရံအပြည့်ပုံစံ)",
+  "I型 (全面腰壁)"
+ ],
+ [
+  "対面 (One side against wall + cooking screen)",
+  "対面 (နံရံတခြမ်းကပ်ပုံစံ + Cooking screen)",
+  "対面 (片側壁付け＋クックスクリーン)"
+ ],
+ [
+  "アイランド (Open on all sides)",
+  "アイランド (ပတ်လည်နံရံအလွတ်ပုံစံ)",
+  "アイランド (四方オープン)"
+ ],
+ [
+  "Ⅱ型 (Facing rows)",
+  "Ⅱ型 (မျက်နှာချင်းဆိုင်ပုံစံ)",
+  "Ⅱ型 (向かい合う2列)"
+ ],
+ [
+  "L型 (Corner layout)",
+  "L型 (ထောင့်ချိုးပုံစံ)",
+  "L型 (コーナー配置)"
+ ]
 ]
 var language: String="en"
 var state: Dictionary={}
@@ -65,16 +97,16 @@ func _build() -> void:
  quiz.name="Stage7QuizTab";quiz.disabled=state.visited.count(true)!=8;quiz.visible=false;heading.add_child(quiz)
  if int(state.phase)==0:
   page.add_theme_constant_override("separation",6)
-  title.text=tr_text("1. Learn about kitchen layouts","1. မီးဖိုချောင်ပုံစံတွေအကြောင်း လေ့လာမယ်","1. キッチンの配置を学びましょう")
-  title.name="Stage7LearningHeading";title.add_theme_font_size_override("font_size",_learning_font(34))
+  title.text=tr_text("01. Learn about kitchen layouts","01. မီးဖိုချောင်ပုံစံအကြောင်း လေ့လာမယ်","01. キッチンの配置を学びましょう")
+  title.name="Stage7LearningHeading";title.add_theme_font_size_override("font_size",_learning_font(25))
  if int(state.phase)==0:_learning(page)
  elif int(state.phase)==1:_quiz(page)
  else:_results(page)
  _footer()
 
 func _clean_box(fill: Color=UI.INPUT) -> StyleBoxFlat:
- var style:=UI.box(fill,UI.INPUT_EDGE,12,12)
- style.shadow_size=0;style.set_border_width_all(2)
+ var style:=UI.box(fill,Color("b8d3e5"),8,10)
+ style.shadow_size=0;style.set_border_width_all(1)
  return style
 func _card(parent: Node,title: String) -> VBoxContainer:
  var panel:=PanelContainer.new();panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL;panel.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -92,7 +124,7 @@ func _lesson_card(parent: Control,caption: String,is_photo: bool) -> VBoxContain
  var icon:=TextureRect.new();icon.custom_minimum_size=Vector2(28,28);icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.size_flags_vertical=Control.SIZE_SHRINK_CENTER
  var artwork: String='<rect x="3" y="5" width="26" height="22" rx="2"/><circle cx="10" cy="12" r="2"/><path d="M4 24L12 16L17 21L23 14L29 21"/>' if is_photo else '<path d="M4 3H23V23H4ZM10 9H29V29H10ZM4 10H23M10 16H29M16 9V29M10 21H29"/>'
  icon.texture=UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g fill="none" stroke="#173453" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+artwork+'</g></svg>');row.add_child(icon)
- var heading:=label(caption,_learning_font(28),true);heading.autowrap_mode=TextServer.AUTOWRAP_OFF;heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(heading)
+ var heading:=label(caption,_learning_font(21),true);heading.autowrap_mode=TextServer.AUTOWRAP_OFF;heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(heading)
  var enlarge:=UI.button("↗",_open_lesson_image.bind(is_photo),false,44,17)
  enlarge.add_theme_font_override("font",UI.font(true,"en"))
  enlarge.name="Stage7EnlargePhoto" if is_photo else "Stage7EnlargePlan"
@@ -105,37 +137,40 @@ func _learning(parent: VBoxContainer) -> void:
  var workspace:=UI.workspace_split(parent);workspace.name="AwarenessWorkspace"
  var side:=UI.card_stack(workspace,true)
  UI.frame_card(side,"sidebar")
+ side.get_parent().add_theme_stylebox_override("panel",_clean_box())
  var sidebar: PanelContainer=side.get_parent() as PanelContainer;sidebar.name="AwarenessSidebar"
  side.add_theme_constant_override("separation",5)
- side.add_child(label(tr_text("8 lessons","သင်ခန်းစာ ၈ ခု","8つのレッスン"),_learning_font(23),true))
+ var contents_heading:=label(tr_text("LESSONS · 8 layouts","သင်ခန်းစာခေါင်းစဉ်များ · ၈ မျိုး","レッスン一覧 · 8種類"),_learning_font(20),true)
+ contents_heading.name="Stage7LessonsHeading";side.add_child(contents_heading)
  var scroll:=ScrollContainer.new();scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;side.add_child(scroll)
  var tabs:=VBoxContainer.new();tabs.name="AwarenessLessons";tabs.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tabs.add_theme_constant_override("separation",5);scroll.add_child(tabs)
  for i in range(8):
-  var caption: String="%02d  "%(i+1)+Data.text(AWARENESS_SHORT_NAMES[i],language)+(" ✓" if state.visited[i] else "")
+  var caption: String="%02d. "%(i+1)+Data.text(AWARENESS_SHORT_NAMES[i],language)+(" ✓" if state.visited[i] else "")
   var indicator:=PanelContainer.new();indicator.name="AwarenessLesson%02d"%(i+1)
-  var style:=_clean_box(UI.TEAL if i==index else UI.INPUT);style.set_content_margin_all(7);style.content_margin_top=2;style.content_margin_bottom=2;style.set_border_width_all(1)
+  var style:=_clean_box(Color("e3f1fc") if i==index else Color.TRANSPARENT);style.set_content_margin_all(7);style.content_margin_top=2;style.content_margin_bottom=2;style.set_border_width_all(0);style.border_width_left=3 if i==index else 0
   indicator.add_theme_stylebox_override("panel",style);indicator.mouse_filter=Control.MOUSE_FILTER_IGNORE
-  var caption_label:=label(caption,_learning_font(20),true,Color.WHITE if i==index else UI.INK)
+  var caption_label:=label(caption,_learning_font(18),true,UI.INK)
   caption_label.add_theme_constant_override("line_spacing",-6);caption_label.name="AwarenessLessonCaption";caption_label.autowrap_mode=TextServer.AUTOWRAP_OFF
-  indicator.add_child(caption_label);indicator.custom_minimum_size.y=40;tabs.add_child(indicator)
+  indicator.add_child(caption_label);indicator.custom_minimum_size.y=46;tabs.add_child(indicator)
  var instruction:=UI.workspace_guidance(tr_text("Compare the photo and plan. Read the note, then choose Next.","ဓာတ်ပုံနဲ့ အပေါ်စီးပုံကို ယှဉ်ကြည့်ပါ။ ရှင်းလင်းချက်ဖတ်ပြီး နောက်တစ်ခုကို ဆက်ပါ။","写真と平面図を見比べ、説明を読んでから次へ進みましょう。"),_learning_font(18))
  instruction.name="Stage7LearningInstruction"
  var main:=UI.card_stack(workspace,true)
  UI.frame_card(main,"workspace")
+ main.get_parent().add_theme_stylebox_override("panel",_clean_box())
  var detail: PanelContainer=main.get_parent() as PanelContainer;detail.name="AwarenessDetailPanel"
  main.add_theme_constant_override("separation",8)
  var line:=HBoxContainer.new();line.add_theme_constant_override("separation",10);main.add_child(line)
  # Use a consistent title font and one line for all eight lessons in this language.
- var title_size: int=_learning_font(29)
+ var title_size: int=_learning_font(24)
  var title_room: float=maxf(220.0,get_viewport_rect().size.x*2.0/3.0-155.0)
  for entry in Data.LESSONS:
-  var candidate: String="08 · "+Data.text(entry.title,language)
+  var candidate: String="08. "+Data.text(entry.title,language)
   title_size=mini(title_size,UI.fitted_caption_size(candidate,UI.font_for_text(candidate,true),title_size,title_room,15))
  # Overlay the eight possible headings in one container. Invisible alternatives
  # participate in minimum-size calculation but never draw or receive input.
  var titles:=MarginContainer.new();titles.name="AwarenessTitleSlot";titles.size_flags_horizontal=Control.SIZE_EXPAND_FILL;line.add_child(titles)
  for lesson_index in range(Data.LESSONS.size()):
-  var title:=label("%02d · "%[lesson_index+1]+Data.text(Data.LESSONS[lesson_index].title,language),title_size,true)
+  var title:=label("%02d. "%[lesson_index+1]+Data.text(Data.LESSONS[lesson_index].title,language),title_size,true)
   title.autowrap_mode=TextServer.AUTOWRAP_OFF
   if lesson_index==index:title.name="AwarenessLessonTitle"
   else:title.modulate.a=0.0
@@ -182,7 +217,7 @@ func _learning(parent: VBoxContainer) -> void:
  # the image row height. No per-label font estimates or resize feedback.
  var notes:=MarginContainer.new();notes.name="AwarenessNoteSlot";notes.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(notes)
  for lesson_index in range(Data.LESSONS.size()):
-  var body:=label(Data.text(Data.LESSONS[lesson_index].note,language),_learning_font(22))
+  var body:=label(Data.text(Data.LESSONS[lesson_index].note,language),_learning_font(18))
   if lesson_index==index:
    body.name="AwarenessLessonNote";body.set_meta("pending",index>=6)
   else:body.modulate.a=0.0
@@ -283,11 +318,12 @@ func _footer() -> void:
  var old=find_child("GameFooterInstruction",true,false)
  if old==null:return
  var panel: Node=old.get_parent();panel.remove_child(old);old.queue_free()
- var footer_style:=_clean_box();footer_style.content_margin_top=4;footer_style.content_margin_bottom=4
+ var footer_style:=StyleBoxEmpty.new();footer_style.content_margin_top=4;footer_style.content_margin_bottom=4
  panel.add_theme_stylebox_override("panel",footer_style)
  var row:=HBoxContainer.new();row.add_theme_constant_override("separation",12);panel.add_child(row)
- var back:=UI.button(tr_text("← Back","← နောက်သို့","← 戻る"),_back,false,110,14);back.add_theme_font_size_override("font_size",_learning_font(20));back.name="Stage7Back";row.add_child(back);_crisp_navigation(back,false)
- back.disabled=int(state.phase)==0 and int(state.lesson)==0
+ var back:=UI.button(tr_text("← Back","← နောက်သို့","← 戻る"),_back,false,110,14);back.add_theme_font_size_override("font_size",_learning_font(18));back.name="Stage7Back";row.add_child(back);_crisp_navigation(back,false)
+ back.visible=int(state.phase)==0
+ back.disabled=int(state.lesson)==0
  var progress_column:=VBoxContainer.new();progress_column.size_flags_horizontal=Control.SIZE_EXPAND_FILL;progress_column.add_theme_constant_override("separation",2);row.add_child(progress_column)
  var bar:=ProgressBar.new();bar.name="Stage7Progress";bar.size_flags_horizontal=Control.SIZE_EXPAND_FILL;bar.size_flags_vertical=Control.SIZE_SHRINK_CENTER;bar.custom_minimum_size.y=8
  bar.show_percentage=false;bar.max_value=8 if int(state.phase)==0 else 5
@@ -301,23 +337,23 @@ func _footer() -> void:
  elif int(state.phase)==1:
   caption=tr_text("Next question →","နောက်မေးခွန်း →","次の問題 →") if int(state.question)<4 else tr_text("Submit answers","အဖြေများ စစ်မယ်","回答を送信")
  else:caption=tr_text("Finish learning","လေ့လာမှု ပြီးဆုံးမယ်","学習を終了") if P.awareness_passed() else tr_text("Retry incorrect questions","မှားခဲ့တာ ပြန်ဖြေမယ်","間違えた問題をやり直す")
- var next:=UI.button(caption,_next,true,0,15);next.add_theme_font_size_override("font_size",_learning_font(20));next.name="Stage7Next";row.add_child(next);_crisp_navigation(next,true)
+ var next:=UI.button(caption,_next,true,0,15);next.add_theme_font_size_override("font_size",_learning_font(18));next.name="Stage7Next";row.add_child(next);_crisp_navigation(next,true)
  if int(state.phase)==0 and int(state.lesson)==7:next.disabled=state.visited.count(true)<8
  elif int(state.phase)==1:next.disabled=int(state.answers[int(state.question)])<0
 
 func _visit_lesson(index: int) -> void:
+ if int(state.get("phase",0))!=0:return
  P.awareness_visit(index);_build()
 func _show_lessons() -> void:
+ if int(state.phase)!=0:return
  P.awareness_show_lessons();_build()
 func _start_quiz() -> void:
  if P.awareness_begin_quiz():_build()
 func _answer(type_index: int) -> void:
  if P.awareness_answer(int(state.question),type_index):_build()
 func _back() -> void:
- if int(state.phase)==0:_visit_lesson(maxi(0,int(state.lesson)-1))
- elif int(state.phase)==1 and int(state.question)>0:
-  P.awareness_set_question(int(state.question)-1);_build()
- else:_show_lessons()
+ if int(state.phase)!=0:return
+ _visit_lesson(maxi(0,int(state.lesson)-1))
 func _next() -> void:
  if int(state.phase)==0:
   if int(state.lesson)<7:_visit_lesson(int(state.lesson)+1)
@@ -338,13 +374,17 @@ func _go_levels() -> void:
 
 func _crisp_navigation(button: Button,primary: bool) -> void:
  UI.Gloss.disable_button(button)
- button.custom_minimum_size.y=44
- var focus_style:=UI.box(Color.TRANSPARENT,UI.TEAL,22,8);focus_style.set_border_width_all(2);focus_style.shadow_size=0;focus_style.content_margin_top=4;focus_style.content_margin_bottom=4
- button.add_theme_stylebox_override("focus",focus_style)
- for key in ["normal","hover","pressed","disabled"]:
-  var style:=UI.box(UI.TEAL if primary else UI.INPUT,UI.INPUT_EDGE,22,8)
-  style.set_border_width_all(2);style.shadow_size=0;style.content_margin_top=4;style.content_margin_bottom=4
+ button.custom_minimum_size.y=38
+ button.add_theme_font_size_override("font_size",16)
+ for key in ["normal","hover","pressed","disabled","focus"]:
+  var fill:=Color("087ccc") if primary else Color("e5f0f8")
+  if key=="hover":fill=Color("006ab4") if primary else Color("d5e7f4")
+  if key=="disabled":fill=Color("dbe5ed")
+  var style:=UI.box(fill,Color.TRANSPARENT,6,10)
+  style.set_border_width_all(0);style.shadow_size=0
+  style.content_margin_top=4;style.content_margin_bottom=4
   button.add_theme_stylebox_override(key,style)
+ button.add_theme_color_override("font_color",Color.WHITE if primary else UI.INK)
 
 func _open_lesson_image(is_photo: bool) -> void:
  if is_instance_valid(_zoom_overlay):return
@@ -353,7 +393,7 @@ func _open_lesson_image(is_photo: bool) -> void:
  var margin:=MarginContainer.new();overlay.add_child(margin);margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  for edge in ["left","right","top","bottom"]:margin.add_theme_constant_override("margin_"+edge,24)
  var stack:=VBoxContainer.new();margin.add_child(stack)
- var close:=UI.button(tr_text("Close ×","ပိတ်မယ် ×","閉じる ×"),overlay.queue_free,false,110,16);close.name="Stage7CloseLessonImage";stack.add_child(close)
+ var close:=UI.button(tr_text("Close ×","ပိတ်မယ် ×","閉じる ×"),overlay.queue_free,false,110,16);close.name="Stage7CloseLessonImage";close.size_flags_horizontal=Control.SIZE_SHRINK_END;stack.add_child(close);_crisp_navigation(close,false)
  if is_photo:
   var view:=TextureRect.new();view.name="Stage7FullPhoto"
   view.texture=find_child("AwarenessOriginalPhoto",true,false).texture
@@ -379,7 +419,7 @@ func _open_zoom(index: int) -> void:
  var view:=Diagram.new();view.name="Stage7EnlargedDrawing";view.question=index;view.language=language;view.interactive=true;view.size_flags_vertical=Control.SIZE_EXPAND_FILL
  tools.add_child(UI.button("+",view.zoom_by.bind(1.25),false,40,19));tools.add_child(UI.button("−",view.zoom_by.bind(.8),false,40,19))
  tools.add_child(UI.button(tr_text("Reset","မူလအတိုင်း","リセット"),view.reset_view,false,90,14))
- var close:=UI.button(tr_text("Close","ပိတ်မယ်","閉じる"),overlay.queue_free,false,90,14);close.name="Stage7CloseDrawing";tools.add_child(close)
+ var close:=UI.button(tr_text("Close","ပိတ်မယ်","閉じる"),overlay.queue_free,false,90,14);close.name="Stage7CloseDrawing";tools.add_child(close);_crisp_navigation(close,false)
  stack.add_child(view);close.grab_focus()
 func _unhandled_key_input(event: InputEvent) -> void:
  if event.is_action_pressed("ui_cancel") and is_instance_valid(_zoom_overlay):
