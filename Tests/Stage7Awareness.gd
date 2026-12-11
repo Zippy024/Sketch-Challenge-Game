@@ -161,6 +161,7 @@ func run() -> void:
    assert(game.find_child("CustomerRequestHeader",true,false)!=null)
    var portrait=game.find_child("Stage7CustomerPortrait",true,false)
    var plate=game.find_child("CustomerNamePlate",true,false)
+   assert(plate.get_child(0).text=={"en":"Trainer","mm":"သင်ကြားသူ","jp":"トレーナー"}[lang],"Stage 7 quiz must show the localized trainer role")
    assert(plate.global_position.y>=portrait.get_global_rect().end.y,"Name stays below the portrait, like other stages")
    assert(game.find_child("CustomerConversation",true,false).global_position.x>portrait.get_global_rect().end.x)
    var photo_card=game.find_child("Stage7QuizPhotoCard",true,false)

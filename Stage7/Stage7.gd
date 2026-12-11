@@ -242,6 +242,11 @@ func _quiz(parent: VBoxContainer) -> void:
  var split:=UI.workspace_split(parent);split.name="Stage7QuizColumns"
  var left:=VBoxContainer.new();left.size_flags_horizontal=Control.SIZE_FILL;split.add_child(left)
  var customer:=UI.customer(left)
+ # Stage 7 quiz has a trainer, not the customer from the other stages.
+ var trainer_name: Label=customer.name
+ trainer_name.set_meta("locale_ignore",true)
+ trainer_name.text=tr_text("Trainer","သင်ကြားသူ","トレーナー")
+ UI.style_customer_name(trainer_name)
  customer.bubble.custom_minimum_size.y=260
  customer.name.get_parent().get_parent().get_child(0).name="Stage7CustomerPortrait"
  var question: Label=customer.question;question.name="Stage7CustomerQuestion"
