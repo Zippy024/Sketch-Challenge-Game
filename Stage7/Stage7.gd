@@ -118,8 +118,8 @@ func _learning(parent: VBoxContainer) -> void:
   var caption_label:=label(caption,_learning_font(20),true,Color.WHITE if i==index else UI.INK)
   caption_label.add_theme_constant_override("line_spacing",-6);caption_label.name="AwarenessLessonCaption";caption_label.autowrap_mode=TextServer.AUTOWRAP_OFF
   indicator.add_child(caption_label);indicator.custom_minimum_size.y=40;tabs.add_child(indicator)
- var instruction:=label(tr_text("Compare the photo and plan. Read the note, then choose Next.","ဓာတ်ပုံနဲ့ အပေါ်စီးပုံကို ယှဉ်ကြည့်ပါ။ ရှင်းလင်းချက်ဖတ်ပြီး နောက်တစ်ခုကို ဆက်ပါ။","写真と平面図を見比べ、説明を読んでから次へ進みましょう。"),_learning_font(18),false,UI.MUTED)
- instruction.name="Stage7LearningInstruction";side.add_child(instruction)
+ var instruction:=UI.workspace_guidance(tr_text("Compare the photo and plan. Read the note, then choose Next.","ဓာတ်ပုံနဲ့ အပေါ်စီးပုံကို ယှဉ်ကြည့်ပါ။ ရှင်းလင်းချက်ဖတ်ပြီး နောက်တစ်ခုကို ဆက်ပါ။","写真と平面図を見比べ、説明を読んでから次へ進みましょう。"),_learning_font(18))
+ instruction.name="Stage7LearningInstruction"
  var main:=UI.card_stack(workspace,true)
  UI.frame_card(main,"workspace")
  var detail: PanelContainer=main.get_parent() as PanelContainer;detail.name="AwarenessDetailPanel"
@@ -142,6 +142,7 @@ func _learning(parent: VBoxContainer) -> void:
   titles.add_child(title)
  var count:=label("%d / 8"%[index+1],_learning_font(21),true)
  count.name="AwarenessLessonCount";count.autowrap_mode=TextServer.AUTOWRAP_OFF;line.add_child(count)
+ main.add_child(instruction)
  var split:=HBoxContainer.new();split.name="AwarenessVisuals";split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",10);main.add_child(split)
  var photo_card:=_lesson_card(split,tr_text("Kitchen photograph","မီးဖိုချောင်ဓာတ်ပုံ","キッチン写真"),true)
  photo_card.get_parent().name="AwarenessPhotoCard"
@@ -221,7 +222,7 @@ func _quiz(parent: VBoxContainer) -> void:
  replay.icon=UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><path d="M5 5A7 7 0 1 1 3 10M5 1V6H0" fill="none" stroke="#0876bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
  var pause:=UI.button("",speech.toggle_pause,false,44,16);pause.name="Stage7PauseRequest";pause.tooltip_text=tr_text("Pause / resume voice","အသံ ခဏရပ် / ဆက်နားထောင်မယ်","音声を一時停止・再開");customer.voice.add_child(pause);_crisp_navigation(pause,false)
  pause.icon=UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><path d="M6 3V17M14 3V17" stroke="#0876bd" stroke-width="3" stroke-linecap="round"/></svg>')
- var hint:=label(tr_text("Read my request and study the drawing. Select the matching kitchen type.","Customer ရဲ့ လိုအပ်ချက်နှင့် ပုံကိုကြည့်ပြီး ကိုက်ညီသော မီးဖိုချောင်ပုံစံကို ရွေးပါ။","ご要望と図面を確認し、合うキッチンの種類を選んでください。"),16,false,UI.MUTED);left.add_child(hint)
+ var hint:=UI.workspace_guidance(tr_text("Read my request and study the drawing. Select the matching kitchen type.","Customer ရဲ့ လိုအပ်ချက်နှင့် ပုံကိုကြည့်ပြီး ကိုက်ညီသော မီးဖိုချောင်ပုံစံကို ရွေးပါ။","ご要望と図面を確認し、合うキッチンの種類を選んでください。"))
  var right:=VBoxContainer.new();right.size_flags_horizontal=Control.SIZE_EXPAND_FILL;right.add_theme_constant_override("separation",8);split.add_child(right)
  var split_ref: WeakRef=weakref(split);var left_ref: WeakRef=weakref(left)
  var fit_columns:=func():
@@ -230,6 +231,7 @@ func _quiz(parent: VBoxContainer) -> void:
   live_left.custom_minimum_size.x=roundf((live_split.size.x-14)/3.0)
  split.resized.connect(fit_columns);fit_columns.call_deferred()
  var count:=label(tr_text("Question %d / 5","မေးခွန်း %d / 5","問題 %d / 5")%[index+1],21,true);count.name="Stage7QuestionCount";right.add_child(count)
+ hint.name="Stage7QuestionGuidance";right.add_child(hint)
  var image_card:=_card(right,tr_text("Plan view","အပေါ်စီးပုံ","平面図"));image_card.get_parent().name="Stage7QuestionCard"
  var image_heading: Control=image_card.get_child(0);image_card.remove_child(image_heading)
  var image_tools:=HBoxContainer.new();image_card.add_child(image_tools);image_tools.add_child(image_heading);image_heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL

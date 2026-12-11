@@ -342,10 +342,6 @@ func _build_ui() -> void:
 	answer_title.name="Stage2QATitle"
 	answer_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	header.add_child(answer_title)
-	var instructions:=UI.label("Type your answer, then press OK.",14,false,UI.MUTED)
-	UI.inset_text(instructions)
-	instructions.name="Stage2AnswerInstructions"
-	right.add_child(instructions)
 	status_label=UI.label("",12)
 	status_label.hide()
 	right.add_child(status_label)
@@ -386,9 +382,14 @@ func _build_progress_panel(parent: VBoxContainer) -> void:
 	progress_card=PanelContainer.new()
 	progress_card.name="Stage2AnswerStatus"
 	progress_card.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	progress_card.custom_minimum_size.y=50
-	footer.add_child(progress_card)
-	progress_description=UI.label("",14,false,UI.MUTED)
+	progress_card.custom_minimum_size.y=30
+	# Keep changing instruction/feedback once, beneath the workspace heading.
+	parent.add_child(progress_card)
+	parent.move_child(progress_card,1)
+	var action_spacer:=Control.new()
+	action_spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	footer.add_child(action_spacer)
+	progress_description=UI.workspace_guidance("")
 	progress_description.name="Stage2AnswerStatusText"
 	progress_card.add_child(progress_description)
 	submit_button=_qa_button("OK",_check_ai_or_demo_answer,true,104,16)
@@ -418,7 +419,7 @@ func _set_progress_state(state: String,message: String="") -> void:
 	var text: String="Type your answer, then press OK."
 	var fill:=UI.INPUT
 	var edge:=UI.EDGE
-	var ink:=UI.MUTED
+	var ink:=UI.INK
 	match state:
 		"completed":
 			text="Stage 2 complete!" if _completion_voice_finished else "Please wait for the customer to finish speaking."
@@ -442,7 +443,7 @@ func _set_progress_state(state: String,message: String="") -> void:
 			ink=Color("ad3743")
 	var style:=UI.box(fill,edge,10,12)
 	style.shadow_size=0
-	progress_card.add_theme_stylebox_override("panel",style)
+	progress_card.add_theme_stylebox_override("panel",style if state in ["completed","incorrect","error","invalid"] else StyleBoxEmpty.new())
 	progress_description.text=UI.text(text)
 	progress_description.add_theme_color_override("font_color",ink)
 	var ready_for_next: bool=state=="completed" and _completion_voice_finished

@@ -871,7 +871,7 @@ func _build_ui() -> void:
 	footer_margin.add_theme_constant_override("margin_bottom",8)
 	screen_layout.add_child(footer_margin)
 	var footer_surface:=PanelContainer.new()
-	footer_surface.add_theme_stylebox_override("panel",UI.box(Color("e5f0ff"),Color("d6e8fc"),12,6))
+	footer_surface.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 	footer_margin.add_child(footer_surface)
 	footer_surface.add_child(footer)
 
@@ -879,7 +879,12 @@ func _build_ui() -> void:
 	status_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var status_spacing=StyleBoxEmpty.new();status_spacing.content_margin_left=16
 	status_panel.add_theme_stylebox_override("panel",status_spacing)
-	footer.add_child(status_panel)
+	right.add_child(status_panel)
+	right.move_child(status_panel,1)
+	status_panel.name="Stage1WorkspaceGuidance"
+	var action_spacer:=Control.new()
+	action_spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	footer.add_child(action_spacer)
 
 	var status_row := HBoxContainer.new()
 	status_row.add_theme_constant_override("separation", 15)
@@ -895,7 +900,8 @@ func _build_ui() -> void:
 	_stage1_status_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stage1_status_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_stage1_status_icon.add_child(_stage1_status_mark)
-	status_label = _label("Draw the requested layout, then click Check Answer.", 16, "08235a")
+	status_label = UI.workspace_guidance("Draw the requested layout, then click Check Answer.")
+	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status_label.custom_minimum_size.y = 30
 	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	status_row.add_child(status_label)
@@ -1057,6 +1063,7 @@ func _run_conversation() -> void:
 
 func _set_status(value: String, error: bool, success: bool = false) -> void:
 	status_label.text = LocaleManager.text(value)
+	status_panel.show()
 	if is_instance_valid(_stage1_status_icon):
 		_stage1_status_icon.visible = true
 		_stage1_status_icon.add_theme_stylebox_override("panel", _stage1_surface(Color("c95654") if error else (Color("4a9a78") if success else Color("087dff")), Color.TRANSPARENT, 12, 0))
@@ -1070,7 +1077,7 @@ func _set_status(value: String, error: bool, success: bool = false) -> void:
 	else:
 		var status_spacing=StyleBoxEmpty.new();status_spacing.content_margin_left=16
 		status_panel.add_theme_stylebox_override("panel",status_spacing)
-		status_label.add_theme_color_override("font_color", Color("143b63"))
+		status_label.add_theme_color_override("font_color", UI.INK)
 
 func _on_drawing_status(message: String) -> void:
 	if is_drawing_started:

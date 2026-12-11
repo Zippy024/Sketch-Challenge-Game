@@ -292,7 +292,8 @@ static func page(parent: Control, stage: int, title: String, menu_action: Callab
 	content.add_theme_constant_override("separation",12)
 	margin.add_child(content)
 	content.set_meta("frame_root",root)
-	if stage!=1:
+	# Stage 7 uses navigation; Stages 4/5 hide their legacy footer themselves.
+	if stage in [4,5,7]:
 		var footer_margin:=MarginContainer.new()
 		footer_margin.name="GameFooterBounds"
 		footer_margin.custom_minimum_size.y=62
@@ -310,6 +311,13 @@ static func page(parent: Control, stage: int, title: String, menu_action: Callab
 		instruction.clip_text=true
 		footer.add_child(instruction)
 	return content
+
+# Shared instruction styling for all stage workspaces, including future stages.
+static func workspace_guidance(value: String, size: int=16) -> Label:
+	var guidance:=label(value,size,true,INK)
+	guidance.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	inset_text(guidance)
+	return guidance
 
 static func workspace_split(parent: Control) -> HBoxContainer:
 	var split:=HBoxContainer.new()

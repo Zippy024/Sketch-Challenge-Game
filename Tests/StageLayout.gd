@@ -13,6 +13,9 @@ func run() -> void:
 		for language in ["en","jp","mm"]:
 			P.set_language(language)
 			var expected: Array[Rect2]=[]
+			var stage_frames: Dictionary={}
+			var action_workspace:=Rect2()
+			var action_footer:=Rect2()
 			for phase in [1,2,3,4,5]:
 				var stage=mini(phase,3)
 				if current_scene and current_scene.has_method("_suspend_session_save"):current_scene.call("_suspend_session_save")
@@ -26,15 +29,26 @@ func run() -> void:
 					rect(scene,"Stage1CustomerCard" if stage==1 else "CustomerCard"),
 					rect(scene,"Stage%dReferenceCard"%stage),
 					rect(scene,"Stage1DrawingCard" if stage==1 else "Stage%dAnswerCard"%stage),
-					rect(scene,"GameFooterBounds"),
 					rect(scene,"CustomerRequestHeader"),
 					rect(scene,"ReferencePlanHeading"),
 					rect(scene,"Stage1DrawingHeading" if stage==1 else ("Stage2QATitle" if stage==2 else "Stage3WorkspaceHeading"))]
-				if expected.is_empty():expected=frames
+				if stage==1:
+					expected=frames
+					action_workspace=rect(scene,"GameWorkspaceBounds")
+					action_footer=rect(scene,"GameFooterBounds")
+					assert(scene.get("ok_button").is_visible_in_tree())
+					assert(scene.find_child("Stage1DrawingCard",true,false).is_ancestor_of(scene.get("status_panel")),"Guidance belongs above the drawing workspace")
+				else:
+					assert(scene.find_child("GameFooterBounds",true,false)==null,"No duplicate outer instruction footer")
+					assert(rect(scene,"GameWorkspaceBounds").end.y>action_workspace.end.y,"Use the removed footer space")
+					assert(is_equal_approx(frames[1].position.x,expected[1].position.x))
+					assert(is_equal_approx(frames[1].size.x,expected[1].size.x))
+				assert(frames[0].is_equal_approx(expected[0]),"Shared header must not move")
+				if not stage_frames.has(stage):stage_frames[stage]=frames
 				for i in range(frames.size()):
-					assert(frames[i].is_equal_approx(expected[i]),"Frame moved: %s/%s/phase %d frame %d: %s vs %s"%[dimensions,language,phase,i,frames[i],expected[i]])
+					assert(frames[i].is_equal_approx(stage_frames[stage][i]),"Frame moved: %s/%s/phase %d frame %d: %s vs %s"%[dimensions,language,phase,i,frames[i],stage_frames[stage][i]])
 					assert(root.get_visible_rect().grow(1).encloses(frames[i]),"Frame outside viewport: %s in %s"%[frames[i],root.get_visible_rect()])
-			var shared_workspace:=rect(current_scene,"GameWorkspaceBounds")
+			var shared_workspace:=action_workspace
 			var shared_header= current_scene.find_child("GameHeader",true,false)
 			var shared_items: Dictionary={}
 			for item in ["HeaderBrandTitle","ReachNode01","ReachNode07","GameMenuButton","GameLanguageStatus"]:
@@ -44,9 +58,9 @@ func run() -> void:
 			await settle()
 			assert(rect(current_scene,"GameHeader").is_equal_approx(expected[0]),"Stage 7 must use the shared stage bar height and bounds")
 			assert(rect(current_scene,"GameWorkspaceBounds").is_equal_approx(shared_workspace),"Stage 7 must use the shared outer workspace bounds: %s vs %s"%[rect(current_scene,"GameWorkspaceBounds"),shared_workspace])
-			assert(rect(current_scene,"GameFooterBounds").is_equal_approx(expected[4]),"Stage 7 must use the shared footer bounds: %s vs %s"%[rect(current_scene,"GameFooterBounds"),expected[4]])
+			assert(rect(current_scene,"GameFooterBounds").is_equal_approx(action_footer),"Stage 7 must use the shared footer bounds: %s vs %s"%[rect(current_scene,"GameFooterBounds"),action_footer])
 			for item in shared_items:
 				assert(rect(current_scene,item).is_equal_approx(shared_items[item]),"Stage 7 header item differs: "+item)
 			print("STAGE_FRAME_STABLE ",dimensions," ",language)
-	print("STAGE_LAYOUT_OK: identical header, customer, reference, workspace and footer bounds across all playable stages and phases")
+	print("STAGE_LAYOUT_OK: stable stage frames, shared header, reclaimed instruction space and preserved action footers")
 	quit()
