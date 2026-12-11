@@ -861,19 +861,12 @@ func _build_ui() -> void:
 	canvas.resized.connect(fit_canvas_mask);fit_canvas_mask.call_deferred()
 	canvas.set_drawing_enabled(true)
 
-	var footer: HBoxContainer = HBoxContainer.new()
-	footer.add_theme_constant_override("separation", 10)
-	var footer_margin:=MarginContainer.new()
-	footer_margin.name="GameFooterBounds"
-	footer_margin.custom_minimum_size.y=62
-	footer_margin.add_theme_constant_override("margin_left",12)
-	footer_margin.add_theme_constant_override("margin_right",12)
-	footer_margin.add_theme_constant_override("margin_bottom",8)
-	screen_layout.add_child(footer_margin)
-	var footer_surface:=PanelContainer.new()
-	footer_surface.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
-	footer_margin.add_child(footer_surface)
-	footer_surface.add_child(footer)
+	# Match Stage 2: keep the action inside the right-hand framed workspace.
+	# The reference card and drawing card can now extend to the shared bottom edge.
+	var footer:=HBoxContainer.new()
+	footer.name="Stage1AnswerFooter"
+	footer.add_theme_constant_override("separation",12)
+	right.add_child(footer)
 
 	status_panel = PanelContainer.new()
 	status_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -910,7 +903,7 @@ func _build_ui() -> void:
 	ok_button.name = "Stage1CheckAnswer"
 	ok_button.icon = UI.icon("check")
 	ok_button.add_theme_constant_override("icon_max_width", 23)
-	ok_button.custom_minimum_size = Vector2(224, 42)
+	ok_button.custom_minimum_size = Vector2(224, 48)
 	_compact_button_style(ok_button, false, true)
 	ok_button.set_meta("gloss_keep_primary_fill",true)
 	UI.Gloss.bind_button(ok_button,true)
