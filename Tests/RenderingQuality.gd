@@ -7,6 +7,7 @@ func _run() -> void:
 	root.size = Vector2i(1440, 810)
 	await process_frame
 	assert(root.has_node("UIRenderQuality"))
+	assert(root.msaa_2d==Viewport.MSAA_4X,"UI borders need four-sample antialiasing")
 	var host := Control.new()
 	host.scale = Vector2(1.25, 1.25)
 	root.add_child(host)
@@ -31,6 +32,7 @@ func _run() -> void:
 		for index in range(6): await process_frame
 		var rendered := panel.get_theme_stylebox("panel") as StyleBoxFlat
 		assert(rendered != null and rendered.anti_aliasing)
+		assert(rendered.corner_detail>=20,"Rounded borders need smooth curve subdivisions")
 		assert(rendered.bg_color == source.bg_color)
 		assert(rendered.border_color == source.border_color)
 		assert(rendered.shadow_color == source.shadow_color and rendered.shadow_size == source.shadow_size)

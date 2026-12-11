@@ -56,7 +56,7 @@ func _flush() -> void:
 			if flat.has_meta("physical_edge_aa") and is_equal_approx(float(flat.get_meta("physical_edge_aa")), aa): continue
 			var corrected := flat.duplicate() as StyleBoxFlat
 			corrected.anti_aliasing = true
-			corrected.corner_detail = maxi(16, flat.corner_detail)
+			corrected.corner_detail = maxi(20, flat.corner_detail)
 			corrected.anti_aliasing_size = aa
 			corrected.set_meta("physical_edge_aa", aa)
 			control.add_theme_stylebox_override(state, corrected)
