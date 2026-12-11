@@ -67,12 +67,14 @@ static func _ensure_loaded() -> void:
 		_stage7_phase=clampi(int(config.get_value("awareness","phase",0)),0,2)
 		_stage7_question=clampi(int(config.get_value("awareness","question",0)),0,4)
 		var quiz: Variant=config.get_value("awareness","answers",[])
-		if quiz is Array and quiz.size()==5 and int(config.get_value("awareness","quiz_version",0))==2:
+		if quiz is Array and quiz.size()==5 and int(config.get_value("awareness","quiz_version",0))==3:
 			for i in range(5):
 				var answer: int=int(quiz[i])
 				_stage7_answers[i]=answer if answer in Awareness.QUIZ_OPTIONS[i] else -1
-		_stage7_scored=bool(config.get_value("awareness","scored",false)) and int(config.get_value("awareness","quiz_version",0))==2
-		if int(config.get_value("awareness","quiz_version",0))!=2:_stage7_question=0
+		_stage7_scored=bool(config.get_value("awareness","scored",false)) and int(config.get_value("awareness","quiz_version",0))==3
+		if int(config.get_value("awareness","quiz_version",0))!=3:
+			_stage7_question=0
+			_stage7_cleared=false
 		if _stage7_visited.count(true)<8:_stage7_phase=0
 		elif _stage7_phase==2 and _stage7_answers.has(-1):_stage7_phase=1
 		var equipment: Variant = config.get_value("equipment","choices",[])
@@ -163,7 +165,7 @@ static func _save() -> void:
 	config.set_value("awareness","phase",_stage7_phase)
 	config.set_value("awareness","question",_stage7_question)
 	config.set_value("awareness","answers",_stage7_answers)
-	config.set_value("awareness","quiz_version",2)
+	config.set_value("awareness","quiz_version",3)
 	config.set_value("awareness","scored",_stage7_scored)
 	config.set_value("equipment","choices",_equipment_choices)
 	config.set_value("equipment","step",_equipment_step)

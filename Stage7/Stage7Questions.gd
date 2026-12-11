@@ -1,75 +1,143 @@
 extends RefCounted
-const VERSION=2
+const VERSION=3
 const COUNT=5
+const COMMON_REQUEST=["Which installation style matches this kitchen photograph and top view? Please select the most suitable answer.", "ဒီဓာတ်ပုံနဲ့ အပေါ်စီးပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်တပ်ဆင်ပုံစံနဲ့ ကိုက်ညီပါသလဲ။ သင့်တော်တဲ့အဖြေကို ရွေးပေးပါရှင့်။", "このキッチン写真と平面図に合う設置スタイルはどれですか。適切なものを選んでください。"]
 const QUESTIONS=[
  {
-  "plan": "res://Stage7/Assets/Quiz/question-01.svg",
+  "plan": "res://Stage7/Assets/Quiz/pair-01.png",
+  "photo_rect": [
+   15,
+   148,
+   868,
+   647
+  ],
+  "plan_rect": [
+   930,
+   282,
+   810,
+   380
+  ],
   "request": [
-   "I want the kitchen installed in one straight run against the back wall, as shown. Which plan type should I choose?",
-   "ပုံထဲကလို ကောင်တာကို နောက်ဘက်နံရံတစ်လျှောက် တန်းတစ်တန်းတည်း ကပ်တပ်ချင်ပါတယ်။ ဘယ်ပုံစံကို ရွေးရမလဲရှင့်။",
-   "図のように、背面の壁に沿ってキッチンを一直線に設置したいです。どのプランを選べばよいですか？"
+   "Which installation style matches this kitchen photograph and top view? Please select the most suitable answer.",
+   "ဒီဓာတ်ပုံနဲ့ အပေါ်စီးပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်တပ်ဆင်ပုံစံနဲ့ ကိုက်ညီပါသလဲ။ သင့်တော်တဲ့အဖြေကို ရွေးပေးပါရှင့်။",
+   "このキッチン写真と平面図に合う設置スタイルはどれですか。適切なものを選んでください。"
   ],
   "explanation": [
-   "One straight counter run is installed against the rear wall.",
-   "ကောင်တာတန်းတစ်တန်းကို နောက်ဘက်နံရံမှာ ကပ်တပ်ထားပါတယ်။",
-   "背面の壁に沿った一直線のカウンターです。"
+   "The counter sits against a full-height rear wall.",
+   "ကောင်တာကျောဘက်မှာ နံရံအပြည့် ရှိပါတယ်။",
+   "背面に全面の壁がある設置です。"
   ],
   "correct": 0
  },
  {
-  "plan": "res://Stage7/Assets/Quiz/question-02.svg",
+  "plan": "res://Stage7/Assets/Quiz/pair-02.png",
+  "photo_rect": [
+   17,
+   199,
+   859,
+   645
+  ],
+  "plan_rect": [
+   925,
+   330,
+   810,
+   405
+  ],
   "request": [
-   "I want to face the dining area while cooking, with one end of the counter connected to the side wall. Which plan matches?",
-   "ချက်ပြုတ်ရင်း ထမင်းစားခန်းဘက်ကို မျက်နှာမူချင်ပြီး ကောင်တာဘေးတစ်ဖက်ကို နံရံနဲ့ ဆက်ထားချင်ပါတယ်။ ဘယ်ပုံစံက ကိုက်ညီမလဲရှင့်။",
-   "料理中にダイニングを向き、カウンターの片側は壁につなげたいです。どのプランが合いますか？"
+   "Which installation style matches this kitchen photograph and top view? Please select the most suitable answer.",
+   "ဒီဓာတ်ပုံနဲ့ အပေါ်စီးပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်တပ်ဆင်ပုံစံနဲ့ ကိုက်ညီပါသလဲ။ သင့်တော်တဲ့အဖြေကို ရွေးပေးပါရှင့်။",
+   "このキッチン写真と平面図に合う設置スタイルはどれですか。適切なものを選んでください。"
   ],
   "explanation": [
-   "The counter faces the dining area and one end connects to a wall.",
-   "ကောင်တာက ထမင်းစားခန်းဘက်ကို မျက်နှာမူပြီး ဘေးတစ်ဖက်က နံရံနဲ့ ဆက်နေပါတယ်။",
-   "ダイニングに向かい、片側が壁につながるカウンターです。"
+   "The rear wall combines a full-height section and a half-height section.",
+   "ကျောဘက်မှာ နံရံအပြည့်နဲ့ ခါးတဝက်နံရံ နှစ်မျိုး တွဲရှိပါတယ်။",
+   "背面に壁と腰壁を組み合わせた設置です。"
+  ],
+  "correct": 1
+ },
+ {
+  "plan": "res://Stage7/Assets/Quiz/pair-03.png",
+  "photo_rect": [
+   14,
+   244,
+   867,
+   634
+  ],
+  "plan_rect": [
+   922,
+   419,
+   820,
+   258
+  ],
+  "request": [
+   "Which installation style matches this kitchen photograph and top view? Please select the most suitable answer.",
+   "ဒီဓာတ်ပုံနဲ့ အပေါ်စီးပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်တပ်ဆင်ပုံစံနဲ့ ကိုက်ညီပါသလဲ။ သင့်တော်တဲ့အဖြေကို ရွေးပေးပါရှင့်။",
+   "このキッチン写真と平面図に合う設置スタイルはどれですか。適切なものを選んでください。"
+  ],
+  "explanation": [
+   "A full-height side wall joins the low rear wall.",
+   "ဘေးဘက်နံရံအပြည့်နဲ့ ကျောဘက်ခါးတဝက်နံရံ တွဲရှိပါတယ်။",
+   "側面の壁と背面の腰壁を組み合わせた設置です。"
   ],
   "correct": 2
  },
  {
-  "plan": "res://Stage7/Assets/Quiz/question-03.svg",
+  "plan": "res://Stage7/Assets/Quiz/pair-04.png",
+  "photo_rect": [
+   8,
+   174,
+   880,
+   639
+  ],
+  "plan_rect": [
+   940,
+   374,
+   790,
+   228
+  ],
   "request": [
-   "I want a separate counter with space to walk around all four sides. Which plan should I choose?",
-   "ကောင်တာကို နံရံနဲ့ မကပ်ဘဲ သီးသန့်ထားပြီး လေးဖက်ပတ်လည် လမ်းလျှောက်နိုင်ချင်ပါတယ်။ ဘယ်ပုံစံကို ရွေးရမလဲရှင့်။",
-   "壁から離したカウンターを置き、四方を歩けるようにしたいです。どのプランを選べばよいですか？"
+   "Which installation style matches this kitchen photograph and top view? Please select the most suitable answer.",
+   "ဒီဓာတ်ပုံနဲ့ အပေါ်စီးပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်တပ်ဆင်ပုံစံနဲ့ ကိုက်ညီပါသလဲ။ သင့်တော်တဲ့အဖြေကို ရွေးပေးပါရှင့်။",
+   "このキッチン写真と平面図に合う設置スタイルはどれですか。適切なものを選んでください。"
   ],
   "explanation": [
-   "The counter is detached from the room walls, with circulation on all sides.",
-   "ကောင်တာက အခန်းနံရံတွေနဲ့ မဆက်ဘဲ ပတ်လည်လွတ်နေပါတယ်။",
-   "壁から独立し、四方に通路があります。"
-  ],
-  "correct": 4
- },
- {
-  "plan": "res://Stage7/Assets/Quiz/question-04.svg",
-  "request": [
-   "I want the sink and cooktop on two opposing counter runs, with a walkway between them. Which plan matches?",
-   "မီးဖိုနဲ့ sink ကို မျက်နှာချင်းဆိုင် ကောင်တာတန်းနှစ်တန်းမှာ ခွဲထားပြီး အလယ်မှာ လျှောက်လမ်းထားချင်ပါတယ်။ ဘယ်ပုံစံက ကိုက်ညီမလဲရှင့်။",
-   "シンクとコンロを向かい合う2列に分け、その間を通路にしたいです。どのプランが合いますか？"
-  ],
-  "explanation": [
-   "Two counter runs face each other across a central aisle.",
-   "ကောင်တာတန်းနှစ်တန်းက အလယ်လျှောက်လမ်းကို ခြားပြီး မျက်နှာချင်းဆိုင်ရှိပါတယ်။",
-   "中央の通路を挟んで2列が向かい合っています。"
+   "Low walls wrap around three sides of the counter.",
+   "ကောင်တာနောက်နဲ့ ဘေးနှစ်ဖက်ကို ခါးတဝက်နံရံနဲ့ ကာထားပါတယ်။",
+   "カウンターの三方を腰壁で囲んだ設置です。"
   ],
   "correct": 3
  },
  {
-  "plan": "res://Stage7/Assets/Quiz/question-05.svg",
+  "plan": "res://Stage7/Assets/Quiz/pair-05.png",
+  "photo_rect": [
+   8,
+   157,
+   872,
+   654
+  ],
+  "plan_rect": [
+   920,
+   176,
+   820,
+   611
+  ],
   "request": [
-   "I want the cooktop and sink on connected counters that turn a right-angle corner, as shown. Which plan should I choose?",
-   "ပုံထဲကလို မီးဖိုနဲ့ sink ပါတဲ့ ကောင်တာနှစ်ဖက်ကို ထောင့်မှန်ချိုးပြီး ချိတ်ဆက်ထားချင်ပါတယ်။ ဘယ်ပုံစံကို ရွေးရမလဲရှင့်။",
-   "図のように、コンロとシンクのあるカウンターを直角につなげたいです。どのプランを選べばよいですか？"
+   "Which installation style matches this kitchen photograph and top view? Please select the most suitable answer.",
+   "ဒီဓာတ်ပုံနဲ့ အပေါ်စီးပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်တပ်ဆင်ပုံစံနဲ့ ကိုက်ညီပါသလဲ။ သင့်တော်တဲ့အဖြေကို ရွေးပေးပါရှင့်။",
+   "このキッチン写真と平面図に合う設置スタイルはどれですか。適切なものを選んでください。"
   ],
   "explanation": [
-   "The connected counter arms turn a right-angle corner.",
-   "ကောင်တာနှစ်ဖက်က ထောင့်မှန်ချိုး ချိတ်ဆက်ထားပါတယ်။",
-   "カウンターが直角につながっています。"
+   "The counter stands independently, with no solid partition touching it.",
+   "ကောင်တာကို နံရံနဲ့မကပ်ဘဲ ပတ်လည်လွတ်နေအောင် သီးသန့်ထားပါတယ်။",
+   "カウンターに壁や腰壁が接していない独立型です。"
   ],
-  "correct": 1
+  "correct": 5
  }
 ]
+static func image(index: int, photo: bool) -> AtlasTexture:
+ var entry: Dictionary=QUESTIONS[index]
+ var atlas:=AtlasTexture.new();atlas.atlas=load(entry.plan)
+ var bounds: Array=entry.photo_rect if photo else entry.plan_rect
+ atlas.region=Rect2(float(bounds[0]),float(bounds[1]),float(bounds[2]),float(bounds[3]))
+ atlas.filter_clip=true
+ return atlas
