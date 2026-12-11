@@ -98,7 +98,7 @@ func _update_camera() -> void:
    _groups[3].visible=not flat_view
    room_floor.visible=not flat_view
  viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
- var target: Vector3 = Vector3(0,DRAWING_TOP*0.5,0)+INSTALL_OFFSET
+ var target: Vector3 = Vector3(ROOM_LEFT_X+2.5,1.325,ROOM_BACK_Z+1.71) if not flat_view else Vector3(0,DRAWING_TOP*0.5,0)+INSTALL_OFFSET
  camera.position = target+Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*6.0
  camera.look_at(target,Vector3.UP)
  camera.h_offset = _pan_offset.x
@@ -109,13 +109,13 @@ func _update_camera() -> void:
   camera.size = maxf(3.45,3.35/aspect)*(zoom/DEFAULT_ZOOM)
  else:
   camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-  var bounds := AABB(Vector3(-WORKTOP_WIDTH*0.5-0.02,0,-0.39)+INSTALL_OFFSET,Vector3(WORKTOP_WIDTH+0.04,DRAWING_TOP,0.75))
+  var bounds := AABB(Vector3(ROOM_LEFT_X,0.0,ROOM_BACK_Z),Vector3(5.0,2.65,3.42))
   var fit: float = 0.0
   for i in range(8):
    var point: Vector3 = camera.to_local(bounds.get_endpoint(i))
    var depth: float = maxf(0.1,-point.z)
    fit = maxf(fit,maxf(absf(point.y)/depth,absf(point.x)/(depth*aspect)))
-  camera.fov = rad_to_deg(2.0*atan(fit*1.15*(zoom/DEFAULT_ZOOM)))
+  camera.fov = rad_to_deg(2.0*atan(fit*1.12*(zoom/DEFAULT_ZOOM)))
  queue_redraw()
  view_changed.emit()
 
@@ -379,7 +379,7 @@ func _place_in_room() -> void:
  var z1:float=ROOM_BACK_Z+3.42
  var height:float=2.65
  var stroke:=StandardMaterial3D.new()
- stroke.albedo_color=Color("899296")
+ stroke.albedo_color=Color("c4cacf")
  stroke.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
  var edges:Array=[]
  for y in [0.0,height]:
@@ -391,7 +391,7 @@ func _place_in_room() -> void:
   for z in [z0,z1]:edges.append([Vector3(x,0,z),Vector3(x,height,z)])
  for edge in edges:
   var delta:Vector3=edge[1]-edge[0]
-  var line:=_box(room_frame,Vector3(maxf(absf(delta.x),0.004),maxf(absf(delta.y),0.004),maxf(absf(delta.z),0.004)),(edge[0]+edge[1])*.5,Color("899296"),-1,0.0,false)
+  var line:=_box(room_frame,Vector3(maxf(absf(delta.x),0.004),maxf(absf(delta.y),0.004),maxf(absf(delta.z),0.004)),(edge[0]+edge[1])*.5,Color("c4cacf"),-1,0.0,false)
   line.name="RoomOutlineEdge"
   line.material_override=stroke
   line.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -12,7 +12,7 @@ func run() -> void:
  var game:=Preview.new();add_child(game);await settle()
  game._voice.stop();game._on_voice_finished()
  var initial_size:Vector2=game._missing_panel.size
- assert(game._missing_panel.get_global_rect().end.y<=game.find_child("EquipmentWorkspace",true,false).global_position.y,"Guidance must be above the workspace")
+ assert(game.find_child("Stage4TopInstruction",true,false).get_global_rect().end.y<=game.find_child("EquipmentWorkspace",true,false).global_position.y,"Instruction must be above the workspace")
  var standard=game.UI.button("Next",Callable(),true,140,15)
  assert(game._finish_button.custom_minimum_size==standard.custom_minimum_size)
  assert(game._finish_button.get_theme_font_size("font_size")==standard.get_theme_font_size("font_size"))

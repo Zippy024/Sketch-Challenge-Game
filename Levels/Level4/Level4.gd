@@ -40,6 +40,8 @@ var _sidebar_open: bool = true
 var _sidebar: Sidebar
 var _choice_content: VBoxContainer
 var _model_host: VBoxContainer
+var _model_spinner: Control
+var _spinner_tween: Tween
 var _progress_label: Label
 var _view_mode: String = "2d"
 var _technical_mode: bool=true
@@ -65,6 +67,13 @@ var _feedback_anchor_cache: Array[Vector2]=[]
 var _feedback_capture_count:int=0
 var _restart_confirmation: ConfirmationDialog
 var _restart_was_paused: bool=false
+class LoadingSpinner:
+	extends Control
+	func _draw() -> void:
+		var center:=size*0.5
+		draw_circle(center,24.0,Color(1.0,1.0,1.0,0.9))
+		draw_arc(center,16.0,0.0,TAU,32,Color("d8e6f0"),3.2,true)
+		draw_arc(center,16.0,-PI*0.5,PI*0.85,28,Color("2678b2"),3.4,true)
 class ReviewPins:
 	extends Control
 	var anchors:Array[Vector2]=[]
@@ -189,8 +198,9 @@ func _build() -> void:
 	UI.frame_card(brief,"sidebar")
 	brief.get_parent().name = "EquipmentReferenceCard"
 	brief.add_theme_constant_override("separation",5)
-	var reference_title:=UI.label("Reference Plan",18,true)
+	var reference_title:=UI.label("Customer Request Form",18,true)
 	UI.reference_heading(reference_title)
+	reference_title.text = "Customer Request Form"
 	brief.add_child(reference_title)
 	var open := Button.new()
 	open.pressed.connect(_open_reference)
@@ -233,6 +243,10 @@ func _build() -> void:
 	_progress_label.custom_minimum_size.x = 56
 	_progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	header.add_child(_progress_label)
+	var top_instruction := UI.label(_tr("Read the request, choose an item in each category, then press Finish.","တောင်းဆိုချက်ကိုကြည့်ပြီး menu မှ ပစ္စည်းအမျိုးအစားတစ်ခုစီကို ရွေးပါ။ အားလုံးရွေးပြီးလျှင် Finish ကိုနှိပ်ပါ။","ご依頼の内容を確認し、各カテゴリーから設備を選んでください。選び終えたら Finish を押してください。"),13,false,UI.MUTED)
+	top_instruction.name = "Stage4TopInstruction"
+	top_instruction.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	right.add_child(top_instruction)
 	var workspace := HBoxContainer.new()
 	workspace.name = "EquipmentWorkspace"
 	workspace.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -329,9 +343,27 @@ func _build() -> void:
 	_elevation_controls.add_child(UI.button("›",func():
 		_turn_elevation(1)
 	,false,32,14))
+	var model_stage := Control.new()
+	model_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	model_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	kitchen.add_child(model_stage)
 	_model_host = VBoxContainer.new()
-	_model_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	kitchen.add_child(_model_host)
+	_model_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	model_stage.add_child(_model_host)
+	_model_spinner = LoadingSpinner.new()
+	_model_spinner.name = "Kitchen3DSpinner"
+	_model_spinner.custom_minimum_size = Vector2(54,54)
+	_model_spinner.size = Vector2(54,54)
+	_model_spinner.pivot_offset = Vector2(27,27)
+	_model_spinner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_model_spinner.visible = false
+	_model_spinner.z_index = 20
+	model_stage.add_child(_model_spinner)
+	_model_spinner.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_model_spinner.offset_left = -27
+	_model_spinner.offset_top = -27
+	_model_spinner.offset_right = 27
+	_model_spinner.offset_bottom = 27
 	_refresh_model()
 	_refresh_choices()
 	var footer := HBoxContainer.new()
@@ -340,9 +372,12 @@ func _build() -> void:
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var footer_text:=VBoxContainer.new();footer_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL;footer_text.add_theme_constant_override("separation",6);footer.add_child(footer_text)
 	footer_text.add_child(hint);hint.hide()
-	_missing_panel=PanelContainer.new();_missing_panel.name="EquipmentMissingSelections";_missing_panel.custom_minimum_size.y=72;_missing_panel.add_theme_stylebox_override("panel",StyleBoxEmpty.new());right.add_child(_missing_panel);right.move_child(_missing_panel,1)
-	var guidance_area:=Control.new();guidance_area.custom_minimum_size.y=72;guidance_area.clip_contents=true;_missing_panel.add_child(guidance_area)
-	_missing_label=UI.workspace_guidance("");_missing_label.name="EquipmentMissingSelectionText";_missing_label.set_meta("locale_ignore",true);guidance_area.add_child(_missing_label)
+	var guidance_skin:=UI.box(Color("eaf5ff"),Color("b4d2e3"),8,6)
+	guidance_skin.content_margin_left=10
+	guidance_skin.content_margin_right=10
+	_missing_panel=PanelContainer.new();_missing_panel.name="EquipmentMissingSelections";_missing_panel.custom_minimum_size.y=54;_missing_panel.add_theme_stylebox_override("panel",guidance_skin);footer_text.add_child(_missing_panel)
+	var guidance_area:=Control.new();guidance_area.custom_minimum_size.y=42;guidance_area.clip_contents=true;_missing_panel.add_child(guidance_area)
+	_missing_label=UI.label("",13,false);_missing_label.name="EquipmentMissingSelectionText";_missing_label.set_meta("locale_ignore",true);guidance_area.add_child(_missing_label)
 	_missing_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_missing_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;_missing_label.clip_text=true;_missing_label.max_lines_visible=2
 	_view_hint=hint
@@ -380,11 +415,14 @@ func _refresh_choices() -> void:
 
 func _switch_view(which: String) -> void:
 	_view_mode=which
+	if which=="3d":
+		_review_pose.clear()
+		_refresh_model(true)
+		return
 	if (which=="3d" or not _technical_mode) and not is_instance_valid(_review_model):
 		_refresh_model()
 	elif is_instance_valid(_review_model):
 		_review_model.set_view(which)
-	if which=="3d": _set_front_3d_pose()
 	_update_elevation_controls()
 
 func _set_front_3d_pose() -> void:
@@ -400,12 +438,27 @@ func _turn_elevation(direction: int) -> void:
 		if _review_model.flat_view: _review_model.set_view("2d")
 	_update_elevation_controls()
 
-func _refresh_model() -> void:
+func _spin_model_loader() -> void:
+	if not is_instance_valid(_model_spinner): return
+	if _spinner_tween != null: _spinner_tween.kill()
+	_model_spinner.visible = true
+	_model_spinner.rotation = 0.0
+	_spinner_tween = create_tween().bind_node(_model_spinner)
+	_spinner_tween.tween_property(_model_spinner,"rotation",TAU,0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_spinner_tween.tween_callback(func():
+		if is_instance_valid(_model_spinner):
+			_model_spinner.visible = false
+			_model_spinner.rotation = 0.0
+	)
+
+func _refresh_model(spin: bool = false) -> void:
+	var had_pose: bool = not _review_pose.is_empty()
 	if is_instance_valid(_technical_plan):
 		_model_host.remove_child(_technical_plan)
 		_technical_plan.queue_free()
 	if is_instance_valid(_review_model):
 		_review_pose=_review_model.view_state()
+		had_pose=true
 		_model_host.remove_child(_review_model)
 		_review_model.queue_free()
 	_review_model=null
@@ -425,10 +478,17 @@ func _refresh_model() -> void:
 		model.size_flags_vertical=Control.SIZE_EXPAND_FILL
 		model.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		_model_host.add_child(model);_review_model=model
-		model.apply_view_state(_review_pose);model.elevation_side=_elevation_side
-		model.set_view(_view_mode)
-		if _view_mode=="3d": _set_front_3d_pose()
+		model.elevation_side=_elevation_side
+		if _view_mode=="3d" and had_pose and not bool(_review_pose.get("flat_view",false)):
+			model.apply_view_state(_review_pose)
+		else:
+			model.set_view(_view_mode)
+			if _view_mode=="3d":
+				_set_front_3d_pose()
+				_review_pose=model.view_state()
 		model.set_error_categories([])
+		if spin and _view_mode=="3d":
+			_spin_model_loader()
 	_update_elevation_controls()
 
 func _update_elevation_controls() -> void:
@@ -475,7 +535,13 @@ func _update_completion() -> void:
 	if not incomplete:
 		_missing_prompt_requested=false;_floor_prompt_armed=false
 	_finish_button.disabled = not _speech_ready
-	UI.style_button(_finish_button,true,15)
+	UI.style_button(_finish_button,not incomplete,15)
+	if incomplete:
+		UI.Gloss.disable_button(_finish_button)
+		for state in ["normal","hover","pressed","focus","disabled"]:
+			var finish_skin:=UI.box(Color.WHITE,Color("9fc6e4"),20,8);finish_skin.shadow_size=0
+			_finish_button.add_theme_stylebox_override(state,finish_skin)
+		_finish_button.add_theme_color_override("font_color",UI.INK)
 	var done: bool = _preview_completed if _editor_preview else Progress.is_completed(4)
 	_finish_button.text = "Feedback" if not _last_result.is_empty() and not _last_result.get("correct",false) else (_tr("Saved","သိမ်းပြီး","保存済み") if done else "Finish")
 	for i in range(Catalog.COUNT):
@@ -646,7 +712,7 @@ func _select(option_id: String) -> void:
 	_restore_customer_verdict()
 	_save_session()
 	_refresh_choices()
-	_refresh_model()
+	_refresh_model(true)
 	_update_completion()
 
 func _go_step(target: int) -> void:

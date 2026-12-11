@@ -2,6 +2,13 @@ extends Control
 const GIVEN_LENGTH: int=2550
 const CANVAS=Vector2(1200,1180)
 const POINTS={"left_cabinet":Vector2(337.5,1040),"right_cabinet":Vector2(787.5,1040),"hood_width":Vector2(315,72),"wall_from_floor":Vector2(93,800),"overall_height":Vector2(1090,620)}
+const STEP_COLORS={
+ "right_cabinet":Color("0284c7"),
+ "left_cabinet":Color("0d9488"),
+ "hood_width":Color("d97706"),
+ "wall_from_floor":Color("7c3aed"),
+ "overall_height":Color("dc2626"),
+}
 var active: String=""
 var answers: Dictionary={}
 var reviewed: bool=false
@@ -57,15 +64,16 @@ static func answer_paths(key: String) -> Array[PackedVector2Array]:
   "overall_height":
    paths.append(PackedVector2Array([Vector2(987,260),Vector2(1047,260),Vector2(1047,980),Vector2(987,980)]))
  return paths
-static func guide_color(answer: bool,alpha: float=1.0) -> Color:
- return Color(.02,.48,.88,alpha) if answer else Color(0,0,0,alpha)
+static func guide_color(answer: bool,alpha: float=1.0,key: String="") -> Color:
+ var base: Color=STEP_COLORS.get(key,Color(.02,.48,.88)) if answer else Color(0,0,0)
+ return Color(base.r,base.g,base.b,alpha)
 func _draw_guides() -> void:
  if not _guides_visible or active.is_empty():return
  var alpha: float=.20+.75*(.5+.5*cos(_guide_time*TAU/1.4))
  for kind in [false,true]:
   var paths: Array[PackedVector2Array]=answer_paths(active) if kind else guide_paths(active)
   for path in paths:
-   for i in range(path.size()-1):draw_dashed_line(path[i],path[i+1],guide_color(kind,alpha),2.0/_scale,10.0/_scale,true,true)
+   for i in range(path.size()-1):draw_dashed_line(path[i],path[i+1],guide_color(kind,alpha,active),2.0/_scale,10.0/_scale,true,true)
 func drawing_rect() -> Rect2:
  var factor: float=maxf(.01,minf((size.x-30)/CANVAS.x,(size.y-20)/CANVAS.y))
  var extent:=CANVAS*factor
@@ -82,7 +90,7 @@ func _text(value: String,point: Vector2,color: Color=DIM) -> void:
  draw_string(font,point+Vector2(-w*.5,fs*.32),value,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,color)
 func _mark(key: String) -> void:
  if key==active:return
- var color: Color=DIM
+ var color: Color=DIM if reviewed else STEP_COLORS.get(key,DIM)
  if reviewed and answers.has(key):color=Color("c64050") if key in incorrect else Color("15744e")
  if reviewed and highlight_errors and key in incorrect:
   var center: Vector2=POINTS[key]
@@ -98,18 +106,18 @@ func _mark(key: String) -> void:
    var bw: float=font.get_string_size(btxt,HORIZONTAL_ALIGNMENT_LEFT,-1,bfs).x
    draw_string(font,badge_pos+Vector2(-bw*.5,bfs*.34),btxt,HORIZONTAL_ALIGNMENT_LEFT,-1,bfs,Color.WHITE)
  _text(str(answers[key]) if answers.has(key) else "?",POINTS[key],color)
-func _dim(a: Vector2,b: Vector2,value: String="",label: Vector2=Vector2.INF) -> void:
- _line(a,b,DIM,1.3)
+func _dim(a: Vector2,b: Vector2,value: String="",label: Vector2=Vector2.INF,color: Color=DIM) -> void:
+ _line(a,b,color,1.3 if color==DIM else 1.7)
  var tick:=Vector2(0,9) if absf(a.y-b.y)<1 else Vector2(9,0)
- for point in [a,b]:_line(point-tick,point+tick,DIM,1.3)
- if not value.is_empty():_text(value,label if label!=Vector2.INF else (a+b)*.5+Vector2(0,-22))
+ for point in [a,b]:_line(point-tick,point+tick,color,1.3 if color==DIM else 1.7)
+ if not value.is_empty():_text(value,label if label!=Vector2.INF else (a+b)*.5+Vector2(0,-22),color)
 func _draw() -> void:
  var rect:=drawing_rect();_scale=rect.size.x/CANVAS.x
  draw_set_transform(rect.position,0,Vector2.ONE*_scale)
  draw_rect(Rect2(Vector2.ZERO,CANVAS),Color.WHITE)
  # Continuous extension lines and short transverse end ticks, as on a technical sheet.
  for x in [180,450,495,945]:_line(Vector2(x,82),Vector2(x,165),Color("b4c0c5"),1.0)
- _dim(Vector2(180,100),Vector2(450,100))
+ _dim(Vector2(180,100),Vector2(450,100),"",Vector2.INF,DIM if reviewed else STEP_COLORS["hood_width"])
  _dim(Vector2(450,100),Vector2(495,100),"150",Vector2(472.5,62))
  _dim(Vector2(495,100),Vector2(945,100),"1500",Vector2(720,72))
  # Wall-mounted hood, its side wall, and the half-height return.
@@ -155,17 +163,17 @@ func _draw() -> void:
  # Heights use the same baseline: 850 counter, 350 return, 1200 upper section.
  for y in [260,620,980]:_line(Vector2(115,y),Vector2(163,y),Color("acbbc2"),1.0)
  _dim(Vector2(123,260),Vector2(123,620),"1200",Vector2(82,440))
- _dim(Vector2(123,620),Vector2(123,980))
+ _dim(Vector2(123,620),Vector2(123,980),"",Vector2.INF,DIM if reviewed else STEP_COLORS["wall_from_floor"])
  for y in [260,620,725,980]:_line(Vector2(951,y),Vector2(1060,y),Color("acbbc2"),1.0)
- _dim(Vector2(1047,260),Vector2(1047,980))
+ _dim(Vector2(1047,260),Vector2(1047,980),"",Vector2.INF,DIM if reviewed else STEP_COLORS["overall_height"])
  _dim(Vector2(987,260),Vector2(987,620),"1200",Vector2(1017,440))
  _dim(Vector2(987,620),Vector2(987,725),"350",Vector2(1017,672.5))
  _dim(Vector2(987,725),Vector2(987,980),"850",Vector2(1017,852.5))
  # Lower module chain and separate overall length line.
  for x in [180,495,630,945]:_line(Vector2(x,985),Vector2(x,1108),Color("acbbc2"),1.0)
- _dim(Vector2(180,1015),Vector2(495,1015))
+ _dim(Vector2(180,1015),Vector2(495,1015),"",Vector2.INF,DIM if reviewed else STEP_COLORS["left_cabinet"])
  _dim(Vector2(495,1015),Vector2(630,1015),"450",Vector2(562.5,1040))
- _dim(Vector2(630,1015),Vector2(945,1015))
+ _dim(Vector2(630,1015),Vector2(945,1015),"",Vector2.INF,DIM if reviewed else STEP_COLORS["right_cabinet"])
  _dim(Vector2(180,1090),Vector2(945,1090),str(GIVEN_LENGTH),Vector2(562.5,1120))
  for key in POINTS:_mark(key)
  _draw_guides()

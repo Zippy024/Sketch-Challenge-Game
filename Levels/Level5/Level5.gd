@@ -197,20 +197,34 @@ func _first_unfilled_step(after_index: int) -> int:
  return -1
 func _build_dimension_exercise(parent: VBoxContainer) -> void:
  var key: String=Dimensions.KEYS[_calculation_step]
+ var active_color: Color=ReasoningDrawing.STEP_COLORS.get(key,UI.TEAL)
  var tools:=HBoxContainer.new();tools.add_theme_constant_override("separation",10);parent.add_child(tools)
  var hint:=_label(_tr("Calculation %d / 5 · mm","တွက်ချက်မှု %d / 5 · mm","計算 %d / 5 · mm")%(_calculation_step+1),16,true);hint.size_flags_horizontal=Control.SIZE_EXPAND_FILL;hint.size_flags_vertical=Control.SIZE_SHRINK_CENTER;tools.add_child(hint)
- var navigation:=HBoxContainer.new();navigation.name="Phase2StepNavigation";navigation.add_theme_constant_override("separation",7);tools.add_child(navigation)
+ var body:=HBoxContainer.new();body.name="Phase2ExerciseBody";body.size_flags_horizontal=Control.SIZE_EXPAND_FILL;body.size_flags_vertical=Control.SIZE_EXPAND_FILL;body.add_theme_constant_override("separation",14);parent.add_child(body)
+ _dimension_plan=ReasoningDrawing.new();_dimension_plan.name="Level5DimensionDrawing";_dimension_plan.active=key;_dimension_plan.answers=dimension_values.duplicate();_dimension_plan.reviewed=false;_dimension_plan.incorrect.clear();_dimension_plan.size_flags_horizontal=Control.SIZE_EXPAND_FILL;_dimension_plan.size_flags_vertical=Control.SIZE_EXPAND_FILL;body.add_child(_dimension_plan)
+ var field:=LineEdit.new();field.name="Dimension_"+key;field.placeholder_text="? mm";field.text=str(dimension_values.get(key,""));field.editable=_speech_ready;field.alignment=HORIZONTAL_ALIGNMENT_CENTER;field.virtual_keyboard_type=LineEdit.KEYBOARD_TYPE_NUMBER;field.max_length=5;field.add_theme_font_override("font",UI.font(false,"en"));field.add_theme_font_size_override("font_size",18);field.add_theme_color_override("font_color",active_color);field.add_theme_color_override("font_placeholder_color",active_color.lerp(Color.WHITE,0.35));field.add_theme_stylebox_override("normal",UI.box(Color.WHITE,active_color,5,4));field.add_theme_stylebox_override("focus",UI.box(Color.WHITE,active_color,5,4));_dimension_plan.add_child(field);_dimension_fields[key]=field
+ var summary_panel:=PanelContainer.new();summary_panel.name="Phase2SummaryPanel";summary_panel.custom_minimum_size=Vector2(188,0);summary_panel.size_flags_vertical=Control.SIZE_SHRINK_CENTER;summary_panel.add_theme_stylebox_override("panel",UI.box(Color("f7fbff"),Color("c4d9e8"),14,12));body.add_child(summary_panel)
+ var summary_list:=VBoxContainer.new();summary_list.add_theme_constant_override("separation",8);summary_panel.add_child(summary_list)
+ var summary_title:=_label("Your Answer",15,true);summary_title.name="Phase2SummaryHeading";summary_title.text="Your Answer";summary_title.add_theme_font_override("font",UI.font(true,"en"));summary_title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;summary_list.add_child(summary_title)
+ var summary_rule:=HSeparator.new();var summary_line:=StyleBoxLine.new();summary_line.color=Color("d5e4ef");summary_line.thickness=1;summary_rule.add_theme_stylebox_override("separator",summary_line);summary_list.add_child(summary_rule)
+ var summary_labels: Dictionary={}
  for i in range(Dimensions.KEYS.size()):
   var step_key: String=Dimensions.KEYS[i]
-  var answered: bool=str(dimension_values.get(step_key,"")).strip_edges().is_valid_int()
-  var label_text: String=str(i+1) if (i==_calculation_step or not answered) else "%d ✓"%(i+1)
-  var jump:=UI.button(label_text,_go_calculation.bind(i),i==_calculation_step,46 if (answered and i!=_calculation_step) else 36,14)
-  jump.disabled=not _speech_ready;_gate_buttons.append(jump)
-  if i!=_calculation_step and answered:
-   jump.add_theme_stylebox_override("normal",UI.box(Color("e8f7ff"),UI.TEAL,10,4))
-  navigation.add_child(jump)
- _dimension_plan=ReasoningDrawing.new();_dimension_plan.name="Level5DimensionDrawing";_dimension_plan.active=key;_dimension_plan.answers=dimension_values.duplicate();_dimension_plan.reviewed=false;_dimension_plan.incorrect.clear();_dimension_plan.size_flags_vertical=Control.SIZE_EXPAND_FILL;parent.add_child(_dimension_plan)
- var field:=LineEdit.new();field.name="Dimension_"+key;field.placeholder_text="? mm";field.text=str(dimension_values.get(key,""));field.editable=_speech_ready;field.alignment=HORIZONTAL_ALIGNMENT_CENTER;field.virtual_keyboard_type=LineEdit.KEYBOARD_TYPE_NUMBER;field.max_length=5;field.add_theme_font_override("font",UI.font(false,"en"));field.add_theme_font_size_override("font_size",18);field.add_theme_color_override("font_color",UI.INK);field.add_theme_color_override("font_placeholder_color",Color("718999"));field.add_theme_stylebox_override("normal",UI.box(Color.WHITE,UI.EDGE,5,4));field.add_theme_stylebox_override("focus",UI.box(Color.WHITE,UI.TEAL,5,4));_dimension_plan.add_child(field);_dimension_fields[key]=field
+  var step_color: Color=ReasoningDrawing.STEP_COLORS.get(step_key,UI.TEAL)
+  var raw_val: String=str(dimension_values.get(step_key,"")).strip_edges()
+  var is_current: bool=i==_calculation_step
+  var row_btn:=Button.new();row_btn.name="Phase2SummaryRow_%d"%(i+1);row_btn.custom_minimum_size=Vector2(0,48);row_btn.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row_btn.disabled=not _speech_ready;row_btn.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND;row_btn.pressed.connect(_go_calculation.bind(i));summary_list.add_child(row_btn);_gate_buttons.append(row_btn)
+  var row_fill:=step_color.lerp(Color.WHITE,0.91) if is_current else Color.WHITE
+  var row_edge:=step_color if is_current else Color("d1e2ee")
+  for st in ["normal","hover","pressed","focus","disabled"]:
+   var s:=UI.box(step_color.lerp(Color.WHITE,0.92) if (st=="hover" and not is_current) else row_fill,step_color if (st=="hover" and not is_current) else row_edge,10,8);s.set_border_width_all(2 if is_current else 1);s.shadow_size=0;row_btn.add_theme_stylebox_override(st,s)
+  var row_box:=HBoxContainer.new();row_box.mouse_filter=Control.MOUSE_FILTER_IGNORE;row_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);row_box.offset_left=10;row_box.offset_right=-10;row_box.add_theme_constant_override("separation",10);row_btn.add_child(row_box)
+  var badge:=PanelContainer.new();badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge.custom_minimum_size=Vector2(28,28);badge.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+  var badge_fill:=step_color if is_current else step_color.lerp(Color.WHITE,0.90)
+  var bs:=UI.box(badge_fill,step_color,14,0);bs.set_border_width_all(2 if is_current else 1);bs.shadow_size=0;badge.add_theme_stylebox_override("panel",bs);row_box.add_child(badge)
+  var num:=_label(str(i+1),14,true);num.mouse_filter=Control.MOUSE_FILTER_IGNORE;num.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;num.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;num.add_theme_color_override("font_color",Color.WHITE if is_current else step_color);badge.add_child(num)
+  var val_lbl:=_label(raw_val if not raw_val.is_empty() else "—",17,true);val_lbl.name="Phase2SummaryValue_%d"%(i+1);val_lbl.mouse_filter=Control.MOUSE_FILTER_IGNORE;val_lbl.autowrap_mode=TextServer.AUTOWRAP_OFF;val_lbl.size_flags_horizontal=Control.SIZE_EXPAND_FILL;val_lbl.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;val_lbl.add_theme_color_override("font_color",step_color if not raw_val.is_empty() else Color("94a7b5"));row_box.add_child(val_lbl)
+  summary_labels[step_key]=val_lbl
  var bottom_bar:=HBoxContainer.new();bottom_bar.name="Phase2BottomBar";bottom_bar.size_flags_horizontal=Control.SIZE_EXPAND_FILL;bottom_bar.add_theme_constant_override("separation",10);parent.add_child(bottom_bar)
  var spacer:=Control.new();spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL;bottom_bar.add_child(spacer)
  var actions:=HBoxContainer.new();actions.name="Phase2ActionButtons";actions.size_flags_horizontal=Control.SIZE_SHRINK_END;actions.alignment=BoxContainer.ALIGNMENT_END;actions.add_theme_constant_override("separation",8);bottom_bar.add_child(actions)
@@ -218,8 +232,13 @@ func _build_dimension_exercise(parent: VBoxContainer) -> void:
  action_btn.name="Phase2ActionButton";action_btn.disabled=not _speech_ready
  actions.add_child(action_btn);_gate_buttons.append(action_btn)
  field.text_changed.connect(func(value: String):
-  dimension_values[key]=_normalize_measurement(field,value);_dimension_review.clear();_dimension_plan.reviewed=false;_dimension_plan.queue_redraw()
-  field.add_theme_stylebox_override("normal",UI.box(Color.WHITE,UI.EDGE,5,4))
+  var normalized:=_normalize_measurement(field,value)
+  dimension_values[key]=normalized;_dimension_plan.answers=dimension_values.duplicate();_dimension_review.clear();_dimension_plan.reviewed=false;_dimension_plan.queue_redraw()
+  field.add_theme_stylebox_override("normal",UI.box(Color.WHITE,active_color,5,4))
+  var lbl: Label=summary_labels.get(key)
+  if is_instance_valid(lbl):
+   lbl.text=normalized if not normalized.is_empty() else "—"
+   lbl.add_theme_color_override("font_color",active_color if not normalized.is_empty() else Color("94a7b5"))
   action_btn.text=_tr("Finish","Finish","完了") if _all_dimensions_entered() else _tr("Next","Next","次へ")
   _save_session()
  )
@@ -435,24 +454,24 @@ func _show_completion() -> void:
  popup.stage_index=5
  var stars: int=3 if mistakes==0 else (2 if mistakes<=2 else 1)
  popup.result_override={"stars":stars,"seconds":maxi(1,ceili(_elapsed)),"mistakes":mistakes}
- popup.configure("","",_tr("Continue to Stage 7","အဆင့် ၇ သို့ ဆက်သွားမည်","ステージ7へ進む"),"View Levels")
+ popup.configure("","",_tr("Continue to Stage 6","အဆင့် ၆ သို့ ဆက်သွားမည်","ステージ6へ進む"),"View Levels")
  popup.next_requested.connect(_go_stage_seven)
  popup.home_requested.connect(_go_home)
  popup.levels_requested.connect(_go_levels)
  popup.retry_requested.connect(_retry)
  add_child(popup)
 func _go_stage_seven() -> void:
- if _launching_next or not Progress.is_level_unlocked(7):return
+ if _launching_next or not Progress.is_level_unlocked(6):return
  _launching_next=true
  var next_button=find_child("CompletionNext",true,false)
  if next_button!=null:next_button.disabled=true
- var scene: PackedScene=await StageWarmup.obtain(Progress.scene_for_stage(7))
+ var scene: PackedScene=await StageWarmup.obtain(Progress.scene_for_stage(6))
  if scene==null:
   _launching_next=false
   if next_button!=null:next_button.disabled=false
   return
  _session_save_suspended=true
- Progress.open_stage(7)
+ Progress.open_stage(6)
  get_tree().change_scene_to_packed(scene)
 func _go_home() -> void:
  _save_session();get_tree().paused=false;Progress.show_home_on_open=true;Progress.show_levels_on_open=false;get_tree().change_scene_to_file("res://GameMenu.tscn")

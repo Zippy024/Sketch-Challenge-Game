@@ -70,6 +70,8 @@ func run() -> void:
   if not game._speech_ready:
    game._voice.stop();game._on_voice_finished();await get_tree().process_frame
   var field: LineEdit=game._dimension_fields[key];field.text=str(Dimensions.EXPECTED[key]);field.text_changed.emit(field.text)
+  assert(game.find_child("Phase2SummaryPanel",true,false)!=null)
+  assert(game.find_child("Phase2SummaryValue_%d"%(i+1),true,false).text==str(Dimensions.EXPECTED[key]))
   if i==2:
    game._go_calculation(0);await get_tree().process_frame
    if not game._speech_ready:
@@ -140,6 +142,8 @@ func run() -> void:
   if not game._speech_ready:
    game._voice.stop();game._on_voice_finished();await get_tree().process_frame
   var field: LineEdit=game._dimension_fields[key];field.text=str(Dimensions.EXPECTED[key]);field.text_changed.emit(field.text)
+  assert(game.find_child("Phase2SummaryPanel",true,false)!=null)
+  assert(game.find_child("Phase2SummaryValue_%d"%(i+1),true,false).text==str(Dimensions.EXPECTED[key]))
   if i<Dimensions.KEYS.size()-1:
    field.text_submitted.emit(field.text);await get_tree().process_frame
  game._dimension_fields[Dimensions.KEYS[-1]].text_submitted.emit(str(Dimensions.EXPECTED[Dimensions.KEYS[-1]]));await get_tree().process_frame

@@ -30,7 +30,7 @@ func _run() -> void:
  var sidebar: Control = game.find_child("EquipmentSidebar",true,false)
  assert(sidebar.get_parent().name == "EquipmentWorkspace")
  assert(game.find_child("EquipmentLayout",true,false).get_theme_constant("separation")==14)
- assert(game.find_child("ReferencePlanHeading",true,false).text=="Reference Plan")
+ assert(game.find_child("ReferencePlanHeading",true,false).text=="Customer Request Form")
  assert(game.find_child("Stage4WorkspaceHeading",true,false).has_meta("heading_decoration"))
  assert(game.find_child("EquipmentReferenceCard",true,false).get_theme_stylebox("panel").content_margin_top==4)
  assert(game.find_child("EquipmentAnswerCard",true,false).get_theme_stylebox("panel").content_margin_left==8)
@@ -90,6 +90,13 @@ func _run() -> void:
  var kitchen: Control = game._review_model
  assert(kitchen.find_children("RoomCutawayWall","MeshInstance3D",true,false).is_empty())
  assert(kitchen.find_children("RoomOutlineEdge*","MeshInstance3D",true,false).size()==12)
+ kitchen.apply_view_state({"flat_view":false,"yaw":-0.65,"pitch":0.48,"zoom":1.95,"pan":Vector2(0.18,-0.12)})
+ game._go_step(0)
+ game._select("sk002")
+ assert(is_equal_approx(game._review_model.yaw,-0.65) and is_equal_approx(game._review_model.pitch,0.48))
+ assert(is_equal_approx(game._review_model.zoom,1.95) and game._review_model._pan_offset==Vector2(0.18,-0.12))
+ assert(game.find_child("Kitchen3DSpinner",true,false).visible)
+ kitchen = game._review_model
  sidebar.set_open(false,false)
  await get_tree().process_frame
  await get_tree().process_frame
