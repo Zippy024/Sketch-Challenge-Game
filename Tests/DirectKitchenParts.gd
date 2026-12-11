@@ -43,6 +43,18 @@ func _run() -> void:
  assert(model._groups[3].find_child("RoomOakFloor",true,false)!=null)
  assert(model._groups.size()==8 and model._pointers.size()==8)
  assert(model._installation.name=="PeninsulaInstallation")
+ # The three previously ambiguous leaders must point directly to their own
+ # visible surfaces, not handles/drawer seams/the cabinet toe kick.
+ for dimensions in [Vector2(1000,540),Vector2(900,350),Vector2(640,320)]:
+  model.size=dimensions;await _wait()
+  for preset in ["front","perspective"]:
+   model.set_view(preset);await _wait()
+   for part in [1,7,3]:
+    var target: Vector2=model.camera.unproject_position(model._anchors[part])*model.size/Vector2(model.viewport.size)
+    assert(Rect2(Vector2(12,12),model.size-Vector2(24,24)).has_point(target),"Marker target outside viewport: %s %d %s"%[preset,part+1,target])
+    assert(model._ray_part(target)==part,"Marker %d points to part %d in %s"%[part+1,model._ray_part(target)+1,preset])
+   assert(model._pointers[1].position.distance_to(model._pointers[7].position)>48)
+ model.size=Vector2(1000,540);await _wait()
  # Every component has a real visible surface that can be picked, not just a numbered button.
  for i in range(8):
   var found:=false
@@ -81,3 +93,4 @@ func _run() -> void:
  assert(is_equal_approx(model.yaw,pose.yaw) and is_equal_approx(model.zoom,pose.zoom))
  print("DIRECT_KITCHEN_PARTS_OK: shared Stage 4 geometry, eight real mesh picks, hover/click, solved guards, names, floor and save migration")
  quit()
+
