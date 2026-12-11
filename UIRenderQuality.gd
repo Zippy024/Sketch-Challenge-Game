@@ -46,7 +46,9 @@ func _flush() -> void:
 		if not is_instance_valid(control) or not control.is_inside_tree(): continue
 		var transform := control.get_viewport_transform() * control.get_global_transform()
 		var scale := transform.get_scale().abs()
-		var aa := clampf(1.0 / maxf(0.01, maxf(scale.x, scale.y)), 0.01, 10.0)
+		
+		# A narrow 1.25-physical-pixel coverage ramp smooths fractional-scale edges.
+		var aa := clampf(1.25 / maxf(0.01, maxf(scale.x, scale.y)), 0.01, 10.0)
 		for state in STATES:
 			if not control.has_theme_stylebox(state): continue
 			var original := control.get_theme_stylebox(state)
@@ -56,7 +58,7 @@ func _flush() -> void:
 			if flat.has_meta("physical_edge_aa") and is_equal_approx(float(flat.get_meta("physical_edge_aa")), aa): continue
 			var corrected := flat.duplicate() as StyleBoxFlat
 			corrected.anti_aliasing = true
-			corrected.corner_detail = maxi(16, flat.corner_detail)
+			corrected.corner_detail = maxi(20, flat.corner_detail)
 			corrected.anti_aliasing_size = aa
 			corrected.set_meta("physical_edge_aa", aa)
 			control.add_theme_stylebox_override(state, corrected)
