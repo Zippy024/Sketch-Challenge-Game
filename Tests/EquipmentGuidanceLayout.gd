@@ -12,6 +12,11 @@ func run() -> void:
  var game:=Preview.new();add_child(game);await settle()
  game._voice.stop();game._on_voice_finished()
  var initial_size:Vector2=game._missing_panel.size
+ assert(game._missing_panel.get_global_rect().end.y<=game.find_child("EquipmentWorkspace",true,false).global_position.y,"Guidance must be above the workspace")
+ var standard=game.UI.button("Next",Callable(),true,140,15)
+ assert(game._finish_button.custom_minimum_size==standard.custom_minimum_size)
+ assert(game._finish_button.get_theme_font_size("font_size")==standard.get_theme_font_size("font_size"))
+ standard.free()
  for count in [1,2,3,7,8]:
   game.selections.assign(game.Catalog.empty_choices())
   for category in range(count):game.selections[category]=game.Request.CHOICES[category]
@@ -33,5 +38,5 @@ func run() -> void:
  assert(game._mistakes==0 and game._elapsed<1 and game.selections.count("")==8)
  assert(not game._customer_bubble.get_meta("feedback_badge").visible and game._voice.playing)
  assert(game._missing_panel.size.is_equal_approx(initial_size))
- print("EQUIPMENT_GUIDANCE_LAYOUT_OK: stable footer, pipe names, verdict restored, retry preserves mistakes, header resets")
+ print("EQUIPMENT_GUIDANCE_LAYOUT_OK: stable top guidance, standard Finish, pipe names, verdict restored, retry preserves mistakes, header resets")
  get_tree().quit()

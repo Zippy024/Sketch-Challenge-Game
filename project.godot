@@ -50,7 +50,6 @@ textures/canvas_textures/default_texture_filter=1
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 
-; Snap canvas-item origins at raster time for crisp UI borders. Keep vertex
-; snapping off so rounded corners, diagonal drawings and curves stay smooth.
-2d/snap/snap_2d_transforms_to_pixel=true
+; Keep layout transforms continuous; individual thin lines snap at draw time.
+2d/snap/snap_2d_transforms_to_pixel=false
 2d/snap/snap_2d_vertices_to_pixel=false

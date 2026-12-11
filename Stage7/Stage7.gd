@@ -237,18 +237,15 @@ func _quiz(parent: VBoxContainer) -> void:
  var index: int=int(state.question)
  var heading:=find_child("Stage7Title",true,false) as Label
  heading.text=tr_text("Stage 7 · Customer questions","အဆင့် ၇ · Customer မေးခွန်းများ","ステージ7・お客様のご要望")
- var split:=HBoxContainer.new();split.name="Stage7QuizColumns";split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.add_theme_constant_override("separation",14);parent.add_child(split)
+ var split:=UI.workspace_split(parent);split.name="Stage7QuizColumns"
  var left:=VBoxContainer.new();left.size_flags_horizontal=Control.SIZE_FILL;split.add_child(left)
- var customer:=UI.card_stack(left,true);customer.get_parent().name="CustomerCard"
- customer.get_parent().size_flags_vertical=Control.SIZE_EXPAND_FILL
- customer.get_parent().add_theme_stylebox_override("panel",_clean_box())
- var identity:=HBoxContainer.new();identity.add_theme_constant_override("separation",12);customer.add_child(identity)
- var avatar:=UI.portrait();avatar.custom_minimum_size=Vector2(96,96);identity.add_child(avatar)
- var nameplate:=label(tr_text("Ms. Hosokawa","ဟိုဆိုကာဝါစံ","細川さん"),18,true);nameplate.size_flags_horizontal=Control.SIZE_EXPAND_FILL;identity.add_child(nameplate)
- var request_title:=label(tr_text("Customer request","ဝယ်ယူသူ၏ တောင်းဆိုချက်","お客様のご要望"),18,true);customer.add_child(request_title)
- var bubble:=PanelContainer.new();bubble.name="CustomerConversation";bubble.add_theme_stylebox_override("panel",_clean_box(Color.WHITE));bubble.size_flags_vertical=Control.SIZE_SHRINK_BEGIN;customer.add_child(bubble)
- var question:=label(Data.text(Questions.COMMON_REQUEST,language),18);question.name="Stage7CustomerQuestion";question.visible_characters=-1;bubble.add_child(question)
- var speech:=preload("res://Stage7/Stage7CustomerVoice.gd").new();customer.add_child(speech);speech.name="Stage7CustomerSpeech";speech.hide()
+ var customer:=UI.customer(left)
+ customer.bubble.custom_minimum_size.y=260
+ customer.name.get_parent().get_parent().get_child(0).name="Stage7CustomerPortrait"
+ var question: Label=customer.question;question.name="Stage7CustomerQuestion"
+ question.text=UI.bullet_text(Data.text(Questions.COMMON_REQUEST,language));question.visible_characters=-1
+ customer.voice.hide()
+ var speech:=preload("res://Stage7/Stage7CustomerVoice.gd").new();left.add_child(speech);speech.name="Stage7CustomerSpeech";speech.hide()
  var path: String="res://Stage7/Assets/Quiz/common-%s.mp3"%language
  var key: String="%d:%s"%[index,language]
  if _spoken_key!=key:
@@ -256,18 +253,14 @@ func _quiz(parent: VBoxContainer) -> void:
  else:
   speech.caption=question;speech.player.stream=load(path);question.visible_characters=-1
  var right:=VBoxContainer.new();right.size_flags_horizontal=Control.SIZE_EXPAND_FILL;right.add_theme_constant_override("separation",8);split.add_child(right)
- var split_ref: WeakRef=weakref(split);var left_ref: WeakRef=weakref(left)
- var fit_columns:=func():
-  var live_split=split_ref.get_ref();var live_left=left_ref.get_ref()
-  if live_split==null or live_left==null:return
-  live_left.custom_minimum_size.x=roundf((live_split.size.x-14)*.28)
- split.resized.connect(fit_columns);fit_columns.call_deferred()
  var count:=label(tr_text("Question %d / 5","မေးခွန်း %d / 5","問題 %d / 5")%[index+1],21,true);count.name="Stage7QuestionCount";right.add_child(count)
  var hint:=UI.workspace_guidance(tr_text("Compare the photograph and top view, then choose one answer.","ဓာတ်ပုံနှင့် အပေါ်စီးပုံကို ယှဉ်ကြည့်ပြီး အဖြေရွေးပါ။","写真と平面図を見比べ、答えを選んでください。"));hint.name="Stage7QuestionGuidance";right.add_child(hint)
- var pair:=PanelContainer.new();pair.name="Stage7QuestionCard";pair.size_flags_vertical=Control.SIZE_EXPAND_FILL;pair.add_theme_stylebox_override("panel",_clean_box(Color.WHITE));right.add_child(pair)
- var visuals:=HBoxContainer.new();visuals.name="Stage7QuestionPair";visuals.add_theme_constant_override("separation",10);pair.add_child(visuals)
+ var pair:=MarginContainer.new();pair.name="Stage7QuestionCard";pair.size_flags_vertical=Control.SIZE_EXPAND_FILL;right.add_child(pair)
+ var visuals:=HBoxContainer.new();visuals.name="Stage7QuestionPair";visuals.add_theme_constant_override("separation",14);pair.add_child(visuals)
  for photo in [true,false]:
-  var column:=VBoxContainer.new();column.size_flags_horizontal=Control.SIZE_EXPAND_FILL;column.add_theme_constant_override("separation",6);visuals.add_child(column)
+  var image_panel:=PanelContainer.new();image_panel.name="Stage7QuizPhotoCard" if photo else "Stage7QuizPlanCard";image_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+  var image_skin:=_clean_box(Color.WHITE);image_skin.border_color=UI.EDGE;image_panel.add_theme_stylebox_override("panel",image_skin);visuals.add_child(image_panel)
+  var column:=VBoxContainer.new();column.add_theme_constant_override("separation",6);image_panel.add_child(column)
   var tools:=HBoxContainer.new();column.add_child(tools)
   var title:=label(tr_text("Kitchen photograph","မီးဖိုချောင်ဓာတ်ပုံ","キッチン写真") if photo else tr_text("Plan view","အပေါ်စီးပုံ","平面図"),17,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tools.add_child(title)
   var enlarge:=UI.button("↗",_open_question_image.bind(index,photo),false,38,17);enlarge.name="Stage7EnlargeQuestionPhoto" if photo else "Stage7EnlargeDrawing";tools.add_child(enlarge);_crisp_navigation(enlarge,false)
