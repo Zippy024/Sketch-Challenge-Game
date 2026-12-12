@@ -235,7 +235,7 @@ func _build_home() -> void:
 	_add_logo(Rect2(435,93,379,126))
 	var welcome:=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(430,233,580,83),43 if Progress.get_language()=="mm" else 72,true,Color("08235a"))
 	welcome.name="HomeWelcomeTitle"
-	Look.label(_design,_welcome_copy("Design and decorate your dream kitchen.","သင့်စိတ်ကူးထဲက မီးဖိုချောင်ကို ဒီဇိုင်းဆွဲပါ။","理想のキッチンをデザインしましょう。"),Rect2(417,322,606,37),21 if Progress.get_language()=="mm" else 25,true,Color("08235a"))
+	Look.label(_design,_welcome_copy("Design and decorate your dream kitchen.","မီးဖိုချောင် ဒီဇိုင်းကို ကစားရင်း လေ့လာလိုက်ပါ","理想のキッチンをデザインしましょう。"),Rect2(417,322,606,37),21 if Progress.get_language()=="mm" else 25,true,Color("08235a"))
 	var start:=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(452,370,536,76),true,func():action_requested.emit("new_game"))
 	start.name="StartGame"
 	start.tooltip_text=UI.text("Start Game")
@@ -286,10 +286,8 @@ func _build_home() -> void:
 func _build_levels() -> void:
 	_add_logo(Rect2(62,3,250,106))
 	_top_controls()
-	var eyebrow:=_level_label(_design,"Your kitchen design journey",Rect2(367,10,750,26),12,Color("126b99"),false,true)
-	eyebrow.name="LevelJourneyEyebrow"
-	_level_label(_design,"Choose your mission",Rect2(365,33,755,48),27 if Progress.get_language()=="mm" else 38,UI.INK,false,true)
-	_level_label(_design,"Complete kitchen design missions to build your skills.",Rect2(369,92,750,26),15,UI.INK,false)
+	var heading:=_level_label(_design,_welcome_copy("Select a Level","ကစားမည့်အဆင့်ကို ရွေးချယ်ပါ","ステージを選択"),Rect2(365,17,755,78),31 if Progress.get_language()=="mm" else 38,UI.INK,false,true)
+	heading.set_meta("locale_ignore",true)
 	_build_level_journey()
 	var board:=Panel.new()
 	board.name="MissionBoard"
