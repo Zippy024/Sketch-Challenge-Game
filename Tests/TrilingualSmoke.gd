@@ -131,7 +131,7 @@ func _run() -> void:
 		assert(home.find_child("DreamCookwareDivider",true,false)==null)
 		for control in ["StartGame","ContinueGame"]:
 			assert(hero.get_global_rect().encloses(home.find_child(control,true,false).get_global_rect()))
-		for control in ["SelectLevel","HowToPlay","HomeProgressButton"]:
+		for control in ["SelectLevel","HomeProgressButton"]:
 			assert(hero.get_global_rect().encloses(home.find_child(control,true,false).get_global_rect()))
 		assert(home.find_child("WelcomeKitchenPhoto",true,false)==null)
 		assert(home.find_child("RealKitchenIntroBackground",true,false)!=null)
@@ -139,7 +139,7 @@ func _run() -> void:
 		assert(home.find_child("GameGuide",true,false)==null)
 		assert(home.find_child("HomeWelcomeTitle",true,false).text=={"en":"Welcome!","mm":"ကြိုဆိုပါတယ်!","jp":"ようこそ！"}[language])
 		assert(home.find_child("StartGame",true,false)!=null)
-		for control in ["StartGame","ContinueGame","SelectLevel","HowToPlay","HomeProgressButton","BackToLanguage","Settings"]:
+		for control in ["StartGame","ContinueGame","SelectLevel","HomeProgressButton" ,"BackToLanguage"]:
 			var home_button=home.find_child(control,true,false)
 			var content=home_button.get_node("CenteredButtonContent")
 			for child in content.get_children():
@@ -151,14 +151,9 @@ func _run() -> void:
 				assert(button_skin.border_width_top==2 and button_skin.corner_radius_top_left>=roundi(home_button.size.y*0.5)-1)
 
 		assert(home.find_child("ContinueGame",true,false).disabled)
-		var settings=home.find_child("Settings",true,false)
-		assert(settings.size==Vector2(48,48))
-		var gear_icon=settings.get_node("CenteredButtonContent/ActionIcon")
-		assert(gear_icon.texture.get_width()>=96)
-		assert(absf(gear_icon.get_global_rect().get_center().x-settings.get_global_rect().get_center().x)<2)
+		assert(home.find_child("Settings",true,false)==null and home.find_child("HowToPlay",true,false)==null)
 		var language_back=home.find_child("BackToLanguage",true,false)
 		assert(language_back!=null and language_back.get_node("CenteredButtonContent/ActionIcon").texture!=null)
-		assert(absf(settings.get_global_rect().get_center().y-language_back.get_global_rect().get_center().y)<2)
 		assert(language_back.position.x<200 and language_back.position.y<80)
 		var language_row=language_back.get_node("CenteredButtonContent")
 		var language_icon=language_row.get_node("ActionIcon")
@@ -179,7 +174,7 @@ func _run() -> void:
 		menu.call("_show_levels")
 		await _wait()
 		var screen=menu.find_child("LevelSelectionScreen",true,false)
-		assert(screen!=null)
+		assert(screen!=null and screen.find_child("Settings",true,false)==null)
 		assert(screen.find_child("MissionBrief",true,false)==null)
 		var cards=screen.find_children("StageCard*","Button",true,false)
 		assert(cards.size()==Progress.STAGE_IDS.size())

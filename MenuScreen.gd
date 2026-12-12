@@ -15,7 +15,6 @@ var _level_fonts: Dictionary = {}
 const Welcome = preload("res://WelcomeStyle.gd")
 const WELCOME_SCALE := 0.85
 const WELCOME_LANGUAGE_SIZE := Vector2(152, 39)
-const WELCOME_SETTINGS_SIZE := Vector2(48, 48)
 const WELCOME_CORNER_INSET := 27.0
 const WELCOME_CORNER_CENTER_Y := 44.0
 
@@ -72,20 +71,22 @@ func _build() -> void:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
+	theme=UI.make_theme()
+	var art:=TextureRect.new()
+	art.name="RealKitchenIntroBackground"
+	art.texture=preload("res://MenuAssets/BlueWelcomeKitchen.webp")
+	art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	add_child(art)
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if levels:
-		theme=UI.make_theme()
-		UI.background(self)
-	else:
-		theme=UI.make_theme()
-		var art:=TextureRect.new()
-		art.name="RealKitchenIntroBackground"
-		art.texture=preload("res://MenuAssets/BlueWelcomeKitchen.webp")
-		art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-		art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		art.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		add_child(art)
-		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var wash:=ColorRect.new()
+		wash.color=Color("dff3ff",.68)
+		wash.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		add_child(wash)
+		wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_design=Control.new()
 	_design.size=Vector2(1440,810)
 	add_child(_design)
@@ -108,17 +109,7 @@ func _top_controls() -> void:
 		Progress.set_language(lang)
 		_build()
 	,13)
-	_put(_design,language,Rect2(1150,22,180,40))
-	var settings := UI.button("",func():action_requested.emit("settings"),false,44,16)
-	settings.name="Settings"
-	settings.icon=UI.icon("gear")
-	settings.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	settings.alignment=HORIZONTAL_ALIGNMENT_CENTER
-	settings.add_theme_color_override("icon_normal_color",UI.INK)
-	settings.add_theme_color_override("icon_hover_color",UI.TEAL)
-	settings.add_theme_constant_override("icon_max_width",24)
-	settings.tooltip_text=UI.text("Settings")
-	_put(_design,settings,Rect2(1350,22,46,44))
+	_put(_design,language,Rect2(1216,22,180,40))
 
 
 func _welcome_copy(english: String, myanmar: String, japanese: String) -> String:
@@ -235,7 +226,7 @@ func _build_home() -> void:
 	_add_logo(Rect2(435,93,379,126))
 	var welcome:=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(430,233,580,83),43 if Progress.get_language()=="mm" else 72,true,Color("08235a"))
 	welcome.name="HomeWelcomeTitle"
-	Look.label(_design,_welcome_copy("Design and decorate your dream kitchen.","မီးဖိုချောင် ဒီဇိုင်းကို ကစားရင်း လေ့လာလိုက်ပါ","理想のキッチンをデザインしましょう。"),Rect2(417,322,606,37),21 if Progress.get_language()=="mm" else 25,true,Color("08235a"))
+	Look.label(_design,_welcome_copy("Learn kitchen design as you play.","မီးဖိုချောင် ဒီဇိုင်းကို ကစားရင်း လေ့လာလိုက်ပါ","遊びながらキッチンの設計を学ぼう。"),Rect2(417,322,606,37),21 if Progress.get_language()=="mm" else 25,true,Color("08235a"))
 	var start:=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(452,370,536,76),true,func():action_requested.emit("new_game"))
 	start.name="StartGame"
 	start.tooltip_text=UI.text("Start Game")
@@ -254,9 +245,8 @@ func _build_home() -> void:
 	_put(_design,progress_surface,Rect2(422,553,596,49))
 	var progress:=preload("res://HomeProgress.gd").new()
 	_put(_design,progress,Rect2(422,553,596,49))
-	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(417,630,198,49),"levels")
-	_welcome_bottom_action("HowToPlay",_welcome_copy("How to Play","ကစားနည်း","遊び方"),"help",Rect2(626,630,190,49),"guide")
-	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(839,630,184,49),"progress")
+	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(452,630,258,49),"levels")
+	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(730,630,258,49),"progress")
 	var back:=_welcome_button(UI.text("Language"),"globe",Rect2(Vector2.ZERO,WELCOME_LANGUAGE_SIZE),false,func():action_requested.emit("language"))
 	back.name="BackToLanguage"
 	back.add_theme_font_size_override("font_size",15 if Progress.get_language()!="mm" else 13)
@@ -273,10 +263,6 @@ func _build_home() -> void:
 	arrow.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	arrow.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	language_row.add_child(arrow)
-	var settings:=_welcome_button("","gear",Rect2(Vector2.ZERO,WELCOME_SETTINGS_SIZE),false,func():action_requested.emit("settings"))
-	settings.name="Settings"
-	settings.tooltip_text=UI.text("Settings")
-	_welcome_content(settings,"gear",Color("08235a"),23,0)
 	if paused_game:
 		var back_to_game:=_welcome_button(UI.text("Back to Game"),"undo",Rect2(597,762,246,42),false,func():action_requested.emit("back"))
 		back_to_game.name="ResumeGame"
@@ -571,12 +557,7 @@ func _fit() -> void:
 	if not levels and factor>0.0:
 		# Corner buttons follow the actual viewport, not the centered card.
 		var language_button:=_design.get_node_or_null("BackToLanguage") as Button
-		var settings_button:=_design.get_node_or_null("Settings") as Button
 		if language_button:
 			language_button.scale=Vector2.ONE/WELCOME_SCALE
 			var corner:=Vector2(WELCOME_CORNER_INSET,WELCOME_CORNER_CENTER_Y-WELCOME_LANGUAGE_SIZE.y*0.5)*factor
 			language_button.position=(corner-_design.position)/design_scale
-		if settings_button:
-			settings_button.scale=Vector2.ONE/WELCOME_SCALE
-			var corner:=Vector2(size.x-(WELCOME_CORNER_INSET+WELCOME_SETTINGS_SIZE.x)*factor,(WELCOME_CORNER_CENTER_Y-WELCOME_SETTINGS_SIZE.y*0.5)*factor)
-			settings_button.position=(corner-_design.position)/design_scale
