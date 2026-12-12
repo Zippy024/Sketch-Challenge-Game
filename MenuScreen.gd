@@ -174,7 +174,7 @@ func _welcome_button(title: String, icon_key: String, rect: Rect2, primary: bool
 	button.add_theme_font_override("font",UI.font_for_text(title,true))
 	button.add_theme_font_size_override("font_size",(39 if primary else 31) if Progress.get_language()!="mm" else (29 if primary else 24))
 	button.pressed.connect(callback)
-	Welcome.button(button,primary,rect.size.y)
+	Welcome.button(button,primary,rect.size.y,false,Color("005ad5"))
 	_put(_design,button,rect)
 	_welcome_content(button,icon_key,Color.WHITE if primary else Color("08235a"),34 if primary else 30,10)
 	# The visible label is drawn by the centered content. Its native duplicate
@@ -208,8 +208,8 @@ func _build_home() -> void:
 	_put(_design,hero,frame)
 	_welcome_shape("DreamGlassPanel",frame,"""<svg xmlns="http://www.w3.org/2000/svg" width="684" height="662" viewBox="0 0 684 662">
 	  <defs>
-	    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d3ecff"/><stop offset=".42" stop-color="#e4f5ff"/><stop offset="1" stop-color="#b5defb"/></linearGradient>
-	    <linearGradient id="header" x1="0" y1="0" x2="1" y2=".75"><stop stop-color="#2598ed"/><stop offset="1" stop-color="#0871cf"/></linearGradient>
+	    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d3ecff"/><stop offset=".42" stop-color="#e4f5ff"/><stop offset="1" stop-color="#abe2ff"/></linearGradient>
+	    <linearGradient id="header" x1="0" y1="0" x2="1" y2=".75"><stop stop-color="#00acff"/><stop offset="1" stop-color="#0056dc"/></linearGradient>
 	    <path id="outline" d="M5 89C5 40 49 4 110 4H480C526 4 514 55 550 55H614C654 55 679 79 679 110V595Q679 653 618 653H66Q5 653 5 595Z"/>
 	    <clipPath id="frame"><use href="#outline"/></clipPath>
 	  </defs>
@@ -219,7 +219,7 @@ func _build_home() -> void:
 	    <path d="M0 0H684V108C562 27 358 201 0 141Z" fill="url(#header)"/>
 	    <path d="M0 141C358 201 562 27 684 108" fill="none" stroke="#88cafd" stroke-width="7"/>
 	    <path d="M0 138C358 198 562 24 684 105" fill="none" stroke="#e7f7ff" stroke-width="3"/>
-	    <path d="M60 650C236 584 391 690 643 611" fill="none" stroke="#147acc" stroke-width="3"/>
+	    <path d="M60 650C236 584 391 690 643 611" fill="none" stroke="#0072ef" stroke-width="3"/>
 	  </g>
 	  <use href="#outline" fill="none" stroke="#f7fcff" stroke-width="5"/>
 	  <path d="M10 89C10 44 51 10 110 10H480C520 10 508 61 550 61H614C650 61 674 81 674 110V595Q674 647 618 647H66Q10 647 10 595Z" fill="none" stroke="#b3e0ff" stroke-width="2"/>
@@ -239,7 +239,7 @@ func _build_home() -> void:
 	var progress_surface:=Panel.new()
 	progress_surface.name="HomeProgressSurface"
 	progress_surface.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var score_skin:=UI.box(Color("b5dfff"),Color("b5dfff"),28,0)
+	var score_skin:=UI.box(Color("b9e8ff"),Color("b9e8ff"),28,0)
 	score_skin.set_border_width_all(2)
 	score_skin.shadow_size=1
 	progress_surface.add_theme_stylebox_override("panel",score_skin)
@@ -271,15 +271,21 @@ func _build_home() -> void:
 		_welcome_content(back_to_game,"undo",Color("071633"),20,7)
 
 func _build_levels() -> void:
-	_add_logo(Rect2(62,3,250,106))
+	_welcome_shape("LevelWave",Rect2(0,0,1440,116),"""<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="116">
+	<defs><linearGradient id="sea" x2=".7" y2="1"><stop stop-color="#00baff"/><stop offset=".65" stop-color="#0075ed"/><stop offset="1" stop-color="#0044b9"/></linearGradient>
+	<radialGradient id="light"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+	<path fill="#7dd8ff" d="M0 0H1440V85C1200 7 1080 116 720 115S220 31 0 66Z"/>
+	<path fill="url(#sea)" stroke="#fff" stroke-width="3" d="M-4 -4H1444V65C1230 17 1040 108 720 108S200 14 -4 54Z"/>
+	<ellipse cx="186" cy="55" rx="191" ry="75" fill="url(#light)"/></svg>""")
+	_add_logo(Rect2(62,3,250,100))
 	_top_controls()
-	var heading:=_level_label(_design,_welcome_copy("Select a Level","ကစားမည့်အဆင့်ကို ရွေးချယ်ပါ","ステージを選択"),Rect2(365,17,755,78),31 if Progress.get_language()=="mm" else 38,Color("071633"),false,true)
+	var heading:=_level_label(_design,_welcome_copy("Select a Level","ကစားမည့်အဆင့်ကို ရွေးချယ်ပါ","ステージを選択"),Rect2(342,8,756,78),31 if Progress.get_language()=="mm" else 38,Color.WHITE,true,true)
 	heading.set_meta("locale_ignore",true)
 	_build_level_journey()
 	var board:=Panel.new()
 	board.name="MissionBoard"
 	board.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var board_style:=UI.box(Color(0.68,0.88,1,0.90),Color("e8fcff"),28,0)
+	var board_style:=UI.box(Color(0.69,0.90,1,0.78),Color("e8fcff"),28,0)
 	board_style.shadow_size=12
 	board.add_theme_stylebox_override("panel",board_style)
 	_put(_design,board,Rect2(46,182,1348,546))
@@ -397,7 +403,7 @@ func _card(stage: int, rect: Rect2) -> void:
 	card.disabled=not available
 	card.text=""
 	card.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND if available else Control.CURSOR_ARROW
-	card.add_theme_stylebox_override("normal",_level_card_style(Color("d6f1ff"),Color("a9e5ff"),selected))
+	card.add_theme_stylebox_override("normal",_level_card_style(Color("def5ff"),Color("a9e5ff"),selected))
 	card.add_theme_stylebox_override("hover",_level_card_style(Color("e5faff"),Color("008fe8"),true))
 	card.add_theme_stylebox_override("pressed",_level_card_style(Color("d6f0f7"),Color("008fe8"),true))
 	card.add_theme_stylebox_override("disabled",_level_card_style(Color(0.88,0.95,0.98,0.94),Color("e6f5fb")))
@@ -426,9 +432,9 @@ func _card(stage: int, rect: Rect2) -> void:
 		glow.name="SelectedStageGlow"
 		glow.show_behind_parent=true
 		glow.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		var outline:=UI.box(Color.TRANSPARENT,Color("008fe8"),23,0)
+		var outline:=UI.box(Color.TRANSPARENT,Color("ffbc12"),23,0)
 		outline.set_border_width_all(3)
-		outline.shadow_color=Color(0,0.68,0.78,0.23)
+		outline.shadow_color=Color(1,0.65,0.02,0.45)
 		outline.shadow_size=10
 		outline.shadow_offset=Vector2.ZERO
 		glow.add_theme_stylebox_override("panel",outline)
@@ -437,8 +443,8 @@ func _card(stage: int, rect: Rect2) -> void:
 		ring.name="SelectedStageOutline"
 		ring.z_index=2
 		ring.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		var ring_style:=UI.box(Color.TRANSPARENT,Color("008fe8"),20,0)
-		ring_style.set_border_width_all(2)
+		var ring_style:=UI.box(Color.TRANSPARENT,Color("ffce24"),20,0)
+		ring_style.set_border_width_all(4)
 		ring_style.shadow_size=0
 		ring.add_theme_stylebox_override("panel",ring_style)
 		_put(card,ring,Rect2(-1,-1,246,250))
@@ -528,12 +534,12 @@ func _card(stage: int, rect: Rect2) -> void:
 		tab.name="SelectedStageTag"
 		tab.z_index=5
 		tab.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		var tab_style:=UI.box(Color("fff7da"),Color("d8c98e"),7,0)
+		var tab_style:=UI.box(Color("ffdf58"),Color("ffb710"),7,0)
 		tab_style.shadow_size=2
 		tab.add_theme_stylebox_override("panel",tab_style)
 		_put(card,tab,Rect2(144,-10,99,22))
 		tab.rotation=0.05
-		_level_label(tab,"Selected",Rect2(3,0,93,22),10,Color("246c85"),true,true)
+		_level_label(tab,"Selected",Rect2(3,0,93,22),10,Color("503609"),true,true)
 		var play:=_button("Play",true,15)
 		play.name="SelectedPlayButton"
 		play.icon=preload("res://MenuAssets/level-play.svg")
@@ -555,6 +561,11 @@ func _fit() -> void:
 	var design_scale := factor if levels else factor * WELCOME_SCALE
 	_design.scale=Vector2.ONE*design_scale
 	_design.position=((size-Vector2(1440,810)*design_scale)*0.5).round()
+	if levels and factor>0.0:
+		var wave:=_design.get_node_or_null("LevelWave") as TextureRect
+		if wave:
+			wave.position=-_design.position/design_scale
+			wave.size=Vector2(size.x/design_scale,116-wave.position.y)
 	if not levels and factor>0.0:
 		# Corner buttons follow the actual viewport, not the centered card.
 		var language_button:=_design.get_node_or_null("BackToLanguage") as Button
