@@ -268,6 +268,16 @@ static func brand_logo() -> Texture2D:
 		_brand_texture=ImageTexture.create_from_image(pixels)
 	return _brand_texture
 
+static var _brand_mark_texture: Texture2D
+static func brand_mark() -> Texture2D:
+	if _brand_mark_texture==null:
+		var source=load("res://LoadingAssets/KitchenLogoMark.webp") as Texture2D
+		var pixels=source.get_image()
+		if pixels.is_compressed():pixels.decompress()
+		pixels.generate_mipmaps()
+		_brand_mark_texture=ImageTexture.create_from_image(pixels)
+	return _brand_mark_texture
+
 static func logo(width: int = 150, height: int = 54) -> TextureRect:
 	var mark := TextureRect.new()
 	mark.texture = brand_logo()
