@@ -50,10 +50,24 @@ func _run() -> void:
 	assert(vector is DPITexture and vector.get_size() == Vector2(32, 24))
 	var cached := preload("res://AquaStyle.gd")._svg("rendering-quality-test", svg)
 	assert(cached is DPITexture and cached.get_size() == Vector2(32, 24))
+	var button:=Button.new();button.size=Vector2(180,44)
+	var button_style:=StyleBoxFlat.new();button_style.bg_color=Color("f1f8ff");button_style.border_color=Color("abcde8");button_style.set_border_width_all(1);button_style.set_corner_radius_all(22);button_style.set_content_margin_all(8);button_style.shadow_size=3
+	button.add_theme_stylebox_override("normal",button_style);host.add_child(button)
+	for index in range(6):await process_frame
+	var button_edge:=button.get_theme_stylebox("normal") as StyleBoxFlat
+	assert(button_edge!=null and button_edge.get_border_width(SIDE_LEFT)==2 and button_edge.shadow_size==0)
+	assert(button_edge.bg_color==button_style.bg_color and button_edge.get_corner_radius(CORNER_TOP_LEFT)==22 and button_edge.get_content_margin(SIDE_LEFT)==8)
+	var button_pixels:Vector2=(button.get_viewport_transform()*button.get_global_transform()).get_scale().abs()
+	assert(is_equal_approx(button_edge.anti_aliasing_size*maxf(button_pixels.x,button_pixels.y),.75))
+	var icon_button:=Button.new();icon_button.size=Vector2(30,30)
+	var empty_face:=StyleBoxFlat.new();empty_face.bg_color=Color.TRANSPARENT;empty_face.set_border_width_all(0)
+	icon_button.add_theme_stylebox_override("normal",empty_face);host.add_child(icon_button)
+	for index in range(6):await process_frame
+	assert(icon_button.get_theme_stylebox("normal").get_border_width(SIDE_LEFT)==0,"Keep intentionally borderless icon controls borderless")
 	host.queue_free()
 	await process_frame
 	await _verify_scenes()
-	print("RENDER_QUALITY_OK: unchanged geometry, colors and style metrics; physical-pixel AA; stable refresh; vector logical sizes")
+	print("RENDER_QUALITY_OK: stable layout; crisp native button borders; preserved panel metrics; physical-pixel AA")
 	quit()
 
 func _snapshot(scene: Node) -> Dictionary:
@@ -64,6 +78,7 @@ func _snapshot(scene: Node) -> Dictionary:
 		if control is Label or control is Button:
 			entry["font_size"] = control.get_theme_font_size("font_size")
 		for state in ["panel", "normal", "hover", "pressed", "disabled", "focus"]:
+			if control is BaseButton or bool(control.get_meta("crisp_button_like",false)):continue
 			if not control.has_theme_stylebox(state): continue
 			var style = control.get_theme_stylebox(state)
 			if not style is StyleBoxFlat: continue

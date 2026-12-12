@@ -172,7 +172,12 @@ func _fit() -> void:
 				var base: Rect2=element.get_meta("brand_rect")
 				element.position=(base.position*factor).round()
 				element.size=(base.size*factor).round()
-				if element is Label:element.add_theme_font_size_override("font_size",roundi(17*factor))
+				if element is Label:element.add_theme_font_size_override("font_size",roundi(18*factor))
+				if element.name=="BrandUnderline":
+					var caption:=child.get_node("HeaderBrandCaption") as Label
+					var text_width:=minf(caption.size.x,caption.get_theme_font("font").get_string_size(caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption.get_theme_font_size("font_size")).x)
+					element.size.x=roundf(text_width*.5)
+					element.position.x=roundf(caption.position.x+text_width*.25)
 				var aligned:=UI.Gloss.pixel_rect(child,Rect2(element.position,element.size))
 				element.position=aligned.position;element.size=aligned.size
 
@@ -255,7 +260,7 @@ func _refresh() -> void:
 		point.set_meta("stage",i);point.set_meta("current",active);point.set_meta("completed",done);point.set_meta("locked",locked)
 		point.tooltip_text=UI.text("Stage %d")%i;point.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND;point.focus_mode=Control.FOCUS_ALL
 		var tab_size:=Vector2(39,32)
-		point.position=Vector2(460.0+P.STAGE_IDS.find(i)*(424.0/maxi(1,P.STAGE_IDS.size()-1)),HEADER_CENTER_Y)-tab_size*0.5;point.size=tab_size;point.set_meta("header_base_rect",Rect2(point.position,point.size))
+		point.position=Vector2(415.0+P.STAGE_IDS.find(i)*(469.0/maxi(1,P.STAGE_IDS.size()-1)),HEADER_CENTER_Y)-tab_size*0.5;point.size=tab_size;point.set_meta("header_base_rect",Rect2(point.position,point.size))
 		point.gui_input.connect(_stage_pressed.bind(i));design.add_child(point);_stage_nodes.append(point)
 		var caption=UI.inline_label("%02d"%i,11,true);caption.name="CurrentStageLabel" if active else "ReachStageLabel";caption.set_meta("locale_ignore",true);caption.clip_text=true;caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.add_theme_color_override("font_color",Color.WHITE if locked or (done and not active) else Color("08235a"));point.add_child(caption)
 		point.mouse_entered.connect(func():point.self_modulate=Color(1.06,1.06,1.06,1))
@@ -275,18 +280,17 @@ func _node_art(parent: Control,title: String,texture: Texture2D,rect: Rect2) -> 
 	var icon=TextureRect.new();icon.name=title;icon.texture=texture;icon.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;icon.set_meta("decoration_rect",rect);icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.mouse_filter=Control.MOUSE_FILTER_IGNORE;parent.add_child(icon)
 
 func _build_controls() -> void:
-	var rail=TextureRect.new();rail.name="StageRibbonTrack";rail.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;rail.set_meta("ribbon_surface","track");rail.position=Vector2(460,27);rail.size=Vector2(424,10);rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;design.add_child(rail);design.move_child(rail,1)
-	var badge=TextureRect.new();badge.name="RibbonLevelBadge";badge.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;badge.set_meta("ribbon_surface","label");badge.position=Vector2(360,18);badge.size=Vector2(76,28);badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;design.add_child(badge)
+	var rail=TextureRect.new();rail.name="StageRibbonTrack";rail.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;rail.set_meta("ribbon_surface","track");rail.position=Vector2(415,27);rail.size=Vector2(469,10);rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;design.add_child(rail);design.move_child(rail,1)
+	var badge=TextureRect.new();badge.name="RibbonLevelBadge";badge.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;badge.set_meta("ribbon_surface","label");badge.position=Vector2(315,18);badge.size=Vector2(76,28);badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;design.add_child(badge)
 	var star=TextureRect.new();star.name="RibbonLevelStar";star.texture=Look.symbol("layers");star.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;star.modulate=Color.WHITE;star.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;star.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge.add_child(star)
 	var level=UI.inline_label("LEVEL",20,true);level.name="RibbonLevelLabel";level.set_meta("locale_ignore",true);level.clip_text=true;level.add_theme_color_override("font_color",Color.WHITE);badge.add_child(level)
-	var brand:=Control.new();brand.name="HeaderBrandTitle";brand.set_meta("brand_name","Kitchen Layout Game");brand.mouse_filter=Control.MOUSE_FILTER_IGNORE;brand.position=Vector2(15,2);brand.size=Vector2(335,60);design.add_child(brand)
-	var mark:=TextureRect.new();mark.texture=UI.brand_mark();mark.name="Stage1Logo" if stage==1 else "GameLogo";mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;mark.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;mark.mouse_filter=Control.MOUSE_FILTER_IGNORE;mark.set_meta("brand_rect",Rect2(0,0,78,60));brand.add_child(mark)
-	var divider:=ColorRect.new();divider.name="BrandDivider";divider.color=Color("b6eaff");divider.mouse_filter=Control.MOUSE_FILTER_IGNORE;divider.set_meta("brand_rect",Rect2(90,12,1,36));brand.add_child(divider)
-	var title:=UI.inline_label("Kitchen Layout Game",17,true);title.name="HeaderBrandCaption";title.set_meta("locale_ignore",true);title.add_theme_font_override("font",UI.font(true,"en"));title.add_theme_color_override("font_color",Color.WHITE);title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;title.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;title.clip_text=true;title.mouse_filter=Control.MOUSE_FILTER_IGNORE;title.set_meta("brand_rect",Rect2(102,7,233,40));brand.add_child(title)
-	var accent:=TextureRect.new();accent.name="BrandUnderline";accent.texture=svg('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="5" viewBox="0 0 220 5"><path d="M0 3Q110 -2 220 3Q110 7 0 3Z" fill="#65dcff"/></svg>');accent.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;accent.mouse_filter=Control.MOUSE_FILTER_IGNORE;accent.set_meta("brand_rect",Rect2(112,49,213,4));brand.add_child(accent)
+	var brand:=Control.new();brand.name="HeaderBrandTitle";brand.set_meta("brand_name","Kitchen Layout Game");brand.mouse_filter=Control.MOUSE_FILTER_IGNORE;brand.position=Vector2(15,2);brand.size=Vector2(290,60);design.add_child(brand)
+	var mark:=TextureRect.new();mark.texture=UI.brand_mark();mark.name="Stage1Logo" if stage==1 else "GameLogo";mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;mark.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;mark.mouse_filter=Control.MOUSE_FILTER_IGNORE;mark.set_meta("brand_rect",Rect2(0,5,66,50));brand.add_child(mark)
+	var title:=UI.inline_label("Kitchen Layout Game",18,true);title.name="HeaderBrandCaption";title.set_meta("locale_ignore",true);title.add_theme_font_override("font",UI.font(true,"en"));title.add_theme_color_override("font_color",Color.WHITE);title.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT;title.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;title.clip_text=true;title.mouse_filter=Control.MOUSE_FILTER_IGNORE;title.set_meta("brand_rect",Rect2(74,7,216,40));brand.add_child(title)
+	var accent:=TextureRect.new();accent.name="BrandUnderline";accent.texture=svg('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="5" viewBox="0 0 220 5"><path d="M0 3Q110 -2 220 3Q110 7 0 3Z" fill="#65dcff"/></svg>');accent.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;accent.mouse_filter=Control.MOUSE_FILTER_IGNORE;accent.set_meta("brand_rect",Rect2(96,47,108,4));brand.add_child(accent)
 	_add_command("Stage%dRetry"%stage,"Retry","retry",retry_action,Rect2(921,18,83,28))
 	_add_command("Stage1MenuButton" if stage==1 else "GameMenuButton","Menu","stage",menu_action,Rect2(1012,18,83,28))
-	var status:=PanelContainer.new();status.name="GameLanguageStatus";status.set_meta("locale_ignore",true);status.set_meta("language",P.get_language());status.mouse_filter=Control.MOUSE_FILTER_STOP;status.focus_mode=Control.FOCUS_NONE;status.position=Vector2(1105,19);status.size=Vector2(52,26);status.tooltip_text={"jp":"日本語 — Japanese","mm":"မြန်မာ — Myanmar","en":"English"}[P.get_language()];design.add_child(status)
+	var status:=PanelContainer.new();status.name="GameLanguageStatus";status.set_meta("locale_ignore",true);status.set_meta("crisp_button_like",true);status.set_meta("language",P.get_language());status.mouse_filter=Control.MOUSE_FILTER_STOP;status.focus_mode=Control.FOCUS_NONE;status.position=Vector2(1105,19);status.size=Vector2(52,26);status.tooltip_text={"jp":"日本語 — Japanese","mm":"မြန်မာ — Myanmar","en":"English"}[P.get_language()];design.add_child(status)
 	var center:=CenterContainer.new();center.mouse_filter=Control.MOUSE_FILTER_IGNORE;status.add_child(center)
 	var emblem:=TextureRect.new();emblem.name="LanguageFlag";emblem.texture=flag(P.get_language());emblem.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;emblem.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;emblem.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;emblem.mouse_filter=Control.MOUSE_FILTER_IGNORE;center.add_child(emblem)
 

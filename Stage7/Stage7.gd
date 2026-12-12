@@ -50,6 +50,9 @@ const AWARENESS_SHORT_NAMES=[
 var language: String="en"
 var state: Dictionary={}
 var _spoken_key: String=""
+var _navigation_parent: VBoxContainer
+var _part_heading: HBoxContainer
+var _part_title: Label
 var _pause_menu: Control
 var _zoom_overlay: Control
 var _session_save_suspended: bool=false
@@ -82,6 +85,7 @@ func _process(delta: float) -> void:
 
 func _build() -> void:
  _zoom_overlay=null
+ _navigation_parent=null
  for child in get_children():
   remove_child(child);child.queue_free()
  state=P.awareness_state()
@@ -90,18 +94,19 @@ func _build() -> void:
  if int(state.phase)==2 and P.awareness_passed():
   P.complete(7);Rating.finish(7)
  var page:=UI.page(self,7,tr_text("Kitchen Layout Awareness","မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","キッチンレイアウト学習"),_open_game_menu,_change_language,_retry_all)
- var heading:=HBoxContainer.new();heading.add_theme_constant_override("separation",10);page.add_child(heading)
+ var heading:=HBoxContainer.new();heading.name="Stage7PartHeading";heading.add_theme_constant_override("separation",10);_part_heading=heading
  var title:=label(tr_text("Stage 7 · Kitchen Layout Awareness","အဆင့် ၇ · မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","ステージ7 · キッチンレイアウトを学ぼう"),21,true)
- title.name="Stage7Title";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;heading.add_child(title)
+ title.name="Stage7Title";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;heading.add_child(title);_part_title=title;UI.decorate_heading(title,"plan")
  var quiz:=UI.button(tr_text("2 · Knowledge check","2 · ပြန်စစ်မယ်","2 · 確認問題"),_start_quiz,int(state.phase)>0,0,14)
  quiz.name="Stage7QuizTab";quiz.disabled=state.visited.count(true)!=8;quiz.visible=false;heading.add_child(quiz)
  if int(state.phase)==0:
-  page.add_theme_constant_override("separation",6)
   title.text=tr_text("Part 1 · Learn about kitchen layouts","Part 1 · မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","パート1 · キッチンの配置を学ぼう")
-  title.name="Stage7LearningHeading";title.add_theme_font_size_override("font_size",_learning_font(25))
+  title.name="Stage7LearningHeading";title.add_theme_font_size_override("font_size",20)
  if int(state.phase)==0:_learning(page)
  elif int(state.phase)==1:_quiz(page)
- else:_results(page)
+ else:
+  var results:=UI.card_stack(page,true);UI.frame_card(results,"workspace");results.get_parent().name="Stage7ResultPanel";results.add_child(_part_heading);_navigation_parent=results
+  _results(results)
  _footer()
 
 func _clean_box(fill: Color=UI.INPUT) -> StyleBoxFlat:
@@ -137,7 +142,6 @@ func _learning(parent: VBoxContainer) -> void:
  var workspace:=UI.workspace_split(parent);workspace.name="AwarenessWorkspace"
  var side:=UI.card_stack(workspace,true)
  UI.frame_card(side,"sidebar")
- side.get_parent().add_theme_stylebox_override("panel",_clean_box())
  var sidebar: PanelContainer=side.get_parent() as PanelContainer;sidebar.name="AwarenessSidebar"
  side.add_theme_constant_override("separation",5)
  var contents_heading:=label(tr_text("LESSONS · 8 layouts","သင်ခန်းစာခေါင်းစဉ်များ · ၈ မျိုး","レッスン一覧 · 8種類"),_learning_font(20),true)
@@ -156,9 +160,9 @@ func _learning(parent: VBoxContainer) -> void:
  instruction.name="Stage7LearningInstruction"
  var main:=UI.card_stack(workspace,true)
  UI.frame_card(main,"workspace")
- main.get_parent().add_theme_stylebox_override("panel",_clean_box())
  var detail: PanelContainer=main.get_parent() as PanelContainer;detail.name="AwarenessDetailPanel"
  main.add_theme_constant_override("separation",8)
+ main.add_child(_part_heading);_navigation_parent=main
  var line:=HBoxContainer.new();line.add_theme_constant_override("separation",10);main.add_child(line)
  # Use a consistent title font and one line for all eight lessons in this language.
  var title_size: int=_learning_font(24)
@@ -237,7 +241,7 @@ func _quiz(parent: VBoxContainer) -> void:
  var position: int=int(state.question)
  var index: int=int(state.order[position])
  var reference: bool=Questions.QUESTIONS[index].get("reference",false)
- var heading:=find_child("Stage7Title",true,false) as Label
+ var heading: Label=_part_title
  heading.text=tr_text("Part 2 · Questions","Part 2 · မေးခွန်းများ","パート2 · 確認問題")
  var split:=UI.workspace_split(parent);split.name="Stage7QuizColumns"
  var left:=VBoxContainer.new();left.size_flags_horizontal=Control.SIZE_FILL;split.add_child(left)
@@ -247,7 +251,6 @@ func _quiz(parent: VBoxContainer) -> void:
  trainer_name.set_meta("locale_ignore",true)
  trainer_name.text=tr_text("Trainer","သင်ကြားသူ","トレーナー")
  UI.style_customer_name(trainer_name)
- customer.bubble.custom_minimum_size.y=260
  customer.name.get_parent().get_parent().get_child(0).name="Stage7CustomerPortrait"
  var question: Label=customer.question;question.name="Stage7CustomerQuestion"
  question.text=UI.bullet_text(Data.text(Questions.QUESTIONS[index].request,language));question.visible_characters=-1
@@ -259,8 +262,8 @@ func _quiz(parent: VBoxContainer) -> void:
   _spoken_key=key;speech.start.call_deferred(question,path)
  else:
   speech.caption=question;speech.player.stream=load(path);question.visible_characters=-1
- var right:=VBoxContainer.new();right.size_flags_horizontal=Control.SIZE_EXPAND_FILL;right.add_theme_constant_override("separation",8);split.add_child(right)
- var count:=label(tr_text("Question %d / 6","မေးခွန်း %d / 6","問題 %d / 6")%[position+1],21,true);count.name="Stage7QuestionCount";right.add_child(count)
+ var right:=UI.card_stack(split,true);UI.frame_card(right,"workspace");right.get_parent().name="Stage7QuestionPanel";right.add_child(_part_heading);_navigation_parent=right
+ var count:=label(tr_text("Question %d / 6","မေးခွန်း %d / 6","問題 %d / 6")%[position+1],16,true);count.name="Stage7QuestionCount";count.autowrap_mode=TextServer.AUTOWRAP_OFF;_part_heading.add_child(count)
  var hint:=UI.workspace_guidance(tr_text("Study the reference plan, then choose the kitchen type.","မူရင်း Reference Plan ကိုကြည့်ပြီး Kitchen type ရွေးပါ။","参考図面を見て、キッチンタイプを選んでください。") if reference else tr_text("Compare the photograph and top view, then choose one answer.","ဓာတ်ပုံနှင့် အပေါ်စီးပုံကို ယှဉ်ကြည့်ပြီး အဖြေရွေးပါ။","写真と平面図を見比べ、答えを選んでください。"));hint.name="Stage7QuestionGuidance";right.add_child(hint)
  var pair:=MarginContainer.new();pair.name="Stage7QuestionCard";pair.size_flags_vertical=Control.SIZE_EXPAND_FILL;right.add_child(pair)
  var visuals:=HBoxContainer.new();visuals.name="Stage7QuestionPair";visuals.add_theme_constant_override("separation",14);pair.add_child(visuals)
@@ -342,12 +345,8 @@ func _results(parent: VBoxContainer) -> void:
  var levels:=UI.button(tr_text("View levels","အဆင့်များကို ကြည့်မယ်","ステージ選択へ"),_go_levels,false,0,15);levels.name="Stage7ViewLevels";parent.add_child(levels)
 
 func _footer() -> void:
- var old=find_child("GameFooterInstruction",true,false)
- if old==null:return
- var panel: Node=old.get_parent();panel.remove_child(old);old.queue_free()
- var footer_style:=StyleBoxEmpty.new();footer_style.content_margin_top=4;footer_style.content_margin_bottom=4
- panel.add_theme_stylebox_override("panel",footer_style)
- var row:=HBoxContainer.new();row.add_theme_constant_override("separation",12);panel.add_child(row)
+ if not is_instance_valid(_navigation_parent):return
+ var row:=HBoxContainer.new();row.name="Stage7Navigation";row.add_theme_constant_override("separation",12);_navigation_parent.add_child(row)
  var back:=UI.button(tr_text("← Back","← နောက်သို့","← 戻る"),_back,false,110,14);back.add_theme_font_size_override("font_size",_learning_font(18));back.name="Stage7Back";row.add_child(back);_crisp_navigation(back,false)
  back.visible=int(state.phase)==0
  back.disabled=int(state.lesson)==0
