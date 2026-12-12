@@ -11,9 +11,9 @@ void fragment() {
 	// in the framebuffer instead of allocating a very wide DPI raster texture.
 	vec2 p=UV*vec2(1172.0,64.0);
 	float y=clamp(p.y/64.0,0.0,1.0);
-	vec3 top=vec3(0.0,142.0,209.0)/255.0;
-	vec3 middle=vec3(8.0,101.0,185.0)/255.0;
-	vec3 bottom=vec3(6.0,67.0,143.0)/255.0;
+	vec3 top=vec3(0.0,152.0,255.0)/255.0;
+	vec3 middle=vec3(0.0,125.0,242.0)/255.0;
+	vec3 bottom=vec3(0.0,89.0,222.0)/255.0;
 	vec3 fill=y<0.24 ? mix(top,middle,y/0.24) : mix(middle,bottom,(y-0.24)/0.76);
 	float d=rounded_box(p,vec2(586.0,32.0),vec2(584.5,30.5),14.0);
 	float aa=max(fwidth(d),0.0001);
@@ -22,7 +22,7 @@ void fragment() {
 	float inset=rounded_box(p,vec2(586.0,32.0),vec2(581.0,27.0),11.0);
 	float inset_aa=max(fwidth(inset),0.0001);
 	float inset_line=1.0-smoothstep(0.5-inset_aa*0.5,0.5+inset_aa*0.5,abs(inset));
-	color=mix(color,vec3(114.0,214.0,245.0)/255.0,inset_line*0.7);
+	color=mix(color,vec3(114.0,214.0,245.0)/255.0,inset_line*0.14);
 	float line_aa=max(fwidth(p.x),0.0001);
 	float divider=(1.0-smoothstep(0.5-line_aa*0.5,0.5+line_aa*0.5,abs(p.x-839.0)))*step(14.0,p.y)*step(p.y,50.0);
 	color=mix(color,vec3(139.0,219.0,242.0)/255.0,divider*0.5);

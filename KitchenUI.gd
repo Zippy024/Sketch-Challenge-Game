@@ -1,14 +1,14 @@
 extends RefCounted
 const Gloss=preload("res://GlossSurfaces.gd")
 const Progress = preload("res://GameProgress.gd")
-const INK := Color("071633")
+const INK := Color("08235a")
 const MUTED := Color("315678")
-const TEAL := Color("008fe8")
+const TEAL := Color("086aea")
 const PANEL := Color("ffffff")
 const SPEECH := Color("eaf9ff")
 const INPUT := Color("f4fcff")
 const CANVAS := Color("fbfdff")
-const EDGE := Color("62a8d6")
+const EDGE := Color("4193f5")
 const INPUT_EDGE := Color("3677ad")
 const SUCCESS := Color("2da36b")
 const FAILURE := Color("cd4c5e")
@@ -202,7 +202,7 @@ static func style_answer_button(button: Button) -> void:
 	button.add_theme_font_override("font",face)
 	button.add_theme_font_size_override("font_size",16)
 	for state in ["normal","hover","pressed","disabled","focus"]:
-		var fill:=Color("008fe8")
+		var fill:=Color("086aea")
 		if state in ["hover","focus"]:fill=Color("007dcc")
 		elif state=="pressed":fill=Color("006db4")
 		elif state=="disabled":fill=Color("dce8ed")
@@ -478,7 +478,9 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	control.custom_minimum_size.y=maxf(control.custom_minimum_size.y,36)
 	control.add_theme_font_size_override("font_size",20)
 	heading_rule(control)
-	var padding:=StyleBoxEmpty.new()
+	var padding:=box(Color("d6f1ff"),Color.TRANSPARENT,6,0)
+	padding.set_border_width_all(0)
+	padding.shadow_size=0
 	padding.content_margin_left=44
 	control.add_theme_stylebox_override("normal",padding)
 	control.add_theme_color_override("font_color",INK)

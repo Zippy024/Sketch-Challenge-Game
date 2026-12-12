@@ -1,8 +1,8 @@
 extends RefCounted
 
 const INK := Color("08235a")
-const BLUE := Color("0759b8")
-const EDGE := Color("6297cd")
+const BLUE := Color("075eea")
+const EDGE := Color("2466e2")
 
 static func surface(fill: Color, border: Color, radius: int = 8) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -18,7 +18,7 @@ static func surface(fill: Color, border: Color, radius: int = 8) -> StyleBoxFlat
 
 static func button(control: Button, primary: bool, height: float, warning: bool = false, primary_fill: Color = BLUE) -> void:
 	var radius := roundi(height * 0.5)
-	var fills := [Color("f1f8ff"), Color("e0efff"), Color("cce4ff"), Color("e3edf6")]
+	var fills := [Color("ffffff"), Color("e0efff"), Color("cce4ff"), Color("e3edf6")]
 	var border := EDGE
 	if primary:
 		fills = [primary_fill, primary_fill.lightened(0.10), primary_fill.darkened(0.18), Color("e3edf6")]

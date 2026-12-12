@@ -83,12 +83,12 @@ static func surface(kind: String,width: int,height: int) -> Texture2D:
 	var top="#f3fbff";var bottom="#e1f3ff";var edge="#93c7e8";var radius=20.0;var shadow=0.0
 	if kind=="header":top="#51dfff";bottom="#00ace9";edge="#13a7d6";radius=(h-5)*.5;shadow=.25
 	elif kind=="speech":top="#ffffff";bottom="#f7fcff";edge="#087cdd";radius=14
-	elif kind in ["tab","caption"]:top="#d8eaff";bottom="#c6e1ff";edge="#2a83d5";radius=9;shadow=0.0
+	elif kind in ["tab","caption"]:top="#dff5ff";bottom="#c2ecff";edge="#2a83d5";radius=9;shadow=0.0
 	elif kind=="name":top="#f7fcff";bottom="#edf8ff";edge="#589ace";radius=(h-5)*.5;shadow=0.0
 	elif kind=="danger":top="#fff3f5";bottom="#ffdee5";edge="#d7798d";radius=9
 	elif kind=="button":top="#ffffff";bottom="#e4f2ff";edge="#5c9bd2";radius=9;shadow=.14
 	elif kind=="start":top="#22ce88";bottom="#0aa970";edge="#087c54";radius=16;shadow=.16
-	elif kind=="primary":top="#009cde";bottom="#0754b9";edge="#1178c5";radius=9;shadow=.16
+	elif kind=="primary":top="#048aff";bottom="#0757df";edge="#1178c5";radius=9;shadow=.16
 	elif kind=="round":top="#ffffff";bottom="#e3f7ff";edge="#6ac4e4";radius=(h-5)*.5;shadow=.20
 	elif kind=="locked":top="#d7eaf3";bottom="#a2c4da";edge="#80aac6";radius=8;shadow=.16
 	elif kind=="navy":top="#254d77";bottom="#102f55";edge="#7a9fc3";radius=7;shadow=.04
@@ -146,8 +146,8 @@ static func refresh_panel(panel) -> void:
 	panel.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	if kind in ["panel","reference"]:
 		var native_style:=StyleBoxFlat.new()
-		native_style.bg_color=Color("f4fbff")
-		native_style.border_color=Color("609ac8")
+		native_style.bg_color=Color("ffffff")
+		native_style.border_color=Color("4193f5")
 		native_style.set_border_width_all(2)
 		native_style.set_corner_radius_all(14)
 		native_style.anti_aliasing=true

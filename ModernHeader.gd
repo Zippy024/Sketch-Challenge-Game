@@ -78,8 +78,8 @@ static func ribbon_texture(kind: String,w: int,h: int) -> Texture2D:
 static func stage_tile_skin(kind: String,h: int) -> StyleBoxFlat:
 	# Draw the edge directly at the destination resolution instead of sampling
 	# a thin border from a scaled SVG. Green denotes completed stages.
-	var fill: Color = Color("edf7ff")
-	var edge: Color = Color("70b0db")
+	var fill: Color = Color("0563d9")
+	var edge: Color = Color("ffffff")
 	match kind:
 		"active":
 			fill=Color("ffda49");edge=Color("fff29c")
@@ -181,7 +181,7 @@ func _fit() -> void:
 		elif child.has_meta("ribbon_surface"):
 			if child is TextureRect:child.texture=ribbon_texture(str(child.get_meta("ribbon_surface")),roundi(child.size.x),roundi(child.size.y))
 			if child.name=="RibbonLevelBadge":
-				var pill:=UI.box(Color("0864ac"),Color("e3f6ff"),roundi(child.size.y*.5),0)
+				var pill:=UI.box(Color("0468df"),Color("e3f6ff"),roundi(child.size.y*.5),0)
 				pill.set_border_width_all(2)
 				pill.shadow_size=0
 				child.add_theme_stylebox_override("panel",pill)
@@ -263,7 +263,7 @@ func _refresh() -> void:
 		var tab_size:=Vector2(39,32)
 		point.position=Vector2(415.0+P.STAGE_IDS.find(i)*(469.0/maxi(1,P.STAGE_IDS.size()-1)),HEADER_CENTER_Y)-tab_size*0.5;point.size=tab_size;point.set_meta("header_base_rect",Rect2(point.position,point.size))
 		point.gui_input.connect(_stage_pressed.bind(i));design.add_child(point);_stage_nodes.append(point)
-		var caption=UI.inline_label("%02d"%i,11,true);caption.name="CurrentStageLabel" if active else "ReachStageLabel";caption.set_meta("locale_ignore",true);caption.clip_text=true;caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.add_theme_color_override("font_color",Color.WHITE if locked or (done and not active) else Color("08235a"));point.add_child(caption)
+		var caption=UI.inline_label("%02d"%i,11,true);caption.name="CurrentStageLabel" if active else "ReachStageLabel";caption.set_meta("locale_ignore",true);caption.clip_text=true;caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.add_theme_color_override("font_color",Color.WHITE if not active else Color("08235a"));point.add_child(caption)
 		point.mouse_entered.connect(func():point.self_modulate=Color(1.06,1.06,1.06,1))
 		point.mouse_exited.connect(func():point.self_modulate=Color.WHITE)
 		if active:

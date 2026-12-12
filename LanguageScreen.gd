@@ -35,7 +35,7 @@ func _ready() -> void:
 	add_child(_layout)
 	var panel := Panel.new()
 	panel.name = "LanguageCard"
-	var frame := Welcome.surface(Color("edf7ff"), Color("d5eaff"), 32)
+	var frame := Welcome.surface(Color("ffffff"), Color("247af5"), 32)
 	frame.set_border_width_all(3)
 	frame.shadow_color = Color(0.03, 0.16, 0.35, 0.24)
 	frame.shadow_size = 9
@@ -44,14 +44,14 @@ func _ready() -> void:
 	_place(_layout, panel, Rect2(478, 245, 484, 320))
 
 	var heading := Panel.new()
-	var header_style := Welcome.surface(Welcome.BLUE, Welcome.BLUE, 29)
+	var header_style := Welcome.surface(Color.WHITE, Color.WHITE, 29)
 	header_style.corner_radius_bottom_left = 0
 	header_style.corner_radius_bottom_right = 0
 	heading.add_theme_stylebox_override("panel", header_style)
 	_place(panel, heading, Rect2(3, 3, 478, 103))
 	var logo := UI.logo(204, 64)
 	_place(heading, logo, Rect2(137, 4, 204, 59))
-	var title := Look.label(heading, "Choose your language", Rect2(16, 60, 446, 33), 24, true, Color.WHITE)
+	var title := Look.label(heading, "Choose your language", Rect2(16, 60, 446, 33), 24, true, Welcome.INK)
 	title.text = "Choose your language"
 
 	Look.label(panel, "Change this later in Settings.", Rect2(24, 119, 436, 30), 15, false, Welcome.INK)

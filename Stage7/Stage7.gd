@@ -124,7 +124,7 @@ func _lesson_card(parent: Control,caption: String,is_photo: bool) -> VBoxContain
  var skin:=_clean_box(Color.WHITE);skin.set_content_margin_all(7)
  panel.add_theme_stylebox_override("panel",skin);parent.add_child(panel)
  var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",4);panel.add_child(stack)
- var header:=PanelContainer.new();var header_skin:=UI.box(Color("e5f4ff"),Color.TRANSPARENT,6,0);header_skin.shadow_size=0;header_skin.set_border_width_all(0);header.add_theme_stylebox_override("panel",header_skin);stack.add_child(header)
+ var header:=PanelContainer.new();var header_skin:=UI.box(Color("d6f1ff"),Color.TRANSPARENT,6,0);header_skin.shadow_size=0;header_skin.set_border_width_all(0);header.add_theme_stylebox_override("panel",header_skin);stack.add_child(header)
  var row:=HBoxContainer.new();row.add_theme_constant_override("separation",8);header.add_child(row)
  var icon:=TextureRect.new();icon.custom_minimum_size=Vector2(28,28);icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.size_flags_vertical=Control.SIZE_SHRINK_CENTER
  var artwork: String='<rect x="3" y="5" width="26" height="22" rx="2"/><circle cx="10" cy="12" r="2"/><path d="M4 24L12 16L17 21L23 14L29 21"/>' if is_photo else '<path d="M4 3H23V23H4ZM10 9H29V29H10ZM4 10H23M10 16H29M16 9V29M10 21H29"/>'
@@ -147,11 +147,11 @@ func _learning(parent: VBoxContainer) -> void:
  var contents_heading:=label(tr_text("LESSONS · 8 layouts","သင်ခန်းစာခေါင်းစဉ်များ · ၈ မျိုး","レッスン一覧 · 8種類"),_learning_font(20),true)
  contents_heading.name="Stage7LessonsHeading"
  var banner:=PanelContainer.new()
- var banner_style:=_clean_box(Color("095a99"))
+ var banner_style:=_clean_box(Color("d6f1ff"))
  banner_style.set_border_width_all(0)
  banner_style.set_content_margin_all(10)
  banner.add_theme_stylebox_override("panel",banner_style)
- contents_heading.add_theme_color_override("font_color",Color.WHITE)
+ contents_heading.add_theme_color_override("font_color",UI.INK)
  banner.add_child(contents_heading)
  side.add_child(banner)
  var scroll:=ScrollContainer.new();scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;side.add_child(scroll)
@@ -159,21 +159,21 @@ func _learning(parent: VBoxContainer) -> void:
  for i in range(8):
   var active:=i==index
   var indicator:=PanelContainer.new();indicator.name="AwarenessLesson%02d"%(i+1)
-  var style:=_clean_box(Color("e0f2ff") if active else Color.WHITE)
+  var style:=_clean_box(Color("066ce6") if active else Color.WHITE)
   style.set_content_margin_all(7)
   style.set_border_width_all(2 if active else 1)
   style.border_color=Color("0876c5") if active else Color("b9d6eb")
   indicator.add_theme_stylebox_override("panel",style);indicator.mouse_filter=Control.MOUSE_FILTER_IGNORE
   var row:=HBoxContainer.new();row.add_theme_constant_override("separation",8);indicator.add_child(row)
   var badge:=PanelContainer.new()
-  var badge_style:=_clean_box(Color("086bb7") if active else Color("e4f1fb"))
+  var badge_style:=_clean_box(Color("0755bf") if active else Color("e4f1fb"))
   badge_style.set_border_width_all(0);badge_style.set_content_margin_all(0)
   badge.add_theme_stylebox_override("panel",badge_style)
   badge.custom_minimum_size=Vector2(34,32);badge.size_flags_vertical=Control.SIZE_SHRINK_CENTER
   var number:=label("%02d"%(i+1),15,true,Color.WHITE if active else Color("185688"))
   number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
   badge.add_child(number);row.add_child(badge)
-  var caption_label:=label(Data.text(AWARENESS_SHORT_NAMES[i],language),_learning_font(17),active,UI.INK)
+  var caption_label:=label(Data.text(AWARENESS_SHORT_NAMES[i],language),_learning_font(17),active,Color.WHITE if active else UI.INK)
   caption_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
   caption_label.name="AwarenessLessonCaption"
   caption_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -433,7 +433,7 @@ func _crisp_navigation(button: Button,primary: bool) -> void:
  button.custom_minimum_size.y=38
  button.add_theme_font_size_override("font_size",16)
  for key in ["normal","hover","pressed","disabled","focus"]:
-  var fill:=Color("087ccc") if primary else Color("e5f0f8")
+  var fill:=Color("075eea") if primary else Color("e5f0f8")
   if key=="hover":fill=Color("006ab4") if primary else Color("d5e7f4")
   if key=="disabled":fill=Color("dbe5ed")
   var style:=UI.box(fill,Color.TRANSPARENT,6,10)
