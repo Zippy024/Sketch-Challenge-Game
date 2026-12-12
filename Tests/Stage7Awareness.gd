@@ -178,6 +178,9 @@ func run() -> void:
     assert(photo_card is PanelContainer)
     assert(plan_card.global_position.x-photo_card.get_global_rect().end.x>=12,"Photo and plan need distinct frames with a visible gap")
    else:
+    for option in range(4):
+     var lesson: int=[0,7,4,5][option]
+     assert(game.find_child("Stage7Answer%d"%option,true,false).tooltip_text==Data.text(Data.LESSONS[lesson].title,lang))
     assert(photo_card==null and game.find_child("Stage7QuestionPair",true,false).get_child_count()==1)
     assert(game.find_child("Stage7QuizDrawing",true,false)._texture.resource_path=="res://Levels/Level5/Assets/BuildingPlan.png")
    assert(game.find_child("CustomerCard",true,false).get_global_rect().end.x<game.find_child("Stage7QuestionCard",true,false).global_position.x)
@@ -188,6 +191,8 @@ func run() -> void:
    game.find_child("Stage7CloseQuestionPhoto",true,false).pressed.emit();await settle()
   game._open_zoom(index);await settle()
   var zoom=game.find_child("Stage7EnlargedDrawing",true,false)
+  assert(game._zoom_overlay.find_children("*","Button",true,false).size()==1)
+  assert(game._zoom_overlay.find_child("ReferencePopupCard",true,false)!=null)
   assert(zoom.question==index and zoom._texture!=null)
   zoom.zoom_by(1.25);assert(zoom.view_zoom>1)
   game.find_child("Stage7CloseDrawing",true,false).pressed.emit();await settle()

@@ -434,20 +434,22 @@ func _open_lesson_image(is_photo: bool) -> void:
 
 func _open_zoom(index: int) -> void:
  if is_instance_valid(_zoom_overlay):return
- var overlay:=Control.new();overlay.name="Stage7DrawingOverlay";overlay.z_index=100;add_child(overlay);overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);_zoom_overlay=overlay
- var shade:=ColorRect.new();shade.color=Color(0.03,0.10,0.17,0.64);overlay.add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- var margin:=MarginContainer.new();overlay.add_child(margin);margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- for side in ["left","right"]:margin.add_theme_constant_override("margin_"+side,35)
- for side in ["top","bottom"]:margin.add_theme_constant_override("margin_"+side,25)
- var card:=PanelContainer.new();card.add_theme_stylebox_override("panel",UI.box(UI.PANEL,UI.EDGE,16,12));margin.add_child(card)
- var stack:=VBoxContainer.new();card.add_child(stack)
- var tools:=HBoxContainer.new();stack.add_child(tools)
- var title:=label(tr_text("Plan view","အပေါ်စီးပုံ","平面図"),19,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tools.add_child(title)
- var view:=Diagram.new();view.name="Stage7EnlargedDrawing";view.question=index;view.language=language;view.interactive=true;view.size_flags_vertical=Control.SIZE_EXPAND_FILL
- tools.add_child(UI.button("+",view.zoom_by.bind(1.25),false,40,19));tools.add_child(UI.button("−",view.zoom_by.bind(.8),false,40,19))
- tools.add_child(UI.button(tr_text("Reset","မူလအတိုင်း","リセット"),view.reset_view,false,90,14))
- var close:=UI.button(tr_text("Close","ပိတ်မယ်","閉じる"),overlay.queue_free,false,90,14);close.name="Stage7CloseDrawing";tools.add_child(close);_crisp_navigation(close,false)
- stack.add_child(view);close.grab_focus()
+ var overlay:=preload("res://ReferencePopup.gd").new()
+ overlay.name="Stage7DrawingOverlay"
+ add_child(overlay)
+ _zoom_overlay=overlay
+ var view:=Diagram.new()
+ view.name="Stage7EnlargedDrawing"
+ view.question=index
+ view.language=language
+ view.interactive=true
+ overlay.build(view,"Stage7CloseDrawing")
+ if not Questions.QUESTIONS[index].get("reference",false):
+  var title:=overlay.find_child("ReferencePopupTitle",true,false) as Label
+  title.text=tr_text("Plan view","အပေါ်စီးပုံ","平面図")
+  title.language=language
+  title.add_theme_font_override("font",UI.font(true,language))
+ overlay.close_button.grab_focus()
 func _unhandled_key_input(event: InputEvent) -> void:
  if event.is_action_pressed("ui_cancel") and is_instance_valid(_zoom_overlay):
   _zoom_overlay.queue_free();get_viewport().set_input_as_handled()

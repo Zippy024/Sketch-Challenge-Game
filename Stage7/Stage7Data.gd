@@ -722,5 +722,6 @@ static func text(values: Array, language: String) -> String:
 
 
 static func answer_name(answer: int, language: String) -> String:
- if answer<8:return text(LESSONS[answer].title,language)
- return ["I型","L型","対面","Ⅱ型","アイランド"][answer-8]
+ # Keep saved reference answers 8–12 mapped to their original layout types.
+ var lesson: int=answer if answer<8 else [0,7,4,6,5][answer-8]
+ return text(LESSONS[lesson].title,language)
