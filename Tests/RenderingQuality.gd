@@ -58,7 +58,7 @@ func _run() -> void:
 	assert(button_edge!=null and button_edge.get_border_width(SIDE_LEFT)==2 and button_edge.shadow_size==0)
 	assert(button_edge.bg_color==button_style.bg_color and button_edge.get_corner_radius(CORNER_TOP_LEFT)==22 and button_edge.get_content_margin(SIDE_LEFT)==8)
 	var button_pixels:Vector2=(button.get_viewport_transform()*button.get_global_transform()).get_scale().abs()
-	assert(is_equal_approx(button_edge.anti_aliasing_size*maxf(button_pixels.x,button_pixels.y),.75))
+	assert(is_equal_approx(button_edge.anti_aliasing_size*maxf(button_pixels.x,button_pixels.y),1.0))
 	var icon_button:=Button.new();icon_button.size=Vector2(30,30)
 	var empty_face:=StyleBoxFlat.new();empty_face.bg_color=Color.TRANSPARENT;empty_face.set_border_width_all(0)
 	icon_button.add_theme_stylebox_override("normal",empty_face);host.add_child(icon_button)
@@ -78,7 +78,7 @@ func _snapshot(scene: Node) -> Dictionary:
 		if control is Label or control is Button:
 			entry["font_size"] = control.get_theme_font_size("font_size")
 		for state in ["panel", "normal", "hover", "pressed", "disabled", "focus"]:
-			if control is BaseButton or bool(control.get_meta("crisp_button_like",false)):continue
+			if control is BaseButton or control is TextEdit or control is LineEdit or bool(control.get_meta("crisp_button_like",false)):continue
 			if not control.has_theme_stylebox(state): continue
 			var style = control.get_theme_stylebox(state)
 			if not style is StyleBoxFlat: continue

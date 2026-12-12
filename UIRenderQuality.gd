@@ -49,8 +49,8 @@ func _flush() -> void:
 		var scale := transform.get_scale().abs()
 		
 		# Buttons use a tighter coverage ramp; panel smoothing keeps its existing width.
-		var button_like: bool=control is BaseButton or bool(control.get_meta("crisp_button_like",false))
-		var aa := clampf((.75 if button_like else 1.25) / maxf(0.01, maxf(scale.x, scale.y)), 0.01, 10.0)
+		var button_like: bool=control is BaseButton or control is TextEdit or control is LineEdit or bool(control.get_meta("crisp_button_like",false))
+		var aa := clampf((1.0 if button_like else 1.25) / maxf(0.01, maxf(scale.x, scale.y)), 0.01, 10.0)
 		for state in STATES:
 			if not control.has_theme_stylebox(state): continue
 			var original := control.get_theme_stylebox(state)

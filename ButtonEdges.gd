@@ -28,12 +28,14 @@ static func outline(control: Control,state: String,source: StyleBox) -> StyleBox
   result.shadow_size=0;result.set_meta("native_button_edge",true);return result
  var original_edge: Color=result.border_color
  var fill: Color=result.bg_color
- var edge:=Color("2879b8")
- if state=="disabled":edge=Color("789bb8")
+ var edge:=Color("0963ac")
+ if control is TextEdit or control is LineEdit:
+  edge=Color("0877cf") if state=="focus" else Color("174780")
+ elif state=="disabled":edge=Color("789bb8")
  elif state=="focus":edge=Color("0868b4")
  elif fill.g>fill.r*1.4 and fill.g>fill.b*1.05:edge=fill.darkened(.28)
  elif original_edge.a>.1 and original_edge.s>.25 and (original_edge.h<.08 or original_edge.h>.78 or (original_edge.h>.10 and original_edge.h<.43)):edge=original_edge.darkened(.12)
- elif fill.a>.1 and fill.r<.30 and fill.g<.70 and fill.b>fill.r*1.2:edge=Color("05579d")
+ elif fill.a>.1 and fill.r<.30 and fill.g<.70 and fill.b>fill.r*1.2:edge=Color("064888")
  edge.a=1.0
  result.border_color=edge;result.set_border_width_all(3 if state=="focus" else 2)
  result.shadow_size=0;result.shadow_color=Color.TRANSPARENT;result.shadow_offset=Vector2.ZERO

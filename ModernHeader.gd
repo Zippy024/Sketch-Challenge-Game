@@ -69,10 +69,10 @@ static func ribbon_texture(kind: String,w: int,h: int) -> Texture2D:
 			"available":["#ffffff","#e6f5ff","#8ac8ee"],
 			"locked":["#6489ac","#426a92","#91b9d5"],
 			"brand":["#168fcb","#0867b6","#68c9f1"],
-			"label":["#086cb4","#07509b","#83d8f4"],
+			"label":["#086cb4","#07509b","#e3f6ff"],
 		}[kind]
 		var radius: float = 10.0 if kind!="label" else h*.5-1.0
-		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d"><defs><linearGradient id="tab" x2="0" y2="1"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs><rect x="1" y="1" width="%d" height="%d" rx="%s" fill="url(#tab)" stroke="%s" stroke-width="1.2"/></svg>'%[w,h,palette[0],palette[1],w-2,h-2,str(radius),palette[2]])
+		return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d"><defs><linearGradient id="tab" x2="0" y2="1"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs><rect x="1" y="1" width="%d" height="%d" rx="%s" fill="url(#tab)" stroke="%s" stroke-width="2"/></svg>'%[w,h,palette[0],palette[1],w-2,h-2,str(radius),palette[2]])
 	return svg('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d"></svg>'%[w,h])
 
 static func stage_tile_skin(kind: String,h: int) -> StyleBoxFlat:
@@ -172,12 +172,9 @@ func _fit() -> void:
 				var base: Rect2=element.get_meta("brand_rect")
 				element.position=(base.position*factor).round()
 				element.size=(base.size*factor).round()
-				if element is Label:element.add_theme_font_size_override("font_size",roundi(18*factor))
-				if element.name=="BrandUnderline":
-					var caption:=child.get_node("HeaderBrandCaption") as Label
-					var text_width:=minf(caption.size.x,caption.get_theme_font("font").get_string_size(caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption.get_theme_font_size("font_size")).x)
-					element.size.x=roundf(text_width*.5)
-					element.position.x=roundf(caption.position.x+text_width*.25)
+				if element is Label:
+					var face: Font=element.get_theme_font("font")
+					element.add_theme_font_size_override("font_size",UI.fitted_caption_size(element.text,face,roundi(19*factor),element.size.x-2,9))
 				var aligned:=UI.Gloss.pixel_rect(child,Rect2(element.position,element.size))
 				element.position=aligned.position;element.size=aligned.size
 
@@ -286,8 +283,9 @@ func _build_controls() -> void:
 	var level=UI.inline_label("LEVEL",20,true);level.name="RibbonLevelLabel";level.set_meta("locale_ignore",true);level.clip_text=true;level.add_theme_color_override("font_color",Color.WHITE);badge.add_child(level)
 	var brand:=Control.new();brand.name="HeaderBrandTitle";brand.set_meta("brand_name","Kitchen Layout Game");brand.mouse_filter=Control.MOUSE_FILTER_IGNORE;brand.position=Vector2(15,2);brand.size=Vector2(290,60);design.add_child(brand)
 	var mark:=TextureRect.new();mark.texture=UI.brand_mark();mark.name="Stage1Logo" if stage==1 else "GameLogo";mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;mark.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;mark.mouse_filter=Control.MOUSE_FILTER_IGNORE;mark.set_meta("brand_rect",Rect2(0,5,66,50));brand.add_child(mark)
-	var title:=UI.inline_label("Kitchen Layout Game",18,true);title.name="HeaderBrandCaption";title.set_meta("locale_ignore",true);title.add_theme_font_override("font",UI.font(true,"en"));title.add_theme_color_override("font_color",Color.WHITE);title.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT;title.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;title.clip_text=true;title.mouse_filter=Control.MOUSE_FILTER_IGNORE;title.set_meta("brand_rect",Rect2(74,7,216,40));brand.add_child(title)
-	var accent:=TextureRect.new();accent.name="BrandUnderline";accent.texture=svg('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="5" viewBox="0 0 220 5"><path d="M0 3Q110 -2 220 3Q110 7 0 3Z" fill="#65dcff"/></svg>');accent.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;accent.mouse_filter=Control.MOUSE_FILTER_IGNORE;accent.set_meta("brand_rect",Rect2(96,47,108,4));brand.add_child(accent)
+	var brand_font:=UI.font(true,"en").duplicate() as FontVariation
+	brand_font.variation_opentype={2003265652:850.0}
+	var title:=UI.inline_label("Kitchen Layout Game",19,true);title.name="HeaderBrandCaption";title.set_meta("locale_ignore",true);title.add_theme_font_override("font",brand_font);title.add_theme_color_override("font_color",Color.WHITE);title.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT;title.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;title.clip_text=true;title.mouse_filter=Control.MOUSE_FILTER_IGNORE;title.set_meta("brand_rect",Rect2(74,10,216,40));brand.add_child(title)
 	_add_command("Stage%dRetry"%stage,"Retry","retry",retry_action,Rect2(921,18,83,28))
 	_add_command("Stage1MenuButton" if stage==1 else "GameMenuButton","Menu","stage",menu_action,Rect2(1012,18,83,28))
 	var status:=PanelContainer.new();status.name="GameLanguageStatus";status.set_meta("locale_ignore",true);status.set_meta("crisp_button_like",true);status.set_meta("language",P.get_language());status.mouse_filter=Control.MOUSE_FILTER_STOP;status.focus_mode=Control.FOCUS_NONE;status.position=Vector2(1105,19);status.size=Vector2(52,26);status.tooltip_text={"jp":"日本語 — Japanese","mm":"မြန်မာ — Myanmar","en":"English"}[P.get_language()];design.add_child(status)

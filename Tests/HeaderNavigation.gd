@@ -39,7 +39,7 @@ func run() -> void:
 			var brand_caption=h.find_child("HeaderBrandCaption",true,false)
 			var brand_icon=h.find_child("Stage1Logo" if stage==1 else "GameLogo",true,false)
 			assert(brand_caption.global_position.x-brand_icon.get_global_rect().end.x<18)
-			assert(h.find_child("BrandUnderline",true,false).size.x<brand_caption.size.x*.65)
+			assert(h.find_child("BrandUnderline",true,false)==null)
 			assert(game.find_child("Stage1ResetDrawing",true,false)==null)
 			var retry=h.find_child("Stage%dRetry"%stage,true,false)
 			var stages=h.find_child("Stage1MenuButton" if stage==1 else "GameMenuButton",true,false)
