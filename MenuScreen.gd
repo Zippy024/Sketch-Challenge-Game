@@ -12,13 +12,14 @@ var selected_stage: int = 1
 var _design: Control
 var _logo: TextureRect
 var _level_fonts: Dictionary = {}
-const Welcome = preload("res://WelcomeStyle.gd")
+const Welcome = preload("res://MenuWelcomeStyle.gd")
 const WELCOME_SCALE := 0.85
 const WELCOME_LANGUAGE_SIZE := Vector2(152, 39)
 const WELCOME_CORNER_INSET := 27.0
 const WELCOME_CORNER_CENTER_Y := 44.0
 
 func _ready() -> void:
+	add_to_group("classic_menu_surface")
 	name = "LevelSelectionScreen" if levels else "KitchenHomeScreen"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -61,8 +62,8 @@ func _button(message: String, primary: bool = false, font_size: int = 20) -> But
 func _back_button(message: String, action: String) -> Button:
 	var button := _button(message,false,15)
 	button.icon=preload("res://MenuAssets/BackArrow.svg")
-	button.add_theme_color_override("icon_normal_color",UI.INK)
-	button.add_theme_color_override("icon_hover_color",UI.TEAL)
+	button.add_theme_color_override("icon_normal_color",Color("071633"))
+	button.add_theme_color_override("icon_hover_color",Color("008fe8"))
 	button.add_theme_constant_override("h_separation",8)
 	button.pressed.connect(func() -> void:action_requested.emit(action))
 	return button
@@ -83,7 +84,7 @@ func _build() -> void:
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if levels:
 		var wash:=ColorRect.new()
-		wash.color=Color("dff3ff",.15)
+		wash.color=Color("dff3ff",.68)
 		wash.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		add_child(wash)
 		wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -206,10 +207,24 @@ func _build_home() -> void:
 	var frame:=Rect2(378,84,684,662)
 	_put(_design,hero,frame)
 	_welcome_shape("DreamGlassPanel",frame,"""<svg xmlns="http://www.w3.org/2000/svg" width="684" height="662" viewBox="0 0 684 662">
-	  <rect x="3" y="3" width="678" height="656" rx="40" fill="#ffffff" stroke="#1265ec" stroke-width="3"/>
-	  <rect x="30" y="147" width="624" height="90" rx="22" fill="#d4f1ff"/>
+	  <defs>
+	    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d3ecff"/><stop offset=".42" stop-color="#e4f5ff"/><stop offset="1" stop-color="#b5defb"/></linearGradient>
+	    <linearGradient id="header" x1="0" y1="0" x2="1" y2=".75"><stop stop-color="#2598ed"/><stop offset="1" stop-color="#0871cf"/></linearGradient>
+	    <path id="outline" d="M5 89C5 40 49 4 110 4H480C526 4 514 55 550 55H614C654 55 679 79 679 110V595Q679 653 618 653H66Q5 653 5 595Z"/>
+	    <clipPath id="frame"><use href="#outline"/></clipPath>
+	  </defs>
+	  <path d="M5 89C5 40 49 4 110 4H480C526 4 514 55 550 55H614C654 55 679 79 679 110V595Q679 653 618 653H66Q5 653 5 595Z" transform="translate(0 6)" fill="#123d6a" opacity=".18"/>
+	  <use href="#outline" fill="url(#body)"/>
+	  <g clip-path="url(#frame)">
+	    <path d="M0 0H684V108C562 27 358 201 0 141Z" fill="url(#header)"/>
+	    <path d="M0 141C358 201 562 27 684 108" fill="none" stroke="#88cafd" stroke-width="7"/>
+	    <path d="M0 138C358 198 562 24 684 105" fill="none" stroke="#e7f7ff" stroke-width="3"/>
+	    <path d="M60 650C236 584 391 690 643 611" fill="none" stroke="#147acc" stroke-width="3"/>
+	  </g>
+	  <use href="#outline" fill="none" stroke="#f7fcff" stroke-width="5"/>
+	  <path d="M10 89C10 44 51 10 110 10H480C520 10 508 61 550 61H614C650 61 674 81 674 110V595Q674 647 618 647H66Q10 647 10 595Z" fill="none" stroke="#b3e0ff" stroke-width="2"/>
 	</svg>""")
-	_add_logo(Rect2(530,93,379,126))
+	_add_logo(Rect2(435,93,379,126))
 	var welcome:=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(430,233,580,83),43 if Progress.get_language()=="mm" else 72,true,Color("08235a"))
 	welcome.name="HomeWelcomeTitle"
 	Look.label(_design,_welcome_copy("Learn kitchen design as you play.","မီးဖိုချောင် ဒီဇိုင်းကို ကစားရင်း လေ့လာလိုက်ပါ","遊びながらキッチンの設計を学ぼう。"),Rect2(417,322,606,37),21 if Progress.get_language()=="mm" else 25,true,Color("08235a"))
@@ -224,7 +239,7 @@ func _build_home() -> void:
 	var progress_surface:=Panel.new()
 	progress_surface.name="HomeProgressSurface"
 	progress_surface.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var score_skin:=UI.box(Color("d4f1ff"),Color("d4f1ff"),28,0)
+	var score_skin:=UI.box(Color("b5dfff"),Color("b5dfff"),28,0)
 	score_skin.set_border_width_all(2)
 	score_skin.shadow_size=1
 	progress_surface.add_theme_stylebox_override("panel",score_skin)
@@ -253,25 +268,19 @@ func _build_home() -> void:
 		var back_to_game:=_welcome_button(UI.text("Back to Game"),"undo",Rect2(597,762,246,42),false,func():action_requested.emit("back"))
 		back_to_game.name="ResumeGame"
 		back_to_game.add_theme_font_size_override("font_size",16)
-		_welcome_content(back_to_game,"undo",UI.INK,20,7)
+		_welcome_content(back_to_game,"undo",Color("071633"),20,7)
 
 func _build_levels() -> void:
-	var sheet:=Panel.new()
-	sheet.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var sheet_style:=UI.box(Color("ffffff",.97),Color("247af5"),30,0)
-	sheet_style.shadow_size=5
-	sheet.add_theme_stylebox_override("panel",sheet_style)
-	_put(_design,sheet,Rect2(10,2,1420,806))
 	_add_logo(Rect2(62,3,250,106))
 	_top_controls()
-	var heading:=_level_label(_design,_welcome_copy("Select a Level","ကစားမည့်အဆင့်ကို ရွေးချယ်ပါ","ステージを選択"),Rect2(365,17,755,78),31 if Progress.get_language()=="mm" else 38,UI.INK,false,true)
+	var heading:=_level_label(_design,_welcome_copy("Select a Level","ကစားမည့်အဆင့်ကို ရွေးချယ်ပါ","ステージを選択"),Rect2(365,17,755,78),31 if Progress.get_language()=="mm" else 38,Color("071633"),false,true)
 	heading.set_meta("locale_ignore",true)
 	_build_level_journey()
 	var board:=Panel.new()
 	board.name="MissionBoard"
 	board.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var board_style:=UI.box(Color("f6fbff"),Color("d8eeff"),28,0)
-	board_style.shadow_size=0
+	var board_style:=UI.box(Color(0.68,0.88,1,0.90),Color("e8fcff"),28,0)
+	board_style.shadow_size=12
 	board.add_theme_stylebox_override("panel",board_style)
 	_put(_design,board,Rect2(46,182,1348,546))
 	for n in Progress.STAGE_IDS:
@@ -291,8 +300,8 @@ func _build_levels() -> void:
 		home.name="LevelsMainMenu"
 		home.clip_text=true
 		home.icon=UI.icon("home")
-		home.add_theme_color_override("icon_normal_color",UI.INK)
-		home.add_theme_color_override("icon_hover_color",UI.TEAL)
+		home.add_theme_color_override("icon_normal_color",Color("071633"))
+		home.add_theme_color_override("icon_hover_color",Color("008fe8"))
 		home.pressed.connect(func():action_requested.emit("home"))
 		_put(_design,home,Rect2(1148,754,238,42))
 
@@ -319,7 +328,7 @@ func _build_level_journey() -> void:
 	track.current_stage=Progress.available_stage_ids().find(Progress.next_stage())+1
 	for stage in Progress.available_stage_ids():track.completed.append(Progress.is_completed(stage))
 	_put(strip,track,Rect2(210,10,470,34))
-	var caption:=_level_label(strip,{"en":"%d / %d complete","mm":"%d / %d ပြီးဆုံး","jp":"%d / %d クリア"}.get(Progress.get_language(),"%d / %d complete")%[Progress.completed_count(),Progress.available_stage_ids().size()],Rect2(704,8,164,38),13,UI.INK,true,true)
+	var caption:=_level_label(strip,{"en":"%d / %d complete","mm":"%d / %d ပြီးဆုံး","jp":"%d / %d クリア"}.get(Progress.get_language(),"%d / %d complete")%[Progress.completed_count(),Progress.available_stage_ids().size()],Rect2(704,8,164,38),13,Color("071633"),true,true)
 	caption.name="LevelJourneyCompleted"
 	caption.set_meta("completed",Progress.completed_count())
 	var total: int=0
@@ -327,7 +336,7 @@ func _build_level_journey() -> void:
 	var gold:=Decor.new()
 	gold.kind=Decor.Kind.TOTAL_STAR
 	_put(strip,gold,Rect2(877,13,24,26))
-	var score:=_level_label(strip,"",Rect2(903,8,82,38),15,UI.INK,true,true)
+	var score:=_level_label(strip,"",Rect2(903,8,82,38),15,Color("071633"),true,true)
 	score.name="LevelJourneyBestStars"
 	score.set_meta("locale_ignore",true)
 	score.set_meta("stars",total)
@@ -388,11 +397,11 @@ func _card(stage: int, rect: Rect2) -> void:
 	card.disabled=not available
 	card.text=""
 	card.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND if available else Control.CURSOR_ARROW
-	card.add_theme_stylebox_override("normal",_level_card_style(Color("ffffff"),Color("a9e5ff"),selected))
-	card.add_theme_stylebox_override("hover",_level_card_style(Color("e5faff"),UI.TEAL,true))
-	card.add_theme_stylebox_override("pressed",_level_card_style(Color("d6f0f7"),UI.TEAL,true))
+	card.add_theme_stylebox_override("normal",_level_card_style(Color("d6f1ff"),Color("a9e5ff"),selected))
+	card.add_theme_stylebox_override("hover",_level_card_style(Color("e5faff"),Color("008fe8"),true))
+	card.add_theme_stylebox_override("pressed",_level_card_style(Color("d6f0f7"),Color("008fe8"),true))
 	card.add_theme_stylebox_override("disabled",_level_card_style(Color(0.88,0.95,0.98,0.94),Color("e6f5fb")))
-	var focus:=UI.box(Color.TRANSPARENT,UI.TEAL,19,0)
+	var focus:=UI.box(Color.TRANSPARENT,Color("008fe8"),19,0)
 	focus.set_border_width_all(2)
 	focus.shadow_size=0
 	card.add_theme_stylebox_override("focus",focus)
@@ -408,7 +417,7 @@ func _card(stage: int, rect: Rect2) -> void:
 	_put(_design,card,rect)
 	var inner:=Panel.new()
 	inner.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var inner_style:=UI.box(Color.TRANSPARENT,Color("ffffff00"),15,0)
+	var inner_style:=UI.box(Color.TRANSPARENT,Color("b9dce8"),15,0)
 	inner_style.shadow_size=0
 	inner.add_theme_stylebox_override("panel",inner_style)
 	_put(card,inner,Rect2(4,4,236,240))
@@ -417,7 +426,7 @@ func _card(stage: int, rect: Rect2) -> void:
 		glow.name="SelectedStageGlow"
 		glow.show_behind_parent=true
 		glow.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		var outline:=UI.box(Color.TRANSPARENT,UI.TEAL,23,0)
+		var outline:=UI.box(Color.TRANSPARENT,Color("008fe8"),23,0)
 		outline.set_border_width_all(3)
 		outline.shadow_color=Color(0,0.68,0.78,0.23)
 		outline.shadow_size=10
@@ -428,7 +437,7 @@ func _card(stage: int, rect: Rect2) -> void:
 		ring.name="SelectedStageOutline"
 		ring.z_index=2
 		ring.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		var ring_style:=UI.box(Color.TRANSPARENT,UI.TEAL,20,0)
+		var ring_style:=UI.box(Color.TRANSPARENT,Color("008fe8"),20,0)
 		ring_style.set_border_width_all(2)
 		ring_style.shadow_size=0
 		ring.add_theme_stylebox_override("panel",ring_style)
@@ -444,7 +453,7 @@ func _card(stage: int, rect: Rect2) -> void:
 	var banner:=Panel.new()
 	banner.name="StageCardHeader"
 	banner.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var banner_style:=UI.box(Color("d6f1ff"),Color.TRANSPARENT,18,0)
+	var banner_style:=UI.box(Color(0.94,0.99,1.0,0.75),Color.TRANSPARENT,18,0)
 	banner_style.corner_radius_bottom_left=0
 	banner_style.corner_radius_bottom_right=0
 	banner_style.shadow_size=0
@@ -463,12 +472,12 @@ func _card(stage: int, rect: Rect2) -> void:
 	symbol.atlas=preload("res://MenuAssets/stage-symbols.svg")
 	symbol.region=Rect2((stage-1)*32,0,32,32)
 	icon.texture=symbol
-	icon.modulate=UI.TEAL if available else Color("638899")
+	icon.modulate=Color("008fe8") if available else Color("638899")
 	icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	_put(card,icon,Rect2(62,10,24,24))
-	var title:=_level_label(card,LocaleManager.text("Stage %02d")%stage,Rect2(88,7,146,29),15,UI.INK,true,true)
+	var title:=_level_label(card,LocaleManager.text("Stage %02d")%stage,Rect2(88,7,146,29),15,Color("071633"),true,true)
 	title.name="StageTitle"
 	var image_frame:=Panel.new()
 	image_frame.name="StageThumbnailFrame"
@@ -492,7 +501,7 @@ func _card(stage: int, rect: Rect2) -> void:
 		_put(image_frame,wash,Rect2(2,2,220,88))
 	var caption: String=["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1] if stage<=3 else ("Kitchen Parts" if stage==4 else (LocaleManager.text("Dishwasher & Kitchen Dimensions") if stage==5 else ({"en":"Layout Awareness","mm":"မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","jp":"レイアウトを学ぼう"}.get(Progress.get_language(),"Layout Awareness") if stage==7 else "")))
 	var caption_size: int=UI.fitted_caption_size(caption,UI.font_for_text(caption,true),12 if Progress.get_language()=="mm" else 14,218.0,9) if not caption.is_empty() else 12
-	var caption_view:=_level_label(card,caption,Rect2(7,137,230,28),caption_size,UI.INK,true,true)
+	var caption_view:=_level_label(card,caption,Rect2(7,137,230,28),caption_size,Color("071633"),true,true)
 	caption_view.name="StageCaption"
 	if available:
 		var stars:=Decor.new()
@@ -519,12 +528,12 @@ func _card(stage: int, rect: Rect2) -> void:
 		tab.name="SelectedStageTag"
 		tab.z_index=5
 		tab.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		var tab_style:=UI.box(Color("ffda49"),Color("ffc520"),7,0)
+		var tab_style:=UI.box(Color("fff7da"),Color("d8c98e"),7,0)
 		tab_style.shadow_size=2
 		tab.add_theme_stylebox_override("panel",tab_style)
 		_put(card,tab,Rect2(144,-10,99,22))
 		tab.rotation=0.05
-		_level_label(tab,"Selected",Rect2(3,0,93,22),10,Color("08235a"),true,true)
+		_level_label(tab,"Selected",Rect2(3,0,93,22),10,Color("246c85"),true,true)
 		var play:=_button("Play",true,15)
 		play.name="SelectedPlayButton"
 		play.icon=preload("res://MenuAssets/level-play.svg")
@@ -534,7 +543,7 @@ func _card(stage: int, rect: Rect2) -> void:
 		var badge:=Panel.new()
 		badge.name="StageStatusBadge"
 		badge.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		var badge_style:=UI.box(Color("effbff") if available else Color("e5f2f7"),UI.EDGE if available else Color("bbdce6"),18,0)
+		var badge_style:=UI.box(Color("effbff") if available else Color("e5f2f7"),Color("62a8d6") if available else Color("bbdce6"),18,0)
 		badge_style.shadow_size=2
 		badge.add_theme_stylebox_override("panel",badge_style)
 		_put(card,badge,Rect2(28,200,188,32))
