@@ -905,7 +905,7 @@ func _build_ui() -> void:
 
 func _style_request_text() -> void:
 	request_label.language={"jp":"ja","mm":"my","en":"en"}[current_lang]
-	request_label.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY if current_lang=="jp" else TextServer.AUTOWRAP_WORD_SMART
+	request_label.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY if current_lang in ["jp","mm"] else TextServer.AUTOWRAP_WORD_SMART
 	var dialogue_font:=UI.font(false,current_lang).duplicate() as FontVariation
 	dialogue_font.spacing_top=0
 	dialogue_font.spacing_bottom=0

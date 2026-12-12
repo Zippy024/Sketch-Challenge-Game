@@ -179,8 +179,12 @@ func _fit() -> void:
 				element.position=aligned.position;element.size=aligned.size
 
 		elif child.has_meta("ribbon_surface"):
-			child.texture=ribbon_texture(str(child.get_meta("ribbon_surface")),roundi(child.size.x),roundi(child.size.y))
+			if child is TextureRect:child.texture=ribbon_texture(str(child.get_meta("ribbon_surface")),roundi(child.size.x),roundi(child.size.y))
 			if child.name=="RibbonLevelBadge":
+				var pill:=UI.box(Color("0864ac"),Color("e3f6ff"),roundi(child.size.y*.5),0)
+				pill.set_border_width_all(2)
+				pill.shadow_size=0
+				child.add_theme_stylebox_override("panel",pill)
 				var text:=child.get_node("RibbonLevelLabel") as Label
 				var label_size:=maxi(10,roundi(12*factor))
 				text.add_theme_font_size_override("font_size",label_size)
@@ -211,13 +215,13 @@ func _fit() -> void:
 			icon.custom_minimum_size=Vector2.ONE*roundi(14*factor)
 			var caption:=row.get_node("ActionCaption") as Label
 			caption.add_theme_color_override("font_color",UI.INK)
-			caption.clip_text=true
+			caption.clip_text=false
 			var caption_size:=button.get_theme_font_size("font_size")
-			var available_width:=button.size.x-icon.custom_minimum_size.x-18*factor
+			var available_width:=button.size.x-icon.custom_minimum_size.x-21*factor
 			var face := UI.font_for_text(button.text,true)
 			caption_size=UI.fitted_caption_size(button.text,face,caption_size,available_width,maxi(9,roundi(9*factor)))
 			caption.add_theme_font_size_override("font_size",caption_size)
-			caption.custom_minimum_size.x=maxf(0,minf(available_width,ceilf(face.get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x)))
+			caption.custom_minimum_size.x=0
 			# Keep the accessible native name without its line box growing the pill.
 			button.add_theme_font_size_override("font_size",1)
 			button.size=Vector2(rect.size.x*width_factor,rect.size.y*factor).round()
@@ -278,7 +282,7 @@ func _node_art(parent: Control,title: String,texture: Texture2D,rect: Rect2) -> 
 
 func _build_controls() -> void:
 	var rail=TextureRect.new();rail.name="StageRibbonTrack";rail.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;rail.set_meta("ribbon_surface","track");rail.position=Vector2(415,27);rail.size=Vector2(469,10);rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;design.add_child(rail);design.move_child(rail,1)
-	var badge=TextureRect.new();badge.name="RibbonLevelBadge";badge.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;badge.set_meta("ribbon_surface","label");badge.position=Vector2(315,18);badge.size=Vector2(76,28);badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;design.add_child(badge)
+	var badge=Panel.new();badge.name="RibbonLevelBadge";badge.set_meta("ribbon_surface","label");badge.position=Vector2(315,18);badge.size=Vector2(76,28);badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;design.add_child(badge)
 	var star=TextureRect.new();star.name="RibbonLevelStar";star.texture=Look.symbol("layers");star.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;star.modulate=Color.WHITE;star.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;star.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge.add_child(star)
 	var level=UI.inline_label("LEVEL",20,true);level.name="RibbonLevelLabel";level.set_meta("locale_ignore",true);level.clip_text=true;level.add_theme_color_override("font_color",Color.WHITE);badge.add_child(level)
 	var brand:=Control.new();brand.name="HeaderBrandTitle";brand.set_meta("brand_name","Kitchen Layout Game");brand.mouse_filter=Control.MOUSE_FILTER_IGNORE;brand.position=Vector2(15,2);brand.size=Vector2(290,60);design.add_child(brand)
@@ -286,8 +290,8 @@ func _build_controls() -> void:
 	var brand_font:=UI.font(true,"en").duplicate() as FontVariation
 	brand_font.variation_opentype={2003265652:850.0}
 	var title:=UI.inline_label("Kitchen Layout Game",19,true);title.name="HeaderBrandCaption";title.set_meta("locale_ignore",true);title.add_theme_font_override("font",brand_font);title.add_theme_color_override("font_color",Color.WHITE);title.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT;title.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;title.clip_text=true;title.mouse_filter=Control.MOUSE_FILTER_IGNORE;title.set_meta("brand_rect",Rect2(74,10,216,40));brand.add_child(title)
-	_add_command("Stage%dRetry"%stage,"Retry","retry",retry_action,Rect2(921,18,83,28))
-	_add_command("Stage1MenuButton" if stage==1 else "GameMenuButton","Menu","stage",menu_action,Rect2(1012,18,83,28))
+	_add_command("Stage%dRetry"%stage,"Retry","retry",retry_action,Rect2(914,16,94,32))
+	_add_command("Stage1MenuButton" if stage==1 else "GameMenuButton","Menu","stage",menu_action,Rect2(1016,16,82,32))
 	var status:=PanelContainer.new();status.name="GameLanguageStatus";status.set_meta("locale_ignore",true);status.set_meta("crisp_button_like",true);status.set_meta("language",P.get_language());status.mouse_filter=Control.MOUSE_FILTER_STOP;status.focus_mode=Control.FOCUS_NONE;status.position=Vector2(1105,19);status.size=Vector2(52,26);status.tooltip_text={"jp":"日本語 — Japanese","mm":"မြန်မာ — Myanmar","en":"English"}[P.get_language()];design.add_child(status)
 	var center:=CenterContainer.new();center.mouse_filter=Control.MOUSE_FILTER_IGNORE;status.add_child(center)
 	var emblem:=TextureRect.new();emblem.name="LanguageFlag";emblem.texture=flag(P.get_language());emblem.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;emblem.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;emblem.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;emblem.mouse_filter=Control.MOUSE_FILTER_IGNORE;center.add_child(emblem)

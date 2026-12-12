@@ -106,10 +106,11 @@ static func style_customer_name(control: Label) -> void:
 
 static func style_dialogue_label(control: Label, lang: String) -> void:
 	control.language={"jp":"ja","mm":"my","en":"en"}[lang]
+	control.set_meta("locale_preserve_font_role",true)
 	control.add_theme_font_override("font",font(false,lang))
 	control.add_theme_font_size_override("font_size",16)
 	control.add_theme_constant_override("line_spacing",6)
-	control.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY if lang=="jp" else TextServer.AUTOWRAP_WORD_SMART
+	control.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY if lang in ["jp","mm"] else TextServer.AUTOWRAP_WORD_SMART
 
 static func make_theme() -> Theme:
 	var result := preload("res://WebBilingualTheme.tres").duplicate() as Theme

@@ -83,6 +83,16 @@ func put(parent: Node,node: Control,rect: Rect2) -> void:
 	parent.add_child(node);node.position=rect.position;node.size=rect.size
 func art(parent: Node,image: Texture2D,rect: Rect2) -> TextureRect:
 	var n=TextureRect.new();n.texture=image;n.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;n.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;n.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;n.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(parent,n,rect);return n
+static func _round_face(fill: Color,edge: Color,side: int) -> StyleBoxFlat:
+	var style:=StyleBoxFlat.new()
+	style.bg_color=fill
+	style.border_color=edge
+	style.set_border_width_all(3 if side>60 else 2)
+	style.set_content_margin_all(0)
+	style.set_corner_radius_all(roundi(side*.5))
+	style.corner_detail=32
+	return style
+
 func face(parent: Node,kind: String,rect: Rect2) -> PanelContainer:
 	var n=PanelContainer.new();n.add_theme_stylebox_override("panel",popup_skin(kind,roundi(rect.size.x),roundi(rect.size.y)));put(parent,n,rect);return n
 func caption(parent: Node,value: String,rect: Rect2,font_size: int=16,white: bool=false) -> Label:
@@ -103,7 +113,7 @@ func _ready() -> void:
 	var heading=face(design,"heading",Rect2(12,10,576,46));caption(heading,"Select a Level",Rect2(8,0,560,40),23,true)
 	var card=PanelContainer.new();card.name="StagePreviewCard";card.add_theme_stylebox_override("panel",StyleBoxEmpty.new());put(design,card,Rect2(58,64,484,146))
 	var content=Control.new();content.mouse_filter=Control.MOUSE_FILTER_IGNORE;card.add_child(content)
-	var number_face=Panel.new();number_face.add_theme_stylebox_override("panel",Nav.skin("active",82,82));put(content,number_face,Rect2(44,10,82,82))
+	var number_face=Panel.new();number_face.add_theme_stylebox_override("panel",_round_face(Color("087dc8"),Color("f5ae19"),82));put(content,number_face,Rect2(44,10,82,82))
 	_preview_lock=art(content,Nav.lock_icon(),Rect2(69,33,32,36))
 	_number=caption(content,"",Rect2(44,10,82,78),32,true);_number.name="StageCardNumber"
 	var number_font=UI.font(true,"en").duplicate();number_font.spacing_top=0;number_font.spacing_bottom=0;_number.add_theme_font_override("font",number_font)
@@ -164,7 +174,10 @@ func _select(stage: int) -> void:
 		var side=48 if active else 42
 		b.position=Vector2(40+P.STAGE_IDS.find(n)*(520.0/maxi(1,P.STAGE_IDS.size()-1))-side*.5,324-side*.5);b.size=Vector2.ONE*side
 		b.text="%02d"%n;b.icon=null
-		Nav.style_button(b,"active" if active else ("locked" if locked else ("done" if done else "available")))
+		var fill:=Color("1688ce") if active else (Color("809fbd") if locked else (Color("91dd53") if done else Color("cfedff")))
+		for state in ["normal","hover","pressed","disabled","focus"]:
+			var color:=fill.lightened(.1) if state=="hover" else (fill.darkened(.1) if state=="pressed" else fill)
+			b.add_theme_stylebox_override(state,_round_face(color,Color("1169ac"),side))
 		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:b.add_theme_color_override(state,Color.TRANSPARENT)
 		var number=b.get_node("StageChoiceNumber");number.add_theme_font_size_override("font_size",20 if active else (15 if locked else 18));number.add_theme_color_override("font_color",Color.WHITE if active or locked else UI.INK)
 		var number_font=UI.font(true,"en").duplicate();number_font.spacing_top=0;number_font.spacing_bottom=0;number.add_theme_font_override("font",number_font)
