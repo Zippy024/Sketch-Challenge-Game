@@ -1,7 +1,7 @@
 extends RefCounted
 const VERSION=4
 const COUNT=6
-const COMMON_REQUEST=["Which installation style matches this kitchen photograph and top view? Please select the most suitable answer.", "ဒီဓာတ်ပုံနဲ့ အပေါ်စီးပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်တပ်ဆင်ပုံစံနဲ့ ကိုက်ညီပါသလဲ။ သင့်တော်တဲ့အဖြေကို ရွေးပေးပါရှင့်။", "このキッチン写真と平面図に合う設置スタイルはどれですか。適切なものを選んでください。"]
+const COMMON_REQUEST=["Please look at these two images and select the correct kitchen layout type.", "ဒီပုံနှစ်ပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်လိုတပ်ဆင်ပုံအမျိုးအစားလဲဆိုတာ ရွေးပေးပါရှင့်။", "この2枚の画像を見て、どのキッチンの設置タイプに当てはまるか選んでください。"]
 const QUESTIONS=[
  {
   "plan": "res://Stage7/Assets/Quiz/pair-01.png",
@@ -17,11 +17,7 @@ const QUESTIONS=[
    810,
    380
   ],
-  "request": [
-   "Which installation style matches this kitchen photograph and top view? Please select the most suitable answer.",
-   "ဒီဓာတ်ပုံနဲ့ အပေါ်စီးပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်တပ်ဆင်ပုံစံနဲ့ ကိုက်ညီပါသလဲ။ သင့်တော်တဲ့အဖြေကို ရွေးပေးပါရှင့်။",
-   "このキッチン写真と平面図に合う設置スタイルはどれですか。適切なものを選んでください。"
-  ],
+  "request": COMMON_REQUEST,
   "explanation": [
    "The counter sits against a full-height rear wall.",
    "ကောင်တာကျောဘက်မှာ နံရံအပြည့် ရှိပါတယ်။",
@@ -43,11 +39,7 @@ const QUESTIONS=[
    810,
    405
   ],
-  "request": [
-   "Which installation style matches this kitchen photograph and top view? Please select the most suitable answer.",
-   "ဒီဓာတ်ပုံနဲ့ အပေါ်စီးပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်တပ်ဆင်ပုံစံနဲ့ ကိုက်ညီပါသလဲ။ သင့်တော်တဲ့အဖြေကို ရွေးပေးပါရှင့်။",
-   "このキッチン写真と平面図に合う設置スタイルはどれですか。適切なものを選んでください。"
-  ],
+  "request": COMMON_REQUEST,
   "explanation": [
    "The rear wall combines a full-height section and a half-height section.",
    "ကျောဘက်မှာ နံရံအပြည့်နဲ့ ခါးတဝက်နံရံ နှစ်မျိုး တွဲရှိပါတယ်။",
@@ -69,11 +61,7 @@ const QUESTIONS=[
    820,
    258
   ],
-  "request": [
-   "Which installation style matches this kitchen photograph and top view? Please select the most suitable answer.",
-   "ဒီဓာတ်ပုံနဲ့ အပေါ်စီးပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်တပ်ဆင်ပုံစံနဲ့ ကိုက်ညီပါသလဲ။ သင့်တော်တဲ့အဖြေကို ရွေးပေးပါရှင့်။",
-   "このキッチン写真と平面図に合う設置スタイルはどれですか。適切なものを選んでください。"
-  ],
+  "request": COMMON_REQUEST,
   "explanation": [
    "A full-height side wall joins the low rear wall.",
    "ဘေးဘက်နံရံအပြည့်နဲ့ ကျောဘက်ခါးတဝက်နံရံ တွဲရှိပါတယ်။",
@@ -95,11 +83,7 @@ const QUESTIONS=[
    790,
    228
   ],
-  "request": [
-   "Which installation style matches this kitchen photograph and top view? Please select the most suitable answer.",
-   "ဒီဓာတ်ပုံနဲ့ အပေါ်စီးပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်တပ်ဆင်ပုံစံနဲ့ ကိုက်ညီပါသလဲ။ သင့်တော်တဲ့အဖြေကို ရွေးပေးပါရှင့်။",
-   "このキッチン写真と平面図に合う設置スタイルはどれですか。適切なものを選んでください。"
-  ],
+  "request": COMMON_REQUEST,
   "explanation": [
    "Low walls wrap around three sides of the counter.",
    "ကောင်တာနောက်နဲ့ ဘေးနှစ်ဖက်ကို ခါးတဝက်နံရံနဲ့ ကာထားပါတယ်။",
@@ -121,11 +105,7 @@ const QUESTIONS=[
    820,
    611
   ],
-  "request": [
-   "Which installation style matches this kitchen photograph and top view? Please select the most suitable answer.",
-   "ဒီဓာတ်ပုံနဲ့ အပေါ်စီးပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်တပ်ဆင်ပုံစံနဲ့ ကိုက်ညီပါသလဲ။ သင့်တော်တဲ့အဖြေကို ရွေးပေးပါရှင့်။",
-   "このキッチン写真と平面図に合う設置スタイルはどれですか。適切なものを選んでください。"
-  ],
+  "request": COMMON_REQUEST,
   "explanation": [
    "The counter stands independently, with no solid partition touching it.",
    "ကောင်တာကို နံရံနဲ့မကပ်ဘဲ ပတ်လည်လွတ်နေအောင် သီးသန့်ထားပါတယ်။",

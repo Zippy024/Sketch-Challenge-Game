@@ -539,7 +539,7 @@ static func reference_heading(control: Control) -> void:
 		for state in ["hover","pressed","disabled"]:
 			control.add_theme_stylebox_override(state,control.get_theme_stylebox("normal"))
 
-static func customer_heading(parent: VBoxContainer) -> void:
+static func customer_heading(parent: VBoxContainer) -> Label:
 	var tag := PanelContainer.new()
 	tag.name="CustomerRequestHeader"
 	heading_rule(tag)
@@ -563,6 +563,7 @@ static func customer_heading(parent: VBoxContainer) -> void:
 	var request_font=font(true).duplicate();request_font.spacing_top=0;request_font.spacing_bottom=0;request_title.add_theme_font_override("font",request_font)
 	request_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	header_row.add_child(request_title)
+	return request_title
 
 static func customer(parent: Control) -> Dictionary:
 	var stack := card_stack(parent)
@@ -571,7 +572,7 @@ static func customer(parent: Control) -> Dictionary:
 	stack.get_parent().custom_minimum_size.y=285
 	stack.get_parent().size_flags_vertical=Control.SIZE_SHRINK_BEGIN
 	stack.add_theme_constant_override("separation",6)
-	customer_heading(stack)
+	var request_title:=customer_heading(stack)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",12)
 	row.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -621,7 +622,7 @@ static func customer(parent: Control) -> Dictionary:
 	voice.alignment=BoxContainer.ALIGNMENT_END
 	voice.add_theme_constant_override("separation",7)
 	dialogue.add_child(voice)
-	return {"name":customer_name,"bubble":bubble,"question":question,"dialogue":dialogue,"voice":voice}
+	return {"request_title":request_title,"name":customer_name,"bubble":bubble,"question":question,"dialogue":dialogue,"voice":voice}
 
 static func customer_plate() -> StyleBoxTexture:
 	var style:=StyleBoxTexture.new()

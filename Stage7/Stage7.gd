@@ -145,17 +145,43 @@ func _learning(parent: VBoxContainer) -> void:
  var sidebar: PanelContainer=side.get_parent() as PanelContainer;sidebar.name="AwarenessSidebar"
  side.add_theme_constant_override("separation",5)
  var contents_heading:=label(tr_text("LESSONS · 8 layouts","သင်ခန်းစာခေါင်းစဉ်များ · ၈ မျိုး","レッスン一覧 · 8種類"),_learning_font(20),true)
- contents_heading.name="Stage7LessonsHeading";side.add_child(contents_heading)
+ contents_heading.name="Stage7LessonsHeading"
+ var banner:=PanelContainer.new()
+ var banner_style:=_clean_box(Color("095a99"))
+ banner_style.set_border_width_all(0)
+ banner_style.set_content_margin_all(10)
+ banner.add_theme_stylebox_override("panel",banner_style)
+ contents_heading.add_theme_color_override("font_color",Color.WHITE)
+ banner.add_child(contents_heading)
+ side.add_child(banner)
  var scroll:=ScrollContainer.new();scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;side.add_child(scroll)
  var tabs:=VBoxContainer.new();tabs.name="AwarenessLessons";tabs.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tabs.add_theme_constant_override("separation",5);scroll.add_child(tabs)
  for i in range(8):
-  var caption: String="%02d. "%(i+1)+Data.text(AWARENESS_SHORT_NAMES[i],language)+(" ✓" if state.visited[i] else "")
+  var active:=i==index
   var indicator:=PanelContainer.new();indicator.name="AwarenessLesson%02d"%(i+1)
-  var style:=_clean_box(Color("e3f1fc") if i==index else Color.TRANSPARENT);style.set_content_margin_all(7);style.content_margin_top=2;style.content_margin_bottom=2;style.set_border_width_all(0);style.border_width_left=3 if i==index else 0
+  var style:=_clean_box(Color("e0f2ff") if active else Color.WHITE)
+  style.set_content_margin_all(7)
+  style.set_border_width_all(2 if active else 1)
+  style.border_color=Color("0876c5") if active else Color("b9d6eb")
   indicator.add_theme_stylebox_override("panel",style);indicator.mouse_filter=Control.MOUSE_FILTER_IGNORE
-  var caption_label:=label(caption,_learning_font(18),true,UI.INK)
-  caption_label.add_theme_constant_override("line_spacing",-6);caption_label.name="AwarenessLessonCaption";caption_label.autowrap_mode=TextServer.AUTOWRAP_OFF
-  indicator.add_child(caption_label);indicator.custom_minimum_size.y=46;tabs.add_child(indicator)
+  var row:=HBoxContainer.new();row.add_theme_constant_override("separation",8);indicator.add_child(row)
+  var badge:=PanelContainer.new()
+  var badge_style:=_clean_box(Color("086bb7") if active else Color("e4f1fb"))
+  badge_style.set_border_width_all(0);badge_style.set_content_margin_all(0)
+  badge.add_theme_stylebox_override("panel",badge_style)
+  badge.custom_minimum_size=Vector2(34,32);badge.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+  var number:=label("%02d"%(i+1),15,true,Color.WHITE if active else Color("185688"))
+  number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+  badge.add_child(number);row.add_child(badge)
+  var caption_label:=label(Data.text(AWARENESS_SHORT_NAMES[i],language),_learning_font(17),active,UI.INK)
+  caption_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+  caption_label.name="AwarenessLessonCaption"
+  caption_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+  caption_label.add_theme_constant_override("line_spacing",1)
+  row.add_child(caption_label)
+  if state.visited[i] and not active:row.add_child(label("✓",16,true,Color("157448")))
+  indicator.custom_minimum_size.y=54;tabs.add_child(indicator)
+  if active:scroll.ensure_control_visible.call_deferred(indicator)
  var instruction:=UI.workspace_guidance(tr_text("Compare the photo and plan. Read the note, then choose Next.","ဓာတ်ပုံနဲ့ အပေါ်စီးပုံကို ယှဉ်ကြည့်ပါ။ ရှင်းလင်းချက်ဖတ်ပြီး နောက်တစ်ခုကို ဆက်ပါ။","写真と平面図を見比べ、説明を読んでから次へ進みましょう。"),_learning_font(18))
  instruction.name="Stage7LearningInstruction"
  var main:=UI.card_stack(workspace,true)
@@ -165,7 +191,7 @@ func _learning(parent: VBoxContainer) -> void:
  main.add_child(_part_heading);_navigation_parent=main
  var line:=HBoxContainer.new();line.add_theme_constant_override("separation",10);main.add_child(line)
  # Use a consistent title font and one line for all eight lessons in this language.
- var title_size: int=_learning_font(24)
+ var title_size: int=mini(18,_learning_font(19))
  var title_room: float=maxf(220.0,get_viewport_rect().size.x*2.0/3.0-155.0)
  for entry in Data.LESSONS:
   var candidate: String="08. "+Data.text(entry.title,language)
@@ -246,6 +272,9 @@ func _quiz(parent: VBoxContainer) -> void:
  var split:=UI.workspace_split(parent);split.name="Stage7QuizColumns"
  var left:=VBoxContainer.new();left.size_flags_horizontal=Control.SIZE_FILL;split.add_child(left)
  var customer:=UI.customer(left)
+ var request_title: Label=customer.request_title
+ request_title.set_meta("locale_ignore",true)
+ request_title.text=tr_text("Questions","မေးခွန်းများ","問題")
  # Stage 7 quiz has a trainer, not the customer from the other stages.
  var trainer_name: Label=customer.name
  trainer_name.set_meta("locale_ignore",true)
