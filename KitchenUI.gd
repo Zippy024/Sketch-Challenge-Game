@@ -52,7 +52,7 @@ static func font(bold: bool = false, language: String = "") -> FontVariation:
 		# Keep Myanmar line metrics confined to Myanmar and mixed-language controls.
 		f.fallbacks = []
 		if lang!="en":f.fallbacks.append(_font_file("res://Font/NotoSans-Latin.ttf"))
-		f.fallbacks.append(_font_file("res://Font/NotoSansCJKjp-Regular.otf"))
+		if lang!="jp":f.fallbacks.append(_font_file("res://Font/NotoSansJP-VariableFont_wght.ttf"))
 		var weight: float = (550.0 if bold else 450.0) if lang=="mm" else (600.0 if bold else 400.0)
 		f.variation_opentype = {2003265652:weight}
 		f.variation_embolden = 0.0

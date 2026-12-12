@@ -3,6 +3,54 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#00bfff"><title>$GODOT_PROJECT_NAME</title>
 $GODOT_HEAD_INCLUDE
+<script>
+const kitchenConfig = $GODOT_CONFIG;
+// Each published build has a unique executable name. Unversioned previews bypass storage.
+const restoreFetch = (() => {
+  const original = window.fetch;
+  const base = kitchenConfig.executable;
+  if (!/game-[a-f0-9]{12}$/.test(base) || !('caches' in window)) return () => {};
+  const cache = Promise.resolve().then(() => caches.open('kitchen-game-v1')).catch(() => null);
+  const assets = new Set([base + '.wasm', base + '.pck']);
+  async function download(file) {
+    const store = await cache;
+    if (store) {
+      const hit = await store.match(file).catch(() => null);
+      if (hit) return hit;
+    }
+    const response = await original.call(window, file);
+    if (store && response.status === 200) {
+      const suffix = file.slice(-4);
+      const url = new URL(file, document.baseURI);
+      store.put(file, response.clone()).then(async () => {
+        for (const key of await store.keys()) {
+          const old = new URL(key.url);
+          if (old.href !== url.href && old.pathname.endsWith(suffix) &&
+              new URL('.', old).href === new URL('.', url).href) await store.delete(key);
+        }
+      }).catch(() => {});
+    }
+    return response;
+  }
+  const pending = new Map();
+  for (const file of assets) {
+    const task = download(file);
+    task.catch(() => {});
+    pending.set(file, task);
+  }
+  // Hand the two early requests to Godot once. Retries use normal network requests.
+  function fetchAsset(file, ...args) {
+    if (!pending.has(file)) return original.call(window, file, ...args);
+    const task = pending.get(file);
+    pending.delete(file);
+    if (!pending.size) restore();
+    return task;
+  }
+  function restore() { if (window.fetch === fetchAsset) window.fetch = original; }
+  window.fetch = fetchAsset;
+  return restore;
+})();
+</script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#075479;font-family:system-ui,sans-serif;color:white}
 /* Keep fractional DPR rounding from leaving a 1px strip; Godot owns the buffer. */
@@ -13,16 +61,14 @@ $GODOT_HEAD_INCLUDE
 #sketch-loading.hide{opacity:0;visibility:hidden;pointer-events:none}
 .loading-ui{position:absolute;left:50%;top:50%;width:1440px;height:810px;transform:translate(-50%,-50%) scale(var(--loading-scale,1));transform-origin:center}
 .loading-logo{position:absolute;left:510px;top:28px;width:420px;height:158px;object-fit:contain;filter:drop-shadow(0 5px 8px #07578933)}
-.loading-footer{position:absolute;left:390px;top:627px;width:660px;height:150px;border-radius:34px;border:1.4px solid #55bfdc;background:linear-gradient(#e8fbff,#caeffb 45%,#ade3f7);box-shadow:0 3px 5px #07578929;color:#082b53}
-.loading-title{position:absolute;left:28px;top:16px;width:604px;height:38px;display:grid;place-items:center;font-size:23px;font-weight:750}
-.loading-track{position:absolute;left:28px;top:68px;width:494px;height:32px;border-radius:20px;padding:5px;border:1.4px solid #155c8d;background:linear-gradient(#2588bd,#12689e 45%,#10558c);box-shadow:0 2px 2px #07578929;overflow:hidden}
-#loading-fill{height:100%;width:0;border-radius:12px;background:linear-gradient(#22cdec,#0098d9 45%,#007cc7);box-shadow:none;transition:width .15s linear}
-#status-pct{position:absolute;left:543px;top:48px;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;border:1.4px solid #0082bb;background:linear-gradient(#22cdec,#0098d9 45%,#007cc7);box-shadow:0 2px 3px #07578929;color:white;font-size:24px;font-weight:800;line-height:1}
-.loading-features{position:absolute;left:125px;top:113px;display:flex;gap:38px;font-size:13px;color:#466b89;font-weight:700}.loading-features span{display:flex;align-items:center;gap:10px;width:84px}.loading-features svg{width:22px;height:22px;fill:none;stroke:#008ac7;stroke-width:1.7}
-.loading-ring,.loading-tagline,.loading-tip,.loading-sparks,#status-text{display:none}
-#sketch-loading.failed .loading-title,#sketch-loading.failed .loading-track,#sketch-loading.failed .loading-features{display:none}#sketch-loading.failed .loading-footer{height:auto;min-height:150px;padding:24px}#sketch-loading.failed #status-pct{position:static;width:auto;height:auto;background:none;border:0;box-shadow:none;color:#a22942}#sketch-loading.failed #status-text{display:block;margin-top:16px;color:#a22942}
-@keyframes logo-float{50%{transform:translate(-50%,-5px)}}@keyframes ring-glow{50%{opacity:.65;filter:brightness(1.15)}}@keyframes spark-rise{0%,100%{opacity:0;transform:translateY(8px)}45%{opacity:.55}90%{opacity:0;transform:translateY(-30px)}}
-@media(prefers-reduced-motion:reduce){#sketch-loading,.progress-bar{transition:none}.loading-logo,.loading-ring,.loading-sparks i,.loading-line:before,.loading-line:after{animation:none}.loading-sparks{display:none}}
+ .loading-footer{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;width:510px;padding:12px 22px;border-radius:32px;background:#05264bea;color:white}
+.loading-track{flex:1;height:8px;background:#52718f;border-radius:8px;overflow:hidden}
+#loading-fill{height:100%;width:0;background:#51dafa;border-radius:8px;transition:width .12s linear}
+#status-pct{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums}
+#status-text{display:none}
+.failed .loading-track,.failed #status-pct{display:none}
+.failed #status-text{display:block}
+@media(prefers-reduced-motion:reduce){#sketch-loading,#loading-fill{transition:none}}
 </style></head><body>
 <canvas id="canvas" tabindex="0">A browser with WebGL is required.</canvas>
 <div id="sketch-loading" role="status" aria-live="polite" aria-label="Loading Kitchen Layout Game">
@@ -30,9 +76,7 @@ $GODOT_HEAD_INCLUDE
 <div class="loading-art" aria-hidden="true"></div>
 <div class="loading-wash" aria-hidden="true"></div>
 <div class="loading-ui"><img class="loading-logo" src="assets/game-logo.webp?v=$GODOT_URL" alt="Kitchen Layout Game">
-<div class="loading-sparks" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i></div>
-<div class="loading-ring" aria-hidden="true"></div><p class="loading-tagline">Design a kitchen. Build your confidence.</p>
-<div class="loading-footer"><div class="loading-title">Your kitchen is taking shape</div><span id="status-pct">0%</span><div class="loading-track" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loading-fill"></div></div><span id="status-text"></span><div class="loading-features" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 10h10v11M13 3v7h8"/></svg>Plan</span><span><svg viewBox="0 0 24 24"><path d="M3 4h18v17H3zM3 11h18M12 11v10"/></svg>Choose</span><span><svg viewBox="0 0 24 24"><path d="M12 2l10 6v9l-10 6-10-6V8zM2 8l10 6 10-6M12 14v9"/></svg>Create</span></div></div></div>
+<div class="loading-footer"><div class="loading-track" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loading-fill"></div></div><span id="status-pct">0%</span><span id="status-text"></span></div>
 </div><noscript>Enable JavaScript to play.</noscript>
   <script src="$GODOT_URL"></script>
   <script>
@@ -96,10 +140,10 @@ $GODOT_HEAD_INCLUDE
           effectiveScaleY: bounds.height ? canvas.height / bounds.height : 0
         };
       };
-      const engine = new Engine($GODOT_CONFIG);
+      const engine = new Engine(kitchenConfig);
       function setProgress(current, total) {
         if (total > 0) {
-          lastProgress = Math.min(100, Math.max(lastProgress, Math.round(current * 100 / total)));
+          lastProgress = Math.min(99, Math.max(lastProgress, Math.round(current * 100 / total)));
           caption.textContent = loadingPrefix + lastProgress + '%';
           fill.style.width = lastProgress + '%'; track.setAttribute('aria-valuenow', String(lastProgress));
           status.textContent = lastProgress < 98 ? 'Loading game files...' : 'Starting the game...';
@@ -119,7 +163,7 @@ $GODOT_HEAD_INCLUDE
       function revealWhenReady() {
         if (!window.__kitchenMenuReady) {
           if (Date.now() - startedAt > 90000) { showError('Menu did not start'); return; }
-          setTimeout(revealWhenReady, 100);
+          requestAnimationFrame(revealWhenReady);
           return;
         }
         requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -130,6 +174,7 @@ $GODOT_HEAD_INCLUDE
         }));
       }
       engine.startGame({canvas, canvasResizePolicy: 0, onProgress: setProgress})
+        .finally(restoreFetch)
         .then(revealWhenReady)
         .catch(showError);
     })();
