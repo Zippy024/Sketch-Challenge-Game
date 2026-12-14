@@ -496,29 +496,39 @@ func _card(stage: int, rect: Rect2) -> void:
 	var image_style:=UI.box(Color("fffdf9"),Color("ddc9b4"),10,0)
 	image_style.shadow_size=0
 	image_frame.add_theme_stylebox_override("panel",image_style)
-	_put(card,image_frame,Rect2(10,44,224,92))
+	_put(card,image_frame,Rect2(10,44,224,90))
 	var image:=TextureRect.new()
 	image.name="StageThumbnail"
 	image.texture=_thumbnail(stage)
 	image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED if stage==1 else TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	image.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	_put(image_frame,image,Rect2(2,2,220,88))
+	_put(image_frame,image,Rect2(2,2,220,86))
 	if not available:
 		var wash:=ColorRect.new()
 		wash.color=Color(1.0,0.96,0.9,0.30)
 		wash.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		_put(image_frame,wash,Rect2(2,2,220,88))
+		_put(image_frame,wash,Rect2(2,2,220,86))
 	var caption: String=["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1] if stage<=3 else ("Kitchen Parts" if stage==4 else (LocaleManager.text("Dishwasher & Kitchen Dimensions") if stage==5 else ({"en":"Layout Awareness","mm":"မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","jp":"レイアウトを学ぼう"}.get(Progress.get_language(),"Layout Awareness") if stage==7 else "")))
-	var caption_size: int=UI.fitted_caption_size(caption,UI.font_for_text(caption,true),12 if Progress.get_language()=="mm" else 14,218.0,9) if not caption.is_empty() else 12
-	var caption_view:=_level_label(card,caption,Rect2(7,137,230,28),caption_size,Color("071633"),true,true)
+	# Measure the localized string, including Myanmar combining marks.
+	caption=LocaleManager.text(caption)
+	var myanmar:=Progress.get_language()=="mm"
+	var face:=UI.font_for_text(caption,not myanmar)
+	var caption_size:=UI.fitted_caption_size(caption,face,15 if myanmar else 14,224.0,10)
+	var caption_view:=_level_label(card,caption,Rect2(7,137,230,31),caption_size,Color("071633"),true,not myanmar)
+	caption_view.autowrap_mode=TextServer.AUTOWRAP_OFF
+	caption_view.set_meta("locale_ignore",true)
+	var align_caption:=func():
+		caption_view.position.y=roundf(153.0-caption_view.size.y*0.5)
+	caption_view.resized.connect(align_caption)
+	align_caption.call()
 	caption_view.name="StageCaption"
 	if available:
 		var stars:=Decor.new()
 		stars.name="StageStars"
 		stars.earned=int(Rating.best(stage).get("stars",0))
 		stars.set_meta("stars",stars.earned)
-		_put(card,stars,Rect2(54,166,136,18))
+		_put(card,stars,Rect2(54,170,136,18))
 	elif not available:
 		var medallion:=Panel.new()
 		medallion.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -544,12 +554,18 @@ func _card(stage: int, rect: Rect2) -> void:
 		_put(card,tab,Rect2(144,-10,99,22))
 		tab.rotation=0.05
 		_level_label(tab,"Selected",Rect2(3,0,93,22),10,Color("503609"),true,true)
-		var play:=_button("Play",true,15)
+		var play:=_button("Play",true,17)
 		play.name="SelectedPlayButton"
 		Welcome.button(play,true,42)
-		play.icon=preload("res://MenuAssets/level-play.svg")
 		play.pressed.connect(func():stage_requested.emit(stage))
 		_put(card,play,Rect2(28,194,188,42))
+		_welcome_content(play,"play",Color.WHITE,18,9)
+		var row:=play.get_node("CenteredButtonContent") as HBoxContainer
+		row.anchor_top=0.5
+		row.anchor_bottom=0.5
+		var half:=row.get_combined_minimum_size().y*0.5
+		row.offset_top=-half
+		row.offset_bottom=half
 	else:
 		var badge:=Panel.new()
 		badge.name="StageStatusBadge"
