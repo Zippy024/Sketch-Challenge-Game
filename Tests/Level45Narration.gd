@@ -54,7 +54,7 @@ func run() -> void:
 		assert(level4.find_child("CustomerAnswerLabel",true,false).text==level4.UI.text("Incorrect"))
 		if language=="mm":assert("ပဲနော်။" in level4._feedback.text and not "ပဲ နော်။" in level4._feedback.text)
 		level4._request_restart()
-		assert(level4._restart_confirmation.find_child("RestartExplanation",true,false).text==level4._tr("Start Stage 4 again? Your selections, mistake count and elapsed time will be reset.","Level 4 ကို အစမှ ပြန်စပါမည်။ ရွေးထားသောပစ္စည်းများ၊ မှားခဲ့သောအကြိမ်ရေနှင့် ကစားချိန်ကို ရှင်းလင်းပါမည်။","ステージ4を最初からやり直します。選択した設備、間違えた回数、経過時間がリセットされます。"))
+		assert(level4._restart_confirmation.find_child("RestartExplanation",true,false).text==level4._tr("Start Stage 5 again? Your selections, mistake count and elapsed time will be reset.","Level 5 ကို အစမှ ပြန်စပါမည်။ ရွေးထားသောပစ္စည်းများ၊ မှားခဲ့သောအကြိမ်ရေနှင့် ကစားချိန်ကို ရှင်းလင်းပါမည်။","ステージ5を最初からやり直します。選択した設備、間違えた回数、経過時間がリセットされます。"))
 		level4._cancel_restart()
 		assert(not get_tree().paused)
 		level4.queue_free();await get_tree().process_frame
