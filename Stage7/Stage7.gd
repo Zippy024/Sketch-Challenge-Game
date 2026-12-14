@@ -106,8 +106,8 @@ func _build() -> void:
  elif int(state.phase)==1:_quiz(page)
  else:
   var results:=UI.card_stack(page,true);UI.frame_card(results,"workspace");results.get_parent().name="Stage7ResultPanel";results.add_child(_part_heading);_navigation_parent=results
-  _results(results)
- _footer()
+  if not P.awareness_passed():_retry_screen(results)
+ if int(state.phase)!=2:_footer()
  if int(state.phase)==2 and P.awareness_passed():
   var popup:=preload("res://StageCompleteOverlay.gd").new()
   popup.name="Stage7CompleteOverlay"
@@ -365,37 +365,54 @@ func _open_question_image(index: int, photo: bool) -> void:
  var close:=UI.button(tr_text("Close ×","ပိတ်မယ် ×","閉じる ×"),overlay.queue_free,false,110,16);close.name="Stage7CloseQuestionPhoto";close.size_flags_horizontal=Control.SIZE_SHRINK_END;stack.add_child(close);_crisp_navigation(close,false)
  var image:=TextureRect.new();image.name="Stage7FullQuestionPhoto";image.texture=Questions.image(index,true);image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;image.size_flags_vertical=Control.SIZE_EXPAND_FILL;stack.add_child(image)
 
-func _results(parent: VBoxContainer) -> void:
- var passed: bool=P.awareness_passed()
- var correct: int=0
+func _retry_screen(parent: VBoxContainer) -> void:
+ var correct:=0
  for i in range(6):
   if int(state.answers[i])==int(Data.CORRECT[i]):correct+=1
- var title:=label(tr_text("Stage 1 complete!" if passed else "Review your answers","အဆင့် ၁ အောင်မြင်ပါပြီ။" if passed else "အဖြေများကို ပြန်ကြည့်မယ်","ステージ1クリア！" if passed else "回答を確認しよう"),25,true,Color("167044") if passed else UI.INK)
- title.name="Stage7ResultTitle";parent.add_child(title)
- var score:=label(tr_text("%d / 6 correct","%d / 6 ခု မှန်ကန်ပါတယ်။","6問中 %d 問正解")%correct,19,true)
- score.name="Stage7ResultScore";parent.add_child(score)
- if not passed:parent.add_child(label(tr_text("Answer all 6 correctly to complete Stage 1. Retry only the incorrect questions.","အဆင့် ၁ အောင်ရန် ၆ ခုလုံး မှန်ရပါမယ်။ မှားခဲ့တဲ့မေးခွန်းကိုပဲ ပြန်ဖြေနိုင်ပါတယ်။","6問すべて正解するとクリアです。間違えた問題だけやり直せます。"),15))
- var scroll:=ScrollContainer.new();scroll.name="Stage7ResultReview";scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;parent.add_child(scroll)
- var rows:=VBoxContainer.new();rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL;rows.add_theme_constant_override("separation",10);scroll.add_child(rows)
- for position in range(6):
-  var i: int=int(state.order[position])
-  var valid: bool=int(state.answers[i])==int(Data.CORRECT[i]);var ink:=Color("167044") if valid else Color("a92d46")
-  var card:=PanelContainer.new();card.name="Stage7QuestionResult%d"%position;card.set_meta("correct",valid)
-  card.add_theme_stylebox_override("panel",UI.box(Color("e8f7ef") if valid else Color("fff0f3"),ink,12,12));rows.add_child(card)
-  var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",5);card.add_child(stack)
-  stack.add_child(label(("✓ " if valid else "× ")+tr_text("Question %d","မေးခွန်း %d","問題 %d")%[position+1],17,true,ink))
-  var selected: String=Data.answer_name(int(state.answers[i]),language)
-  var correct_name: String=Data.answer_name(int(Data.CORRECT[i]),language)
-  stack.add_child(label(tr_text("Your answer: ","သင်ရွေးခဲ့သည့်အဖြေ — ","あなたの回答：")+selected,15))
-  if not valid:stack.add_child(label(tr_text("Correct answer: ","အဖြေမှန် — ","正解：")+correct_name,15,true))
-  stack.add_child(label(Data.text(Data.EXPLANATIONS[i],language),15))
- var levels:=UI.button(tr_text("View levels","အဆင့်များကို ကြည့်မယ်","ステージ選択へ"),_go_levels,false,0,15);levels.name="Stage7ViewLevels";parent.add_child(levels)
-
-# Already-correct answers stay out of the retry round.
-func _next_unanswered() -> int:
- for pos in range(int(state.question)+1,state.order.size()):
-  if int(state.answers[int(state.order[pos])])<0:return pos
- return -1
+ var score:=label(tr_text("%d / 6 correct","၆ ခုမှာ %d ခု မှန်ပါတယ်။","6問中 %d 問正解")%correct,20,true)
+ score.name="Stage7ResultScore"
+ parent.add_child(score)
+ var scroll:=ScrollContainer.new()
+ scroll.name="Stage7ResultReview"
+ scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+ scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+ parent.add_child(scroll)
+ var rows:=VBoxContainer.new()
+ rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ rows.add_theme_constant_override("separation",8)
+ scroll.add_child(rows)
+ for position in range(state.order.size()):
+  var index:=int(state.order[position])
+  var valid:=int(state.answers[index])==int(Data.CORRECT[index])
+  var ink:=Color("12643d") if valid else Color("a12636")
+  var card:=PanelContainer.new()
+  card.name="Stage7QuestionResult%d"%position
+  card.set_meta("correct",valid)
+  card.add_theme_stylebox_override("panel",UI.box(Color("edfaf2") if valid else Color("fff2f2"),ink,10,10))
+  rows.add_child(card)
+  var stack:=VBoxContainer.new()
+  card.add_child(stack)
+  var line:=HBoxContainer.new()
+  stack.add_child(line)
+  var question:=label(tr_text("Question %d","မေးခွန်း %d","問題 %d")%(position+1),17,true,ink)
+  question.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+  line.add_child(question)
+  var verdict:=tr_text("✓ Correct","✓ မှန်","✓ 正解") if valid else tr_text("✗ Incorrect","✗ မှား","✗ 不正解")
+  var status:=label(verdict,17,true,ink)
+  status.autowrap_mode=TextServer.AUTOWRAP_OFF
+  line.add_child(status)
+  var selected:=Data.answer_name(int(state.answers[index]),language)
+  var answer:=label(tr_text("Your answer: ","သင်ရွေးခဲ့တဲ့အဖြေ — ","あなたの回答：")+selected,16)
+  answer.name="SelectedAnswer"
+  stack.add_child(answer)
+ var actions:=CenterContainer.new()
+ parent.add_child(actions)
+ var retry:=UI.button(tr_text("Retry","ပြန်ကစားမည်","もう一度"),_retry_all,true,240,18)
+ retry.name="Stage7RetryAll"
+ retry.custom_minimum_size.y=54
+ retry.tooltip_text=tr_text("Restart Stage 1 from lesson 1","အဆင့် ၁ ကို ပထမသင်ခန်းစာကနေ ပြန်စမယ်။","ステージ1を最初のレッスンからやり直します。")
+ actions.add_child(retry)
+ retry.call_deferred("grab_focus")
 
 func _footer() -> void:
  if not is_instance_valid(_navigation_parent):return
@@ -413,11 +430,10 @@ func _footer() -> void:
  var caption: String
  if int(state.phase)==0:
   caption=tr_text("Next lesson →","နောက်တစ်ခု →","次のレッスン →") if int(state.lesson)<7 else tr_text("Start quiz →","မေးခွန်း ဖြေမယ် →","確認問題へ →")
- elif int(state.phase)==1:
-  caption=tr_text("Next question →","နောက်မေးခွန်း →","次の問題 →") if _next_unanswered()>=0 else tr_text("Submit answers","အဖြေများ စစ်မယ်","回答を送信")
- else:caption=tr_text("Next Stage","နောက်အဆင့်","次のステージ") if P.awareness_passed() else tr_text("Retry incorrect questions","မှားခဲ့တာ ပြန်ဖြေမယ်","間違えた問題をやり直す")
+ else:
+  caption=tr_text("Next question →","နောက်မေးခွန်း →","次の問題 →") if int(state.question)<5 else tr_text("Submit answers","အဖြေများ စစ်မယ်","回答を送信")
  var next:=UI.button(caption,_next,true,0,15);next.add_theme_font_size_override("font_size",_learning_font(18));next.name="Stage7Next";row.add_child(next);_crisp_navigation(next,true)
- if int(state.phase)==1 and _next_unanswered()<0:UI.style_answer_button(next)
+ if int(state.phase)==1 and int(state.question)==5:UI.style_answer_button(next)
  if int(state.phase)==0 and int(state.lesson)==7:next.disabled=state.visited.count(true)<8
  elif int(state.phase)==1:next.disabled=int(state.answers[int(state.order[int(state.question)])])<0
 
@@ -440,12 +456,9 @@ func _next() -> void:
   else:_start_quiz()
  elif int(state.phase)==1:
   if int(state.answers[int(state.order[int(state.question)])])<0:return
-  var upcoming:=_next_unanswered()
-  if upcoming>=0:
-   P.awareness_set_question(upcoming);_build()
+  if int(state.question)<5:
+   P.awareness_set_question(int(state.question)+1);_build()
   elif P.awareness_submit():_build()
- elif P.awareness_passed():_next_stage()
- elif P.awareness_retry_incorrect():_build()
 func _retry_all() -> void:
  _spoken_key="";P.open_stage(7);_build()
 func _change_language(lang: String) -> void:

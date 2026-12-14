@@ -116,8 +116,6 @@ func _ready() -> void:
 	_put(_design, blueprint, Rect2(72, 156, 218, 192))
 	var missions := ["LDK Boundary Drawing", "Pipe Shaft Q&A", "S-Class Kitchen Selection", "Kitchen Equipment Selection", "Dishwasher & Kitchen Dimensions"]
 	var mission_name := _tr("Kitchen Layout Awareness", "မီးဖိုချောင်ပုံစံများ လေ့လာမယ်", "キッチンレイアウト学習") if stage_index == 7 else UI.text(missions[clampi(stage_index-1, 0, missions.size()-1)])
-	if stage_index == 7:
-		_action("ReviewAnswers", _tr("Review answers", "အဖြေများ ပြန်ကြည့်မယ်", "回答を確認"), "layers", Rect2(57, 339, 254, 38), false, queue_free)
 	var mission := _caption(mission_name, Rect2(344, 128, 482, 38), 17, true)
 	mission.name = "CompletionMission"
 	for i in range(3):

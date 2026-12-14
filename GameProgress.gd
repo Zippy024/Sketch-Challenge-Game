@@ -542,15 +542,6 @@ static func awareness_submit() -> bool:
 		_stage7_scored=true
 	_stage7_phase=2;_save();return true
 
-static func awareness_retry_incorrect() -> bool:
-	_ensure_loaded()
-	if _stage7_phase!=2 or awareness_passed():return false
-	for i in range(6):
-		if _stage7_answers[i]!=Awareness.CORRECT[i]:_stage7_answers[i]=-1
-	_stage7_scored=false;_stage7_phase=1
-	_stage7_question=maxi(0,_awareness_first_unanswered());_save();return true
-
-
 static func _validated_dishwasher_state(value: Dictionary) -> Dictionary:
 	var choice: String = str(value.get("drawing",""))
 	if choice not in ["match","plain_drawer","middle_drawers"]: choice=""
