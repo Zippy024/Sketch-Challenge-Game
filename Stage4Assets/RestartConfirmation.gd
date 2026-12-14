@@ -6,6 +6,7 @@ func _tr(en:String,mm:String,jp:String) -> String:
 func configure(stage:int,language:String) -> void:
 	_language=language
 	name="Stage%dRestartConfirmation"%stage
+	stage=preload("res://GameProgress.gd").display_number(stage)
 	borderless=true
 	transparent_bg=true
 	set_flag(Window.FLAG_TRANSPARENT,true)

@@ -125,8 +125,8 @@ func _ready() -> void:
 	face(design,"bar",Rect2(12,286,576,72))
 	var rail=ColorRect.new();rail.color=Color("1499d9");rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(design,rail,Rect2(40,322,520,4))
 	for i in P.STAGE_IDS:
-		var b=action(design,"%02d"%i,Rect2(19+P.STAGE_IDS.find(i)*(520.0/maxi(1,P.STAGE_IDS.size()-1)),301,42,42),_select.bind(i));b.name="StagePopupChoice%02d"%i;b.set_meta("stage",i);_choices.append(b)
-		var number=UI.inline_label("%02d"%i,18,true);number.name="StageChoiceNumber";number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;number.add_theme_font_override("font",UI.font(true,"en"));put(b,number,Rect2(0,0,42,38))
+		var b=action(design,"%02d"%P.display_number(i),Rect2(19+P.STAGE_IDS.find(i)*(520.0/maxi(1,P.STAGE_IDS.size()-1)),301,42,42),_select.bind(i));b.name="StagePopupChoice%02d"%i;b.set_meta("stage",i);_choices.append(b)
+		var number=UI.inline_label("%02d"%P.display_number(i),18,true);number.name="StageChoiceNumber";number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;number.add_theme_font_override("font",UI.font(true,"en"));put(b,number,Rect2(0,0,42,38))
 		var lock=art(b,Nav.lock_icon(),Rect2(14,25,14,15));lock.name="StageChoiceLock"
 		_checks.append(art(design,Symbols.symbol("check"),Rect2(0,0,14,14)));_checks[-1].name="StagePopupCheck%02d"%i
 	_crown=art(design,Symbols.symbol("crown"),Rect2(0,0,22,18));_crown.name="SelectedStageCrown"
@@ -157,7 +157,7 @@ func _fit() -> void:
 func _select(stage: int) -> void:
 	selected_stage=stage;set_meta("selected_stage",stage)
 	var available=P.is_level_unlocked(stage)
-	_number.text="%02d"%stage;_title.text=UI.text("Stage %02d")%stage
+	_number.text="%02d"%P.display_number(stage);_title.text=UI.text("Stage %02d")%P.display_number(stage)
 	_caption.text=UI.text(["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1]) if stage<=3 else UI.text("Kitchen Parts") if stage==4 else {"en":"Kitchen Layout Awareness","mm":"မီးဖိုချောင်ပုံစံများ လေ့လာခြင်း","jp":"キッチンレイアウト学習"}.get(P.get_language(),"Kitchen Layout Awareness") if stage==7 else UI.text("Dishwasher & Kitchen Dimensions") if stage==5 else UI.text("Coming soon")
 	var face := UI.font_for_text(_caption.text,true)
 	_caption.language=UI.language_code(_caption.text)
@@ -173,7 +173,7 @@ func _select(stage: int) -> void:
 		var n=int(b.get_meta("stage"));var locked=not P.is_level_unlocked(n);var active=n==stage;var done=P.is_completed(n)
 		var side=48 if active else 42
 		b.position=Vector2(40+P.STAGE_IDS.find(n)*(520.0/maxi(1,P.STAGE_IDS.size()-1))-side*.5,324-side*.5);b.size=Vector2.ONE*side
-		b.text="%02d"%n;b.icon=null
+		b.text="%02d"%P.display_number(n);b.icon=null
 		var fill:=Color("1688ce") if active else (Color("809fbd") if locked else (Color("91dd53") if done else Color("cfedff")))
 		for state in ["normal","hover","pressed","disabled","focus"]:
 			var color:=fill.lightened(.1) if state=="hover" else (fill.darkened(.1) if state=="pressed" else fill)

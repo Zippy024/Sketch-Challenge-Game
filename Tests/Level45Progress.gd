@@ -5,7 +5,7 @@ const Dimensions=preload("res://Levels/Level5/DimensionMission.gd")
 func _initialize() -> void:call_deferred("run")
 func run() -> void:
  P.reset_progress()
- assert(P.available_stage_ids()==[1,2,3,4,5,7])
+ assert(P.available_stage_ids()==[7,1,2,3,4,5])
  P.save_answer("keep-stage2-draft")
  P.save_equipment_choices(Request.CHOICES,8);P.complete(4)
  assert(P.is_completed(4) and P.resume_stage()==5)

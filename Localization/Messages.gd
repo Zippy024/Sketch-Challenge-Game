@@ -835,25 +835,25 @@ const MESSAGES = [
 		]
 	},
 	{
-		"en": "Back to Stage 1",
-		"mm": "အဆင့် ၁ သို့ပြန်မည်",
-		"jp": "ステージ1に戻る",
+		"en": "Back to Stage 2",
+		"mm": "အဆင့် ၂ သို့ပြန်မည်",
+		"jp": "ステージ2に戻る",
 		"aliases": [
-			"Stage 1 ပြန်သွားမယ်",
-			"Back to Stage 1",
-			"Stage 1 ပြန်သွားမယ်",
-			"Back to Stage 1",
-			"Stage 1 ပြန်သွားမယ်"
+			"Stage 2 ပြန်သွားမယ်",
+			"Back to Stage 2",
+			"Stage 2 ပြန်သွားမယ်",
+			"Back to Stage 2",
+			"Stage 2 ပြန်သွားမယ်"
 		]
 	},
 	{
-		"en": "Stage 2 | Customer question",
-		"mm": "အဆင့် ၂ | ဝယ်ယူသူ၏ မေးခွန်း",
-		"jp": "ステージ2 | お客様の質問",
+		"en": "Stage 3 | Customer question",
+		"mm": "အဆင့် ၃ | ဝယ်ယူသူ၏ မေးခွန်း",
+		"jp": "ステージ3 | お客様の質問",
 		"aliases": [
-			"Stage 2 | Customer question",
-			"Stage 2 | Customer question",
-			"Stage 2 | Customer question"
+			"Stage 3 | Customer question",
+			"Stage 3 | Customer question",
+			"Stage 3 | Customer question"
 		]
 	},
 	{

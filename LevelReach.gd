@@ -31,7 +31,7 @@ func _rebuild() -> void:
 	var row:=HBoxContainer.new()
 	row.add_theme_constant_override("separation",5)
 	add_child(row)
-	for n in range(1,4 if compact else 11):
+	for n in Progress.STAGE_IDS.slice(0,3 if compact else Progress.STAGE_IDS.size()):
 		var point:=PanelContainer.new()
 		point.name="ReachNode%02d"%n
 		var done:=Progress.is_completed(n)
@@ -45,7 +45,7 @@ func _rebuild() -> void:
 		point.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		point.size_flags_stretch_ratio=1.35 if active else 1.0
 		point.mouse_filter=Control.MOUSE_FILTER_PASS
-		point.tooltip_text=UI.text("Stage %d")%n+"\n"+UI.text("Coming soon" if locked else ("Completed" if done else "Ready"))
+		point.tooltip_text=UI.text("Stage %d")%Progress.display_number(n)+"\n"+UI.text("Coming soon" if locked else ("Completed" if done else "Ready"))
 		var style:=UI.box(Color("078a9c") if active else (Color("badce5") if locked else Color("d0e9ee")),Color("56b9c8") if active else Color("8fb7c6"),9,4)
 		style.shadow_size=0
 		point.add_theme_stylebox_override("panel",style)
@@ -64,7 +64,7 @@ func _rebuild() -> void:
 			icon.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 			icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
 			content.add_child(icon)
-		var caption:=UI.inline_label(UI.text("Stage %d")%n if active else "%02d"%n,13,true)
+		var caption:=UI.inline_label(UI.text("Stage %d")%Progress.display_number(n) if active else "%02d"%Progress.display_number(n),13,true)
 		caption.name="CurrentStageLabel" if active else "ReachStageLabel"
 		caption.set_meta("locale_ignore",not active)
 		caption.add_theme_color_override("font_color",Color.WHITE if active else UI.INK)

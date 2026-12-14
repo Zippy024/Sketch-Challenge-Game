@@ -557,7 +557,7 @@ func _stage1_toolbar_button(index: int, caption: String, action: Callable, activ
 		b.pressed.connect(action)
 	else:
 		b.disabled = true
-		b.tooltip_text = "Not available in the current Stage 1 drawing engine"
+		b.tooltip_text = "Not available in the current Stage 2 drawing engine"
 	var stack := VBoxContainer.new()
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1345,13 +1345,13 @@ func _start_auto_stage_transition() -> void:
 	if generation!=_dialogue_generation or not _completion_voice_finished or last_eval_state!="correct" or not is_inside_tree():
 		stage_transition_running=false
 		return
-	_set_status("Stage 1 complete. Continue when you are ready.", false, true)
+	_set_status("Stage 2 complete. Continue when you are ready.", false, true)
 	_run_stage_transition()
 
 func _run_stage_transition() -> void:
 	var overlay := preload("res://StageCompleteOverlay.gd").new()
 	overlay.name = "Stage1CompleteOverlay"
-	overlay.configure("Stage 1 complete!","The LDK boundary matches the reference plan.","Next Stage","View Levels")
+	overlay.configure("Stage 2 complete!","The LDK boundary matches the reference plan.","Next Stage","View Levels")
 	overlay.next_requested.connect(func():
 		_stop_voice()
 		get_tree().change_scene_to_file("res://stage_2.tscn")

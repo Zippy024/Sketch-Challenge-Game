@@ -3,10 +3,11 @@ const Equipment=preload("res://Levels/Level4/EquipmentCatalog.gd")
 const EquipmentRequest=preload("res://Levels/Level4/EquipmentRequest.gd")
 const Rating=preload("res://StageRating.gd")
 const Awareness=preload("res://Stage7/Stage7Data.gd")
-const AVAILABLE_STAGE_IDS: Array[int]=[1,2,3,4,5,7]
+const AVAILABLE_STAGE_IDS: Array[int]=[7,1,2,3,4,5]
 const Parts=preload("res://Stage3Assets/Model/JapaneseParts.gd")
 # Shared language and level progress. Works in desktop builds and in Web user:// storage.
-const STAGE_IDS: Array[int] = [1,2,3,4,5,6,7,8,9,10]
+# Scene IDs are permanent save keys. Only their positions are player-facing.
+const STAGE_IDS: Array[int] = [7,1,2,3,4,5,6,8,9,10]
 const SAVE_PATH := "user://sketch_challenge_progress_v8.cfg"
 static var _loaded: bool = false
 static var _stage1_cleared: bool = false
@@ -27,6 +28,7 @@ static var _stage7_answers: Array[int]=[-1,-1,-1,-1,-1,-1]
 static var _stage7_scored: bool=false
 static var _equipment_choices: Array[String] = Equipment.empty_choices()
 static var _equipment_step: int = 0
+static var _last_played: int = 0
 static var _resume_stage: int = 0
 static var _stage1_draft: Array[PackedVector2Array] = []
 static var _stage1_zoom: float = 1.0
@@ -89,6 +91,7 @@ static func _ensure_loaded() -> void:
 		# Migrate a removed-stage session without losing completed missions or drafts.
 		_resume_stage = int(config.get_value("session","stage",0))
 		if _resume_stage not in AVAILABLE_STAGE_IDS:_resume_stage=0
+		_last_played=int(config.get_value("session","last_played",_resume_stage))
 		_stage1_draft.clear()
 		for segment in config.get_value("session","drawing",[]):
 			if segment is PackedVector2Array and segment.size()==2: _stage1_draft.append(segment)
@@ -176,6 +179,7 @@ static func _save() -> void:
 	config.set_value("equipment","version",Equipment.SCHEMA_VERSION)
 	config.set_value("settings", "language", _language)
 	config.set_value("session","stage",_resume_stage)
+	config.set_value("session","last_played",_last_played)
 	config.set_value("session","drawing",_stage1_draft)
 	config.set_value("session","zoom",_stage1_zoom)
 	config.set_value("session","pan",_stage1_pan)
@@ -217,6 +221,13 @@ static func is_level_unlocked(level: int) -> bool:
 static func unlock_level(level: int) -> void:
 	if level==2: complete(1)
 
+static func display_number(stage: int) -> int:
+	return STAGE_IDS.find(stage) + 1
+
+static func last_played() -> int:
+	_ensure_loaded()
+	return _last_played if _last_played in AVAILABLE_STAGE_IDS else _resume_stage
+
 static func available_stage_ids() -> Array[int]:
 	return AVAILABLE_STAGE_IDS.duplicate()
 
@@ -246,7 +257,9 @@ static func complete(stage: int) -> void:
 		if not awareness_passed():return
 		_stage7_cleared=true
 	else: return
-	_resume_stage = {1:2,2:3,3:4,4:5,5:7,7:7}[stage]
+	_last_played = stage
+	var index := AVAILABLE_STAGE_IDS.find(stage)
+	_resume_stage = AVAILABLE_STAGE_IDS[index+1] if index+1 < AVAILABLE_STAGE_IDS.size() else next_stage()
 	if stage==1:
 		_stage1_draft.clear()
 		_stage2_draft=""
@@ -264,7 +277,7 @@ static func completed_count() -> int:
 static func next_stage() -> int:
 	for stage in AVAILABLE_STAGE_IDS:
 		if not is_completed(stage): return stage
-	return 7
+	return AVAILABLE_STAGE_IDS.back()
 
 # Testing option: reset level unlocks, keeping the chosen language.
 static func reset_progress(keep_best_scores: bool=false) -> void:
@@ -282,6 +295,7 @@ static func reset_progress(keep_best_scores: bool=false) -> void:
 	_equipment_choices.assign(Equipment.empty_choices())
 	_equipment_step = 0
 	_resume_stage = 0
+	_last_played = 0
 	_stage1_draft.clear()
 	_stage1_zoom=1.0
 	_stage1_pan=Vector2(72,60)
@@ -300,12 +314,13 @@ static func resume_stage() -> int:
 
 static func start_new_game() -> void:
 	reset_progress(true)
-	open_stage(1)
+	open_stage(AVAILABLE_STAGE_IDS[0])
 
 static func open_stage(stage: int, resume: bool = false) -> void:
 	_ensure_loaded()
 	if stage not in AVAILABLE_STAGE_IDS or not is_level_unlocked(stage): return
 	_resume_stage=stage
+	_last_played=stage
 	if not resume:
 		Rating.begin(stage,true)
 		if stage==1:

@@ -382,7 +382,7 @@ func _level_row(n: int) -> Button:
 		soon.autowrap_mode = TextServer.AUTOWRAP_OFF
 		copy.add_child(soon)
 	else:
-		var stage_heading := _label("STAGE %d" % n, 15, INK if unlocked else LOCKED)
+		var stage_heading := _label("STAGE %d" % Progress.display_number(n), 15, INK if unlocked else LOCKED)
 		stage_heading.autowrap_mode = TextServer.AUTOWRAP_OFF
 		copy.add_child(stage_heading)
 		copy.add_child(_label("Customer Request  •  Listen and draw the floor plan" if n == 1 else ("Pipe Shaft Q&A  •  Explain PS to the customer" if n == 2 else "S-Class Kitchen  •  Layout and parts"), 13, MUTED if unlocked else LOCKED))
@@ -564,7 +564,7 @@ func _show_progress() -> void:
 	var v := summary.get_child(0) as VBoxContainer
 	var last_label := "Not yet played"
 	if Extras.last_stage() > 0:
-		last_label = "Stage %d" % Extras.last_stage()
+		last_label = "Stage %d" % Progress.display_number(Extras.last_stage())
 		if not Extras.last_date().is_empty():
 			last_label += "  •  " + Extras.last_date()
 	v.add_child(_label(LocaleManager.text("Last selected: %s") % LocaleManager.text(last_label), 13, MUTED))
@@ -574,7 +574,7 @@ func _show_progress() -> void:
 	_body.add_child(grid)
 	for n in Progress.available_stage_ids():
 		var text_status := "COMPLETED (VERIFIED)" if Progress.is_completed(n) else "NOT YET VERIFIED"
-		var panel := _info_panel("STAGE %d" % n, "Level Menu launches: %d\n%s" % [Extras.count(n), LocaleManager.text(text_status)], "AVAILABLE TO PLAY")
+		var panel := _info_panel("STAGE %d" % Progress.display_number(n), "Level Menu launches: %d\n%s" % [Extras.count(n), LocaleManager.text(text_status)], "AVAILABLE TO PLAY")
 		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(panel)
 	_body.add_child(_info_panel("About progress", "Each mission is saved after its answer checks pass. Launch counts only include starts from Level Select."))

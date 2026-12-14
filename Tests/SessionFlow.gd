@@ -190,7 +190,7 @@ func _run() -> void:
 	current_scene.call("_show_home")
 	await _wait()
 	home=current_scene.find_child("KitchenHomeScreen",true,false)
-	assert(home.find_child("HomeLastPlayed",true,false).get_meta("stage")==Progress.resume_stage())
+	assert(home.find_child("HomeLastPlayed",true,false).get_meta("stage")==2 and Progress.resume_stage()==3)
 	assert(home.find_child("HomeBestStars",true,false).get_meta("stars")==int(Rating.best(1).get("stars",0))+int(Rating.best(2).get("stars",0))+int(Rating.best(3).get("stars",0)))
 	home.find_child("StartGame",true,false).pressed.emit()
 	await _wait()

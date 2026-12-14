@@ -834,7 +834,7 @@ func _show_completion() -> void:
 	var popup := preload("res://StageCompleteOverlay.gd").new()
 	popup.name="Stage3CompleteOverlay"
 	popup.stage_index=3
-	popup.configure("","",_tr("Continue to Stage 4","အဆင့် ၄ သို့ ဆက်သွားမည်","ステージ4へ進む"),"View Levels")
+	popup.configure("","",_tr("Continue to Stage 5","အဆင့် ၅ သို့ ဆက်သွားမည်","ステージ5へ進む"),"View Levels")
 	popup.next_requested.connect(_go_stage_four)
 	popup.home_requested.connect(func():
 		Progress.show_home_on_open=true

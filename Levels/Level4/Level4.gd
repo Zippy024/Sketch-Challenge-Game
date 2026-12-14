@@ -657,7 +657,7 @@ func _confirm_restart() -> void:
 	_retry()
 
 func _retry() -> void:
-	# Header Retry is a completely new Stage 4 attempt.
+	# Header Retry is a completely new Stage 5 attempt.
 	_view_mode="2d";_technical_mode=true;_elevation_side=0;_sidebar_open=true
 	_review_pose={};_review_model=null
 	_feedback_cache_key="";_feedback_texture=null;_feedback_anchor_cache.clear()
@@ -758,7 +758,7 @@ func _show_result(animate_new: bool = false) -> void:
 
 	UI.set_customer_feedback(_customer_bubble,"correct" if correct else "incorrect")
 	if correct:
-		_progress_label.text = _tr("Stage 4 complete!","အဆင့် ၄ အောင်မြင်ပါပြီ။","ステージ4 クリア！")
+		_progress_label.text = _tr("Stage 5 complete!","အဆင့် ၅ အောင်မြင်ပါပြီ။","ステージ5 クリア！")
 		# The shared completion overlay opens after the verdict narration finishes.
 	else:
 		_go_step(int(_last_result.mismatches[0]))
@@ -808,7 +808,7 @@ func _show_completion() -> void:
 	popup.stage_index = 4
 	var stars: int = 3 if _mistakes == 0 else (2 if _mistakes <= 2 else 1)
 	popup.result_override = {"stars":stars,"seconds":maxi(1,ceili(_elapsed)),"mistakes":_mistakes}
-	popup.configure("","",_tr("Continue to Stage 5","အဆင့် ၅ သို့ ဆက်သွားမည်","ステージ5へ進む"),"View Levels")
+	popup.configure("","",_tr("Continue to Stage 6","အဆင့် ၆ သို့ ဆက်သွားမည်","ステージ6へ進む"),"View Levels")
 	popup.next_requested.connect(_go_stage_five)
 	popup.home_requested.connect(_go_home)
 	popup.levels_requested.connect(_go_levels)

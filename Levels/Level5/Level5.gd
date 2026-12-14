@@ -434,7 +434,7 @@ func _build_complete(parent: VBoxContainer) -> void:
  var check_badge:=PanelContainer.new();var check_style:=UI.box(Color("197a43"),Color.TRANSPARENT,13,0);check_style.set_border_width_all(0);check_style.shadow_size=0;check_style.content_margin_left=0;check_style.content_margin_right=0;check_style.content_margin_top=0;check_style.content_margin_bottom=0
  check_badge.add_theme_stylebox_override("panel",check_style);check_badge.custom_minimum_size=Vector2(26,26);check_badge.size_flags_vertical=Control.SIZE_SHRINK_CENTER;banner_row.add_child(check_badge)
  var check_mark:=_label("✓",14,true);check_mark.add_theme_color_override("font_color",Color.WHITE);check_mark.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;check_mark.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;check_badge.add_child(check_mark)
- var complete_title:=_label(_tr("Stage 5 complete!","အဆင့် ၅ အောင်မြင်ပါပြီ။","ステージ5 クリア！"),18,true);complete_title.add_theme_color_override("font_color",Color("0f5132"));complete_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;complete_title.size_flags_vertical=Control.SIZE_SHRINK_CENTER;banner_row.add_child(complete_title)
+ var complete_title:=_label(_tr("Stage 6 complete!","အဆင့် ၆ အောင်မြင်ပါပြီ။","ステージ6 クリア！"),18,true);complete_title.add_theme_color_override("font_color",Color("0f5132"));complete_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;complete_title.size_flags_vertical=Control.SIZE_SHRINK_CENTER;banner_row.add_child(complete_title)
  var cards_row:=HBoxContainer.new();cards_row.name="Level5CompleteCards";cards_row.size_flags_horizontal=Control.SIZE_EXPAND_FILL;cards_row.size_flags_vertical=Control.SIZE_EXPAND_FILL;cards_row.add_theme_constant_override("separation",14);parent.add_child(cards_row)
  var card_style:=UI.box(Color.WHITE,Color("cbe4f3"),16,8);card_style.set_border_width_all(1);card_style.shadow_size=4;card_style.shadow_offset=Vector2(0,3);card_style.shadow_color=Color(0.04,0.25,0.42,0.08)
  var drawing_card:=PanelContainer.new();drawing_card.name="Level5CompleteDrawingCard";drawing_card.size_flags_horizontal=Control.SIZE_EXPAND_FILL;drawing_card.size_flags_vertical=Control.SIZE_EXPAND_FILL;drawing_card.add_theme_stylebox_override("panel",card_style);cards_row.add_child(drawing_card)
@@ -455,25 +455,12 @@ func _show_completion() -> void:
  popup.stage_index=5
  var stars: int=3 if mistakes==0 else (2 if mistakes<=2 else 1)
  popup.result_override={"stars":stars,"seconds":maxi(1,ceili(_elapsed)),"mistakes":mistakes}
- popup.configure("","",_tr("Continue to Stage 6","အဆင့် ၆ သို့ ဆက်သွားမည်","ステージ6へ進む"),"View Levels")
- popup.next_requested.connect(_go_stage_seven)
+ popup.configure("","","View Levels","View Levels")
+ popup.next_requested.connect(_go_levels)
  popup.home_requested.connect(_go_home)
  popup.levels_requested.connect(_go_levels)
  popup.retry_requested.connect(_retry)
  add_child(popup)
-func _go_stage_seven() -> void:
- if _launching_next or not Progress.is_level_unlocked(6):return
- _launching_next=true
- var next_button=find_child("CompletionNext",true,false)
- if next_button!=null:next_button.disabled=true
- var scene: PackedScene=await StageWarmup.obtain(Progress.scene_for_stage(6))
- if scene==null:
-  _launching_next=false
-  if next_button!=null:next_button.disabled=false
-  return
- _session_save_suspended=true
- Progress.open_stage(6)
- get_tree().change_scene_to_packed(scene)
 func _go_home() -> void:
  _save_session();get_tree().paused=false;Progress.show_home_on_open=true;Progress.show_levels_on_open=false;get_tree().change_scene_to_file("res://GameMenu.tscn")
 func _verdict_text(correct: bool,kind: String="") -> String:

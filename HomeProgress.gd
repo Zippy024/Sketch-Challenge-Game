@@ -43,11 +43,11 @@ func _ready() -> void:
 	pill.add_child(divider)
 
 	var last_played := _group(pill, "HomeLastPlayed")
-	var stage := Progress.resume_stage() if Progress.has_session() else 0
+	var stage := Progress.last_played() if Progress.has_session() else 0
 	last_played.set_meta("stage", stage)
 	var font_size := 17 if Progress.get_language() == "mm" else 20
 	_caption(last_played, "ProgressCaption", "Last played:", font_size, false)
-	_caption(last_played, "ProgressValue", UI.text("Stage %d") % stage if stage > 0 else "Not started", font_size, true)
+	_caption(last_played, "ProgressValue", UI.text("Stage %d") % Progress.display_number(stage) if stage > 0 else "Not started", font_size, true)
 
 func _group(pill: HBoxContainer, group_name: String) -> HBoxContainer:
 	var row := HBoxContainer.new()

@@ -7,7 +7,7 @@ static var _display_name: String = "Guest"
 static var _stage1_starts: int = 0
 static var _stage2_starts: int = 0
 static var _stage3_starts: int = 0
-static var _extra_starts: Dictionary={4:0,7:0}
+static var _extra_starts: Dictionary={4:0,5:0,7:0}
 static var _last_stage: int = 0
 static var _last_date: String = ""
 static var _volume: float = 0.85
@@ -26,9 +26,9 @@ static func _load_data() -> void:
 	_stage1_starts = maxi(0, int(c.get_value("stats", "stage1_starts", 0)))
 	_stage2_starts = maxi(0, int(c.get_value("stats", "stage2_starts", 0)))
 	_stage3_starts = maxi(0, int(c.get_value("stats", "stage3_starts", 0)))
-	for n in [4,7]:_extra_starts[n]=maxi(0,int(c.get_value("stats","stage_%d_starts"%n,0)))
+	for n in [4,5,7]:_extra_starts[n]=maxi(0,int(c.get_value("stats","stage_%d_starts"%n,0)))
 	_last_stage = int(c.get_value("stats", "last_stage", 0))
-	if _last_stage not in [0,1,2,3,4,7]:_last_stage=0
+	if _last_stage not in [0,1,2,3,4,5,7]:_last_stage=0
 	_last_date = str(c.get_value("stats", "last_date", ""))
 	_volume = clampf(float(c.get_value("settings", "volume", 0.85)), 0.0, 1.0)
 	_muted = bool(c.get_value("settings", "muted", false))
@@ -39,7 +39,7 @@ static func _save_data() -> void:
 	c.set_value("stats", "stage1_starts", _stage1_starts)
 	c.set_value("stats", "stage2_starts", _stage2_starts)
 	c.set_value("stats", "stage3_starts", _stage3_starts)
-	for n in [4,7]:c.set_value("stats","stage_%d_starts"%n,_extra_starts[n])
+	for n in [4,5,7]:c.set_value("stats","stage_%d_starts"%n,_extra_starts[n])
 	c.set_value("stats", "last_stage", _last_stage)
 	c.set_value("stats", "last_date", _last_date)
 	c.set_value("settings", "volume", _volume)
@@ -68,7 +68,7 @@ static func record_launch(level: int) -> void:
 			_stage2_starts += 1
 		3:
 			_stage3_starts += 1
-		4,7:
+		4,5,7:
 			_extra_starts[level]=int(_extra_starts.get(level,0))+1
 		_:
 			return
@@ -89,7 +89,7 @@ static func count(level: int) -> int:
 
 static func total_count() -> int:
 	_load_data()
-	return _stage1_starts + _stage2_starts + _stage3_starts+int(_extra_starts.get(4,0))+int(_extra_starts.get(7,0))
+	return _stage1_starts + _stage2_starts + _stage3_starts+int(_extra_starts.get(4,0))+int(_extra_starts.get(5,0))+int(_extra_starts.get(7,0))
 
 static func last_stage() -> int:
 	_load_data()
@@ -104,7 +104,7 @@ static func reset_stats() -> void:
 	_stage1_starts = 0
 	_stage2_starts = 0
 	_stage3_starts = 0
-	_extra_starts={4:0,7:0}
+	_extra_starts={4:0,5:0,7:0}
 	_last_stage = 0
 	_last_date = ""
 	_save_data()

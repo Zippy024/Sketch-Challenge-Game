@@ -119,15 +119,15 @@ const MESSAGES = [
 		"aliases": []
 	},
 	{
-		"en": "Stage 1 complete. Continue when you are ready.",
-		"mm": "အဆင့် ၁ ပြီးပါပြီ။ အသင့်ဖြစ်လျှင် ဆက်သွားပါ။",
-		"jp": "ステージ1をクリアしました。準備ができたら次へ進みましょう。",
+		"en": "Stage 2 complete. Continue when you are ready.",
+		"mm": "အဆင့် ၂ ပြီးပါပြီ။ အသင့်ဖြစ်လျှင် ဆက်သွားပါ။",
+		"jp": "ステージ2をクリアしました。準備ができたら次へ進みましょう。",
 		"aliases": []
 	},
 	{
-		"en": "Stage 1 complete!",
-		"mm": "အဆင့် ၁ အောင်မြင်ပါပြီ။",
-		"jp": "ステージ1 クリア！",
+		"en": "Stage 2 complete!",
+		"mm": "အဆင့် ၂ အောင်မြင်ပါပြီ။",
+		"jp": "ステージ2 クリア！",
 		"aliases": []
 	},
 	{

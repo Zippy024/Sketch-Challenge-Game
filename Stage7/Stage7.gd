@@ -95,7 +95,7 @@ func _build() -> void:
   P.complete(7);Rating.finish(7)
  var page:=UI.page(self,7,tr_text("Kitchen Layout Awareness","မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","キッチンレイアウト学習"),_open_game_menu,_change_language,_retry_all)
  var heading:=HBoxContainer.new();heading.name="Stage7PartHeading";heading.add_theme_constant_override("separation",10);_part_heading=heading
- var title:=label(tr_text("Stage 7 · Kitchen Layout Awareness","အဆင့် ၇ · မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","ステージ7 · キッチンレイアウトを学ぼう"),21,true)
+ var title:=label(tr_text("Stage 1 · Kitchen Layout Awareness","အဆင့် ၁ · မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","ステージ1 · キッチンレイアウトを学ぼう"),21,true)
  title.name="Stage7Title";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;heading.add_child(title);_part_title=title;UI.decorate_heading(title,"plan")
  var quiz:=UI.button(tr_text("2 · Knowledge check","2 · ပြန်စစ်မယ်","2 · 確認問題"),_start_quiz,int(state.phase)>0,0,14)
  quiz.name="Stage7QuizTab";quiz.disabled=state.visited.count(true)!=8;quiz.visible=false;heading.add_child(quiz)
@@ -275,7 +275,7 @@ func _quiz(parent: VBoxContainer) -> void:
  var request_title: Label=customer.request_title
  request_title.set_meta("locale_ignore",true)
  request_title.text=tr_text("Questions","မေးခွန်းများ","問題")
- # Stage 7 quiz has a trainer, not the customer from the other stages.
+ # Stage 1 quiz has a trainer, not the customer from the other stages.
  var trainer_name: Label=customer.name
  trainer_name.set_meta("locale_ignore",true)
  trainer_name.text=tr_text("Trainer","သင်ကြားသူ","トレーナー")
@@ -352,11 +352,11 @@ func _results(parent: VBoxContainer) -> void:
  var correct: int=0
  for i in range(6):
   if int(state.answers[i])==int(Data.CORRECT[i]):correct+=1
- var title:=label(tr_text("Stage 7 complete!" if passed else "Review your answers","အဆင့် ၇ အောင်မြင်ပါပြီ။" if passed else "အဖြေများကို ပြန်ကြည့်မယ်","ステージ7クリア！" if passed else "回答を確認しよう"),25,true,Color("167044") if passed else UI.INK)
+ var title:=label(tr_text("Stage 1 complete!" if passed else "Review your answers","အဆင့် ၁ အောင်မြင်ပါပြီ။" if passed else "အဖြေများကို ပြန်ကြည့်မယ်","ステージ1クリア！" if passed else "回答を確認しよう"),25,true,Color("167044") if passed else UI.INK)
  title.name="Stage7ResultTitle";parent.add_child(title)
  var score:=label(tr_text("%d / 6 correct","%d / 6 ခု မှန်ကန်ပါတယ်။","6問中 %d 問正解")%correct,19,true)
  score.name="Stage7ResultScore";parent.add_child(score)
- if not passed:parent.add_child(label(tr_text("Answer all 6 correctly to complete Stage 7. Retry only the incorrect questions.","အဆင့် ၇ အောင်ရန် ၆ ခုလုံး မှန်ရပါမယ်။ မှားခဲ့တဲ့မေးခွန်းကိုပဲ ပြန်ဖြေနိုင်ပါတယ်။","6問すべて正解するとクリアです。間違えた問題だけやり直せます。"),15))
+ if not passed:parent.add_child(label(tr_text("Answer all 6 correctly to complete Stage 1. Retry only the incorrect questions.","အဆင့် ၁ အောင်ရန် ၆ ခုလုံး မှန်ရပါမယ်။ မှားခဲ့တဲ့မေးခွန်းကိုပဲ ပြန်ဖြေနိုင်ပါတယ်။","6問すべて正解するとクリアです。間違えた問題だけやり直せます。"),15))
  var scroll:=ScrollContainer.new();scroll.name="Stage7ResultReview";scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;parent.add_child(scroll)
  var rows:=VBoxContainer.new();rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL;rows.add_theme_constant_override("separation",10);scroll.add_child(rows)
  for position in range(6):

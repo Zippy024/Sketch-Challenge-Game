@@ -17,9 +17,9 @@ const QUESTIONS := {
 		"demo": "Demo (AI not connected): ",
 		"good": "I understand very well!",
 		"needs": "I am not quite sure I understand.",
-		"back": "Back to Stage 1",
+		"back": "Back to Stage 2",
 		"reset": "Clear",
-		"lang_note": "Stage 2 | Customer question",
+		"lang_note": "Stage 3 | Customer question",
 		"offline": "DEMO CHECK — AI will be connected later"
 	},
 	"jp": {
@@ -32,9 +32,9 @@ const QUESTIONS := {
 		"demo": "DEMO（AI未接続）：",
 		"good": "よくわかりました！",
 		"needs": "ちょっとよくわからないわね、、、",
-		"back": "Back to Stage 1",
+		"back": "Back to Stage 2",
 		"reset": "Clear",
-		"lang_note": "Stage 2 | Customer question",
+		"lang_note": "Stage 3 | Customer question",
 		"offline": "DEMO CHECK — AI will be connected later"
 	},
 	"mm": {
@@ -47,9 +47,9 @@ const QUESTIONS := {
 		"demo": "စမ်းသပ်စစ်ဆေးမှု (AI မချိတ်ရသေး): ",
 		"good": "သေချာနားလည်သွားပါပြီ!",
 		"needs": "နည်းနည်းနားမလည်ဘူးနော်။",
-		"back": "Stage 1 ပြန်သွားမယ်",
+		"back": "Stage 2 ပြန်သွားမယ်",
 		"reset": "ဖျက်မည်",
-		"lang_note": "Stage 2 | Customer question",
+		"lang_note": "Stage 3 | Customer question",
 		"offline": "DEMO CHECK — AI ကို နောက်မှချိတ်မည်"
 	}
 }
@@ -279,7 +279,7 @@ func _btn(t: String, min_width: float = 85.0) -> Button:
 	b.custom_minimum_size = Vector2(min_width, 37)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_size_override("font_size", 15)
-	_modern_button_style(b, "primary" if t == "Check Answer" else ("back" if t == "Back to Stage 1" else "secondary"))
+	_modern_button_style(b, "primary" if t == "Check Answer" else ("back" if t == "Back to Stage 2" else "secondary"))
 	return b
 
 func _build_ui() -> void:
@@ -422,7 +422,7 @@ func _set_progress_state(state: String,message: String="") -> void:
 	var ink:=UI.INK
 	match state:
 		"completed":
-			text="Stage 2 complete!" if _completion_voice_finished else "Please wait for the customer to finish speaking."
+			text="Stage 3 complete!" if _completion_voice_finished else "Please wait for the customer to finish speaking."
 			fill=Color("edf9f4")
 			edge=Color("7acbb5")
 			ink=Color("246c58")

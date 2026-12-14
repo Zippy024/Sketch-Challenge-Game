@@ -475,7 +475,7 @@ func _card(stage: int, rect: Rect2) -> void:
 	_put(card,number,Rect2(1,1,57,42))
 	var numeral:=_level_label(card,"",Rect2(2,2,43,33),20,Color.WHITE,true,true)
 	numeral.set_meta("locale_ignore",true)
-	numeral.text="%02d"%stage
+	numeral.text="%02d"%Progress.display_number(stage)
 	var icon:=TextureRect.new()
 	icon.name="StageSymbol"
 	var symbol:=AtlasTexture.new()
@@ -487,7 +487,7 @@ func _card(stage: int, rect: Rect2) -> void:
 	icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	_put(card,icon,Rect2(62,10,24,24))
-	var title:=_level_label(card,LocaleManager.text("Stage %02d")%stage,Rect2(88,7,146,29),15,Color("071633"),true,true)
+	var title:=_level_label(card,LocaleManager.text("Stage %02d")%Progress.display_number(stage),Rect2(88,7,146,29),15,Color("071633"),true,true)
 	title.name="StageTitle"
 	var image_frame:=Panel.new()
 	image_frame.name="StageThumbnailFrame"

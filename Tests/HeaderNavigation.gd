@@ -56,7 +56,7 @@ func run() -> void:
 			for n in P.STAGE_IDS:
 				var tile=h.find_child("ReachNode%02d"%n,true,false)
 				var number=tile.get_child(0)
-				assert(number.visible==not tile.get_meta("locked") and number.text=="%02d"%n)
+				assert(number.visible==not tile.get_meta("locked") and number.text=="%02d"%P.display_number(n))
 				var outline:=tile.get_theme_stylebox("panel") as StyleBoxFlat
 				assert(outline!=null and outline.anti_aliasing and outline.corner_detail>=12)
 				assert(outline.get_border_width(SIDE_LEFT)>=1 and outline.shadow_size==0)
@@ -115,7 +115,7 @@ func run() -> void:
 				popup.find_child("StagePopupChoice%02d"%choice,true,false).pressed.emit();await process_frame
 				assert(panel.size.is_equal_approx(Vector2(600,452)), "Popup size %s (%s, stage %d), minimum %s"%[panel.size,language,stage,panel.get_combined_minimum_size()])
 				assert(panel.position.is_equal_approx(((popup.size-panel.size)*.5).round()))
-				assert(popup.selected_stage==choice and popup.find_child("StageCardTitle",true,false).text==preload("res://KitchenUI.gd").text("Stage %02d")%choice)
+				assert(popup.selected_stage==choice and popup.find_child("StageCardTitle",true,false).text==preload("res://KitchenUI.gd").text("Stage %02d")%P.display_number(choice))
 				assert(popup.find_child("StageCardStart",true,false).disabled==(not P.is_level_unlocked(choice)))
 				assert(popup.find_child("StageCardStars",true,false).visible==P.is_level_unlocked(choice))
 				if not P.is_level_unlocked(choice):
