@@ -526,7 +526,7 @@ static func awareness_set_question(index: int) -> void:
 static func awareness_answer(index: int, value: int) -> bool:
 	_ensure_loaded()
 	if _stage7_phase!=1 or _stage7_visited.count(true)!=8 or index!=_stage7_order[_stage7_question]:return false
-	if value not in Awareness.QUIZ_OPTIONS[index] or _stage7_answers[index]>=0:return false
+	if value not in Awareness.QUIZ_OPTIONS[index] or _stage7_answers[index]==value:return false
 	_stage7_answers[index]=value;_save();return true
 
 static func awareness_passed() -> bool:

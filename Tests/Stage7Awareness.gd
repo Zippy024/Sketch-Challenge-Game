@@ -197,7 +197,12 @@ func run() -> void:
   zoom.zoom_by(1.25);assert(zoom.view_zoom>1)
   game.find_child("Stage7CloseDrawing",true,false).pressed.emit();await settle()
   var selected: int=Data.CORRECT[index] if position>0 else Data.QUIZ_OPTIONS[index][(Data.QUIZ_OPTIONS[index].find(Data.CORRECT[index])+1)%4]
-  game._answer(selected);await settle()
+  var option: int=Data.QUIZ_OPTIONS[index].find(selected)
+  game.find_child("Stage7Answer%d"%((option+1)%4),true,false).pressed.emit();await settle()
+  var replacement=game.find_child("Stage7Answer%d"%option,true,false)
+  assert(not replacement.disabled)
+  replacement.pressed.emit();await settle()
+  assert(game.find_child("Stage7Answer%d"%option,true,false).get_meta("selected"))
   assert(P.awareness_state().answers[index]==selected and not P.awareness_answer(index,selected))
   assert(game.find_child("Stage7ResultTitle",true,false)==null)
   if position==2:
@@ -209,6 +214,7 @@ func run() -> void:
    game._resume_from_menu();await settle();assert(not paused)
   game._next();await settle()
  assert(P.awareness_state().phase==2 and not P.awareness_passed() and not P.is_completed(7))
+ assert(game.find_child("Stage7CompleteOverlay",true,false)==null)
  assert(Rating.current(7).mistakes==1)
  assert(not game.find_child("Stage7QuestionResult0",true,false).get_meta("correct"))
  for index in range(1,6):assert(game.find_child("Stage7QuestionResult%d"%index,true,false).get_meta("correct"))
@@ -217,7 +223,11 @@ func run() -> void:
  var retry_answers: Array=Data.CORRECT.duplicate();retry_answers[order[0]]=-1
  assert(P.awareness_state().answers==retry_answers and P.awareness_state().order==order)
  game._answer(Data.CORRECT[order[0]]);await settle()
- for index in range(6):game._next();await settle()
+ game._next();await settle()
+ var popup=game.find_child("Stage7CompleteOverlay",true,false)
+ assert(popup!=null and popup.visible and popup.stage_index==7)
+ assert(popup.find_child("CompletionTitle",true,false).text==game.UI.text("Stage %d complete!")%1)
+ assert(not P.awareness_answer(order[0],Data.CORRECT[order[0]]))
  assert(P.awareness_passed() and P.is_completed(7) and P.completed_count()==1)
  assert(P.resume_stage()==1 and P.last_played()==7 and P.display_number(P.resume_stage())==2)
  assert(not Rating.best(7).is_empty() and Rating.best(7).stars==2)
@@ -227,7 +237,12 @@ func run() -> void:
  assert(home.find_child("HomeLastPlayed",true,false).get_meta("stage")==7)
  assert(home.find_child("HomeBestStars",true,false).find_child("ProgressCaption",true,false).text.contains("12"))
  home.queue_free()
- game._go_levels();await create_timer(.5).timeout
+ popup.find_child("CompletionNext",true,false).pressed.emit()
+ await create_timer(.7).timeout
+ assert(current_scene.scene_file_path==P.scene_for_stage(1) and P.resume_stage()==1)
+ assert(current_scene.find_child("CurrentStageLabel",true,false).text=="02")
+ P.show_levels_on_open=true
+ change_scene_to_file("res://GameMenu.tscn");await create_timer(.5).timeout
  var menu=current_scene;var card=menu.find_child("StageCard07",true,false)
  assert(card!=null and not card.disabled)
  menu._start_level(7);await create_timer(.7).timeout

@@ -92,7 +92,7 @@ func _build() -> void:
  if int(state.phase)==0:
   P.awareness_visit(int(state.lesson));state=P.awareness_state()
  if int(state.phase)==2 and P.awareness_passed():
-  P.complete(7);Rating.finish(7)
+  P.complete(7)
  var page:=UI.page(self,7,tr_text("Kitchen Layout Awareness","မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","キッチンレイアウト学習"),_open_game_menu,_change_language,_retry_all)
  var heading:=HBoxContainer.new();heading.name="Stage7PartHeading";heading.add_theme_constant_override("separation",10);_part_heading=heading
  var title:=label(tr_text("Stage 1 · Kitchen Layout Awareness","အဆင့် ၁ · မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","ステージ1 · キッチンレイアウトを学ぼう"),21,true)
@@ -108,6 +108,25 @@ func _build() -> void:
   var results:=UI.card_stack(page,true);UI.frame_card(results,"workspace");results.get_parent().name="Stage7ResultPanel";results.add_child(_part_heading);_navigation_parent=results
   _results(results)
  _footer()
+ if int(state.phase)==2 and P.awareness_passed():
+  var popup:=preload("res://StageCompleteOverlay.gd").new()
+  popup.name="Stage7CompleteOverlay"
+  popup.stage_index=7
+  popup.next_requested.connect(_next_stage)
+  popup.home_requested.connect(UI.go_home.bind(self))
+  popup.retry_requested.connect(_retry_all)
+  popup.levels_requested.connect(_go_levels)
+  add_child(popup)
+
+func _next_stage() -> void:
+ if int(state.phase)!=2 or not P.awareness_passed():return
+ var target: int=P.STAGE_IDS[1]
+ P.launch_from_level_menu=true
+ var error:=get_tree().change_scene_to_file(P.scene_for_stage(target))
+ if error==OK:
+  P.open_stage(target,true)
+ else:
+  P.launch_from_level_menu=false
 
 func _clean_box(fill: Color=UI.INPUT) -> StyleBoxFlat:
  var style:=UI.box(fill,Color("b8d3e5"),8,10)
@@ -332,7 +351,6 @@ func _quiz(parent: VBoxContainer) -> void:
   if selected:
    var tick:=label("✓",18,true,UI.TEAL);tick.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(tick)
   choice.tooltip_text=caption.text
-  choice.disabled=int(state.answers[index])>=0
   choices.add_child(choice)
  var saved:=label(tr_text("Answer saved. Results appear after all 6 questions." if int(state.answers[index])>=0 else "Select one answer.","အဖြေမှတ်ထားပြီးပါပြီ။ ၆ ခုလုံးဖြေပြီးမှ ရလဒ်ပြပါမယ်။" if int(state.answers[index])>=0 else "အဖြေတစ်ခု ရွေးပါ။","回答を保存しました。6問の回答後に結果を表示します。" if int(state.answers[index])>=0 else "答えを1つ選んでください。"),14,false,UI.MUTED);saved.name="Stage7SavedAnswerHint";right.add_child(saved)
 
@@ -373,6 +391,12 @@ func _results(parent: VBoxContainer) -> void:
   stack.add_child(label(Data.text(Data.EXPLANATIONS[i],language),15))
  var levels:=UI.button(tr_text("View levels","အဆင့်များကို ကြည့်မယ်","ステージ選択へ"),_go_levels,false,0,15);levels.name="Stage7ViewLevels";parent.add_child(levels)
 
+# Already-correct answers stay out of the retry round.
+func _next_unanswered() -> int:
+ for pos in range(int(state.question)+1,state.order.size()):
+  if int(state.answers[int(state.order[pos])])<0:return pos
+ return -1
+
 func _footer() -> void:
  if not is_instance_valid(_navigation_parent):return
  var row:=HBoxContainer.new();row.name="Stage7Navigation";row.add_theme_constant_override("separation",12);_navigation_parent.add_child(row)
@@ -390,10 +414,10 @@ func _footer() -> void:
  if int(state.phase)==0:
   caption=tr_text("Next lesson →","နောက်တစ်ခု →","次のレッスン →") if int(state.lesson)<7 else tr_text("Start quiz →","မေးခွန်း ဖြေမယ် →","確認問題へ →")
  elif int(state.phase)==1:
-  caption=tr_text("Next question →","နောက်မေးခွန်း →","次の問題 →") if int(state.question)<5 else tr_text("Submit answers","အဖြေများ စစ်မယ်","回答を送信")
- else:caption=tr_text("Finish learning","လေ့လာမှု ပြီးဆုံးမယ်","学習を終了") if P.awareness_passed() else tr_text("Retry incorrect questions","မှားခဲ့တာ ပြန်ဖြေမယ်","間違えた問題をやり直す")
+  caption=tr_text("Next question →","နောက်မေးခွန်း →","次の問題 →") if _next_unanswered()>=0 else tr_text("Submit answers","အဖြေများ စစ်မယ်","回答を送信")
+ else:caption=tr_text("Next Stage","နောက်အဆင့်","次のステージ") if P.awareness_passed() else tr_text("Retry incorrect questions","မှားခဲ့တာ ပြန်ဖြေမယ်","間違えた問題をやり直す")
  var next:=UI.button(caption,_next,true,0,15);next.add_theme_font_size_override("font_size",_learning_font(18));next.name="Stage7Next";row.add_child(next);_crisp_navigation(next,true)
- if int(state.phase)==1 and int(state.question)==5:UI.style_answer_button(next)
+ if int(state.phase)==1 and _next_unanswered()<0:UI.style_answer_button(next)
  if int(state.phase)==0 and int(state.lesson)==7:next.disabled=state.visited.count(true)<8
  elif int(state.phase)==1:next.disabled=int(state.answers[int(state.order[int(state.question)])])<0
 
@@ -416,10 +440,11 @@ func _next() -> void:
   else:_start_quiz()
  elif int(state.phase)==1:
   if int(state.answers[int(state.order[int(state.question)])])<0:return
-  if int(state.question)<5:
-   P.awareness_set_question(int(state.question)+1);_build()
+  var upcoming:=_next_unanswered()
+  if upcoming>=0:
+   P.awareness_set_question(upcoming);_build()
   elif P.awareness_submit():_build()
- elif P.awareness_passed():_go_levels()
+ elif P.awareness_passed():_next_stage()
  elif P.awareness_retry_incorrect():_build()
 func _retry_all() -> void:
  _spoken_key="";P.open_stage(7);_build()
