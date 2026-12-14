@@ -84,6 +84,7 @@ func _process(delta: float) -> void:
  if not state.is_empty() and int(state.phase)!=2:Rating.advance(7,delta)
 
 func _build() -> void:
+ UI.refresh_language_theme(self)
  _zoom_overlay=null
  _navigation_parent=null
  for child in get_children():
@@ -397,7 +398,16 @@ func _retry_screen(parent: VBoxContainer) -> void:
   var question:=label(tr_text("Question %d","မေးခွန်း %d","問題 %d")%(position+1),17,true,ink)
   question.size_flags_horizontal=Control.SIZE_EXPAND_FILL
   line.add_child(question)
-  var verdict:=tr_text("✓ Correct","✓ မှန်","✓ 正解") if valid else tr_text("✗ Incorrect","✗ မှား","✗ 不正解")
+  var mark:=TextureRect.new()
+  mark.custom_minimum_size=Vector2(21,21)
+  mark.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+  mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+  mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+  mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
+  mark.texture=UI.icon("check" if valid else "close",64)
+  mark.modulate=ink
+  line.add_child(mark)
+  var verdict:=tr_text("Correct","မှန်","正解") if valid else tr_text("Incorrect","မှား","不正解")
   var status:=label(verdict,17,true,ink)
   status.autowrap_mode=TextServer.AUTOWRAP_OFF
   line.add_child(status)
@@ -433,6 +443,7 @@ func _footer() -> void:
  else:
   caption=tr_text("Next question →","နောက်မေးခွန်း →","次の問題 →") if int(state.question)<5 else tr_text("Submit answers","အဖြေများ စစ်မယ်","回答を送信")
  var next:=UI.button(caption,_next,true,0,15);next.add_theme_font_size_override("font_size",_learning_font(18));next.name="Stage7Next";row.add_child(next);_crisp_navigation(next,true)
+ next.custom_minimum_size=Vector2(176,46)
  if int(state.phase)==1 and int(state.question)==5:UI.style_answer_button(next)
  if int(state.phase)==0 and int(state.lesson)==7:next.disabled=state.visited.count(true)<8
  elif int(state.phase)==1:next.disabled=int(state.answers[int(state.order[int(state.question)])])<0

@@ -103,8 +103,7 @@ func _build_picker(panel: Panel) -> void:
 
 	var menu := _picker.get_popup()
 	UI.style_language_popup(menu)
-	menu.add_theme_font_override("font", UI.font(false, "mm"))
-	menu.add_theme_font_size_override("font_size", 17)
+	menu.add_theme_font_size_override("font_size", 21)
 	menu.add_theme_constant_override("v_separation", 8)
 	var list_skin := Welcome.surface(Color("f4f9ff"), Welcome.EDGE, 18)
 	list_skin.set_content_margin_all(9)

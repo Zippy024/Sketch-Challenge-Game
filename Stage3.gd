@@ -135,6 +135,7 @@ func _clear() -> void:
 
 
 func _refresh() -> void:
+	UI.refresh_language_theme(self)
 	_clear()
 	var completed: bool=step>=Parts.CHALLENGE_STEPS and not _awaiting_confirmation
 	if completed:

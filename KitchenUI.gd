@@ -32,7 +32,7 @@ static func _font_file(path: String) -> FontFile:
 		file.multichannel_signed_distance_field=false
 		file.oversampling=0.0
 		file.antialiasing=TextServer.FONT_ANTIALIASING_GRAY
-		file.hinting=TextServer.HINTING_NORMAL
+		file.hinting=TextServer.HINTING_LIGHT if path.ends_with("Latin.ttf") else TextServer.HINTING_NORMAL
 		file.subpixel_positioning=TextServer.SUBPIXEL_POSITIONING_AUTO
 		_font_files[path]=file
 	return _font_files[path]
@@ -54,7 +54,9 @@ static func font(bold: bool = false, language: String = "") -> FontVariation:
 		if lang!="en":f.fallbacks.append(_font_file("res://Font/NotoSans-Latin.ttf"))
 		if lang!="jp":f.fallbacks.append(_font_file("res://Font/NotoSansJP-VariableFont_wght.ttf"))
 		var weight: float = (550.0 if bold else 450.0) if lang=="mm" else (600.0 if bold else 400.0)
-		f.variation_opentype = {2003265652:weight}
+		var axes := {2003265652:weight}
+		if lang=="en":axes[2003072104]=95.0 # Noto Sans width axis
+		f.variation_opentype = axes
 		f.variation_embolden = 0.0
 		_fonts[key] = f
 	return _fonts[key]
@@ -111,6 +113,18 @@ static func style_dialogue_label(control: Label, lang: String) -> void:
 	control.add_theme_font_size_override("font_size",16)
 	control.add_theme_constant_override("line_spacing",6)
 	control.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY if lang in ["jp","mm"] else TextServer.AUTOWRAP_WORD_SMART
+
+static func refresh_language_theme(root: Control) -> void:
+	if root.theme == null or root.theme.default_font != font():
+		root.theme = make_theme()
+
+static func language_menu_font() -> FontVariation:
+	if not _fonts.has("language_menu"):
+		var face := font(true,"en").duplicate() as FontVariation
+		face.variation_opentype = {2003265652:500.0}
+		face.fallbacks = [font(true,"jp"),font(true,"mm")]
+		_fonts["language_menu"] = face
+	return _fonts["language_menu"]
 
 static func make_theme() -> Theme:
 	var result := preload("res://WebBilingualTheme.tres").duplicate() as Theme
@@ -847,7 +861,7 @@ static func style_language_popup(popup: PopupMenu) -> void:
 	hover.set_border_width_all(0)
 	hover.shadow_size=0
 	popup.add_theme_stylebox_override("hover",hover)
-	popup.add_theme_font_override("font",font(false,"mm"))
+	popup.add_theme_font_override("font",language_menu_font())
 	popup.add_theme_font_size_override("font_size",15)
 	popup.add_theme_color_override("font_color",INK)
 	popup.add_theme_color_override("font_hover_color",Color("00658f"))
@@ -909,7 +923,7 @@ static func update_language_switcher(row: Control, language: String) -> void:
 	picker.language=language_code(picker.text)
 	picker.add_theme_font_override("font",font_for_text(picker.text,true))
 	# The popup always shows all three languages, regardless of selection.
-	picker.get_popup().add_theme_font_override("font",font(false,"mm"))
+	picker.get_popup().add_theme_font_override("font",language_menu_font())
 	for i in range(3):picker.get_popup().set_item_checked(i,["jp","mm","en"][i]==language)
 
 static func reference_action(button: Button) -> void:

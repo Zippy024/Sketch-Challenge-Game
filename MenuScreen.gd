@@ -301,6 +301,11 @@ func _build_levels() -> void:
 	var back:=_back_button("Back to Game" if paused_game else "Go to Main Menu","back")
 	back.name="BackFromLevels"
 	Welcome.button(back,false,42)
+	for state in ["normal","hover","pressed","disabled","focus"]:
+		var inset:=back.get_theme_stylebox(state).duplicate() as StyleBox
+		inset.content_margin_left=18
+		inset.content_margin_right=18
+		back.add_theme_stylebox_override(state,inset)
 	back.clip_text=true
 	_put(_design,back,Rect2(54,754,248,42))
 	if paused_game:
@@ -574,7 +579,7 @@ func _card(stage: int, rect: Rect2) -> void:
 		badge_style.shadow_size=2
 		badge.add_theme_stylebox_override("panel",badge_style)
 		_put(card,badge,Rect2(28,200,188,32))
-		_level_label(badge,("Completed" if Progress.is_completed(stage) else "Ready") if available else ("Pass Stage 3" if stage==4 else "Coming soon"),Rect2(4,0,180,32),12,Color("08235a"),true,true)
+		_level_label(badge,("Completed" if Progress.is_completed(stage) else "Ready") if available else ("Pass Stage 3" if stage==4 else "Coming soon"),Rect2(4,0,180,32),14 if Progress.get_language()=="en" else 12,Color("08235a"),true,true)
 
 func _fit() -> void:
 	if not is_instance_valid(_design):return

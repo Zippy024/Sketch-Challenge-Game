@@ -132,6 +132,7 @@ func _option_label(option: Array) -> String:
 	return Catalog.display_name(option,Progress.get_language())
 
 func _build() -> void:
+	UI.refresh_language_theme(self)
 	# Match the other stages: no scene-level inset outside the shared page.
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var previous_text: String = _customer_question.text if is_instance_valid(_customer_question) else ""

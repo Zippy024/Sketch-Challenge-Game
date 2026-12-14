@@ -64,6 +64,7 @@ func _tr(en: String, mm: String, jp: String) -> String:return {"en":en,"mm":mm,"
 func _label(text: String,font_size: int=16,bold: bool=false) -> Label:
  var label:=UI.label(text,font_size,bold);label.set_meta("locale_ignore",true);return label
 func _build() -> void:
+ UI.refresh_language_theme(self)
  var previous_question: String=_question.text if is_instance_valid(_question) else ""
  var shown: int=_question.visible_characters if is_instance_valid(_question) else 0
  var prev_lang: String=_dialogue_language
@@ -573,5 +574,10 @@ func _open_game_menu() -> void:
  if is_instance_valid(_pause_menu):return
  _save_session()
  var menu:=preload("res://GameMenu.gd").new();menu.is_pause_overlay=true;menu.pause_level=5;menu.process_mode=Node.PROCESS_MODE_ALWAYS
- menu.resume_requested.connect(func():get_tree().paused=false;menu.queue_free();_pause_menu=null;_focus_answer.call_deferred())
+ menu.resume_requested.connect(func():
+  get_tree().paused=false
+  menu.queue_free()
+  _pause_menu=null
+  if _dialogue_language!=Progress.get_language():_build()
+  _focus_answer.call_deferred())
  _pause_menu=menu;add_child(menu);get_tree().paused=true

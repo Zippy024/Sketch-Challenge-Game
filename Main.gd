@@ -453,7 +453,7 @@ func _compact_button_style(button: Button, warning: bool = false, primary: bool 
 
 func _button(value: String, action: Callable, min_w: float = 80.0) -> Button:
 	var b: Button = Button.new()
-	b.text = LocaleManager.text(value)
+	b.text = value
 	b.custom_minimum_size = Vector2(min_w, 36)
 	b.pressed.connect(action)
 	_modern_button_style(b, "primary" if value in ["OK", "Start (描き始める)", "Start (စတင်ဆွဲမည်)"] else ("warning" if value == "Try Again" else "secondary"))
@@ -934,6 +934,8 @@ func _switch_language(lang: String) -> void:
 		return
 	_stop_voice()
 	current_lang = lang
+	UI.refresh_language_theme(self)
+	UI.style_answer_button(ok_button)
 	_update_lang_buttons_style()
 	speaker_name_label.text = DIALOGUE_TEXTS[current_lang]["speaker"]
 	UI.style_customer_name(speaker_name_label)
