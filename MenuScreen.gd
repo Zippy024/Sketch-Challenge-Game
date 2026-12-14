@@ -75,7 +75,7 @@ func _build() -> void:
 	theme=UI.make_theme()
 	var art:=TextureRect.new()
 	art.name="RealKitchenIntroBackground"
-	art.texture=preload("res://MenuAssets/BlueWelcomeKitchen.webp")
+	art.texture=preload("res://MenuAssets/BlueWelcomeKitchen.webp") if levels else Welcome.BACKGROUND
 	art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -174,7 +174,7 @@ func _welcome_button(title: String, icon_key: String, rect: Rect2, primary: bool
 	button.add_theme_font_override("font",UI.font_for_text(title,true))
 	button.add_theme_font_size_override("font_size",(39 if primary else 31) if Progress.get_language()!="mm" else (29 if primary else 24))
 	button.pressed.connect(callback)
-	Welcome.button(button,primary,rect.size.y,false,Color("005ad5"))
+	Welcome.button(button,primary,rect.size.y,false,Color("004de0"))
 	_put(_design,button,rect)
 	_welcome_content(button,icon_key,Color.WHITE if primary else Color("08235a"),34 if primary else 30,10)
 	# The visible label is drawn by the centered content. Its native duplicate
@@ -204,30 +204,16 @@ func _build_home() -> void:
 	var hero:=Control.new()
 	hero.name="HomeHeroPanel"
 	hero.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var frame:=Rect2(378,84,684,662)
+	var frame:=Rect2(406,43,628,708)
 	_put(_design,hero,frame)
-	_welcome_shape("DreamGlassPanel",frame,"""<svg xmlns="http://www.w3.org/2000/svg" width="684" height="662" viewBox="0 0 684 662">
-	  <defs>
-	    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d3ecff"/><stop offset=".42" stop-color="#e4f5ff"/><stop offset="1" stop-color="#abe2ff"/></linearGradient>
-	    <linearGradient id="header" x1="0" y1="0" x2="1" y2=".75"><stop stop-color="#00acff"/><stop offset="1" stop-color="#0056dc"/></linearGradient>
-	    <path id="outline" d="M5 89C5 40 49 4 110 4H480C526 4 514 55 550 55H614C654 55 679 79 679 110V595Q679 653 618 653H66Q5 653 5 595Z"/>
-	    <clipPath id="frame"><use href="#outline"/></clipPath>
-	  </defs>
-	  <path d="M5 89C5 40 49 4 110 4H480C526 4 514 55 550 55H614C654 55 679 79 679 110V595Q679 653 618 653H66Q5 653 5 595Z" transform="translate(0 6)" fill="#123d6a" opacity=".18"/>
-	  <use href="#outline" fill="url(#body)"/>
-	  <g clip-path="url(#frame)">
-	    <path d="M0 0H684V108C562 27 358 201 0 141Z" fill="url(#header)"/>
-	    <path d="M0 141C358 201 562 27 684 108" fill="none" stroke="#88cafd" stroke-width="7"/>
-	    <path d="M0 138C358 198 562 24 684 105" fill="none" stroke="#e7f7ff" stroke-width="3"/>
-	    <path d="M60 650C236 584 391 690 643 611" fill="none" stroke="#0072ef" stroke-width="3"/>
-	  </g>
-	  <use href="#outline" fill="none" stroke="#f7fcff" stroke-width="5"/>
-	  <path d="M10 89C10 44 51 10 110 10H480C520 10 508 61 550 61H614C650 61 674 81 674 110V595Q674 647 618 647H66Q10 647 10 595Z" fill="none" stroke="#b3e0ff" stroke-width="2"/>
-	</svg>""")
-	_add_logo(Rect2(435,93,379,126))
-	var welcome:=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(430,233,580,83),43 if Progress.get_language()=="mm" else 72,true,Color("08235a"))
+	Welcome.lift(_design,Rect2(414,114,612,629),50,16)
+	_welcome_shape("DreamGlassPanel",frame,Welcome.blueprint(771))
+	_add_logo(Rect2(607,-6,226,226))
+	_logo.texture=Welcome.BADGE
+	var welcome:=Look.label(_design,_welcome_copy("Welcome!","ကြိုဆိုပါတယ်!","ようこそ！"),Rect2(430,229,580,83),43 if Progress.get_language()=="mm" else 72,true,Color("08235a"))
 	welcome.name="HomeWelcomeTitle"
 	Look.label(_design,_welcome_copy("Learn kitchen design as you play.","မီးဖိုချောင် ဒီဇိုင်းကို ကစားရင်း လေ့လာလိုက်ပါ","遊びながらキッチンの設計を学ぼう。"),Rect2(417,322,606,37),21 if Progress.get_language()=="mm" else 25,true,Color("08235a"))
+	Welcome.lift(_design,Rect2(454,372,532,75),37,6)
 	var start:=_welcome_button(_welcome_copy("Start Game","ဂိမ်းစတင်မည်","ゲーム開始"),"play",Rect2(452,370,536,76),true,func():action_requested.emit("new_game"))
 	start.name="StartGame"
 	start.tooltip_text=UI.text("Start Game")
@@ -239,13 +225,13 @@ func _build_home() -> void:
 	var progress_surface:=Panel.new()
 	progress_surface.name="HomeProgressSurface"
 	progress_surface.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var score_skin:=UI.box(Color("b9e8ff"),Color("b9e8ff"),28,0)
+	var score_skin:=UI.box(Color("fff6e9"),Color("fff6e9"),28,0)
 	score_skin.set_border_width_all(2)
 	score_skin.shadow_size=1
 	progress_surface.add_theme_stylebox_override("panel",score_skin)
-	_put(_design,progress_surface,Rect2(422,553,596,49))
+	_put(_design,progress_surface,Rect2(434,553,572,49))
 	var progress:=preload("res://HomeProgress.gd").new()
-	_put(_design,progress,Rect2(422,553,596,49))
+	_put(_design,progress,Rect2(434,553,572,49))
 	_welcome_bottom_action("SelectLevel",_welcome_copy("Select Level","အဆင့်ရွေးမည်","ステージ選択"),"layers",Rect2(452,630,258,49),"levels")
 	_welcome_bottom_action("HomeProgressButton",_welcome_copy("Progress","တိုးတက်မှု","進捗"),"star",Rect2(730,630,258,49),"progress")
 	var back:=_welcome_button(UI.text("Language"),"globe",Rect2(Vector2.ZERO,WELCOME_LANGUAGE_SIZE),false,func():action_requested.emit("language"))

@@ -24,7 +24,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var photo := TextureRect.new()
-	photo.texture = preload("res://MenuAssets/BlueWelcomeKitchen.webp")
+	photo.texture = Welcome.BACKGROUND
 	photo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -36,39 +36,40 @@ func _ready() -> void:
 	add_child(_layout)
 	var panel := Panel.new()
 	panel.name = "LanguageCard"
-	var frame := Welcome.surface(Color("edf7ff"), Color("d5eaff"), 32)
-	frame.set_border_width_all(3)
-	frame.shadow_color = Color(0.03, 0.16, 0.35, 0.24)
-	frame.shadow_size = 9
-	frame.shadow_offset = Vector2(0, 4)
-	panel.add_theme_stylebox_override("panel", frame)
-	_place(_layout, panel, Rect2(478, 245, 484, 320))
-
-	var heading := Panel.new()
-	var header_style := Welcome.surface(Welcome.BLUE, Welcome.BLUE, 29)
-	header_style.corner_radius_bottom_left = 0
-	header_style.corner_radius_bottom_right = 0
-	heading.add_theme_stylebox_override("panel", header_style)
-	_place(panel, heading, Rect2(3, 3, 478, 103))
-	var logo := UI.logo(204, 64)
-	_place(heading, logo, Rect2(137, 4, 204, 59))
-	var title := Look.label(heading, "Choose your language", Rect2(16, 60, 446, 33), 24, true, Color.WHITE)
-	title.text = "Choose your language"
-
-	Look.label(panel, "Change this later in Settings.", Rect2(24, 119, 436, 30), 15, false, Welcome.INK)
+	panel.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
+	_place(_layout,panel,Rect2(466,175,508,504))
+	Welcome.lift(panel,Rect2(6,58,496,440),42,13)
+	var image := Image.new()
+	image.load_svg_from_buffer(Welcome.blueprint(679).to_utf8_buffer(),3.0)
+	image.fix_alpha_edges()
+	image.generate_mipmaps()
+	var paper := TextureRect.new()
+	paper.texture=ImageTexture.create_from_image(image)
+	paper.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	paper.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	paper.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	_place(panel,paper,Rect2(0,0,508,504))
+	var logo := TextureRect.new()
+	logo.texture=Welcome.BADGE
+	logo.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	logo.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	_place(panel,logo,Rect2(164,-48,180,180))
+	Look.label(panel,"Choose your language",Rect2(10,168,488,56),37,true,Welcome.INK)
 	_selected = Progress.get_language()
 	_build_picker(panel)
 
+	Welcome.lift(panel,Rect2(32,359,444,71),35,5)
 	_continue = Button.new()
 	_continue.name = "LanguageContinue"
 	_continue.text = "Continue"
 	_continue.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_continue.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_continue.add_theme_font_override("font", UI.font(true, "en"))
-	_continue.add_theme_font_size_override("font_size", 21)
+	_continue.add_theme_font_size_override("font_size", 32)
+	_continue.add_theme_color_override("font_color", Color.WHITE)
 	_continue.pressed.connect(_confirm)
-	Welcome.button(_continue, true, 52)
-	_place(panel, _continue, Rect2(30, 238, 424, 52))
+	Welcome.button(_continue, true, 72)
+	_place(panel, _continue, Rect2(30, 357, 448, 72))
 
 	resized.connect(_fit)
 	_fit()
@@ -79,14 +80,14 @@ func _build_picker(panel: Panel) -> void:
 	_picker.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_picker.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_picker.add_theme_font_override("font", UI.font(false, _selected))
-	_picker.add_theme_font_size_override("font_size", 18)
+	_picker.add_theme_font_size_override("font_size", 28)
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		_picker.add_theme_color_override(state, Welcome.INK)
-	_picker.add_theme_constant_override("icon_max_width", 28)
+	_picker.add_theme_constant_override("icon_max_width", 46)
 	_picker.add_theme_constant_override("h_separation", 12)
 	_picker.add_theme_constant_override("modulate_arrow", 1)
 	_picker.add_theme_constant_override("arrow_margin",18)
-	Welcome.button(_picker, false, 52)
+	Welcome.button(_picker, false, 70)
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		var skin := _picker.get_theme_stylebox(state)
 		skin.content_margin_left = 16
@@ -98,7 +99,7 @@ func _build_picker(panel: Panel) -> void:
 		_selected = LANGUAGES[index]
 		_picker.add_theme_font_override("font",UI.font(false,_selected))
 	)
-	_place(panel, _picker, Rect2(30, 157, 424, 52))
+	_place(panel, _picker, Rect2(30, 248, 448, 70))
 
 	var menu := _picker.get_popup()
 	UI.style_language_popup(menu)
