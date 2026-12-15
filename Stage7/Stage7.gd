@@ -13,6 +13,7 @@ var _navigation_parent: VBoxContainer
 var _part_heading: HBoxContainer
 var _part_title: Label
 var _pause_menu: Control
+var _show_model:=false
 var _zoom_overlay: Control
 var _session_save_suspended: bool=false
 
@@ -114,7 +115,13 @@ func _lesson_card(parent: Control,caption: String,is_photo: bool) -> VBoxContain
  var artwork: String='<rect x="3" y="5" width="26" height="22" rx="2"/><circle cx="10" cy="12" r="2"/><path d="M4 24L12 16L17 21L23 14L29 21"/>' if is_photo else '<path d="M4 3H23V23H4ZM10 9H29V29H10ZM4 10H23M10 16H29M16 9V29M10 21H29"/>'
  icon.texture=UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g fill="none" stroke="#173453" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+artwork+'</g></svg>');row.add_child(icon)
  var heading:=label(caption,_learning_font(21),true);heading.autowrap_mode=TextServer.AUTOWRAP_OFF;heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(heading)
- if not is_photo:_wall_legend(row)
+ if is_photo:
+  heading.name="KitchenViewTitle"
+  var toggle:=UI.button("3D",_toggle_model,false,90,16)
+  toggle.name="LessonViewToggle"
+  row.add_child(toggle)
+  _crisp_navigation(toggle,true)
+ else:_wall_legend(row)
  var enlarge:=UI.button("↗",_open_lesson_image.bind(is_photo),false,38,17)
  enlarge.add_theme_font_override("font",UI.font(true,"en"))
  enlarge.name="Stage7EnlargePhoto" if is_photo else "Stage7EnlargePlan"
@@ -232,6 +239,7 @@ func _learning(parent: VBoxContainer) -> void:
  photo.gui_input.connect(func(event: InputEvent):
   if (event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT) or (event is InputEventScreenTouch and event.pressed):_open_lesson_image(true)
  )
+ _sync_model()
  var plan_card:=_lesson_card(split,tr_text("Plan view","အပေါ်စီးပုံ","平面図"),false);plan_card.get_parent().name="AwarenessPlanCard"
  var drawing:=Diagram.new();drawing.name="AwarenessOriginalPlan";drawing.lesson=index;drawing.language=language
  drawing.custom_minimum_size=Vector2(240,180);drawing.size_flags_vertical=Control.SIZE_EXPAND_FILL;plan_card.add_child(drawing)
@@ -474,6 +482,32 @@ func _crisp_navigation(button: Button,primary: bool) -> void:
   button.add_theme_stylebox_override(key,style)
  button.add_theme_color_override("font_color",Color.WHITE if primary else UI.INK)
 
+func _toggle_model():
+ _show_model=not _show_model
+ _sync_model()
+
+func _add_model(parent:Control):
+ var model:=preload("res://Stage7/LessonModel.gd").new()
+ model.name="Kitchen3D"
+ model.lesson=int(state.lesson)
+ model.size_flags_vertical=Control.SIZE_EXPAND_FILL
+ parent.add_child(model)
+ return model
+
+func _sync_model():
+ var photo:=find_child("AwarenessOriginalPhoto",true,false) as Control
+ var button:=find_child("LessonViewToggle",true,false) as Button
+ var title:=find_child("KitchenViewTitle",true,false) as Label
+ title.text=tr_text("3D Kitchen","မီးဖိုချောင် 3D ပုံ","キッチン3D") if _show_model else tr_text("Kitchen photograph","မီးဖိုချောင်ဓာတ်ပုံ","キッチン写真")
+ photo.visible=not _show_model
+ button.text=tr_text("Photo","ဓာတ်ပုံ","写真") if _show_model else tr_text("3D View","3D ပုံ","3D表示")
+ var parent:=photo.get_parent()
+ var previous:=parent.get_node_or_null("Kitchen3D")
+ if previous:
+  parent.remove_child(previous)
+  previous.queue_free()
+ if _show_model:_add_model(parent)
+
 func _open_lesson_image(is_photo: bool) -> void:
  if is_instance_valid(_zoom_overlay):return
  var overlay:=Control.new();overlay.name="Stage7LessonImageOverlay";overlay.z_index=100;add_child(overlay);overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);_zoom_overlay=overlay
@@ -482,7 +516,13 @@ func _open_lesson_image(is_photo: bool) -> void:
  for edge in ["left","right","top","bottom"]:margin.add_theme_constant_override("margin_"+edge,24)
  var stack:=VBoxContainer.new();margin.add_child(stack)
  var close:=UI.button(tr_text("Close ×","ပိတ်မယ် ×","閉じる ×"),overlay.queue_free,false,110,16);close.name="Stage7CloseLessonImage";close.size_flags_horizontal=Control.SIZE_SHRINK_END;stack.add_child(close);_crisp_navigation(close,false)
- if is_photo:
+ if is_photo and _show_model:
+  var original=find_child("Kitchen3D",true,false)
+  var enlarged=_add_model(stack)
+  enlarged.copy_view(original)
+  overlay.tree_exiting.connect(func():
+   if is_instance_valid(original) and is_instance_valid(enlarged) and original.is_inside_tree():original.copy_view(enlarged))
+ elif is_photo:
   var view:=preload("res://Stage7/Stage7Photo.gd").new();view.name="Stage7FullPhoto";view.lesson=int(state.lesson)
   view.texture=find_child("AwarenessOriginalPhoto",true,false).texture
   view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR;view.size_flags_vertical=Control.SIZE_EXPAND_FILL;stack.add_child(view)
