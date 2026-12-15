@@ -58,6 +58,7 @@ func _build() -> void:
  title.name="Stage7Title";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;heading.add_child(title);_part_title=title;UI.decorate_heading(title,"plan")
  var quiz:=UI.button(tr_text("2 · Knowledge check","2 · ပြန်စစ်မယ်","2 · 確認問題"),_start_quiz,int(state.phase)>0,0,14)
  quiz.name="Stage7QuizTab";quiz.disabled=state.visited.count(true)!=8;quiz.visible=false;heading.add_child(quiz)
+ heading.add_child(UI.retry_badge(7))
  if int(state.phase)==0:
   title.text=tr_text("Part 1 · Learn about kitchen layouts","Part 1 · မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","パート1 · キッチンの配置を学ぼう")
   title.name="Stage7LearningHeading";title.add_theme_font_size_override("font_size",20)
@@ -378,8 +379,6 @@ func _result_screen(parent: VBoxContainer) -> void:
   stack.add_child(answer)
  var actions:=CenterContainer.new()
  parent.add_child(actions)
- var failed:=label(P.failure_text(7),16,true)
- _part_heading.add_child(failed)
  if P.awareness_passed():
   var advance:=UI.button(tr_text("Show results","ရလဒ်ကြည့်မည်","結果を見る"),func():
    var popup=find_child("Stage7CompleteOverlay",true,false)

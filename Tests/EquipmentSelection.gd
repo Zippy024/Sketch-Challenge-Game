@@ -46,6 +46,15 @@ func _run() -> void:
  assert(request_overlay.viewer.zoom > 1.0)
  request_overlay.queue_free()
  await get_tree().process_frame
+ game._go_step(0)
+ game._select("sk001")
+ game._go_step(1)
+ game._select(Catalog.CATEGORIES[1].options[0][0])
+ game._go_step(0)
+ assert(game.find_child("EquipmentOption_sk001",true,false).has_node("EquipmentSelectedCheck"))
+ game._select(Catalog.CATEGORIES[0].options[1][0])
+ assert(not game.find_child("EquipmentOption_sk001",true,false).has_node("EquipmentSelectedCheck"))
+ assert(game.find_children("EquipmentSelectedCheck","TextureRect",true,false).size()==1)
  # Any category is available before the others have been answered.
  for category in [7,3,0,6,2,5,1,4]:
   game._go_step(category)

@@ -938,6 +938,7 @@ static func retry_badge(stage:int, preview:int=-1) -> Label:
 	var count:=preview if preview>=0 else Progress.failed_count(stage)
 	var badge:=label(Progress.failure_text(stage,count),14,true,Color("914500"))
 	badge.name="FailedCheckCount"
+	badge.set_meta("locale_ignore",true)
 	badge.visible=count>0
 	badge.autowrap_mode=TextServer.AUTOWRAP_OFF
 	badge.size_flags_vertical=Control.SIZE_SHRINK_CENTER
@@ -947,3 +948,9 @@ static func retry_badge(stage:int, preview:int=-1) -> Label:
 	bg.content_margin_right=12
 	badge.add_theme_stylebox_override("normal",bg)
 	return badge
+
+static func refresh_retry_badge(root:Control,stage:int) -> void:
+	var badge:=root.find_child("FailedCheckCount",true,false) as Label
+	if badge:
+		badge.text=Progress.failure_text(stage)
+		badge.visible=Progress.failed_count(stage)>0

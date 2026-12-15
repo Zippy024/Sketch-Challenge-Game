@@ -790,7 +790,11 @@ func _build_ui() -> void:
 	UI.decorate_heading(drawing_heading,"pencil")
 	UI.inset_text(drawing_heading)
 	drawing_heading.name = "Stage1DrawingHeading"
-	right.add_child(drawing_heading)
+	var title_row:=HBoxContainer.new()
+	title_row.add_theme_constant_override("separation",10)
+	right.add_child(title_row)
+	title_row.add_child(drawing_heading)
+	title_row.add_child(UI.retry_badge(1))
 	var drawing_hint := _label("1 Small Grid = 100 mm (e.g., 1,000 mm = 10 grids) | Click points to draw (straight or angled) | Drag = Move", 15, "08235a")
 	var hint_font=UI.font(true).duplicate();hint_font.spacing_top=0;hint_font.spacing_bottom=0;drawing_hint.add_theme_font_override("font",hint_font)
 	UI.inset_text(drawing_hint)
@@ -935,6 +939,7 @@ func _switch_language(lang: String) -> void:
 	_stop_voice()
 	current_lang = lang
 	UI.refresh_language_theme(self)
+	UI.refresh_retry_badge(self,1)
 	UI.style_answer_button(ok_button)
 	_update_lang_buttons_style()
 	speaker_name_label.text = DIALOGUE_TEXTS[current_lang]["speaker"]
@@ -953,7 +958,7 @@ func _switch_language(lang: String) -> void:
 		request_label.visible_characters = -1
 		feedback_divider.visible = true
 		feedback_label.visible = true
-		feedback_label.text = DIALOGUE_TEXTS[current_lang]["wrong"]+"\n"+Progress.failure_text(1)
+		feedback_label.text = DIALOGUE_TEXTS[current_lang]["wrong"]
 		again_button.visible = true
 		_sync_stage1_retry_text()
 		_play_voice("wrong")
@@ -1151,6 +1156,7 @@ func _confirm() -> void:
 	else:
 		StageRating.mistake(1)
 		Progress.record_failed_check(1)
+		UI.refresh_retry_badge(self,1)
 		last_eval_state = "wrong"
 		canvas.set_drawing_enabled(false)
 		request_label.visible = true
@@ -1160,7 +1166,7 @@ func _confirm() -> void:
 		feedback_divider.color = Color("d6a49a")
 		feedback_label.add_theme_color_override("font_color", Color("b91c1c"))
 		_set_status("Red highlighted parts on the drawing are incorrect. Click 'Try Again'.", true)
-		feedback_label.text = DIALOGUE_TEXTS[current_lang]["wrong"]+"\n"+Progress.failure_text(1)
+		feedback_label.text = DIALOGUE_TEXTS[current_lang]["wrong"]
 		_play_voice("wrong")
 		again_button.visible = true
 		_sync_stage1_retry_text()
@@ -1327,7 +1333,6 @@ func _on_voice_finished() -> void:
 		_reveal_reference_after_talk()
 	elif voice_caption == feedback_label and voice_kind != "":
 		feedback_label.text = DIALOGUE_TEXTS[current_lang][voice_kind]
-		if voice_kind=="wrong":feedback_label.text+="\n"+Progress.failure_text(1)
 		if voice_kind == "correct" and last_eval_state == "correct":
 			_completion_voice_finished=true
 			_start_auto_stage_transition()

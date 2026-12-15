@@ -79,6 +79,8 @@ func _action(name: String, caption: String, rect: Rect2, primary: bool, callback
 	button.set_meta("smooth_capsule",true)
 	for state in ["normal","hover","pressed"]:
 		var skin:=UI.box(Color.WHITE,UI.EDGE,32,0)
+		skin.content_margin_left=24
+		skin.content_margin_right=24
 		button.add_theme_stylebox_override(state,skin)
 		skin.bg_color=Color("075acc") if primary else Color.WHITE
 		if state=="hover":skin.bg_color=skin.bg_color.darkened(.07)
@@ -87,6 +89,9 @@ func _action(name: String, caption: String, rect: Rect2, primary: bool, callback
 		skin.set_corner_radius_all(32)
 		skin.set_border_width_all(2)
 		skin.shadow_size=0
+	button.icon=UI.icon({"CompletionNext":"play","CompletionHome":"home","CompletionRetry":"redo"}[name])
+	for state in ["icon_normal_color","icon_hover_color","icon_pressed_color","icon_focus_color"]:
+		button.add_theme_color_override(state,Color.WHITE if primary else UI.TEAL)
 	_put(_design, button, rect)
 	return button
 
@@ -117,31 +122,33 @@ func _ready() -> void:
 	border.shadow_size = 16
 	border.shadow_offset = Vector2(0, 7)
 	border.shadow_color = Color(0.02, 0.14, 0.2, 0.23)
-	_svg("ResultHeaderBackground", '<svg xmlns="http://www.w3.org/2000/svg" width="812" height="174"><defs><linearGradient id="wave"><stop stop-color="#003795"/><stop offset="1" stop-color="#007edb"/></linearGradient></defs><path d="M0 28Q0 0 28 0H784Q812 0 812 28V124C768 190 44 190 0 124Z" fill="url(#wave)"/></svg>',Rect2(0,0,812,174))
-	var title := _caption(UI.text("Stage %d complete!") % Progress.display_number(stage_index), Rect2(22,62,768,76),34,true,Color.WHITE)
+	_build_prize_art()
+	var title := _caption(UI.text("Stage %d complete!") % Progress.display_number(stage_index), Rect2(22,86,768,62),32,true,Color.WHITE)
 	title.name="CompletionTitle"
 	var missions := ["LDK Boundary Drawing", "Pipe Shaft Q&A", "S-Class Kitchen Selection", "Kitchen Equipment Selection", "Dishwasher & Kitchen Dimensions"]
 	var mission_name := _tr("Kitchen Layout Awareness", "မီးဖိုချောင်ပုံစံများ လေ့လာမယ်", "キッチンレイアウト学習") if stage_index == 7 else UI.text(missions[clampi(stage_index-1, 0, missions.size()-1)])
 	if stage_index==4:mission_name=_tr("Kitchen Equipment Selection","မီးဖိုချောင်သုံး ပစ္စည်းများ ရွေးချယ်ခြင်း","キッチン設備の選択")
-	var mission := _caption(mission_name, Rect2(26,21,760,42),18,true,Color("dbf2ff"))
+	var mission := _caption(mission_name, Rect2(26,47,760,40),18,true,Color("dbf2ff"))
 	mission.name = "CompletionMission"
 	for i in range(3):
-		var side:=96 if i==1 else 76
-		var star := _svg("ResultStar%d" % (i+1), _star(i<stars), Rect2(Vector2(406+(i-1)*94,198)-Vector2.ONE*side*.5,Vector2.ONE*side))
+		var side:=106 if i==1 else 80
+		var star := _svg("ResultStar%d" % (i+1), _star(i<stars), Rect2(Vector2(406+(i-1)*98,196 if i==1 else 211)-Vector2.ONE*side*.5,Vector2.ONE*side))
 		star.pivot_offset = star.size*0.5
 
 	var compliment := _tr("Excellent!", "အထူးကောင်းမွန်ပါတယ်!", "素晴らしい！") if stars == 3 else (_tr("Great job!", "အရမ်းကောင်းပါတယ်!", "よくできました！") if stars == 2 else _tr("Stage cleared!", "အဆင့်အောင်မြင်ပါပြီ!", "ステージクリア！"))
-	_caption(compliment,Rect2(26,249,760,58),21,true)
-	_panel("ScoreStrip",Rect2(40,320,732,114),Color("eff7ff"),Color("eff7ff"),20)
+	_caption(compliment,Rect2(26,250,760,58),21,true,Color("0758a6"))
+	_panel("ScoreStrip",Rect2(40,316,732,118),Color.WHITE,Color.WHITE,20)
+	var fills:=[Color("eaf5ff"),Color("fff2ed"),Color("fff8df")]
+	var inks:=[Color("0758b3"),Color("b7442d"),Color("875700")]
 	var captions:=[_tr("Time","အချိန်","時間"),_tr("Mistakes","အမှားအရေအတွက်","ミス回数"),_tr("Stars","ကြယ်အဆင့်","星評価")]
 	var values:=["%02d:%02d" % [seconds/60, seconds%60],str(errors),"%d / 3"%stars]
 	for i in range(3):
-		var x:=40+i*244
+		var x:=40+i*250
 		var field: String=["Time","Mistakes","Rating"][i]
-		_panel("Completion"+field+"Card",Rect2(x,320,244,114),Color.TRANSPARENT,Color.TRANSPARENT)
-		if i>0:_panel("Divider"+field,Rect2(x,339,1,76),Color("bbd6f5"),Color("bbd6f5"),0)
-		_caption(captions[i],Rect2(x+4,333,236,42),16,true,Color("30557c"))
-		var value:=_caption(values[i],Rect2(x+4,371,236,48),26,true,UI.INK,true)
+		_panel("Completion"+field+"Card",Rect2(x,316,232,118),fills[i],fills[i],18)
+		_stat_icon(i,x+96)
+		_caption(captions[i],Rect2(x+2,343,228,38),15,true,inks[i])
+		var value:=_caption(values[i],Rect2(x+2,375,228,48),26,true,UI.INK,true)
 		value.name="Completion"+field
 	var retry := _action("CompletionRetry", _tr("Retry", "ပြန်ကစားမည်", "もう一度"), Rect2(40,460,218,64), false, func(): retry_requested.emit())
 	retry.tooltip_text = _tr("Play this stage again", "ဒီအဆင့်ကို အသစ်ပြန်ကစားမည်", "このステージをやり直す")
@@ -245,6 +252,42 @@ func show_award() -> void:
 		create_tween().tween_property(_design, "modulate:a", 1.0, 0.27).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _fit() -> void:
-	var factor := maxf(0.1, minf(1.0, minf((size.x-32.0)/POPUP_SIZE.x, (size.y-32.0)/POPUP_SIZE.y)))
+	var factor := maxf(0.1, minf(1.0, minf((size.x-32.0)/POPUP_SIZE.x, (size.y-32.0)/(POPUP_SIZE.y+70.0))))
 	_design.scale = Vector2.ONE*factor
-	_design.position = ((size-POPUP_SIZE*factor)*0.5).round()
+	_design.position = ((size-POPUP_SIZE*factor)*0.5+Vector2(0,35*factor)).round()
+
+
+func _stat_icon(index:int,x:int) -> void:
+	var icons:=[
+		'<circle cx="20" cy="20" r="19" fill="#1475db"/><circle cx="20" cy="20" r="11" fill="none" stroke="white" stroke-width="2.4"/><path d="M20 13v8l5 3" stroke="white" stroke-width="2.4" stroke-linecap="round" fill="none"/>',
+		'<circle cx="20" cy="20" r="19" fill="#ef7856"/><path d="M20 10v12" stroke="white" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="28" r="2.2" fill="white"/>',
+		'<circle cx="20" cy="20" r="19" fill="#f6ac0a"/><path d="M20 7l4 8 9 1-6.5 6.5 1.5 9-8-4.5-8 4.5 1.5-9L7 16l9-1Z" fill="white"/>'
+	]
+	_svg("StatIcon%d"%index,'<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40">'+icons[index]+'</svg>',Rect2(x,303,40,40))
+
+func _build_prize_art() -> void:
+	var wave:='''<svg xmlns="http://www.w3.org/2000/svg" width="812" height="258">
+	<defs><linearGradient id="w"><stop stop-color="#003794"/><stop offset=".54" stop-color="#0867d4"/><stop offset="1" stop-color="#009aea"/></linearGradient></defs>
+	<path fill="#c3ebff" d="M0 84H812V129C646 220 166 220 0 129Z"/>
+	<path fill="url(#w)" d="M0 28Q0 0 28 0H784Q812 0 812 28V119C630 202 182 202 0 119Z"/>
+	<path fill="#56caff" opacity=".24" d="M0 41Q92 139 311 178Q129 173 0 119ZM812 34Q708 142 508 178Q683 173 812 119Z"/>
+	<path stroke="#76e3ff" stroke-width="1.8" fill="none" opacity=".6" d="M0 84Q109 150 268 157M812 84Q703 150 544 157"/>'''
+	for flip in [false,true]:
+		wave+='<g transform="translate(812 0) scale(-1 1)">' if flip else '<g>'
+		wave+='''<path d="M63 44l3 10 10 3-10 3-3 11-3-11-10-3 10-3ZM205 34l2 6 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="#fff2ad"/>
+		<circle cx="116" cy="98" r="3" fill="#9feeff"/><circle cx="164" cy="59" r="3.2" fill="#89d6ff"/>
+		<path d="M119 31l6 10M192 111l-5 6" stroke="#ffd367" stroke-width="4" stroke-linecap="round"/>
+		<path d="M247 203l-19-8M243 218l-23 3M251 231l-13 10" stroke="#ffb728" stroke-width="5" stroke-linecap="round"/></g>'''
+	_svg("ResultHeaderBackground",wave+'</svg>',Rect2(0,0,812,258))
+	var cup:='''<svg xmlns="http://www.w3.org/2000/svg" width="160" height="124">
+	<defs><linearGradient id="gold"><stop stop-color="#ec8003"/><stop offset=".29" stop-color="#ffe475"/><stop offset=".57" stop-color="#ffc11a"/><stop offset="1" stop-color="#ec8203"/></linearGradient></defs>
+	<circle cx="80" cy="61" r="57" fill="#0649ac" stroke="#ffe28a" stroke-width="5"/>
+	<circle cx="80" cy="61" r="50" fill="#0c73e2" stroke="#319afa" stroke-width="2"/>
+	<path d="M55 35H34Q34 65 62 65M105 35H126Q126 65 98 65" fill="none" stroke="#ffc33e" stroke-width="7" stroke-linejoin="round"/>
+	<path d="M74 72H86V87L98 94H62L74 87Z" fill="url(#gold)"/>
+	<path d="M49 27H111Q109 78 80 79Q51 78 49 27Z" fill="url(#gold)" stroke="#f89d09" stroke-width="2"/>
+	<rect x="46" y="23" width="68" height="8" rx="4" fill="#ffef93"/>
+	<path d="M80 35l5 10 11 1.5-8 8 2 11L80 60l-10 5.5 2-11-8-8L75 45Z" fill="#fffbdc" stroke="#eba010" stroke-width="1.5"/>
+	<rect x="60" y="92" width="40" height="8" rx="3" fill="#ffcf38"/>
+	<path d="M19 12l3 9 9 3-9 3-3 9-3-9-9-3 9-3ZM139 52l3 8 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#fff59a"/></svg>'''
+	_svg("WinnerCup",cup,Rect2(330,-70,152,118))

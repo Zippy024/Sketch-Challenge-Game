@@ -342,6 +342,7 @@ func _build_ui() -> void:
 	answer_title.name="Stage2QATitle"
 	answer_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	header.add_child(answer_title)
+	header.add_child(UI.retry_badge(2))
 	status_label=UI.label("",12)
 	status_label.hide()
 	right.add_child(status_label)
@@ -445,7 +446,6 @@ func _set_progress_state(state: String,message: String="") -> void:
 	style.shadow_size=0
 	progress_card.add_theme_stylebox_override("panel",style if state in ["completed","incorrect","error","invalid"] else StyleBoxEmpty.new())
 	progress_description.text=UI.text(text)
-	if state=="incorrect":progress_description.text+="  ·  "+Progress.failure_text(2)
 	progress_description.add_theme_color_override("font_color",ink)
 	var ready_for_next: bool=state=="completed" and _completion_voice_finished
 	progress_actions.visible=ready_for_next
@@ -477,6 +477,7 @@ func _change_language(lang: String) -> void:
 	UI.style_customer_name(name_label)
 	UI.style_dialogue_label(question_label,lang)
 	answer_title.text = UI.text("Plan Q&A")
+	UI.refresh_retry_badge(self,2)
 	answer_input.placeholder_text = str(d["answer_hint"])
 	UI.style_answer_button(submit_button)
 	status_label.text = "AI CHECK · 3 MODELS" if _is_ai_configured() else "LOCAL CHECK · OFFLINE"
@@ -607,6 +608,7 @@ func _show_check_result(correct: bool) -> void:
 	else:
 		StageRating.mistake(2)
 		Progress.record_failed_check(2)
+		UI.refresh_retry_badge(self,2)
 		last_eval_state = "needs"
 		question_label.visible = true
 		question_label.text = UI.bullet_text(str(d["question"]))

@@ -629,10 +629,19 @@ func _build_choices(parent: Control) -> void:
 		card.tooltip_text = _option_label(option)
 		card.disabled = not _speech_ready
 		card.pressed.connect(_select.bind(option_id))
-		card.add_theme_stylebox_override("normal",UI.box(Color.WHITE,UI.TEAL if selections[mini(step,Catalog.COUNT-1)] == option_id else UI.EDGE,12,0))
-		card.add_theme_stylebox_override("hover",UI.box(Color("e9f5ff"),UI.TEAL,9,5))
-		card.add_theme_stylebox_override("pressed",UI.box(Color("d6ebff"),UI.TEAL,9,5))
-		card.add_theme_stylebox_override("focus",UI.box(Color.TRANSPARENT,UI.TEAL,9,0))
+		var selected:=selections[active]==option_id
+		card.set_meta("selected",selected)
+		if selected:
+			for state in ["normal","hover","pressed","disabled"]:
+				var skin:=UI.box(Color("daf7ed") if state=="normal" else Color("c1f1e0"),Color("079564"),12,0)
+				skin.set_border_width_all(2)
+				skin.shadow_size=0
+				card.add_theme_stylebox_override(state,skin)
+		else:
+			card.add_theme_stylebox_override("normal",UI.box(Color.WHITE,UI.EDGE,12,0))
+			card.add_theme_stylebox_override("hover",UI.box(Color("e9f5ff"),UI.TEAL,12,0))
+			card.add_theme_stylebox_override("pressed",UI.box(Color("d6ebff"),UI.TEAL,12,0))
+		card.add_theme_stylebox_override("focus",UI.box(Color.TRANSPARENT,UI.TEAL,12,0))
 		cards.add_child(card)
 		var stack := VBoxContainer.new()
 		stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -660,6 +669,20 @@ func _build_choices(parent: Control) -> void:
 		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		caption.name = "EquipmentCaption_"+option_id
 		stack.add_child(caption)
+		if selected:
+			caption.add_theme_color_override("font_color",Color("006546"))
+			caption.add_theme_font_override("font",UI.font(true,"en"))
+			var mark:=TextureRect.new()
+			mark.name="EquipmentSelectedCheck"
+			mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			mark.texture=UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="11" fill="#008657" stroke="white" stroke-width="2"/><path d="M7 12l3.2 3.4L17 8.6" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+			mark.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			card.add_child(mark)
+			mark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+			mark.offset_left=-30
+			mark.offset_right=-6
+			mark.offset_top=6
+			mark.offset_bottom=30
 	_apply_error_blink()
 
 func _open_reference() -> void:

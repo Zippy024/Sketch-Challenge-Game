@@ -211,6 +211,7 @@ func _refresh() -> void:
 	UI.inset_text(title)
 	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
+	heading.add_child(UI.retry_badge(3))
 	_feedback_panel=PanelContainer.new()
 	_feedback_panel.name="Stage3AnswerFeedback"
 	_feedback_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
