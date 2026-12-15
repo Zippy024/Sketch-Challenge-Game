@@ -1,4 +1,5 @@
 extends VBoxContainer
+const HOOD_TOP:=1.845
 const ROOM_HEIGHT:=2.68
 const FRAME="a8b7c5"
 const CAMERA_DISTANCE:=12.0
@@ -255,9 +256,11 @@ func _hob(p,x):
   for dz in [-.123,.123]:
    _round(p,x+dx,.93,dz,.106,.009,"53616c")
    _round(p,x+dx,.936,dz,.097,.008,"222932")
- _box(p,x,1.81,0,.93,.07,.61,STEEL)
+ # The integrated hood meets the wall behind the cabinet and projects at the front.
+ var hood_back:=-.34 if lesson==1 else -.305
+ _box(p,x,HOOD_TOP-.035,(.305+hood_back)/2,.93,.07,.305-hood_back,"c6cdd0" if lesson==1 else STEEL)
  _box(p,x,1.77,0,.84,.02,.5,INK)
- _box(p,x,2.135,-.145,.54,.59,.4,STEEL)
+ if lesson!=1:_box(p,x,2.135,-.145,.54,.59,.4,STEEL)
  _box(p,x,1.804,.31,.91,.014,.012,"67717d")
  _box(p,x+.29,1.823,.312,.20,.027,.009,INK)
  for j in range(4):_round(p,x+.23+j*.04,1.823,.32,.008,.011,TOP).rotation.x=PI/2
@@ -367,7 +370,7 @@ func _build():
   if lesson==1:
    _box(run,-.99375,h/2,-.395,1.1675,h,.11,BLUE)
    # Ceiling drop behind the upper units, leaving the opening above the sink.
-   var bottom:=1.855
+   var bottom:=HOOD_TOP
    var height:=h-bottom
    var center_y:=bottom+height/2
    var wall_face:=-.34
@@ -376,11 +379,16 @@ func _build():
    _box(run,.58,.57,wall_z,1.98,1.14,thickness,GREEN)
    _box(run,.58,center_y,wall_z,1.98,height,thickness,WALL)
    var depth:=.39
-   var module_width:=.575
-   for i in range(4):
-    var cx:=1.57-module_width*(i+.5)
-    _box(run,cx,center_y,wall_face+depth/2,module_width-.004,height,depth,finish)
-    _box(run,cx,bottom+.035,wall_face+depth+.012,.24,.015,.024,STEEL)
+   # Two flush doors hide the duct. The other four continue to the sink end.
+   var hood_edge:=-1.03+.93/2
+   var door_width:=(hood_edge+1.5775)/2
+   var module_width:=(1.57-hood_edge)/4
+   _box(run,-.00375,center_y,wall_face+.01,3.1475,height,.02,INK)
+   for i in range(6):
+    var width:=door_width if i<2 else module_width
+    var cx:=hood_edge+width*(i-1.5)
+    _box(run,cx,center_y,wall_face+(depth+.02)/2,width-.009,height,depth-.02,finish)
+    if i>=2:_box(run,cx,bottom+.035,wall_face+depth+.012,.24,.015,.024,STEEL)
   elif lesson<4:
    _box(run,0,.57,-.395,3.2,1.14,.11,GREEN)
   if lesson<4:_box(run,1.63,.57,0,.11,1.14,.72,GREEN)
