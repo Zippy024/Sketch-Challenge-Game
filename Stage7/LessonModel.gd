@@ -366,10 +366,21 @@ func _build():
   else:_box(run,-1.63,.57,0,.11,1.14,.72,GREEN)
   if lesson==1:
    _box(run,-.99375,h/2,-.395,1.1675,h,.11,BLUE)
-   _box(run,.58,.57,-.395,1.98,1.14,.11,GREEN)
+   # Ceiling drop behind the upper units, leaving the opening above the sink.
+   var bottom:=1.855
+   var height:=h-bottom
+   var center_y:=bottom+height/2
+   var wall_face:=-.34
+   var thickness:=.11
+   var wall_z:=wall_face-thickness/2
+   _box(run,.58,.57,wall_z,1.98,1.14,thickness,GREEN)
+   _box(run,.58,center_y,wall_z,1.98,height,thickness,WALL)
+   var depth:=.39
+   var module_width:=.575
    for i in range(4):
-    _box(run,-.35+.55*i,2.11,-.15,.54,.61,.39,finish)
-    _box(run,-.35+.55*i,1.83,.055,.24,.015,.024,STEEL)
+    var cx:=1.57-module_width*(i+.5)
+    _box(run,cx,center_y,wall_face+depth/2,module_width-.004,height,depth,finish)
+    _box(run,cx,bottom+.035,wall_face+depth+.012,.24,.015,.024,STEEL)
   elif lesson<4:
    _box(run,0,.57,-.395,3.2,1.14,.11,GREEN)
   if lesson<4:_box(run,1.63,.57,0,.11,1.14,.72,GREEN)
