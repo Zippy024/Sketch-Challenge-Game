@@ -91,6 +91,17 @@ func run() -> void:
    assert(instruction.global_position.y>=photo.get_global_rect().end.y)
    assert(game.find_child("AwarenessPlanCard",true,false).is_ancestor_of(game.find_child("AwarenessWallLegend",true,false)))
    assert(photo.lesson==i)
+   assert(photo.yaw==0 and photo.find_children("*","Button",true,false).is_empty())
+   if i==2:
+    photo.pulse_time=0
+    photo._process(0)
+    var white:Color=photo.materials[photo.BLUE].albedo_color
+    assert(white==photo.materials[photo.GREEN].albedo_color)
+    photo._process(1.6)
+    assert(photo.materials[photo.BLUE].albedo_color.b>photo.materials[photo.BLUE].albedo_color.r)
+    assert(photo.materials[photo.GREEN].albedo_color.g>photo.materials[photo.GREEN].albedo_color.r)
+    photo._process(1.8)
+    assert(photo.materials[photo.BLUE].albedo_color==white)
    assert(caption.text.contains(" _ "))
    assert(note_slot.get_child_count()==8,"Every localized note must reserve its actual layout height")
    for note_label in note_slot.get_children():
@@ -122,8 +133,12 @@ func run() -> void:
  var model=game.find_child("Kitchen3D",true,false)
  assert(model.lesson==7)
  var initial_yaw:float=model.yaw
- model.find_child("Left",true,false).pressed.emit()
- model.find_child("In",true,false).pressed.emit()
+ assert(initial_yaw==0 and model.find_children("*","Button",true,false).is_empty())
+ model._orbit(Vector2(40,0),Vector2(40,0))
+ var wheel:=InputEventMouseButton.new()
+ wheel.button_index=MOUSE_BUTTON_WHEEL_UP
+ wheel.pressed=true
+ model._input_view(wheel)
  assert(model.yaw!=initial_yaw and model.zoom>1)
  var click:=InputEventMouseButton.new()
  click.button_index=MOUSE_BUTTON_LEFT
