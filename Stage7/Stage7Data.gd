@@ -14,7 +14,7 @@ const LESSONS=[
    0.390267893944347,
    0.025956543963836502
   ],
-  "title": ["I型 (Full-height rear wall)", "I型 (ကျောဘက်နံရံအပြည့်ပုံစံ)", "I型 (背面全面壁)"],
+  "title": ["I型 _ Full-height rear wall", "I型 _ ကျောဘက်နံရံအပြည့်ပုံစံ", "I型 _ 背面全面壁"],
   "note": [
    "The kitchen is installed against the wall behind it.",
    "Kitchen ရဲ့ ကျောဘက်က နံရံမှာ ကပ်နေတယ်။",
@@ -91,7 +91,7 @@ const LESSONS=[
    0.45500472864235814,
    0.2756668536958047
   ],
-  "title": ["I型 (Full-height wall + half-height wall)", "I型 (နံရံအပြည့် + ခါးတဝက်နံရံ)", "I型 (壁＋腰壁)"],
+  "title": ["I型 _ Full-height wall + half-height wall", "I型 _ နံရံအပြည့် + ခါးတဝက်နံရံ", "I型 _ 壁＋腰壁"],
   "note": [
    "There are full-height walls in front of and beside the stove, and a half-height wall on the sink side.",
    "မီးဖိုအရှေ့ဘက်နဲ့ ဘေးက နံရံအပြည့်ရှိမယ်။ Sink ဘက်မှာ ခါးတဝက်နံရံရှိမယ်။",
@@ -250,7 +250,7 @@ const LESSONS=[
    0.49515834210478504,
    0.28262648827268977
   ],
-  "title": ["I型 (Full-height side wall + half-height wall)", "I型 (ဘေးဘက်နံရံအပြည့် + ခါးတဝက်နံရံ)", "I型 (側面壁＋腰壁)"],
+  "title": ["I型 _ Full-height side wall + half-height wall", "I型 _ ဘေးဘက်နံရံအပြည့် + ခါးတဝက်နံရံ", "I型 _ 側面壁＋腰壁"],
   "note": [
    "There is a full-height wall beside the stove; the remaining partitions are half-height walls.",
    "မီးဖိုဘေးဘက်က နံရံအပြည့်နဲ့ ကျန်တာ ခါးတဝက်နံရံ။",
@@ -400,7 +400,7 @@ const LESSONS=[
    0.46467048347408746,
    0.2844496630920362
   ],
-  "title": ["I型 (Full-length half-height wall)", "I型 (ခါးတဝက်နံရံအပြည့်ပုံစံ)", "I型 (全面腰壁)"],
+  "title": ["I型 _ Full-length half-height wall", "I型 _ ခါးတဝက်နံရံအပြည့်ပုံစံ", "I型 _ 全面腰壁"],
   "note": [
    "Half-height walls surround the counter.",
    "ပတ်ပတ်လည် ခါးတဝက်နံရံ။",
@@ -525,7 +525,7 @@ const LESSONS=[
    0.1647880087615871,
    0.2959950777360299
   ],
-  "title": ["対面 (One side against wall + cooking screen)", "対面 (နံရံတခြမ်းကပ်ပုံစံ + Cooking screen)", "対面 (片側壁付け＋クックスクリーン)"],
+  "title": ["対面 _ One side against wall + cooking screen", "対面 _ နံရံတခြမ်းကပ်ပုံစံ + Cooking screen", "対面 _ 片側壁付け＋クックスクリーン"],
   "note": [
    "There is a wall only at the side, with a cookscreen in front of the stove.",
    "ဘေးဘက်မှာပဲ နံရံရှိပြီး မီးဖိုရှေ့မှာ Cookscreen ရှိမယ်။",
@@ -626,7 +626,7 @@ const LESSONS=[
    0.3802856524535975,
    0.3545480177337154
   ],
-  "title": ["アイランド (Open on all sides)", "アイランド (ပတ်လည်နံရံအလွတ်ပုံစံ)", "アイランド (四方オープン)"],
+  "title": ["アイランド _ Open on all sides", "アイランド _ ပတ်လည်နံရံအလွတ်ပုံစံ", "アイランド _ 四方オープン"],
   "note": [
    "There are no walls around the counter.",
    "ပတ်ပတ်လည် နံရံမရှိ။",
@@ -667,11 +667,9 @@ const LESSONS=[
    0.62,
    0.3
   ],
-  "title": ["Ⅱ型 (Facing rows)", "Ⅱ型 (မျက်နှာချင်းဆိုင်ပုံစံ)", "Ⅱ型 (向かい合う2列)"],
+  "title": ["Ⅱ型 _ Facing rows", "Ⅱ型 _ မျက်နှာချင်းဆိုင်ပုံစံ", "Ⅱ型 _ 向かい合う2列"],
   "note": [
-   "Explanation to be added.",
-   "ရှင်းလင်းချက် မသတ်မှတ်ရသေး။",
-   "説明は準備中です。"
+   "The two counters face each other across an aisle.","ကောင်တာနှစ်ခုကို လမ်းကြားတစ်ဖက်တစ်ချက်မှာ မျက်နှာချင်းဆိုင် ထားပါတယ်။","通路を挟んで2列のカウンターが向かい合っています。"
   ],
   "callout": [
    "Two opposing counter runs",
@@ -696,11 +694,9 @@ const LESSONS=[
    0.42,
    0.24
   ],
-  "title": ["L型 (Corner layout)", "L型 (ထောင့်ချိုးပုံစံ)", "L型 (コーナー配置)"],
+  "title": ["L型 _ Corner layout", "L型 _ ထောင့်ချိုးပုံစံ", "L型 _ コーナー配置"],
   "note": [
-   "Explanation to be added.",
-   "ရှင်းလင်းချက် မသတ်မှတ်ရသေး။",
-   "説明は準備中です。"
+   "The two counter runs meet at a right angle to form an L.","ကောင်တာနှစ်ဖက်ကို ထောင့်မှန်ချိုးပြီး L ပုံစံ ဆက်ထားပါတယ်။","カウンターが直角につながり、L字になっています。"
   ],
   "callout": [
    "Right-angle corner",

@@ -148,7 +148,7 @@ func _ready() -> void:
 	_caption(_tr("✓  Your kitchen challenge is complete!", "✓  မီးဖိုချောင်လေ့ကျင့်ခန်း အောင်မြင်ပါပြီ။", "✓  キッチンチャレンジをクリアしました！"), Rect2(58, 454, 763, 32), 16, true, Color("197b60"))
 	var retry := _action("CompletionRetry", _tr("Retry", "ပြန်ကစားမည်", "もう一度"), "redo", Rect2(60, 507, 220, 45), false, func(): retry_requested.emit())
 	retry.tooltip_text = _tr("Play this stage again", "ဒီအဆင့်ကို အသစ်ပြန်ကစားမည်", "このステージをやり直す")
-	var next_label := _tr("Next Stage", "နောက်အဆင့်", "次のステージ")
+	var next_label := _tr("Next Stage", "နောက်အဆင့်", "次のステージ") if stage_index!=7 else next_text
 	if stage_index == Progress.AVAILABLE_STAGE_IDS.back(): next_label = UI.text("View Levels")
 	var next := _action("CompletionNext", next_label, "play", Rect2(306, 502, 263, 53), true, func(): next_requested.emit())
 	next.call_deferred("grab_focus")
