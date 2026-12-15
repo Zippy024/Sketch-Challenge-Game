@@ -10,7 +10,11 @@ var pitch:=0.0
 var zoom:=1.0
 var focus:=Vector3(0,1.12,0)
 var extent:=4.05
+signal open_requested
 var dragging:=false
+var tap_pending:=false
+var origin:=Vector2.ZERO
+var fingers:={}
 var materials:={}
 const STEEL="889397"
 const INK="222935"
@@ -100,16 +104,55 @@ func _action(action:String):
    zoom=1
  _update()
 
+func _begin_view(pos:Vector2):
+ origin=pos
+ tap_pending=true
+
+func _finish_view(pos:Vector2):
+ var tapped:=tap_pending and pos.distance_to(origin)<8
+ tap_pending=false
+ if tapped:open_requested.emit()
+
+func _orbit(pos:Vector2,delta:Vector2):
+ if tap_pending and pos.distance_to(origin)<8:return
+ tap_pending=false
+ yaw-=delta.x*.009
+ pitch=clampf(pitch+delta.y*.009,.08,1.54)
+ _update()
+
 func _input_view(e:InputEvent):
- if e is InputEventMouseButton:
-  if e.button_index==MOUSE_BUTTON_LEFT:dragging=e.pressed
-  if e.pressed and e.button_index==MOUSE_BUTTON_WHEEL_UP:_action("In")
-  if e.pressed and e.button_index==MOUSE_BUTTON_WHEEL_DOWN:_action("Out")
- elif (e is InputEventMouseMotion and dragging and e.button_mask&MOUSE_BUTTON_MASK_LEFT) or e is InputEventScreenDrag:
-  yaw-=e.relative.x*.009
-  pitch=clampf(pitch+e.relative.y*.009,.08,1.54)
-  _update()
- elif e is InputEventMagnifyGesture:
+ # Touch devices also synthesize mouse events.
+ if e.device==InputEvent.DEVICE_ID_EMULATION:return
+ if e is InputEventScreenTouch:
+  if e.pressed:
+   fingers[e.index]=e.position
+   if fingers.size()==1:_begin_view(e.position)
+   else:tap_pending=false
+  else:
+   fingers.erase(e.index)
+   if e.canceled:tap_pending=false
+   if fingers.is_empty():_finish_view(e.position)
+ elif e is InputEventScreenDrag and fingers.has(e.index):
+  if fingers.size()==2:
+   var other:Vector2=fingers.values()[1 if fingers.keys()[0]==e.index else 0]
+   var previous:float=other.distance_to(fingers[e.index])
+   if previous>1:
+    zoom*=other.distance_to(e.position)/previous
+    _update()
+  elif fingers.size()==1:_orbit(e.position,e.relative)
+  fingers[e.index]=e.position
+ elif e is InputEventMouseButton:
+  if e.button_index==MOUSE_BUTTON_LEFT:
+   if e.pressed:_begin_view(e.position)
+   elif dragging:_finish_view(e.position)
+   dragging=e.pressed
+  elif e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+   tap_pending=false
+   _action("In" if e.button_index==MOUSE_BUTTON_WHEEL_UP else "Out")
+ elif e is InputEventMouseMotion and dragging and e.button_mask&MOUSE_BUTTON_MASK_LEFT:
+  _orbit(e.position,e.relative)
+ elif e is InputEventMagnifyGesture and fingers.is_empty():
+  tap_pending=false
   zoom*=e.factor
   _update()
 
