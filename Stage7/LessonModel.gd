@@ -1,19 +1,21 @@
 extends VBoxContainer
 const FRAME="a8b7c5"
+const CAMERA_DISTANCE:=12.0
 const WALL="f8f8f6"
 var pulse_time:=0.0
 var last_tint:=-1.0
 var frame_width:=5.0
 # All dimensions in metres. Each run is built in local coordinates facing +Z.
 var lesson:=0
+var highlight_walls:=false
 var scene:Node3D
 var camera:Camera3D
 var viewport:SubViewport
 var yaw:=0.0
 var pitch:=0.0
 var zoom:=1.0
-var focus:=Vector3(0,1.12,0)
-var extent:=3.52
+var focus:=Vector3(0,1.25,0)
+var extent:=3.78
 signal open_requested
 var dragging:=false
 var tap_pending:=false
@@ -51,19 +53,19 @@ func _ready():
  camera.environment.background_color=Color.WHITE
  camera.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
  camera.environment.ambient_light_color=Color.WHITE
- camera.environment.ambient_light_energy=.36
+ camera.environment.ambient_light_energy=.65
  var sun:=DirectionalLight3D.new()
  scene.add_child(sun)
  sun.rotation_degrees=Vector3(-60,-18,0)
- sun.light_energy=.17
- sun.shadow_enabled=true
- sun.shadow_bias=.025
+ sun.light_energy=.30
+ sun.shadow_enabled=false
+
  var fill:=DirectionalLight3D.new()
  scene.add_child(fill)
  fill.rotation_degrees=Vector3(-30,115,0)
- fill.light_energy=.07
+ fill.light_energy=.11
  _build()
- set_process(materials.has(BLUE) or materials.has(GREEN))
+ set_process(highlight_walls and (materials.has(BLUE) or materials.has(GREEN)))
  area.gui_input.connect(_input_view)
  area.resized.connect(_resize.bind(area))
  _resize(area)
@@ -82,7 +84,7 @@ func _action(action:String):
   "Out":zoom/=1.18
   "Reset":
    yaw=0.0
-   pitch=.11 if lesson<6 else .16
+   pitch=.11 if lesson<5 else .14
    zoom=1
  _update()
 
@@ -146,10 +148,10 @@ func copy_view(other):
 
 func _update():
  zoom=clampf(zoom,.65,2.8)
- camera.position=focus+Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*8
+ camera.position=focus+Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*CAMERA_DISTANCE
  camera.look_at(focus)
  var span:=maxf(extent,frame_width/maxf(.1,viewport.size.aspect()))
- camera.fov=rad_to_deg(2*atan(span/(16*zoom)))
+ camera.fov=rad_to_deg(2*atan(span/(2.0*CAMERA_DISTANCE*zoom)))
  viewport.render_target_update_mode=SubViewport.UPDATE_ONCE
 
 func _part(parent:Node3D,mesh:Mesh,pos:Vector3,color:String)->MeshInstance3D:
@@ -265,7 +267,7 @@ func _hob(p,x):
    _round(p,x+.14+.045*i,.69,.39,.009,.014,STEEL).rotation.x=PI/2
 
 func _process(delta:float):
- if not is_visible_in_tree():return
+ if not highlight_walls or not is_visible_in_tree():return
  pulse_time=fmod(pulse_time+delta,3.4)
  var tint:=snappedf(smoothstep(.6,1.55,minf(pulse_time,3.4-pulse_time)),.0625)
  if tint==last_tint:return
@@ -278,7 +280,7 @@ func _process(delta:float):
 func _room(w:float,d:float):
  var ink:=FRAME
  var line:=.007
- var h:=2.52
+ var h:=2.68
  for side in [-1,1]:
   _box(scene,0,h,side*d/2,w,line,line,ink)
   _box(scene,side*w/2,h,0,line,line,d,ink)
@@ -286,17 +288,17 @@ func _room(w:float,d:float):
    _box(scene,side*w/2,h/2,end*d/2,line,h,line,ink)
  var edge:StandardMaterial3D=materials[ink]
  edge.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
- frame_width=w*(1.28 if lesson<5 else 1.39)
+ frame_width=w*(1.22 if lesson<5 else 1.30)
 
 func _build():
- var w:=3.65 if lesson==7 else 3.9 if lesson<6 else 4.25
- var d:=3.08 if lesson==7 else 2.3 if lesson<5 else 3.5
+ var w:=5.4 if lesson==5 else 5.1
+ var d:=3.0 if lesson<5 else 4.0
  _room(w,d)
  _box(scene,0,-.057,0,w,.09,d,"976349")
  for i in range(16):
   _box(scene,0,-.008,(i-7.5)*d/16,w,.016,d/16-.001,["a86d50","a36b4d","ab7254","a96f52"][i%4])
  var finish=FINISH[lesson]
- if lesson==5:extent=4.0
+ if lesson>=5:extent=4.55
  if lesson==6:
   var left=_run(-.95,0,90,2.8,finish)
   var right=_run(.95,0,-90,2.8,finish,0.0)
@@ -305,7 +307,6 @@ func _build():
   _box(scene,0,1.2,-1.55,3.28,2.4,.1,BLUE)
   _box(scene,-1.34,1.2,0,.1,2.4,3.1,BLUE)
   _box(scene,1.34,.57,0,.1,1.14,3.1,GREEN)
-  extent=4.08
   return
  if lesson==7:
   # Join the two worktops flush, with the blind corner below the rear countertop.
@@ -323,8 +324,6 @@ func _build():
    _box(arm,x,.96,-.316,.025,.105,.036,STEEL)
   for i in range(1,10):
    _box(scene,-.05,.91+.148*i,-1.338,2.81,.003,.002,"cac8c4")
-  focus=Vector3(0,1.12,0)
-  extent=3.95
   return
  var z:=0.0 if lesson==5 else -.34
  var run=_run(0,z,0,3.12,finish,-.91 if lesson==0 else .91)

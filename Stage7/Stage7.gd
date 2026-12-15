@@ -221,7 +221,7 @@ func _learning(parent: VBoxContainer) -> void:
  var photo_card:=_lesson_card(split,tr_text("3D Kitchen","မီးဖိုချောင် 3D ပုံ","キッチン3D"),true)
  photo_card.get_parent().name="AwarenessPhotoCard"
  photo_card.get_parent().size_flags_stretch_ratio=1.0
- _add_model(photo_card,index,_open_lesson_image.bind(true))
+ _add_model(photo_card,index,true,_open_lesson_image.bind(true))
  var plan_card:=_lesson_card(split,tr_text("Plan view","အပေါ်စီးပုံ","平面図"),false);plan_card.get_parent().name="AwarenessPlanCard"
  var drawing:=Diagram.new();drawing.name="AwarenessOriginalPlan";drawing.lesson=index;drawing.language=language
  drawing.custom_minimum_size=Vector2(240,180);drawing.size_flags_vertical=Control.SIZE_EXPAND_FILL;plan_card.add_child(drawing)
@@ -290,7 +290,7 @@ func _quiz(parent: VBoxContainer) -> void:
   var title:=label(tr_text("3D Kitchen","မီးဖိုချောင် 3D ပုံ","キッチン3D") if photo else tr_text("Plan view","အပေါ်စီးပုံ","平面図"),17,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tools.add_child(title)
   var enlarge:=UI.button("↗",_open_question_image.bind(index,photo),false,38,17);enlarge.name="Stage7EnlargeQuestionPhoto" if photo else "Stage7EnlargeDrawing";tools.add_child(enlarge);_crisp_navigation(enlarge,false)
   if photo:
-   _add_model(column,Questions.QUESTIONS[index].correct,_open_question_image.bind(index,true))
+   _add_model(column,Questions.QUESTIONS[index].correct,false,_open_question_image.bind(index,true))
   else:
    var drawing:=Diagram.new();drawing.name="Stage7QuizDrawing";drawing.question=index;drawing.language=language;drawing.custom_minimum_size=Vector2(180,180);drawing.size_flags_vertical=Control.SIZE_EXPAND_FILL;drawing.open_requested.connect(_open_zoom.bind(index));column.add_child(drawing)
  if reference:
@@ -460,10 +460,11 @@ func _crisp_navigation(button: Button,primary: bool) -> void:
   button.add_theme_stylebox_override(key,style)
  button.add_theme_color_override("font_color",Color.WHITE if primary else UI.INK)
 
-func _add_model(parent:Control,index:int,open:Callable=Callable()):
+func _add_model(parent:Control,index:int,highlight_walls:bool,open:Callable=Callable()):
  var model:=preload("res://Stage7/LessonModel.gd").new()
  model.name="Kitchen3D"
  model.lesson=index
+ model.highlight_walls=highlight_walls
  model.size_flags_vertical=Control.SIZE_EXPAND_FILL
  if open.is_valid():model.open_requested.connect(open)
  parent.add_child(model)
@@ -471,7 +472,7 @@ func _add_model(parent:Control,index:int,open:Callable=Callable()):
 
 func _expand_model(stack:Control,overlay:Control):
  var original=find_child("Kitchen3D",true,false)
- var enlarged=_add_model(stack,original.lesson)
+ var enlarged=_add_model(stack,original.lesson,original.highlight_walls)
  enlarged.copy_view(original)
  overlay.tree_exiting.connect(func():
   if is_instance_valid(original) and is_instance_valid(enlarged) and original.is_inside_tree():original.copy_view(enlarged))

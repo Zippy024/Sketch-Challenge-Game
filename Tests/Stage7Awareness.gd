@@ -91,6 +91,7 @@ func run() -> void:
    assert(instruction.global_position.y>=photo.get_global_rect().end.y)
    assert(game.find_child("AwarenessPlanCard",true,false).is_ancestor_of(game.find_child("AwarenessWallLegend",true,false)))
    assert(photo.lesson==i)
+   assert(photo.highlight_walls)
    assert(photo.yaw==0 and photo.find_children("*","Button",true,false).is_empty())
    if i==2:
     photo.pulse_time=0
@@ -149,6 +150,7 @@ func run() -> void:
  await settle()
  var expanded=game._zoom_overlay.find_child("Kitchen3D",true,false)
  assert(expanded.yaw==model.yaw and expanded.zoom==model.zoom)
+ assert(expanded.highlight_walls)
  expanded._action("Reset")
  game._zoom_overlay.queue_free();await settle()
  assert(model.yaw==initial_yaw and model.zoom==1)
@@ -236,12 +238,14 @@ func run() -> void:
    var tap:=InputEventScreenTouch.new()
    tap.pressed=true
    var quiz_model=game.find_child("Kitchen3D",true,false)
+   assert(not quiz_model.highlight_walls and not quiz_model.is_processing())
    quiz_model._input_view(tap)
    tap.pressed=false
    quiz_model._input_view(tap)
    await settle()
    var full=game._zoom_overlay.find_child("Kitchen3D",true,false)
    assert(full.lesson==quiz_model.lesson)
+   assert(not full.highlight_walls and not full.is_processing())
    full._action("In")
    assert(full.zoom>1)
    full._action("Out")
