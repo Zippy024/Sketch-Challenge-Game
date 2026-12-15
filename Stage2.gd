@@ -445,6 +445,7 @@ func _set_progress_state(state: String,message: String="") -> void:
 	style.shadow_size=0
 	progress_card.add_theme_stylebox_override("panel",style if state in ["completed","incorrect","error","invalid"] else StyleBoxEmpty.new())
 	progress_description.text=UI.text(text)
+	if state=="incorrect":progress_description.text+="  ·  "+Progress.failure_text(2)
 	progress_description.add_theme_color_override("font_color",ink)
 	var ready_for_next: bool=state=="completed" and _completion_voice_finished
 	progress_actions.visible=ready_for_next
@@ -515,6 +516,7 @@ func _reset_answer() -> void:
 	last_evaluation_source = "none"
 	status_label.text = "AI CHECK · 3 MODELS" if _is_ai_configured() else "LOCAL CHECK · OFFLINE"
 	answer_input.clear()
+	feedback_label.text=""
 	_set_progress_state("pending")
 	_set_question_ready(false)
 	question_label.visible = true
@@ -604,6 +606,7 @@ func _show_check_result(correct: bool) -> void:
 		_play_voice("good")
 	else:
 		StageRating.mistake(2)
+		Progress.record_failed_check(2)
 		last_eval_state = "needs"
 		question_label.visible = true
 		question_label.text = UI.bullet_text(str(d["question"]))

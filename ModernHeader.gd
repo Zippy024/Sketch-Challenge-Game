@@ -230,7 +230,7 @@ func _fit() -> void:
 			row.offset_top=-half_height;row.offset_bottom=half_height
 
 		elif child.name=="GameLanguageStatus":
-			var locale_skin:=UI.box(Color("f1f8ff"),Color("71b6eb"),roundi(child.size.y*.5),0)
+			var locale_skin:=UI.box(Color.WHITE,Color("71b6eb"),roundi(child.size.y*.5),0)
 			locale_skin.shadow_size=0
 			child.add_theme_stylebox_override("panel",locale_skin)
 			var flag_view:=child.find_child("LanguageFlag",true,false) as TextureRect
@@ -290,9 +290,9 @@ func _build_controls() -> void:
 	var brand_font:=UI.font(true,"en").duplicate() as FontVariation
 	brand_font.variation_opentype={2003265652:850.0}
 	var title:=UI.inline_label("Kitchen Layout Game",19,true);title.name="HeaderBrandCaption";title.set_meta("locale_ignore",true);title.add_theme_font_override("font",brand_font);title.add_theme_color_override("font_color",Color.WHITE);title.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT;title.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;title.clip_text=true;title.mouse_filter=Control.MOUSE_FILTER_IGNORE;title.set_meta("brand_rect",Rect2(74,10,216,40));brand.add_child(title)
-	_add_command("Stage%dRetry"%stage,"Retry","retry",retry_action,Rect2(914,16,94,32))
-	_add_command("Stage1MenuButton" if stage==1 else "GameMenuButton","Menu","stage",menu_action,Rect2(1016,16,82,32))
-	var status:=PanelContainer.new();status.name="GameLanguageStatus";status.set_meta("locale_ignore",true);status.set_meta("crisp_button_like",true);status.set_meta("language",P.get_language());status.mouse_filter=Control.MOUSE_FILTER_STOP;status.focus_mode=Control.FOCUS_NONE;status.position=Vector2(1105,19);status.size=Vector2(52,26);status.tooltip_text={"jp":"日本語 — Japanese","mm":"မြန်မာ — Myanmar","en":"English"}[P.get_language()];design.add_child(status)
+	_add_command("Stage%dRetry"%stage,"Retry","retry",retry_action,Rect2(912,16,78,32))
+	_add_command("Stage1MenuButton" if stage==1 else "GameMenuButton","Menu","stage",menu_action,Rect2(996,16,78,32))
+	var status:=PanelContainer.new();status.name="GameLanguageStatus";status.set_meta("locale_ignore",true);status.set_meta("crisp_button_like",true);status.set_meta("language",P.get_language());status.mouse_filter=Control.MOUSE_FILTER_STOP;status.focus_mode=Control.FOCUS_NONE;status.position=Vector2(1080,16);status.size=Vector2(78,32);status.tooltip_text={"jp":"日本語 — Japanese","mm":"မြန်မာ — Myanmar","en":"English"}[P.get_language()];design.add_child(status)
 	var center:=CenterContainer.new();center.mouse_filter=Control.MOUSE_FILTER_IGNORE;status.add_child(center)
 	var emblem:=TextureRect.new();emblem.name="LanguageFlag";emblem.texture=flag(P.get_language());emblem.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;emblem.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;emblem.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;emblem.mouse_filter=Control.MOUSE_FILTER_IGNORE;center.add_child(emblem)
 

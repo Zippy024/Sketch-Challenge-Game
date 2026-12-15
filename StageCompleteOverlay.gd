@@ -14,6 +14,10 @@ var next_text: String = "Next Stage"
 var levels_text: String = "View Levels"
 var result_override: Dictionary = {}
 var _design: Control
+var feedback_items:Array[String]=[]
+var _confetti:Control
+var _review:Control
+var _awarded:=false
 
 func configure(title_value: String, _subtitle: String = "", next_value: String = "Next Stage", levels_value: String = "View Levels") -> void:
 	title_text = title_value
@@ -86,7 +90,6 @@ func _ready() -> void:
 	var stars: int = int(result["stars"])
 	var seconds: int = int(result["seconds"])
 	var errors: int = int(result["mistakes"])
-	var reduced := OS.has_feature("web") and bool(JavaScriptBridge.eval("window.matchMedia('(prefers-reduced-motion: reduce)').matches", true))
 	var shade := ColorRect.new()
 	shade.color = Color(0.015, 0.08, 0.11, 0.63)
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -94,6 +97,7 @@ func _ready() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var confetti := preload("res://ConfettiRain.gd").new()
 	confetti.name = "CompletionConfetti"
+	_confetti=confetti
 	add_child(confetti)
 	_design = Control.new()
 	_design.name = "ResultPopupContent"
@@ -121,13 +125,7 @@ func _ready() -> void:
 	for i in range(3):
 		var star := _svg("ResultStar%d" % (i+1), _star(i<stars), Rect2(432+i*110, 174, 88, 88))
 		star.pivot_offset = star.size*0.5
-		if not reduced:
-			star.modulate.a = 0.0
-			star.scale = Vector2(0.62, 0.62)
-			var pop := star.create_tween()
-			pop.tween_interval(0.18 + float(i)*0.16)
-			pop.tween_property(star, "modulate:a", 1.0, 0.15)
-			pop.parallel().tween_property(star, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
 	var compliment := _tr("Excellent!", "အထူးကောင်းမွန်ပါတယ်!", "素晴らしい！") if stars == 3 else (_tr("Great job!", "အရမ်းကောင်းပါတယ်!", "よくできました！") if stars == 2 else _tr("Stage cleared!", "အဆင့်အောင်မြင်ပါပြီ!", "ステージクリア！"))
 	_caption(compliment, Rect2(372, 258, 447, 37), 23, true, Color("007d86"))
 	var rating_text := _caption(_tr("Score: %d / 3 Stars", "ကြယ်အဆင့် - %d / 3", "評価：%d / 3") % stars, Rect2(389, 297, 414, 28), 16, true)
@@ -151,7 +149,7 @@ func _ready() -> void:
 	var next_label := _tr("Next Stage", "နောက်အဆင့်", "次のステージ") if stage_index!=7 else next_text
 	if stage_index == Progress.AVAILABLE_STAGE_IDS.back(): next_label = UI.text("View Levels")
 	var next := _action("CompletionNext", next_label, "play", Rect2(306, 502, 263, 53), true, func(): next_requested.emit())
-	next.call_deferred("grab_focus")
+	next.focus_mode=Control.FOCUS_ALL
 	_action("CompletionHome", _tr("Home", "ပင်မမီနူး", "ホーム"), "home", Rect2(596, 507, 220, 45), false, func(): home_requested.emit())
 	var levels := UI.button(levels_text, func(): levels_requested.emit(), false, 0, 12)
 	levels.name = "CompletionLevels"
@@ -159,7 +157,91 @@ func _ready() -> void:
 	_design.add_child(levels)
 	resized.connect(_fit)
 	_fit()
-	if not reduced:
+	_design.hide()
+	_confetti.hide()
+	_confetti.set_process(false)
+	if stage_index in [7,5]:
+		# These two workspaces already contain the full review and its Continue button.
+		hide()
+	else:
+		_build_feedback(mission_name)
+
+func _build_feedback(mission:String) -> void:
+	var frame:=MarginContainer.new()
+	_review=frame
+	frame.name="PassedFeedback"
+	add_child(frame)
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for edge in ["left","right","top","bottom"]:frame.add_theme_constant_override("margin_"+edge,42)
+	var panel:=PanelContainer.new()
+	panel.add_theme_stylebox_override("panel",UI.box(Color("f4f9ff"),UI.EDGE,20,26))
+	frame.add_child(panel)
+	var stack:=VBoxContainer.new()
+	stack.add_theme_constant_override("separation",16)
+	panel.add_child(stack)
+	stack.add_child(UI.label(_tr("Feedback","အဖြေစစ်ဆေးချက်","回答の確認")+"   ·   "+mission,23,true))
+	stack.add_child(UI.label(Progress.failure_text(stage_index),16,true,UI.MUTED))
+	var scroll:=ScrollContainer.new()
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	stack.add_child(scroll)
+	var rows:=VBoxContainer.new()
+	rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("separation",10)
+	scroll.add_child(rows)
+	match stage_index:
+		1:feedback_items.append(_tr("Your LDK boundary matches the reference drawing.","သင်ဆွဲထားတဲ့ LDK နယ်နိမိတ်က မူရင်းပုံနဲ့ ကိုက်ညီပါတယ်။","LDKの範囲が参考図面と一致しています。"))
+		2:
+			feedback_items.append(_tr("Your explanation of the pipe shaft is correct.","ပိုက်လိုင်းနေရာအကြောင်း ဖြေဆိုထားတာ မှန်ပါတယ်။","パイプシャフトの説明は正解です。"))
+			var answer=get_parent().get("answer_input")
+			if answer is TextEdit:feedback_items.append(answer.text)
+		3:
+			var review=preload("res://Stage3AttemptReview.gd")
+			var choices:=Progress.kitchen_choices()
+			for i in range(2):
+				if choices[i]>=0:feedback_items.append(UI.text(review.OPTIONS[i][choices[i]]))
+			for part in Progress.kitchen_parts().answers:feedback_items.append(str(part))
+	for item in feedback_items:
+		var card:=PanelContainer.new()
+		card.add_theme_stylebox_override("panel",UI.box(Color("e8f9f1"),Color("9bd6ba"),12,14))
+		rows.add_child(card)
+		var line:=HBoxContainer.new()
+		line.add_theme_constant_override("separation",16)
+		card.add_child(line)
+		var check:=TextureRect.new()
+		check.texture=UI.icon("check",32)
+		check.modulate=Color("10724f")
+		check.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		line.add_child(check)
+		var label:=UI.label(item,18,true,Color("155844"))
+		label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		line.add_child(label)
+	var proceed:=UI.button(_tr("Show results","ရလဒ်ကြည့်မည်","結果を見る"),show_award,true,230,18)
+	proceed.name="FeedbackContinue"
+	proceed.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+	stack.add_child(proceed)
+	proceed.grab_focus()
+
+func show_award() -> void:
+	if _awarded:return
+	_awarded=true
+	if is_instance_valid(_review):_review.hide()
+	show()
+	_design.show()
+	_confetti.show()
+	_confetti.set_process(not _confetti.reduced_motion)
+	_design.find_child("CompletionNext",true,false).grab_focus()
+	for i in range(3):
+		var star:=_design.get_node("ResultStar%d"%(i+1)) as TextureRect
+		if not _confetti.reduced_motion:
+			star.modulate.a = 0.0
+			star.scale = Vector2(0.62, 0.62)
+			var pop := star.create_tween()
+			pop.tween_interval(0.18 + float(i)*0.16)
+			pop.tween_property(star, "modulate:a", 1.0, 0.15)
+			pop.parallel().tween_property(star, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if not _confetti.reduced_motion:
 		_design.modulate.a = 0
 		create_tween().tween_property(_design, "modulate:a", 1.0, 0.27).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 

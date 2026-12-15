@@ -98,6 +98,7 @@ func _build() -> void:
   var dialogue_shell:=VBoxContainer.new();dialogue_shell.add_theme_constant_override("separation",8)
   _bubble.add_child(dialogue_shell);dialogue_shell.add_child(verdict_badge);dialogue_shell.add_child(_dialogue_scroll)
  _feedback_rows=VBoxContainer.new();_feedback_rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL;_feedback_rows.add_theme_constant_override("separation",6)
+ _feedback_rows.visible=not _feedback_history.is_empty()
  customer.dialogue.add_child(_feedback_rows)
  customer.dialogue.move_child(_feedback_rows,customer.voice.get_index())
  _question.text=UI.bullet_text(_tr("How should the kitchen be drawn to show that it includes a dishwasher?","မီးဖိုချောင်ထဲမှာ ပန်းကန်ဆေးစက် ပါတာကို သိစေချင်တဲ့အခါ ဘယ်လိုပုံစံမျိုးနဲ့ ဆွဲပြထားလေ့ရှိပါသလဲ။","キッチンに食洗機を設置することを伝えるには、図面にどのような記号を描けばよいですか？"))
@@ -133,6 +134,10 @@ func _build() -> void:
  var right:=UI.card_stack(split,true);UI.frame_card(right,"workspace")
  var title_row:=HBoxContainer.new();title_row.size_flags_horizontal=Control.SIZE_EXPAND_FILL;title_row.add_theme_constant_override("separation",10);right.add_child(title_row)
  var title:=_label(_tr("Dishwasher & Kitchen Dimensions","Dishwasher နှင့် မီးဖိုချောင် အတိုင်းအတာ","食洗機とキッチン寸法"),20,true);title.name="Stage5WorkspaceHeading";UI.decorate_heading(title,"plan");UI.inset_text(title);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;title.size_flags_vertical=Control.SIZE_SHRINK_CENTER;title_row.add_child(title)
+ var attempts:=_label(Progress.failure_text(5,mistakes if _editor_preview else -1),14,true)
+ attempts.name="FailedCheckCount"
+ attempts.autowrap_mode=TextServer.AUTOWRAP_OFF
+ title_row.add_child(attempts)
  if phase==3:
   var done_pill:=PanelContainer.new();done_pill.name="Stage5DoneBadge"
   var pill_style:=UI.box(Color("def7ec"),Color("85d7a7"),14,0);pill_style.set_border_width_all(1);pill_style.content_margin_left=12;pill_style.content_margin_right=12;pill_style.content_margin_top=4;pill_style.content_margin_bottom=4;pill_style.shadow_size=0
@@ -217,14 +222,30 @@ func _build_dimension_exercise(parent: VBoxContainer) -> void:
   var is_current: bool=i==_calculation_step
   var row_btn:=Button.new();row_btn.name="Phase2SummaryRow_%d"%(i+1);row_btn.custom_minimum_size=Vector2(0,48);row_btn.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row_btn.disabled=not _speech_ready;row_btn.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND;row_btn.pressed.connect(_go_calculation.bind(i));summary_list.add_child(row_btn);_gate_buttons.append(row_btn)
   var row_fill:=step_color.lerp(Color.WHITE,0.91) if is_current else Color.WHITE
-  var row_edge:=step_color if is_current else Color("d1e2ee")
+  var row_edge:=step_color if is_current else Color("9bb6d0")
   for st in ["normal","hover","pressed","focus","disabled"]:
-   var s:=UI.box(step_color.lerp(Color.WHITE,0.92) if (st=="hover" and not is_current) else row_fill,step_color if (st=="hover" and not is_current) else row_edge,10,8);s.set_border_width_all(2 if is_current else 1);s.shadow_size=0;row_btn.add_theme_stylebox_override(st,s)
+   var s:=UI.box(step_color.lerp(Color.WHITE,0.92) if (st=="hover" and not is_current) else row_fill,step_color if (st=="hover" and not is_current) else row_edge,8,8);s.set_border_width_all(2 if is_current else 1);s.anti_aliasing=true;s.anti_aliasing_size=.65;s.shadow_size=0;row_btn.add_theme_stylebox_override(st,s)
   var row_box:=HBoxContainer.new();row_box.mouse_filter=Control.MOUSE_FILTER_IGNORE;row_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);row_box.offset_left=10;row_box.offset_right=-10;row_box.add_theme_constant_override("separation",10);row_btn.add_child(row_box)
-  var badge:=PanelContainer.new();badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge.custom_minimum_size=Vector2(28,28);badge.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-  var badge_fill:=step_color if is_current else step_color.lerp(Color.WHITE,0.90)
-  var bs:=UI.box(badge_fill,step_color,14,0);bs.set_border_width_all(2 if is_current else 1);bs.shadow_size=0;badge.add_theme_stylebox_override("panel",bs);row_box.add_child(badge)
-  var num:=_label(str(i+1),14,true);num.mouse_filter=Control.MOUSE_FILTER_IGNORE;num.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;num.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;num.add_theme_color_override("font_color",Color.WHITE if is_current else step_color);badge.add_child(num)
+  var badge:=CenterContainer.new()
+  badge.mouse_filter=Control.MOUSE_FILTER_IGNORE
+  badge.custom_minimum_size=Vector2(32,32)
+  badge.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+  row_box.add_child(badge)
+  var fill:=step_color if is_current else step_color.lerp(Color.WHITE,.91)
+  var circle:=TextureRect.new()
+  circle.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+  circle.custom_minimum_size=Vector2(32,32)
+  circle.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+  circle.texture=UI.Gloss.vector('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="14.75" fill="#%s" stroke="#%s" stroke-width="1.5"/></svg>'%[fill.to_html(false),step_color.to_html(false)],4)
+  circle.mouse_filter=Control.MOUSE_FILTER_IGNORE
+  badge.add_child(circle)
+  var num:=_label(str(i+1),15,true)
+  num.mouse_filter=Control.MOUSE_FILTER_IGNORE
+  num.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+  num.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+  num.add_theme_font_override("font",UI.font(true,"en"))
+  num.add_theme_color_override("font_color",Color.WHITE if is_current else step_color.darkened(.2))
+  badge.add_child(num)
   var val_lbl:=_label(raw_val if not raw_val.is_empty() else "—",17,true);val_lbl.name="Phase2SummaryValue_%d"%(i+1);val_lbl.mouse_filter=Control.MOUSE_FILTER_IGNORE;val_lbl.autowrap_mode=TextServer.AUTOWRAP_OFF;val_lbl.size_flags_horizontal=Control.SIZE_EXPAND_FILL;val_lbl.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;val_lbl.add_theme_color_override("font_color",step_color if not raw_val.is_empty() else Color("94a7b5"));row_box.add_child(val_lbl)
   summary_labels[step_key]=val_lbl
  var bottom_bar:=HBoxContainer.new();bottom_bar.name="Phase2BottomBar";bottom_bar.size_flags_horizontal=Control.SIZE_EXPAND_FILL;bottom_bar.add_theme_constant_override("separation",10);parent.add_child(bottom_bar)
@@ -299,6 +320,11 @@ func _validate_current_dimension() -> bool:
  return true
 func _check_dimensions() -> void:
  if phase!=2 or not _speech_ready:return
+ # Commit the active field on the first click, including a pending IME edit.
+ var active_key:String=Dimensions.KEYS[_calculation_step]
+ var active:LineEdit=_dimension_fields[active_key]
+ active.apply_ime()
+ dimension_values[active_key]=active.text.strip_edges()
  if not _validate_current_dimension():return
  if _all_dimensions_entered():
   _evaluate_all_answers();return
@@ -316,6 +342,7 @@ func _evaluate_all_answers() -> void:
   _build()
  else:
   mistakes+=1
+  if not _editor_preview:Progress.record_failed_check(5)
   phase=4;_feedback_history.append({"correct":false,"kind":"diff"});_pending_verdict_animate=true
   _save_session()
   _build()
@@ -424,7 +451,9 @@ func _build_error_review(parent: VBoxContainer) -> void:
 func _restart_from_review() -> void:
  if is_instance_valid(_voice):_voice.stop()
  if is_instance_valid(_question):_question.text=""
- _clear_invalid_feedback()
+ _feedback_history.clear()
+ _feedback=null
+ _reference_index=0
  phase=1;drawing="";dimension_values.clear();_dimension_review.clear();_calculation_step=0;_elapsed=0.0;_launching_next=false;_completion_shown=false;_retry_feedback_pending=false;_pending_verdict_animate=false;seed_value=Mission.next_visit_seed(seed_value);_save_session();_build()
 
 func _build_complete(parent: VBoxContainer) -> void:
@@ -446,6 +475,12 @@ func _build_complete(parent: VBoxContainer) -> void:
  var summary_style:=UI.box(Color("f5fbff"),Color("c6e2f2"),10,0);summary_style.set_border_width_all(1);summary_style.content_margin_left=12;summary_style.content_margin_right=12;summary_style.content_margin_top=6;summary_style.content_margin_bottom=6;summary_style.shadow_size=0
  summary.add_theme_stylebox_override("panel",summary_style);parent.add_child(summary)
  var summary_label:=_label(_tr("✓ Correct! Both the dishwasher symbol and kitchen dimensions are correct.","✓ မှန်ပါတယ်။ Dishwasher သင်္ကေတနဲ့ မီးဖိုချောင်အတိုင်းအတာ နှစ်ခုလုံးကို မှန်ကန်စွာ ဖြေဆိုနိုင်ပါပြီ။","✓ 正解です。食洗機の記号とキッチンの寸法を正しく読み取れました。"),13,true);summary_label.add_theme_color_override("font_color",Color("174667"));summary.add_child(summary_label)
+ var results:=UI.button(_tr("Show results","ရလဒ်ကြည့်မည်","結果を見る"),func():
+  var award=find_child("Stage5CompleteOverlay",true,false)
+  if award:award.show_award(),true,185,16)
+ results.name="Level5ShowResults"
+ results.disabled=true
+ banner_row.add_child(results)
  UI.set_customer_feedback(_bubble,"correct")
  if not _voice.playing and (_result_reveal==null or not _result_reveal.is_running()):_complete_after_speech.call_deferred()
 func _show_completion() -> void:
@@ -462,6 +497,7 @@ func _show_completion() -> void:
  popup.levels_requested.connect(_go_levels)
  popup.retry_requested.connect(_retry)
  add_child(popup)
+ find_child("Level5ShowResults",true,false).disabled=false
 func _go_home() -> void:
  _save_session();get_tree().paused=false;Progress.show_home_on_open=true;Progress.show_levels_on_open=false;get_tree().change_scene_to_file("res://GameMenu.tscn")
 func _verdict_text(correct: bool,kind: String="") -> String:

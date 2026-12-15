@@ -45,7 +45,7 @@ func run() -> void:
 			var stages=h.find_child("Stage1MenuButton" if stage==1 else "GameMenuButton",true,false)
 			var status=h.find_child("GameLanguageStatus",true,false)
 			assert(status is PanelContainer and not status is Button and status.focus_mode==Control.FOCUS_NONE)
-			assert(status.size.x>status.size.y and status.size.x<stages.size.x and status.size.y<stages.size.y)
+			assert(status.size.x>status.size.y and status.size==stages.size and retry.size==stages.size)
 			assert(not status.tooltip_text.is_empty() and status.find_children("*","Button",true,false).is_empty())
 			for down in [true,false]:
 				var flag_click:=InputEventMouseButton.new();flag_click.button_index=MOUSE_BUTTON_LEFT;flag_click.pressed=down;flag_click.position=status.get_global_rect().get_center();root.push_input(flag_click,true);await process_frame

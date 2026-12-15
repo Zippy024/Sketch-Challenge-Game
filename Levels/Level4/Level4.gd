@@ -11,6 +11,7 @@ var _voice: AudioStreamPlayer
 var _last_result: Dictionary = {}
 var _customer_bubble: PanelContainer
 var _customer_question: Label
+var _view_toolbar:HFlowContainer
 var _feedback: Label
 var _feedback_history: Array[bool] = []
 var _dialogue_scroll: ScrollContainer
@@ -243,6 +244,10 @@ func _build() -> void:
 	_progress_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_progress_label.custom_minimum_size.x = 56
 	_progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var failed:=UI.label(Progress.failure_text(4,_mistakes if _editor_preview else -1),14,true)
+	failed.name="FailedCheckCount"
+	failed.autowrap_mode=TextServer.AUTOWRAP_OFF
+	header.add_child(failed)
 	header.add_child(_progress_label)
 	var top_instruction := UI.label(_tr("Read the request, choose an item in each category, then press Check Answer.","တောင်းဆိုချက်ကိုကြည့်ပြီး menu မှ ပစ္စည်းအမျိုးအစားတစ်ခုစီကို ရွေးပါ။ အားလုံးရွေးပြီးလျှင် အဖြေစစ်မည် ကိုနှိပ်ပါ။","ご依頼の内容を確認し、各カテゴリーから設備を選んでください。選び終えたら 「回答を確認」を押してください。"),13,false,UI.MUTED)
 	top_instruction.name = "Stage4TopInstruction"
@@ -301,6 +306,7 @@ func _build() -> void:
 	kitchen.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	workspace.add_child(kitchen)
 	var toolbar := HFlowContainer.new()
+	_view_toolbar=toolbar
 	toolbar.add_theme_constant_override("h_separation",4)
 	toolbar.add_theme_constant_override("v_separation",4)
 	kitchen.add_child(toolbar)
@@ -389,10 +395,36 @@ func _build() -> void:
 	UI.style_answer_button(_finish_button)
 	footer.add_child(_finish_button)
 	_update_completion()
-	if not _last_result.is_empty(): _show_result()
+	if not _last_result.is_empty():
+		_show_result()
+		if not _last_result.correct:_open_feedback.call_deferred()
+		else:
+			_completion_pending=true
+			if _speech_ready:_complete_after_speech.call_deferred()
 	else:
 		_render_feedback_history(false)
 		_restore_customer_verdict()
+
+	_set_speech_ready(_speech_ready)
+
+func _style_toolbar() -> void:
+	if not is_instance_valid(_view_toolbar):return
+	for button in _view_toolbar.find_children("*","Button",true,false):
+		var active:bool=button.toggle_mode and button.button_pressed
+		UI.Gloss.disable_button(button)
+		preload("res://WelcomeStyle.gd").button(button,active,38,false,Color("0677c8"))
+		button.add_theme_font_size_override("font_size",14)
+		for state in ["normal","pressed","hover","disabled"]:
+			var skin:=button.get_theme_stylebox(state) as StyleBoxFlat
+			if skin:
+				skin.set_corner_radius_all(12 if active else 8)
+				skin.set_border_width_all(1)
+				skin.border_color=Color("91b7dd")
+				skin.content_margin_left=8
+				skin.content_margin_right=8
+		for key in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:
+			button.add_theme_color_override(key,Color.WHITE if active else UI.INK)
+		button.disabled=not _speech_ready
 
 func _refresh_choices() -> void:
 	for child in _choice_content.get_children():
@@ -494,6 +526,7 @@ func _refresh_model(spin: bool = false) -> void:
 
 func _update_elevation_controls() -> void:
 	if not is_instance_valid(_elevation_controls):return
+	_style_toolbar()
 	_elevation_controls.visible=_view_mode=="2d"
 	_technical_controls.visible=_view_mode=="2d"
 	var show_drawing: bool=_view_mode=="2d" and _technical_mode
@@ -679,6 +712,8 @@ func _retry() -> void:
 	_build()
 
 func _try_again() -> void:
+	_feedback_history.clear()
+	_feedback=null
 	_missing_prompt_requested=false;_floor_prompt_armed=false
 	_completion_pending=false;_launching_next=false
 	_pending_review_categories.clear();_last_result.clear()
@@ -730,7 +765,10 @@ func _finish() -> void:
 	_pending_review_categories.assign(_last_result.mismatches)
 	_feedback_history.append(bool(_last_result.correct))
 	if _last_result.correct: step = Catalog.COUNT
-	else: _mistakes += 1
+	else:
+		_mistakes += 1
+		if not _editor_preview:Progress.record_failed_check(4)
+		find_child("FailedCheckCount",true,false).text=Progress.failure_text(4,_mistakes if _editor_preview else -1)
 	_save_session()
 	if _editor_preview:
 		_preview_completed = _last_result.correct
@@ -738,7 +776,7 @@ func _finish() -> void:
 		Progress.complete(4)
 	_update_completion()
 	_show_result(true)
-	if not _last_result.correct:_prepare_feedback_preview.call_deferred()
+	if not _last_result.correct:_open_feedback()
 
 func _show_result(animate_new: bool = false) -> void:
 	var correct: bool = _last_result.correct
@@ -750,7 +788,7 @@ func _show_result(animate_new: bool = false) -> void:
 		var verdict_text:=_tr("You understood it well!","ကောင်းကောင်းနားလည်သွားပါပြီ။","よく理解できました。") if correct else _tr("Something is a little different.","နည်းနည်းလေးလွဲနေသလိုပဲနော်။","少し違うところがありますね。")
 		_render_feedback_history(true)
 		_completion_pending=correct
-		_speech_ready=not _voice.speak(verdict_text,Progress.get_language())
+		_set_speech_ready(not _voice.speak(verdict_text,Progress.get_language()))
 		if correct and _speech_ready:_complete_after_speech.call_deferred()
 		if correct:
 			get_tree().create_timer(1.0,false).timeout.connect(func():
@@ -760,7 +798,7 @@ func _show_result(animate_new: bool = false) -> void:
 	UI.set_customer_feedback(_customer_bubble,"correct" if correct else "incorrect")
 	if correct:
 		_progress_label.text = _tr("Stage 5 complete!","အဆင့် ၅ အောင်မြင်ပါပြီ။","ステージ5 クリア！")
-		# The shared completion overlay opens after the verdict narration finishes.
+		# Show the review after the verdict narration finishes.
 	else:
 		_go_step(int(_last_result.mismatches[0]))
 	_apply_error_blink()
@@ -807,6 +845,10 @@ func _show_completion() -> void:
 	var popup := preload("res://StageCompleteOverlay.gd").new()
 	popup.name = "Stage4CompleteOverlay"
 	popup.stage_index = 4
+	for category in Catalog.MENU_ORDER:
+		for option in Catalog.CATEGORIES[category].options:
+			if option[0]==selections[category]:
+				popup.feedback_items.append(_category(category)+"   —   "+_option_label(option))
 	var stars: int = 3 if _mistakes == 0 else (2 if _mistakes <= 2 else 1)
 	popup.result_override = {"stars":stars,"seconds":maxi(1,ceili(_elapsed)),"mistakes":_mistakes}
 	popup.configure("","",_tr("Continue to Stage 6","အဆင့် ၆ သို့ ဆက်သွားမည်","ステージ6へ進む"),"View Levels")
@@ -848,6 +890,9 @@ func _complete_after_speech() -> void:
 
 func _set_speech_ready(ready: bool) -> void:
 	_speech_ready = ready
+	for id in ["EquipmentReferenceOpen","SidebarToggle","FeedbackTryAgain","FeedbackMenu"]:
+		var action:=find_child(id,true,false) as Button
+		if action:action.disabled=not ready
 	if is_instance_valid(_sidebar):
 		for i in Catalog.MENU_ORDER:
 			var tab := _sidebar.rail.get_node_or_null("EquipmentCategory%d"%i) as Button
@@ -964,10 +1009,10 @@ func _prepare_feedback_preview() -> void:
 	_feedback_preparing=false;feedback_preview_ready.emit()
 
 func _open_feedback() -> void:
-	if _feedback_opening or find_child("EquipmentFeedbackOverlay",true,false)!=null:return
+	if _last_result.is_empty() or _last_result.correct or _feedback_opening or find_child("EquipmentFeedbackOverlay",true,false)!=null:return
 	_feedback_opening=true
 	await _prepare_feedback_preview()
-	if _last_result.is_empty():_feedback_opening=false;return
+	if not is_inside_tree() or _last_result.is_empty() or _last_result.correct:_feedback_opening=false;return
 	_feedback_opening=false
 	var layer:=CanvasLayer.new();layer.name="EquipmentFeedbackOverlay";layer.layer=30;add_child(layer)
 	var shade:=ColorRect.new();shade.color=Color(0,0,0,0.6);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);layer.add_child(shade)
@@ -980,7 +1025,7 @@ func _open_feedback() -> void:
 	var icon_frame:=PanelContainer.new();icon_frame.add_theme_stylebox_override("panel",UI.box(Color("fff0eb"),Color("efc7bb"),12,10));header.add_child(icon_frame)
 	var review_icon:=UI.label("!",22,true);review_icon.add_theme_color_override("font_color",Color("ba5949"));review_icon.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;review_icon.custom_minimum_size=Vector2(22,26);icon_frame.add_child(review_icon)
 	header.add_theme_constant_override("separation",14)
-	var title:=UI.label("Feedback",26,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(title)
+	var title:=UI.label(_tr("Feedback","အဖြေစစ်ဆေးချက်","回答の確認")+"   ·   "+Progress.failure_text(4,_mistakes if _editor_preview else -1),21,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(title)
 	var count:=UI.label(_tr("%d items to review","ပြန်စစ်ရန် %d မျိုး","確認が必要な項目：%d")%_last_result.mismatches.size(),16,true)
 	count.autowrap_mode=TextServer.AUTOWRAP_OFF
 	count.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
@@ -1015,10 +1060,13 @@ func _open_feedback() -> void:
 		note.add_theme_color_override("font_color",Color("8c5b54"));body.add_child(note)
 	var divider:=HSeparator.new();divider.add_theme_color_override("separator",Color("dce6ed"));stack.add_child(divider)
 	var buttons:=HBoxContainer.new();buttons.alignment=BoxContainer.ALIGNMENT_END;buttons.add_theme_constant_override("separation",12);stack.add_child(buttons)
-	var menu_button:=UI.button("Level Menu",_go_levels,false,160,16);buttons.add_child(menu_button)
-	var retry_button:=UI.button("Try Again",func():
+	var menu_button:=UI.button(_tr("Level Menu","အဆင့်များ","ステージ一覧"),_go_levels,false,160,16);buttons.add_child(menu_button)
+	var retry_button:=UI.button(_tr("Try Again","ပြန်စမည်","もう一度"),func():
 		layer.queue_free();_try_again(),true,170,16);buttons.add_child(retry_button)
 	retry_button.name="FeedbackTryAgain"
+	menu_button.name="FeedbackMenu"
+	menu_button.disabled=not _speech_ready
+	retry_button.disabled=not _speech_ready
 	for button in [menu_button,retry_button]:
 		button.custom_minimum_size.y=48
 		for state in ["normal","hover","pressed","focus"]:

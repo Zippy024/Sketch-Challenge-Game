@@ -7,7 +7,10 @@ func _ready() -> void:call_deferred("run")
 func run() -> void:
  var game:=Preview.new();add_child(game)
  await get_tree().process_frame
+ for id in ["SidebarToggle","EquipmentReferenceOpen","KitchenView2D","KitchenView3D","TechnicalDrawing","RenderedElevation","EquipmentSave"]:
+  assert(game.find_child(id,true,false).disabled)
  game._voice.stop();game._on_voice_finished()
+ assert(not game.find_child("KitchenView2D",true,false).disabled)
  for category in range(8):game.selections[category]=game.Catalog.CATEGORIES[category].options[0][0]
  game._switch_view("3d")
  game._finish()
@@ -15,7 +18,6 @@ func run() -> void:
  assert(not game._feedback_scroll.visible)
  game._voice.stop();game._on_voice_finished()
  await get_tree().process_frame
- game._finish()
  await get_tree().create_timer(0.2).timeout
  assert(game.find_child("EquipmentFeedbackOverlay",true,false)!=null)
  assert(game.find_child("FeedbackKitchenPicture",true,false)!=null)
@@ -33,7 +35,7 @@ func run() -> void:
  game.find_child("FeedbackTryAgain",true,false).pressed.emit()
  assert(game._mistakes==mistakes_before)
  assert(game._voice.playing and game._customer_question.visible_characters>=0)
- assert(not game._feedback_history.is_empty())
+ assert(game._feedback_history.is_empty() and not game._feedback_rows.visible)
  assert(not game._customer_bubble.get_meta("feedback_badge").visible)
  assert(game._customer_bubble.get_meta("answer_state")=="neutral")
  assert(game.selections.count("")==8 and game._missing_glow_categories.is_empty())
@@ -41,11 +43,14 @@ func run() -> void:
  assert(game._pending_review_categories.is_empty())
  game._last_result.clear();game.selections.assign(game.Request.CHOICES)
  game._voice.stop();game._on_voice_finished();game._finish()
- assert(game._completion_pending)
+ assert(game._completion_pending and game.find_child("KitchenView2D",true,false).disabled)
  assert(game.find_child("Stage4CompleteOverlay",true,false)==null)
  game._voice.stop();game._on_voice_finished()
  await get_tree().create_timer(2.0).timeout
  assert(game.find_child("Stage4CompleteOverlay",true,false)!=null)
+ assert(not game.find_child("ResultPopupContent",true,false).visible)
+ game.find_child("FeedbackContinue",true,false).pressed.emit()
+ assert(game.find_child("ResultPopupContent",true,false).visible)
  game._view_mode="3d";game._mistakes=4;game._elapsed=19.0
  game._retry()
  assert(game._mistakes==0 and game._elapsed==0 and game.selections.count("")==8)

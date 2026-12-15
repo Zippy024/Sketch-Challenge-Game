@@ -7,7 +7,6 @@ const Questions=preload("res://Stage7/Stage7Questions.gd")
 const Diagram=preload("res://Stage7/Stage7View.gd")
 var language: String="en"
 var state: Dictionary={}
-var _reviewing:=false
 var _spoken_key: String=""
 var _navigation_parent: VBoxContainer
 var _part_heading: HBoxContainer
@@ -49,10 +48,9 @@ func _build() -> void:
  for child in get_children():
   remove_child(child);child.queue_free()
  state=P.awareness_state()
- if int(state.phase)!=2:_reviewing=false
  if int(state.phase)==0:
   P.awareness_visit(int(state.lesson));state=P.awareness_state()
- if int(state.phase)==2 and P.awareness_passed() and not _reviewing:
+ if int(state.phase)==2 and P.awareness_passed():
   P.complete(7)
  var page:=UI.page(self,7,tr_text("Kitchen Layout Awareness","မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","キッチンレイアウト学習"),_open_game_menu,_change_language,_retry_all)
  var heading:=HBoxContainer.new();heading.name="Stage7PartHeading";heading.add_theme_constant_override("separation",10);_part_heading=heading
@@ -69,15 +67,12 @@ func _build() -> void:
   var results:=UI.card_stack(page,true);UI.frame_card(results,"workspace");results.get_parent().name="Stage7ResultPanel";results.add_child(_part_heading);_navigation_parent=results
   _result_screen(results)
  if int(state.phase)!=2:_footer()
- if int(state.phase)==2 and P.awareness_passed() and not _reviewing:
+ if int(state.phase)==2 and P.awareness_passed():
   var popup:=preload("res://StageCompleteOverlay.gd").new()
   popup.name="Stage7CompleteOverlay"
   popup.stage_index=7
-  popup.next_text=tr_text("Review answers","အဖြေများ ကြည့်မည်","回答を確認")
-  popup.next_requested.connect(func():
-   _reviewing=true
-   popup.queue_free()
-   find_child("Stage7NextStage",true,false).call_deferred("grab_focus"))
+  popup.next_text=tr_text("Next Stage","နောက်အဆင့်","次のステージ")
+  popup.next_requested.connect(_next_stage)
   popup.home_requested.connect(UI.go_home.bind(self))
   popup.retry_requested.connect(_retry_all)
   popup.levels_requested.connect(_go_levels)
@@ -380,8 +375,12 @@ func _result_screen(parent: VBoxContainer) -> void:
   stack.add_child(answer)
  var actions:=CenterContainer.new()
  parent.add_child(actions)
+ var failed:=label(P.failure_text(7),16,true)
+ _part_heading.add_child(failed)
  if P.awareness_passed():
-  var advance:=UI.button(tr_text("Next Stage","နောက်အဆင့်","次のステージ"),_next_stage,true,240,18)
+  var advance:=UI.button(tr_text("Show results","ရလဒ်ကြည့်မည်","結果を見る"),func():
+   var popup=find_child("Stage7CompleteOverlay",true,false)
+   if popup:popup.show_award(),true,240,18)
   advance.name="Stage7NextStage"
   advance.custom_minimum_size.y=54
   actions.add_child(advance)

@@ -82,7 +82,7 @@ func run() -> void:
   elif i<Dimensions.KEYS.size()-1:
    field.text_submitted.emit(field.text);await get_tree().process_frame
    assert(game.phase==2 and game.mistakes==0)
- game._dimension_fields[Dimensions.KEYS[-1]].text_submitted.emit(str(Dimensions.EXPECTED[Dimensions.KEYS[-1]]));await get_tree().process_frame
+ game.find_child("Phase2ActionButton",true,false).pressed.emit();await get_tree().process_frame
  assert(game.phase==4 and game.mistakes==1)
  assert(game._feedback!=null and game._voice.last_text==game._feedback.text and game._voice.playing)
  assert(not "ပဲ နော်" in game._feedback.text)
@@ -96,8 +96,8 @@ func run() -> void:
  assert(game.phase==1 and game.mistakes==1 and game.drawing.is_empty() and game.dimension_values.is_empty())
  assert(game._bubble.get_meta("answer_state","")=="neutral")
  assert(not game._bubble.get_meta("feedback_badge").visible)
- assert(game._feedback_history.size()==1 and game._feedback_rows.visible and game._feedback!=null)
- assert(game._feedback.text==game._verdict_text(false,"diff") and game._feedback.get_theme_color("font_color")==Color("b91c1c"))
+ assert(game._feedback_history.is_empty() and not game._feedback_rows.visible and game._feedback==null)
+ assert("1" in game.find_child("FailedCheckCount",true,false).text)
  assert(game._voice.playing and not game._voice.last_text.is_empty() and game._voice.last_text in game._question.text)
  assert(game._question_reveal!=null and game._question.visible_characters>=0 and game._question.visible_characters<game._question.get_total_character_count())
  await get_tree().process_frame
@@ -160,7 +160,9 @@ func run() -> void:
  if game._result_reveal!=null and game._result_reveal.is_running():await game._result_reveal.finished
  await get_tree().process_frame
  var overlay:=game.find_child("Stage5CompleteOverlay",true,false)
- assert(overlay!=null)
+ assert(overlay!=null and not overlay.visible)
+ game.find_child("Level5ShowResults",true,false).pressed.emit()
+ assert(overlay.visible)
  assert(game.find_child("Stage5WorkspaceHeading",true,false).text==overlay.find_child("CompletionMission",true,false).text)
  assert(Dimensions.evaluate(game.dimension_values).correct)
  assert(Progress._validated_dishwasher_state({"phase":3,"drawing":"match","dimensions":game.dimension_values}).phase==3)

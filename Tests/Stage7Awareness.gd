@@ -299,7 +299,7 @@ func run() -> void:
   game._answer(Data.CORRECT[order[pos]]);await settle()
   game._next();await settle()
  var popup=game.find_child("Stage7CompleteOverlay",true,false)
- assert(popup!=null and popup.visible and popup.stage_index==7)
+ assert(popup!=null and not popup.visible and popup.stage_index==7)
  assert(popup.find_child("CompletionTitle",true,false).text==game.UI.text("Stage %d complete!")%1)
  assert(not P.awareness_answer(order[0],Data.CORRECT[order[0]]))
  assert(P.awareness_passed() and P.is_completed(7) and P.completed_count()==1)
@@ -311,14 +311,15 @@ func run() -> void:
  assert(home.find_child("HomeLastPlayed",true,false).get_meta("stage")==7)
  assert(home.find_child("HomeBestStars",true,false).find_child("ProgressCaption",true,false).text.contains("12"))
  home.queue_free()
- popup.find_child("CompletionNext",true,false).pressed.emit()
- await settle()
- assert(game.find_child("Stage7CompleteOverlay",true,false)==null)
  for pos in range(6):
   assert(game.find_child("Stage7QuestionResult%d"%pos,true,false).get_meta("correct"))
  game._change_language("mm");await settle()
- assert(game.find_child("Stage7CompleteOverlay",true,false)==null)
+ popup=game.find_child("Stage7CompleteOverlay",true,false)
+ assert(not popup.visible)
  game.find_child("Stage7NextStage",true,false).pressed.emit()
+ assert(popup.visible)
+ popup.find_child("CompletionNext",true,false).pressed.emit()
+
  await create_timer(.7).timeout
  assert(current_scene.scene_file_path==P.scene_for_stage(1) and P.resume_stage()==1)
  assert(current_scene.find_child("CurrentStageLabel",true,false).text=="02")

@@ -953,7 +953,7 @@ func _switch_language(lang: String) -> void:
 		request_label.visible_characters = -1
 		feedback_divider.visible = true
 		feedback_label.visible = true
-		feedback_label.text = DIALOGUE_TEXTS[current_lang]["wrong"]
+		feedback_label.text = DIALOGUE_TEXTS[current_lang]["wrong"]+"\n"+Progress.failure_text(1)
 		again_button.visible = true
 		_sync_stage1_retry_text()
 		_play_voice("wrong")
@@ -1150,6 +1150,7 @@ func _confirm() -> void:
 		_play_voice("correct")
 	else:
 		StageRating.mistake(1)
+		Progress.record_failed_check(1)
 		last_eval_state = "wrong"
 		canvas.set_drawing_enabled(false)
 		request_label.visible = true
@@ -1159,7 +1160,7 @@ func _confirm() -> void:
 		feedback_divider.color = Color("d6a49a")
 		feedback_label.add_theme_color_override("font_color", Color("b91c1c"))
 		_set_status("Red highlighted parts on the drawing are incorrect. Click 'Try Again'.", true)
-		feedback_label.text = DIALOGUE_TEXTS[current_lang]["wrong"]
+		feedback_label.text = DIALOGUE_TEXTS[current_lang]["wrong"]+"\n"+Progress.failure_text(1)
 		_play_voice("wrong")
 		again_button.visible = true
 		_sync_stage1_retry_text()
@@ -1326,6 +1327,7 @@ func _on_voice_finished() -> void:
 		_reveal_reference_after_talk()
 	elif voice_caption == feedback_label and voice_kind != "":
 		feedback_label.text = DIALOGUE_TEXTS[current_lang][voice_kind]
+		if voice_kind=="wrong":feedback_label.text+="\n"+Progress.failure_text(1)
 		if voice_kind == "correct" and last_eval_state == "correct":
 			_completion_voice_finished=true
 			_start_auto_stage_transition()
