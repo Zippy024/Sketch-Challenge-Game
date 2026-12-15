@@ -8,11 +8,11 @@ var viewport:SubViewport
 var yaw:=0.0
 var pitch:=0.0
 var zoom:=1.0
-var focus:=Vector3(0,1,0)
-var extent:=3.94
+var focus:=Vector3(0,1.12,0)
+var extent:=4.05
 var dragging:=false
 var materials:={}
-const STEEL="a4b1bd"
+const STEEL="889397"
 const INK="222935"
 const TOP="e7e4dc"
 const BLUE="71b0db"
@@ -20,37 +20,40 @@ const GREEN="71cf9d"
 const FINISH=["363941","254973","e3b783","c4bfb1","e6bb84","754328","615351","b6c7a4"]
 
 func _ready():
- var area:=SubViewportContainer.new()
+ var area:=TextureRect.new()
  area.name="OrbitArea"
  area.size_flags_vertical=SIZE_EXPAND_FILL
- area.stretch=true
+ area.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+ area.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+ area.mouse_filter=Control.MOUSE_FILTER_STOP
  area.mouse_default_cursor_shape=CURSOR_DRAG
  add_child(area)
  viewport=SubViewport.new()
  viewport.own_world_3d=true
  viewport.msaa_3d=Viewport.MSAA_4X
- area.add_child(viewport)
+ add_child(viewport)
+ area.texture=viewport.get_texture()
  scene=Node3D.new()
  viewport.add_child(scene)
  camera=Camera3D.new()
  scene.add_child(camera)
- camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+ camera.projection=Camera3D.PROJECTION_PERSPECTIVE
  camera.environment=Environment.new()
  camera.environment.background_mode=Environment.BG_COLOR
- camera.environment.background_color=Color("edf6ff")
+ camera.environment.background_color=Color.WHITE
  camera.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
- camera.environment.ambient_light_color=Color("eff5ff")
- camera.environment.ambient_light_energy=.32
+ camera.environment.ambient_light_color=Color.WHITE
+ camera.environment.ambient_light_energy=.36
  var sun:=DirectionalLight3D.new()
  scene.add_child(sun)
- sun.rotation_degrees=Vector3(-48,-32,0)
- sun.light_energy=.49
+ sun.rotation_degrees=Vector3(-60,-18,0)
+ sun.light_energy=.17
  sun.shadow_enabled=true
  sun.shadow_bias=.025
  var fill:=DirectionalLight3D.new()
  scene.add_child(fill)
  fill.rotation_degrees=Vector3(-30,115,0)
- fill.light_energy=.10
+ fill.light_energy=.07
  _build()
  var bar:=HBoxContainer.new()
  bar.alignment=BoxContainer.ALIGNMENT_CENTER
@@ -58,10 +61,13 @@ func _ready():
  for action in ["Left","Right","Out","In","Reset"]:
   var button:=Button.new()
   button.name=action
-  button.text={"Left":"◀","Right":"▶","Out":"−","In":"+","Reset":"↺"}[action]
+  var path:String={"Left":"M15 5L8 12L15 19","Right":"M9 5L16 12L9 19","Out":"M5 12H19","In":"M5 12H19M12 5V19","Reset":"M3 4V10H9 M3.5 10A8.5 8.5 0 1 1 5 17"}[action]
+  button.icon=UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path d="'+path+'" fill="none" stroke="#12366a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+  button.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+  button.set_meta("locale_ignore",true)
   button.custom_minimum_size=Vector2(48,34)
   UI.style_button(button,false,18)
-  button.add_theme_font_override("font",UI.font(true,"en"))
+  button.add_theme_constant_override("icon_max_width",22)
   button.add_theme_color_override("font_color",Color("12366a"))
   for key in ["normal","hover","pressed","focus"]:
    var skin:=UI.box(Color.WHITE if key=="normal" else Color("ceeaff"),Color("93bee6"),10,4)
@@ -71,8 +77,16 @@ func _ready():
   button.pressed.connect(_action.bind(action))
   bar.add_child(button)
  area.gui_input.connect(_input_view)
- viewport.size_changed.connect(_update)
+ area.resized.connect(_resize.bind(area))
+ _resize(area)
  _action("Reset")
+
+func _resize(area:TextureRect):
+ if area.size.x<1 or area.size.y<1:return
+ # Supersample inside the lesson, cap the larger viewer for mobile GPUs.
+ var ratio:=minf(3.0,minf(2048.0/area.size.x,1440.0/area.size.y))
+ viewport.size=Vector2i((area.size*ratio).round())
+ _update()
 
 func _action(action:String):
  match action:
@@ -81,8 +95,8 @@ func _action(action:String):
   "In":zoom*=1.18
   "Out":zoom/=1.18
   "Reset":
-   yaw=-.34 if lesson!=6 else -.12
-   pitch=.43 if lesson<5 else .64
+   yaw=-.40 if lesson==7 else .29 if lesson!=6 else -.09
+   pitch=.24 if lesson<5 else .48
    zoom=1
  _update()
 
@@ -109,7 +123,8 @@ func _update():
  zoom=clampf(zoom,.65,2.8)
  camera.position=focus+Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*8
  camera.look_at(focus)
- camera.size=maxf(extent,(4.8 if lesson<5 else 5.65)/maxf(.1,viewport.size.aspect()))/zoom
+ var span:=maxf(extent,(5.05 if lesson<5 else 5.65)/maxf(.1,viewport.size.aspect()))
+ camera.fov=rad_to_deg(2*atan(span/(16*zoom)))
  viewport.render_target_update_mode=SubViewport.UPDATE_ONCE
 
 func _part(parent:Node3D,mesh:Mesh,pos:Vector3,color:String)->MeshInstance3D:
@@ -138,36 +153,63 @@ func _round(p,x,y,z,r,h,c):
  mesh.top_radius=r
  mesh.bottom_radius=r
  mesh.height=h
- mesh.radial_segments=24
+ mesh.radial_segments=40
  return _part(p,mesh,Vector3(x,y,z),c)
 
-func _run(x,z,angle,width,finish):
+func _run(x,z,angle,width,finish,basin=null):
  var p:=Node3D.new()
  scene.add_child(p)
  p.position=Vector3(x,0,z)
  p.rotation_degrees.y=angle
  _box(p,0,.06,0,width-.08,.12,.55,INK)
- _box(p,0,.48,0,width,.75,.61,finish)
- _box(p,0,.88,0,width+.035,.055,.68,TOP)
+ _box(p,0,.39,0,width,.57,.61,finish)
+ _box(p,0,.76,-.28,width,.19,.05,finish)
+ if basin==null:
+  _box(p,0,.88,0,width+.035,.055,.68,TOP)
+ else:
+  # Worktop sections leave an open well for the recessed steel bowl.
+  for side in [-1,1]:
+   var span:float=width*.5-.39-side*basin
+   var center:float=basin+side*(.39+span*.5)
+   _box(p,center,.76,0,span,.19,.61,finish)
+   _box(p,center+side*.008,.88,0,span+.016,.055,.68,TOP)
+  _box(p,basin,.88,-.26,.78,.055,.16,TOP)
+  _box(p,basin,.88,.28,.78,.055,.12,TOP)
  _box(p,0,.48,.307,width-.005,.75,.003,"493e36")
- var count:=roundi(width/.62)
+ if lesson==0:
+  for section in [[-.91,1.29],[.61,.34],[1.17,.75]]:
+   for y in [.29,.66]:
+    _box(p,section[0],y,.321,section[1],.356,.024,finish)
+    if y<.5 or section[0]==.61:
+     _box(p,section[0],y+.13,.35,section[1]*.53,.018,.034,"12171c")
+  return p
+ var count:=roundi(width/.78)
  var unit:float=width/count
  for i in range(count):
   var cx:float=-width/2+unit*(i+.5)
   for y in [.29,.66]:
-   _box(p,cx,y,.321,unit-.012,.356,.024,finish)
-   _box(p,cx,y+.132,.344,unit*.56,.021,.036,INK if lesson==0 else STEEL)
+   _box(p,cx,y,.321,unit-.009,.36,.024,finish)
+   if basin==null and y>.5 and ((lesson==7 and i==0) or (lesson==6 and i==1) or (lesson<5 and i==0)):continue
+   _box(p,cx,y+.132,.344,unit*.66,.022,.035,STEEL if lesson>=2 else "24292c")
  return p
 
 func _sink(p,x):
- _box(p,x,.914,.02,.83,.014,.44,STEEL)
- _box(p,x,.923,.02,.76,.008,.38,"465362")
- _box(p,x,.929,.04,.70,.006,.33,"74828c")
- for k in range(6):_box(p,x-.325+k*.036,.936,.04,.009,.01,.32,STEEL)
- _round(p,x,.934,.06,.04,.005,"46515a")
- _round(p,x,1.06,-.25,.022,.32,STEEL)
- _round(p,x,1.21,-.14,.019,.24,STEEL).rotation.x=PI/2
- _round(p,x,1.18,-.02,.021,.09,STEEL)
+ _box(p,x,.69,.02,.78,.016,.40,"788792")
+ for side in [-1,1]:
+  _box(p,x+side*.38,.8,.02,.02,.22,.40,"8e9faa")
+  _box(p,x,.8,.02+side*.19,.78,.22,.02,"71818e")
+  _box(p,x+side*.391,.912,.02,.05,.014,.45,STEEL)
+  _box(p,x,.912,.02+side*.2,.74,.014,.05,STEEL)
+ 
+ _round(p,x+.08,.701,.06,.045,.005,"394759")
+ if lesson==7:x-=.27
+ _round(p,x,.93,-.25,.045,.05,STEEL)
+ _round(p,x,1.04,-.25,.023,.23,STEEL)
+ for k in range(25):
+  var t:=PI*k/24
+  var pipe=_round(p,x,1.15+.118*sin(t),-.132-.118*cos(t),.02,.018,STEEL)
+  pipe.rotation.x=t
+ _round(p,x,1.12,-.014,.025,.07,STEEL)
  _round(p,x+.09,.975,-.25,.023,.14,STEEL)
 
 func _hob(p,x):
@@ -178,44 +220,60 @@ func _hob(p,x):
    _round(p,x+dx,.936,dz,.097,.008,"222932")
  _box(p,x,1.81,0,.93,.07,.61,STEEL)
  _box(p,x,1.77,0,.84,.02,.5,INK)
- _box(p,x,2.135,-.08,.56,.59,.4,STEEL)
- if lesson in [0,6,7]:
-  _box(p,x,.67,.344,.59,.29,.032,STEEL)
-  _box(p,x,.67,.365,.43,.195,.018,INK)
+ _box(p,x,2.135,-.145,.54,.59,.4,STEEL)
+ _box(p,x,1.804,.31,.91,.014,.012,"67717d")
+ _box(p,x+.29,1.823,.312,.20,.027,.009,INK)
+ for j in range(4):_round(p,x+.23+j*.04,1.823,.32,.008,.011,TOP).rotation.x=PI/2
+ if lesson in [2,3,4,5,6]:
+  _box(p,x,2.457,-.12,.8,.054,.61,"b2b9be")
+ for i in range(8):_box(p,x-.32+.09*i,1.755,0,.015,.012,.42,STEEL)
+ if lesson in [0,1,2,3,4,6,7]:
+  _box(p,x,.67,.354,.59,.29,.04,STEEL)
+  _box(p,x,.67,.375,.53,.225,.018,INK)
+  _box(p,x-.07,.67,.386,.34,.13,.009,"10181d")
+  _box(p,x-.07,.64,.39,.30,.009,.008,"d79240")
+  for i in range(3):
+   _round(p,x+.14+.045*i,.69,.39,.009,.014,STEEL).rotation.x=PI/2
 
 func _build():
- var w:=3.9 if lesson<6 else 4.25
- var d:=2.3 if lesson<5 else 3.5
- var floor_panel=_box(scene,0,-.065,0,w,.13,d,"dba977")
- var wood:=ShaderMaterial.new()
- wood.shader=preload("res://Stage3Assets/Model/wood-floor.gdshader")
- floor_panel.material_override=wood
+ var w:=3.65 if lesson==7 else 3.9 if lesson<6 else 4.25
+ var d:=3.08 if lesson==7 else 2.3 if lesson<5 else 3.5
+ _box(scene,0,-.057,0,w,.09,d,"976349")
+ for i in range(16):
+  _box(scene,0,-.008,(i-7.5)*d/16,w,.016,d/16-.001,["a86d50","a36b4d","ab7254","a96f52"][i%4])
  var finish=FINISH[lesson]
- if lesson==5:extent=4.45
+ if lesson==5:extent=5.35
  if lesson==6:
   var left=_run(-.95,0,90,2.8,finish)
-  var right=_run(.95,0,-90,2.8,finish)
+  var right=_run(.95,0,-90,2.8,finish,0.0)
   _hob(left,0)
   _sink(right,0)
   _box(scene,0,1.2,-1.55,3.28,2.4,.1,"605756")
   _box(scene,-1.34,1.2,0,.1,2.4,3.1,"776963")
   _box(scene,1.34,.57,0,.1,1.14,3.1,"776963")
-  for x in [-.6,.6]:_box(scene,x,1.57,-1.37,.86,.05,.3,"c79c73")
-  extent=5.36
+  extent=4.85
   return
  if lesson==7:
-  var back=_run(-.31,-1,0,2.7,finish)
-  var arm=_run(1.36,.365,-90,2.04,finish)
-  _hob(back,-.64)
-  _sink(arm,0)
-  _box(scene,0,1.2,-1.4,3.43,2.4,.1,"dedcd4")
-  _box(scene,1.63,.97,.36,.03,.52,1.95,"bbecff88")
-  _box(scene,-.31,.911,-1,2.7,.005,.68,"6adceb")
-  _box(scene,1.36,.911,.365,.68,.005,2.04,"6adceb")
-  extent=5.05
+  # Join the two worktops flush, with the blind corner below the rear countertop.
+  var back=_run(-.18,-1,0,2.48,finish)
+  _box(scene,1.2225,.88,-1,.29,.055,.68,TOP)
+  _box(scene,1.19,.43,-1,.29,.85,.61,finish)
+  var arm=_run(1.0275,.275,-90,1.838,finish,-.06)
+  _hob(back,-.82667)
+  _sink(arm,-.06)
+  _box(scene,-.05,1.2,-1.395,2.91,2.4,.11,"e5e2dc")
+  _box(scene,-1.502,1.2,-1,.10,2.4,.9,"e5e2dc")
+  # Short frosted splash guard behind the basin.
+  _box(arm,.10,1.074,-.316,.86,.29,.012,"b7ccd6ec")
+  for x in [-.32,.52]:
+   _box(arm,x,.96,-.316,.025,.105,.036,STEEL)
+  for i in range(1,10):
+   _box(scene,-.05,.91+.148*i,-1.338,2.81,.003,.002,"cac8c4")
+  focus=Vector3(0,.93,-.15)
+  extent=4.88
   return
  var z:=0.0 if lesson==5 else -.34
- var run=_run(0,z,0,3.12,finish)
+ var run=_run(0,z,0,3.12,finish,-.91 if lesson==0 else .91)
  _sink(run,-.91 if lesson==0 else .91)
  _hob(run,1.03 if lesson==0 else -1.03)
  if lesson==0:
@@ -225,23 +283,9 @@ func _build():
    for j in range(7):
     _box(run,-1.44+j*.44+(i%2)*.22,i*.15-.075,-.343,.005,.145,.004,"6897b8")
   for x in [-1.62,1.62]:_box(run,x,1.22,.03,.10,2.44,.85,"ded7cd")
-  _box(run,-.14,1.48,-.31,.85,.4,.08,"c18a50")
-  _box(run,-.14,1.48,-.26,.79,.34,.03,INK)
-  _box(run,-.14,1.48,-.24,.74,.28,.02,"eaf9ff")
-  _box(run,.19,.51,.345,.54,.71,.04,"43474e")
-  _box(run,.19,.836,.37,.54,.067,.014,STEEL)
-  _box(run,.19,.838,.38,.16,.034,.015,INK)
-  _round(run,-.83,1.98,-.20,.069,.19,INK).rotation.x=-.7
-  _round(run,-.83,1.9,-.13,.057,.012,"ffda91").rotation.x=-.7
-  var lamp:=OmniLight3D.new()
-  run.add_child(lamp)
-  lamp.position=Vector3(-.83,1.72,-.12)
-  lamp.light_color=Color("ffe4b6")
-  lamp.light_energy=.16
-  lamp.omni_range=.55
-  for i in range(3):
-   _round(run,-.25+i*.17,1.012,-.16,.064,.21,"d69442" if i==2 else INK)
-   _round(run,-.25+i*.17,1.128,-.16,.067,.022,STEEL)
+  _box(run,.085,.49,.33,.68,.74,.04,"43474e")
+  _box(run,.085,.836,.37,.68,.067,.014,STEEL)
+  _box(run,.085,.838,.38,.16,.034,.015,INK)
  elif lesson<5:
   var full:=lesson in [1,2,4]
   _box(run,-1.63,1.21 if full else .57,0,.11,2.42 if full else 1.14,.72,BLUE if full else GREEN)
@@ -256,3 +300,4 @@ func _build():
   if lesson<4:_box(run,1.63,.57,0,.11,1.14,.72,GREEN)
  if lesson in [4,5]:
   _box(run,-1.03,1.08,-.304,.84,.35,.022,"ff9a3088" if lesson==4 else "a6d7ef66")
+
