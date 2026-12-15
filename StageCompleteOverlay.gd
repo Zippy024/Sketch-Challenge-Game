@@ -7,7 +7,7 @@ signal retry_requested
 const UI = preload("res://KitchenUI.gd")
 const Progress = preload("res://GameProgress.gd")
 const Rating = preload("res://StageRating.gd")
-const POPUP_SIZE := Vector2(880, 560)
+const POPUP_SIZE := Vector2(812, 560)
 var stage_index: int = 1
 var title_text: String = "Stage complete!"
 var next_text: String = "Next Stage"
@@ -67,18 +67,26 @@ func _svg(name: String, markup: String, rect: Rect2) -> TextureRect:
 	return sprite
 
 func _star(earned: bool) -> String:
-	var fill := "#ffd457" if earned else "#dae4ec"
-	var stroke := "#d8941b" if earned else "#adbecb"
+	var fill := "#ffc327" if earned else "#dae4ec"
+	var stroke := "#ed9206" if earned else "#adbecb"
 	var shine := "#fff5af" if earned else "#f7fbff"
 	return '<svg xmlns="http://www.w3.org/2000/svg" width="92" height="92" viewBox="0 0 92 92"><defs><linearGradient id="a" x1="0" x2="0.2" y1="0" y2="1"><stop stop-color="'+shine+'"/><stop offset="1" stop-color="'+fill+'"/></linearGradient></defs><path d="M46 6L58 31L85 35L66 54L70 82L46 69L22 82L26 54L7 35L34 31Z" stroke="'+stroke+'" stroke-width="3.2" stroke-linejoin="round" fill="url(#a)"/><path d="M46 16L54 35L75 38" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>'
 
-func _action(name: String, caption: String, icon: String, rect: Rect2, primary: bool, callback: Callable) -> Button:
-	var button := UI.button(caption, callback, primary, 0, 16)
+func _action(name: String, caption: String, rect: Rect2, primary: bool, callback: Callable) -> Button:
+	var button := UI.button(caption, callback, primary, 0, 18)
 	button.name = name
-	button.icon = UI.icon(icon)
-	var color := Color.WHITE if primary else UI.TEAL
-	for state in ["icon_normal_color", "icon_hover_color", "icon_pressed_color"]:
-		button.add_theme_color_override(state, color)
+	UI.Gloss.disable_button(button)
+	button.set_meta("smooth_capsule",true)
+	for state in ["normal","hover","pressed"]:
+		var skin:=UI.box(Color.WHITE,UI.EDGE,32,0)
+		button.add_theme_stylebox_override(state,skin)
+		skin.bg_color=Color("075acc") if primary else Color.WHITE
+		if state=="hover":skin.bg_color=skin.bg_color.darkened(.07)
+		if state=="pressed":skin.bg_color=skin.bg_color.darkened(.14)
+		skin.border_color=Color("075acc") if primary else Color("bad4f5")
+		skin.set_corner_radius_all(32)
+		skin.set_border_width_all(2)
+		skin.shadow_size=0
 	_put(_design, button, rect)
 	return button
 
@@ -91,7 +99,7 @@ func _ready() -> void:
 	var seconds: int = int(result["seconds"])
 	var errors: int = int(result["mistakes"])
 	var shade := ColorRect.new()
-	shade.color = Color(0.015, 0.08, 0.11, 0.63)
+	shade.color = Color(0.025, 0.10, 0.23, 0.70)
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -103,54 +111,45 @@ func _ready() -> void:
 	_design.name = "ResultPopupContent"
 	_design.size = POPUP_SIZE
 	add_child(_design)
-	var card := _panel("MissionCompleteCard", Rect2(0, 0, 880, 560), UI.PANEL, UI.EDGE, 27)
+	var card := _panel("MissionCompleteCard", Rect2(0, 0, 812, 560), UI.PANEL, UI.EDGE, 27)
 	var border := card.get_theme_stylebox("panel") as StyleBoxFlat
-	border.set_border_width_all(2)
+	border.set_border_width_all(0)
 	border.shadow_size = 16
 	border.shadow_offset = Vector2(0, 7)
 	border.shadow_color = Color(0.02, 0.14, 0.2, 0.23)
-	_svg("ResultHeaderBackground", '<svg xmlns="http://www.w3.org/2000/svg" width="880" height="111"><defs><linearGradient id="g"><stop stop-color="#006b9d"/><stop offset=".5" stop-color="#00bfff"/><stop offset="1" stop-color="#007dae"/></linearGradient></defs><path d="M27 0H853Q880 0 880 27V111H0V27Q0 0 27 0Z" fill="url(#g)"/><path d="M35 7H844" stroke="#a5f8f8" stroke-width="2"/><path d="M760 0L861 107M798 0L879 82" stroke="#b3f8f4" stroke-opacity=".18" stroke-width="23"/></svg>', Rect2(1, 1, 878, 110))
-	_svg("CompletionGoldMedal", '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90"><defs><linearGradient id="g" x2="0.2" y2="1"><stop stop-color="#fff3af"/><stop offset="1" stop-color="#eaa724"/></linearGradient></defs><circle cx="45" cy="45" r="39" fill="url(#g)" stroke="#fff6cc" stroke-width="4"/><path d="M25 45L40 60L66 32" stroke="white" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>', Rect2(400, -28, 80, 80))
-	var title := _caption(UI.text("Stage %d complete!") % Progress.display_number(stage_index), Rect2(42, 42, 796, 56), 27, true, Color.WHITE)
-	title.name = "CompletionTitle"
-	_panel("CompletionPlanCard", Rect2(46, 141, 276, 238), UI.INPUT, UI.EDGE, 20)
-	var blueprint := preload("res://CompletionBlueprint.gd").new()
-	blueprint.name = "CompletionBlueprintGraphic"
-	blueprint.stage_index = stage_index
-	_put(_design, blueprint, Rect2(72, 156, 218, 192))
+	_svg("ResultHeaderBackground", '<svg xmlns="http://www.w3.org/2000/svg" width="812" height="174"><defs><linearGradient id="wave"><stop stop-color="#003795"/><stop offset="1" stop-color="#007edb"/></linearGradient></defs><path d="M0 28Q0 0 28 0H784Q812 0 812 28V124C768 190 44 190 0 124Z" fill="url(#wave)"/></svg>',Rect2(0,0,812,174))
+	var title := _caption(UI.text("Stage %d complete!") % Progress.display_number(stage_index), Rect2(22,62,768,76),34,true,Color.WHITE)
+	title.name="CompletionTitle"
 	var missions := ["LDK Boundary Drawing", "Pipe Shaft Q&A", "S-Class Kitchen Selection", "Kitchen Equipment Selection", "Dishwasher & Kitchen Dimensions"]
 	var mission_name := _tr("Kitchen Layout Awareness", "မီးဖိုချောင်ပုံစံများ လေ့လာမယ်", "キッチンレイアウト学習") if stage_index == 7 else UI.text(missions[clampi(stage_index-1, 0, missions.size()-1)])
-	var mission := _caption(mission_name, Rect2(344, 128, 482, 38), 17, true)
+	if stage_index==4:mission_name=_tr("Kitchen Equipment Selection","မီးဖိုချောင်သုံး ပစ္စည်းများ ရွေးချယ်ခြင်း","キッチン設備の選択")
+	var mission := _caption(mission_name, Rect2(26,21,760,42),18,true,Color("dbf2ff"))
 	mission.name = "CompletionMission"
 	for i in range(3):
-		var star := _svg("ResultStar%d" % (i+1), _star(i<stars), Rect2(432+i*110, 174, 88, 88))
+		var side:=96 if i==1 else 76
+		var star := _svg("ResultStar%d" % (i+1), _star(i<stars), Rect2(Vector2(406+(i-1)*94,198)-Vector2.ONE*side*.5,Vector2.ONE*side))
 		star.pivot_offset = star.size*0.5
 
 	var compliment := _tr("Excellent!", "အထူးကောင်းမွန်ပါတယ်!", "素晴らしい！") if stars == 3 else (_tr("Great job!", "အရမ်းကောင်းပါတယ်!", "よくできました！") if stars == 2 else _tr("Stage cleared!", "အဆင့်အောင်မြင်ပါပြီ!", "ステージクリア！"))
-	_caption(compliment, Rect2(372, 258, 447, 37), 23, true, Color("007d86"))
-	var rating_text := _caption(_tr("Score: %d / 3 Stars", "ကြယ်အဆင့် - %d / 3", "評価：%d / 3") % stars, Rect2(389, 297, 414, 28), 16, true)
-	rating_text.name = "CompletionRating"
-	_panel("CompletionTimeCard", Rect2(361, 329, 207, 76), Color("e5f6fa"), Color("b9dfe6"))
-	_panel("CompletionMistakesCard", Rect2(584, 329, 234, 76), Color("fff4f5"), Color("efccd1"))
-	_caption(_tr("TIME", "အချိန်", "時間"), Rect2(372, 336, 188, 24), 13, true, Color("387b87"))
-	var time_value := _caption("%02d:%02d" % [seconds/60, seconds%60], Rect2(373, 355, 187, 45), 20, true, UI.INK, true)
-	time_value.name = "CompletionTime"
-	_caption(_tr("MISTAKES", "အမှားအရေအတွက်", "ミス回数"), Rect2(595, 336, 212, 24), 13, true, Color("aa6070"))
-	var error_value := _caption(str(errors), Rect2(595, 355, 212, 45), 20, true, Color("af425b"), true)
-	error_value.name = "CompletionMistakes"
-	var goal: int = int(Rating.TARGET_SECONDS.get(stage_index, 300))
-	var description := _tr("3★: 0 mistakes, within %d min   ·   2★: up to 2 mistakes, within %d min", "၃★ - အမှား ၀၊ %d မိနစ်အတွင်း  ·  ၂★ - အမှား ၂ ကြိမ်အထိ၊ %d မိနစ်အတွင်း", "３★：ミス0回・%d分以内　２★：ミス2回以内・%d分以内")
-	var rule := _caption(description % [goal/60, goal*2/60], Rect2(41, 411, 798, 31), 13, false, Color("3e7280"))
-	rule.name = "CompletionScoringRule"
-	_panel("CompletionMessageCard", Rect2(45, 449, 790, 43), Color("def7f0"), Color("a3ddce"), 16)
-	_caption(_tr("✓  Your kitchen challenge is complete!", "✓  မီးဖိုချောင်လေ့ကျင့်ခန်း အောင်မြင်ပါပြီ။", "✓  キッチンチャレンジをクリアしました！"), Rect2(58, 454, 763, 32), 16, true, Color("197b60"))
-	var retry := _action("CompletionRetry", _tr("Retry", "ပြန်ကစားမည်", "もう一度"), "redo", Rect2(60, 507, 220, 45), false, func(): retry_requested.emit())
+	_caption(compliment,Rect2(26,249,760,58),21,true)
+	_panel("ScoreStrip",Rect2(40,320,732,114),Color("eff7ff"),Color("eff7ff"),20)
+	var captions:=[_tr("Time","အချိန်","時間"),_tr("Mistakes","အမှားအရေအတွက်","ミス回数"),_tr("Stars","ကြယ်အဆင့်","星評価")]
+	var values:=["%02d:%02d" % [seconds/60, seconds%60],str(errors),"%d / 3"%stars]
+	for i in range(3):
+		var x:=40+i*244
+		var field: String=["Time","Mistakes","Rating"][i]
+		_panel("Completion"+field+"Card",Rect2(x,320,244,114),Color.TRANSPARENT,Color.TRANSPARENT)
+		if i>0:_panel("Divider"+field,Rect2(x,339,1,76),Color("bbd6f5"),Color("bbd6f5"),0)
+		_caption(captions[i],Rect2(x+4,333,236,42),16,true,Color("30557c"))
+		var value:=_caption(values[i],Rect2(x+4,371,236,48),26,true,UI.INK,true)
+		value.name="Completion"+field
+	var retry := _action("CompletionRetry", _tr("Retry", "ပြန်ကစားမည်", "もう一度"), Rect2(40,460,218,64), false, func(): retry_requested.emit())
 	retry.tooltip_text = _tr("Play this stage again", "ဒီအဆင့်ကို အသစ်ပြန်ကစားမည်", "このステージをやり直す")
 	var next_label := _tr("Next Stage", "နောက်အဆင့်", "次のステージ") if stage_index!=7 else next_text
 	if stage_index == Progress.AVAILABLE_STAGE_IDS.back(): next_label = UI.text("View Levels")
-	var next := _action("CompletionNext", next_label, "play", Rect2(306, 502, 263, 53), true, func(): next_requested.emit())
+	var next := _action("CompletionNext", next_label, Rect2(272,460,268,64), true, func(): next_requested.emit())
 	next.focus_mode=Control.FOCUS_ALL
-	_action("CompletionHome", _tr("Home", "ပင်မမီနူး", "ホーム"), "home", Rect2(596, 507, 220, 45), false, func(): home_requested.emit())
+	_action("CompletionHome", _tr("Home", "ပင်မမီနူး", "ホーム"), Rect2(554,460,218,64), false, func(): home_requested.emit())
 	var levels := UI.button(levels_text, func(): levels_requested.emit(), false, 0, 12)
 	levels.name = "CompletionLevels"
 	levels.visible = false

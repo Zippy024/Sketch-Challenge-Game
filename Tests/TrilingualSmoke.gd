@@ -439,7 +439,7 @@ func _run() -> void:
 		assert(reach.find_child("ReachNode01",true,false).get_meta("completed"))
 		var complete=game.find_child("Stage1CompleteOverlay",true,false)
 		assert(complete!=null and current_scene==game)
-		assert(complete.find_child("CompletionBlueprintGraphic",true,false)!=null)
+		assert(complete.find_child("ResultHeaderBackground",true,false)!=null)
 		assert(complete.find_child("CelebrationArtwork",true,false)==null)
 		assert(complete.find_child("CompletionConfetti",true,false).mouse_filter==Control.MOUSE_FILTER_IGNORE)
 		assert(complete.find_child("MissionCompleteCard",true,false).size.x>complete.find_child("MissionCompleteCard",true,false).size.y*1.4)
@@ -549,7 +549,7 @@ func _run() -> void:
 		assert(second_popup.find_child("CompletionRetry",true,false)!=null)
 		assert(second_popup.find_child("CompletionRating",true,false)!=null)
 		assert(second_popup.find_child("CompletionReview",true,false)==null)
-		assert(second_popup.find_child("CompletionBlueprintGraphic",true,false).stage_index==2)
+		assert(second_popup.stage_index==2 and second_popup.has_node("ResultPopupContent/ScoreStrip"))
 		if language=="en":
 			second_popup.find_child("CompletionHome",true,false).pressed.emit()
 			await _wait()
@@ -789,7 +789,7 @@ func _run() -> void:
 		assert(third_popup!=null and third_popup.stage_index==3)
 		assert(third_popup.find_child("CompletionRetry",true,false)!=null)
 		assert(third_popup.find_child("CompletionRating",true,false)!=null)
-		assert(third_popup.find_child("CompletionBlueprintGraphic",true,false).stage_index==3)
+		assert(third_popup.stage_index==3 and third_popup.has_node("ResultPopupContent/ScoreStrip"))
 		if language=="jp":
 			third_popup.find_child("CompletionHome",true,false).pressed.emit()
 			await _wait()

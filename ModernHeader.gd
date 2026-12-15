@@ -234,7 +234,9 @@ func _fit() -> void:
 			locale_skin.shadow_size=0
 			child.add_theme_stylebox_override("panel",locale_skin)
 			var flag_view:=child.find_child("LanguageFlag",true,false) as TextureRect
-			flag_view.custom_minimum_size=(Vector2(24,16)*factor).round()
+			flag_view.custom_minimum_size=(Vector2(23,15)*factor).round()
+			flag_view.get_parent().add_theme_constant_override("separation",roundi(6*factor))
+			child.find_child("LocaleCode",true,false).add_theme_font_size_override("font_size",maxi(9,roundi(13*factor)))
 
 	var height=roundf((HEADER_ART_HEIGHT+12)*factor)
 	if not is_equal_approx(custom_minimum_size.y,height):custom_minimum_size.y=height
@@ -274,6 +276,7 @@ func _refresh() -> void:
 	var status=design.get_node_or_null("GameLanguageStatus")
 	if status:
 		status.set_meta("language",P.get_language());status.find_child("LanguageFlag",true,false).texture=flag(P.get_language())
+		status.find_child("LocaleCode",true,false).text=P.get_language().to_upper()
 		status.tooltip_text={"jp":"日本語 — Japanese","mm":"မြန်မာ — Myanmar","en":"English"}[P.get_language()]
 	_fit.call_deferred()
 
@@ -294,7 +297,14 @@ func _build_controls() -> void:
 	_add_command("Stage1MenuButton" if stage==1 else "GameMenuButton","Menu","stage",menu_action,Rect2(996,16,78,32))
 	var status:=PanelContainer.new();status.name="GameLanguageStatus";status.set_meta("locale_ignore",true);status.set_meta("crisp_button_like",true);status.set_meta("language",P.get_language());status.mouse_filter=Control.MOUSE_FILTER_STOP;status.focus_mode=Control.FOCUS_NONE;status.position=Vector2(1080,16);status.size=Vector2(78,32);status.tooltip_text={"jp":"日本語 — Japanese","mm":"မြန်မာ — Myanmar","en":"English"}[P.get_language()];design.add_child(status)
 	var center:=CenterContainer.new();center.mouse_filter=Control.MOUSE_FILTER_IGNORE;status.add_child(center)
-	var emblem:=TextureRect.new();emblem.name="LanguageFlag";emblem.texture=flag(P.get_language());emblem.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;emblem.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;emblem.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;emblem.mouse_filter=Control.MOUSE_FILTER_IGNORE;center.add_child(emblem)
+	var locale_row:=HBoxContainer.new();locale_row.mouse_filter=Control.MOUSE_FILTER_IGNORE;center.add_child(locale_row)
+	var emblem:=TextureRect.new();emblem.name="LanguageFlag";emblem.texture=flag(P.get_language());emblem.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;emblem.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;emblem.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;emblem.mouse_filter=Control.MOUSE_FILTER_IGNORE;emblem.size_flags_vertical=Control.SIZE_SHRINK_CENTER;locale_row.add_child(emblem)
+	var code:=UI.inline_label(P.get_language().to_upper(),13,true)
+	code.name="LocaleCode"
+	code.add_theme_font_override("font",UI.font(true,"en"))
+	code.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	code.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	locale_row.add_child(code)
 
 func _add_command(control_name: String,label: String,glyph: String,action: Callable,rect: Rect2) -> void:
 	var button:=UI.button(label,action,false,0,14)

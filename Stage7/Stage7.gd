@@ -120,15 +120,18 @@ func _lesson_card(parent: Control,caption: String,is_photo: bool) -> VBoxContain
  return stack
 
 func _wall_legend(row: HBoxContainer) -> void:
- var legend:=HBoxContainer.new();legend.name="AwarenessWallLegend";legend.add_theme_constant_override("separation",3);row.add_child(legend)
+ var legend:=HBoxContainer.new();legend.name="AwarenessWallLegend";legend.add_theme_constant_override("separation",4);row.add_child(legend)
  var names: Array[String]=[tr_text("Full wall","နံရံအပြည့်","壁"),tr_text("Half wall","ခါးတဝက်နံရံ","腰壁"),"Cookscreen"]
  var colors: Array[Color]=[Color("1677b8"),Color("00977b"),Color("d97a16")]
  for i in range(3):
   var chip:=PanelContainer.new();var skin:=_clean_box(UI.INPUT);skin.set_border_width_all(1);skin.set_content_margin_all(2);chip.add_theme_stylebox_override("panel",skin);chip.size_flags_vertical=Control.SIZE_SHRINK_CENTER;legend.add_child(chip)
-  var group:=HBoxContainer.new();group.add_theme_constant_override("separation",2);chip.add_child(group)
+  var group:=HBoxContainer.new();group.alignment=BoxContainer.ALIGNMENT_CENTER;group.add_theme_constant_override("separation",4);chip.add_child(group)
   var swatch:=PanelContainer.new();swatch.custom_minimum_size=Vector2(10,10);swatch.size_flags_vertical=Control.SIZE_SHRINK_CENTER
   var sample:=UI.box(Color("97d4ff") if i==0 else (Color("97efc7") if i==1 else colors[i]),colors[i],2,0);sample.shadow_size=0;sample.set_border_width_all(1);swatch.add_theme_stylebox_override("panel",sample);group.add_child(swatch)
-  var chip_text:=label(names[i],_learning_font(16),true);chip_text.autowrap_mode=TextServer.AUTOWRAP_OFF;group.add_child(chip_text)
+  var chip_text:=label(names[i],_learning_font(14),true);chip_text.autowrap_mode=TextServer.AUTOWRAP_OFF;group.add_child(chip_text)
+ var common:=Vector2.ZERO
+ for chip in legend.get_children():common=common.max(chip.get_combined_minimum_size())
+ for chip in legend.get_children():chip.custom_minimum_size=common+Vector2(6,0)
 
 
 func _learning(parent: VBoxContainer) -> void:

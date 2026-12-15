@@ -339,14 +339,14 @@ func _build() -> void:
 	toolbar.add_child(_elevation_controls)
 	_elevation_controls.add_child(UI.button("‹",func():
 		_turn_elevation(-1)
-	,false,32,14))
+	,false,38,14))
 	_elevation_label = UI.label("",12)
 	_elevation_label.custom_minimum_size.x = 64
 	_elevation_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_elevation_controls.add_child(_elevation_label)
 	_elevation_controls.add_child(UI.button("›",func():
 		_turn_elevation(1)
-	,false,32,14))
+	,false,38,14))
 	var model_stage := Control.new()
 	model_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	model_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -409,18 +409,20 @@ func _style_toolbar() -> void:
 	for button in _view_toolbar.find_children("*","Button",true,false):
 		var active:bool=button.toggle_mode and button.button_pressed
 		UI.Gloss.disable_button(button)
+		button.set_meta("smooth_capsule",true)
 		preload("res://WelcomeStyle.gd").button(button,active,38,false,Color("0677c8"))
 		button.add_theme_font_size_override("font_size",14)
 		for state in ["normal","pressed","hover","disabled"]:
 			var skin:=button.get_theme_stylebox(state) as StyleBoxFlat
 			if skin:
-				skin.set_corner_radius_all(12 if active else 8)
+				skin.set_corner_radius_all(19)
 				skin.set_border_width_all(1)
-				skin.border_color=Color("91b7dd")
+				skin.border_color=Color("91b7dd") if state=="disabled" else (Color("0754cd") if active else Color("1568e2"))
 				skin.content_margin_left=8
 				skin.content_margin_right=8
 		for key in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:
 			button.add_theme_color_override(key,Color.WHITE if active else UI.INK)
+		button.add_theme_stylebox_override("hover_pressed",button.get_theme_stylebox("pressed"))
 		button.disabled=not _speech_ready
 
 func _refresh_choices() -> void:
