@@ -244,10 +244,7 @@ func _build() -> void:
 	_progress_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_progress_label.custom_minimum_size.x = 56
 	_progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var failed:=UI.label(Progress.failure_text(4,_mistakes if _editor_preview else -1),14,true)
-	failed.name="FailedCheckCount"
-	failed.autowrap_mode=TextServer.AUTOWRAP_OFF
-	header.add_child(failed)
+	header.add_child(UI.retry_badge(4,_mistakes if _editor_preview else -1))
 	header.add_child(_progress_label)
 	var top_instruction := UI.label(_tr("Read the request, choose an item in each category, then press Check Answer.","တောင်းဆိုချက်ကိုကြည့်ပြီး menu မှ ပစ္စည်းအမျိုးအစားတစ်ခုစီကို ရွေးပါ။ အားလုံးရွေးပြီးလျှင် အဖြေစစ်မည် ကိုနှိပ်ပါ။","ご依頼の内容を確認し、各カテゴリーから設備を選んでください。選び終えたら 「回答を確認」を押してください。"),13,false,UI.MUTED)
 	top_instruction.name = "Stage4TopInstruction"
@@ -768,7 +765,9 @@ func _finish() -> void:
 	else:
 		_mistakes += 1
 		if not _editor_preview:Progress.record_failed_check(4)
-		find_child("FailedCheckCount",true,false).text=Progress.failure_text(4,_mistakes if _editor_preview else -1)
+		var badge:=find_child("FailedCheckCount",true,false) as Label
+		badge.show()
+		badge.text=Progress.failure_text(4,_mistakes if _editor_preview else -1)
 	_save_session()
 	if _editor_preview:
 		_preview_completed = _last_result.correct

@@ -134,10 +134,7 @@ func _build() -> void:
  var right:=UI.card_stack(split,true);UI.frame_card(right,"workspace")
  var title_row:=HBoxContainer.new();title_row.size_flags_horizontal=Control.SIZE_EXPAND_FILL;title_row.add_theme_constant_override("separation",10);right.add_child(title_row)
  var title:=_label(_tr("Dishwasher & Kitchen Dimensions","Dishwasher နှင့် မီးဖိုချောင် အတိုင်းအတာ","食洗機とキッチン寸法"),20,true);title.name="Stage5WorkspaceHeading";UI.decorate_heading(title,"plan");UI.inset_text(title);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;title.size_flags_vertical=Control.SIZE_SHRINK_CENTER;title_row.add_child(title)
- var attempts:=_label(Progress.failure_text(5,mistakes if _editor_preview else -1),14,true)
- attempts.name="FailedCheckCount"
- attempts.autowrap_mode=TextServer.AUTOWRAP_OFF
- title_row.add_child(attempts)
+ title_row.add_child(UI.retry_badge(5,mistakes if _editor_preview else -1))
  if phase==3:
   var done_pill:=PanelContainer.new();done_pill.name="Stage5DoneBadge"
   var pill_style:=UI.box(Color("def7ec"),Color("85d7a7"),14,0);pill_style.set_border_width_all(1);pill_style.content_margin_left=12;pill_style.content_margin_right=12;pill_style.content_margin_top=4;pill_style.content_margin_bottom=4;pill_style.shadow_size=0

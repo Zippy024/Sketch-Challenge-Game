@@ -56,10 +56,13 @@ static func record_failed_check(stage:int) -> void:
 	_failed_checks[stage]=int(_failed_checks.get(stage,0))+1
 	_save()
 
-static func failure_text(stage:int,preview:int=-1) -> String:
+static func failed_count(stage:int) -> int:
 	_ensure_loaded()
-	var count:int=preview if preview>=0 else int(_failed_checks.get(stage,0))
-	return {"mm":"မှားခဲ့သည့်အကြိမ် %d","jp":"不正解 %d 回","en":"Failed attempts: %d"}.get(get_language(),"Failed attempts: %d")%count
+	return int(_failed_checks.get(stage,0))
+
+static func failure_text(stage:int,preview:int=-1) -> String:
+	var count:int=preview if preview>=0 else failed_count(stage)
+	return {"mm":"ပြန်ကြိုးစားမှု %d ကြိမ်","jp":"再挑戦 %d 回","en":"Retries: %d"}.get(get_language(),"Retries: %d")%count
 
 static func _ensure_loaded() -> void:
 	if _loaded:

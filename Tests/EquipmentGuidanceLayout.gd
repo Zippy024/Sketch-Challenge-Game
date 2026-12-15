@@ -11,6 +11,7 @@ func run() -> void:
  Progress._loaded=true;Progress._language="mm"
  var game:=Preview.new();add_child(game);await settle()
  game._voice.stop();game._on_voice_finished()
+ assert(not game.find_child("FailedCheckCount",true,false).visible)
  var initial_size:Vector2=game._missing_panel.size
  assert(game.find_child("Stage4TopInstruction",true,false).get_global_rect().end.y<=game.find_child("EquipmentWorkspace",true,false).global_position.y,"Instruction must be above the workspace")
  var standard=game.UI.answer_button(Callable())
@@ -31,7 +32,8 @@ func run() -> void:
  assert(game._customer_bubble.get_meta("answer_state")=="neutral")
  assert(game._voice.playing and game._question_reveal.is_running())
  assert(game._feedback_history.is_empty() and not game._feedback_rows.visible)
- assert("3" in game.find_child("FailedCheckCount",true,false).text)
+ assert(game.find_child("FailedCheckCount",true,false).visible)
+ assert(game.find_child("FailedCheckCount",true,false).text=="ပြန်ကြိုးစားမှု 3 ကြိမ်")
  if DisplayServer.get_name()!="headless":
   await RenderingServer.frame_post_draw
   get_viewport().get_texture().get_image().save_png("res://.godot/footer-retry-preview.png")

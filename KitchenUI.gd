@@ -933,3 +933,17 @@ static func reference_action(button: Button) -> void:
 		surface.shadow_size=0
 		button.add_theme_stylebox_override(state,surface)
 	button.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+
+static func retry_badge(stage:int, preview:int=-1) -> Label:
+	var count:=preview if preview>=0 else Progress.failed_count(stage)
+	var badge:=label(Progress.failure_text(stage,count),14,true,Color("914500"))
+	badge.name="FailedCheckCount"
+	badge.visible=count>0
+	badge.autowrap_mode=TextServer.AUTOWRAP_OFF
+	badge.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	var bg:=box(Color("fff4e0"),Color("f6ce8d"),14,3)
+	bg.shadow_size=0
+	bg.content_margin_left=12
+	bg.content_margin_right=12
+	badge.add_theme_stylebox_override("normal",bg)
+	return badge
