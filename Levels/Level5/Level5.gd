@@ -236,10 +236,15 @@ func _build_dimension_exercise(parent: VBoxContainer) -> void:
   circle.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
   circle.custom_minimum_size=Vector2(32,32)
   circle.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-  circle.texture=UI.Gloss.vector('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="14.75" fill="#%s" stroke="#%s" stroke-width="1.5"/></svg>'%[fill.to_html(false),step_color.to_html(false)],4)
+  var disc:=Image.new()
+  disc.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="14.75" fill="#%s" stroke="#%s" stroke-width="1.5"/></svg>'%[fill.to_html(false),step_color.to_html(false)],4)
+  disc.generate_mipmaps()
+  circle.texture=ImageTexture.create_from_image(disc)
   circle.mouse_filter=Control.MOUSE_FILTER_IGNORE
   badge.add_child(circle)
   var num:=_label(str(i+1),15,true)
+  num.autowrap_mode=TextServer.AUTOWRAP_OFF
+  num.custom_minimum_size=Vector2(32,32)
   num.mouse_filter=Control.MOUSE_FILTER_IGNORE
   num.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
   num.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
