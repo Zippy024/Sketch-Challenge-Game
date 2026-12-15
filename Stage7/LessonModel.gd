@@ -1,9 +1,12 @@
 extends VBoxContainer
+const ROOM_HEIGHT:=2.68
 const FRAME="a8b7c5"
 const CAMERA_DISTANCE:=12.0
 const WALL="f8f8f6"
 var pulse_time:=0.0
 var last_tint:=-1.0
+var side_wall:MeshInstance3D
+var rear_wall:MeshInstance3D
 var frame_width:=5.0
 # All dimensions in metres. Each run is built in local coordinates facing +Z.
 var lesson:=0
@@ -150,6 +153,9 @@ func _update():
  zoom=clampf(zoom,.65,2.8)
  camera.position=focus+Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*CAMERA_DISTANCE
  camera.look_at(focus)
+ # Cut away the room shell only when viewing it from outside.
+ if side_wall:side_wall.visible=camera.position.x>=side_wall.position.x
+ if rear_wall:rear_wall.visible=camera.position.z>=rear_wall.position.z
  var span:=maxf(extent,frame_width/maxf(.1,viewport.size.aspect()))
  camera.fov=rad_to_deg(2*atan(span/(2.0*CAMERA_DISTANCE*zoom)))
  viewport.render_target_update_mode=SubViewport.UPDATE_ONCE
@@ -280,7 +286,7 @@ func _process(delta:float):
 func _room(w:float,d:float):
  var ink:=FRAME
  var line:=.007
- var h:=2.68
+ var h:=ROOM_HEIGHT
  for side in [-1,1]:
   _box(scene,0,h,side*d/2,w,line,line,ink)
   _box(scene,side*w/2,h,0,line,line,d,ink)
@@ -297,59 +303,75 @@ func _build():
  _box(scene,0,-.057,0,w,.09,d,"976349")
  for i in range(16):
   _box(scene,0,-.008,(i-7.5)*d/16,w,.016,d/16-.001,["a86d50","a36b4d","ab7254","a96f52"][i%4])
+ # Anchor the outside faces to the same coordinates as the room outline.
+ var west:float=-w/2
+ var rear:float=-d/2
+ var h:=ROOM_HEIGHT
  var finish=FINISH[lesson]
  if lesson>=5:extent=4.55
  if lesson==6:
-  var left=_run(-.95,0,90,2.8,finish)
-  var right=_run(.95,0,-90,2.8,finish,0.0)
+  # The galley is viewed along its aisle. Only the hob run touches a room wall.
+  var hob_x:=west+.1+.34
+  var sink_x:=hob_x+1.90
+  var left=_run(hob_x,0,90,2.8,finish)
+  var right=_run(sink_x,0,-90,2.8,finish,0.0)
   _hob(left,0)
   _sink(right,0)
-  _box(scene,0,1.2,-1.55,3.28,2.4,.1,BLUE)
-  _box(scene,-1.34,1.2,0,.1,2.4,3.1,BLUE)
-  _box(scene,1.34,.57,0,.1,1.14,3.1,GREEN)
+  side_wall=_box(scene,west+.05,h/2,0,.1,h,d,BLUE)
+  _box(scene,sink_x+.39,.57,0,.1,1.14,3.1,GREEN)
   return
  if lesson==7:
-  # Join the two worktops flush, with the blind corner below the rear countertop.
-  var back=_run(-.18,-1,0,2.48,finish)
-  _box(scene,1.2225,.88,-1,.29,.055,.68,TOP)
-  _box(scene,1.19,.43,-1,.29,.85,.61,finish)
-  var arm=_run(1.0275,.275,-90,1.838,finish,-.06)
+  # Both arms share the inside corner of the two perimeter walls.
+  var x0:=west+.10
+  var z0:=rear+.11
+  var center:=x0+.0175+1.24
+  var back=_run(center,z0+.34,0,2.48,finish)
+  _box(scene,center+1.4025,.88,z0+.34,.29,.055,.68,TOP)
+  _box(scene,center+1.37,.43,z0+.34,.29,.85,.61,finish)
+  var arm=_run(center+1.2075,z0+1.6165,-90,1.838,finish,-.06)
   _hob(back,-.82667)
   _sink(arm,-.06)
-  _box(scene,-.05,1.2,-1.395,2.91,2.4,.11,BLUE)
-  _box(scene,-1.502,1.2,-1,.10,2.4,.9,BLUE)
+  rear_wall=_box(scene,0,h/2,rear+.055,w,h,.11,BLUE)
+  side_wall=_box(scene,west+.05,h/2,.055,.10,h,d-.11,BLUE)
   # Short frosted splash guard behind the basin.
   _box(arm,.10,1.074,-.316,.86,.29,.012,"b7ccd6ec")
   for x in [-.32,.52]:
    _box(arm,x,.96,-.316,.025,.105,.036,STEEL)
   for i in range(1,10):
-   _box(scene,-.05,.91+.148*i,-1.338,2.81,.003,.002,"cac8c4")
+   _box(rear_wall,.05,.91+.148*i-h/2,.057,w-.10,.003,.002,"cac8c4")
   return
- var z:=0.0 if lesson==5 else -.34
- var run=_run(0,z,0,3.12,finish,-.91 if lesson==0 else .91)
+ var x:=0.0
+ var z:=0.0
+ if lesson==0:
+  x=west+.10+1.5775
+  z=rear+.10+.34
+ elif lesson in [1,2,4]:
+  x=west+.11+1.5775
+ var run=_run(x,z,0,3.12,finish,-.91 if lesson==0 else .91)
  _sink(run,-.91 if lesson==0 else .91)
  _hob(run,1.03 if lesson==0 else -1.03)
  if lesson==0:
-  _box(run,0,1.22,-.395,3.31,2.44,.1,BLUE)
-  for i in range(1,16):
-   _box(run,0,i*.15,-.343,3.12,.006,.004,"d0d6da")
-   for j in range(7):
-    _box(run,-1.44+j*.44+(i%2)*.22,i*.15-.075,-.343,.005,.145,.004,"d0d6da")
-  for x in [-1.62,1.62]:_box(run,x,1.22,.03,.10,2.44,.85,WALL)
+  rear_wall=_box(scene,0,h/2,rear+.05,w,h,.1,BLUE)
+  for i in range(1,18):
+   _box(rear_wall,.05,i*.15-h/2,.052,w-.10,.006,.004,"d0d6da")
+   for j in range(11):
+    _box(rear_wall,west+.24+j*.44+(i%2)*.22,i*.15-.075-h/2,.052,.005,.145,.004,"d0d6da")
+  side_wall=_box(scene,west+.05,h/2,.05,.10,h,d-.10,WALL)
   _box(run,.085,.49,.33,.68,.74,.04,"43474e")
   _box(run,.085,.836,.37,.68,.067,.014,STEEL)
   _box(run,.085,.838,.38,.16,.034,.015,INK)
  elif lesson<5:
   var full:=lesson in [1,2,4]
-  _box(run,-1.63,1.21 if full else .57,.31 if full else 0,.11,2.42 if full else 1.14,1.48 if full else .72,BLUE if full else GREEN)
+  if full:side_wall=_box(scene,west+.055,h/2,0,.11,h,d,BLUE)
+  else:_box(run,-1.63,.57,0,.11,1.14,.72,GREEN)
   if lesson==1:
-   _box(run,-.99,1.21,-.40,1.16,2.42,.11,BLUE)
-   _box(run,.58,.57,-.40,1.98,1.14,.11,GREEN)
+   _box(run,-.99375,h/2,-.395,1.1675,h,.11,BLUE)
+   _box(run,.58,.57,-.395,1.98,1.14,.11,GREEN)
    for i in range(4):
     _box(run,-.35+.55*i,2.11,-.15,.54,.61,.39,finish)
     _box(run,-.35+.55*i,1.83,.055,.24,.015,.024,STEEL)
   elif lesson<4:
-   _box(run,0,.57,-.40,3.2,1.14,.11,GREEN)
+   _box(run,0,.57,-.395,3.2,1.14,.11,GREEN)
   if lesson<4:_box(run,1.63,.57,0,.11,1.14,.72,GREEN)
  if lesson in [4,5]:
   _box(run,-1.03,1.08,-.304,.84,.35,.022,"ff9a3088" if lesson==4 else "a6d7ef66")
