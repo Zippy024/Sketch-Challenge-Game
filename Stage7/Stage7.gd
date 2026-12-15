@@ -158,6 +158,7 @@ func _learning(parent: VBoxContainer) -> void:
   var indicator:=PanelContainer.new();indicator.name="AwarenessLesson%02d"%(i+1)
   var style:=_clean_box(Color("066ce6") if active else Color.WHITE)
   style.set_content_margin_all(7)
+  style.content_margin_right=14
   style.set_border_width_all(2 if active else 1)
   style.border_color=Color("0876c5") if active else Color("b9d6eb")
   indicator.add_theme_stylebox_override("panel",style);indicator.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -176,7 +177,16 @@ func _learning(parent: VBoxContainer) -> void:
   caption_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
   caption_label.add_theme_constant_override("line_spacing",1)
   row.add_child(caption_label)
-  if state.visited[i] and not active:row.add_child(label("✓",16,true,Color("157448")))
+  if state.visited[i] and not active:
+   var check:=TextureRect.new()
+   check.name="LessonVisited"
+   check.texture=UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#087949"/><path d="M6.5 12l3.7 3.7 7.3-7.5" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+   check.custom_minimum_size=Vector2(24,24)
+   check.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+   check.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+   check.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+   check.mouse_filter=Control.MOUSE_FILTER_IGNORE
+   row.add_child(check)
   indicator.custom_minimum_size.y=54;tabs.add_child(indicator)
   if active:scroll.ensure_control_visible.call_deferred(indicator)
  var instruction:=UI.workspace_guidance(tr_text("Compare the actual photo with the plan view. Read and understand the explanation before continuing.","လက်တွေ့ဓာတ်ပုံနဲ့ အပေါ်စီးပုံကို ယှဉ်ကြည့်ပါ။ ရှင်းလင်းချက်များ ဖတ်ပြီး နားလည်ပါမှ နောက်တစ်ခုကို ဆက်ပါ။","実際の写真と平面図を見比べ、説明を読んで理解してから次へ進みましょう。"),_learning_font(18))

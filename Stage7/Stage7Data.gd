@@ -718,6 +718,8 @@ static func text(values: Array, language: String) -> String:
 
 
 static func answer_name(answer: int, language: String) -> String:
+ # The building plan does not show a cooking screen.
+ if answer==10:return text(["対面 _ One side against wall","対面 _ နံရံတခြမ်းကပ်ပုံစံ","対面 _ 片側壁付け"],language)
  # Keep saved reference answers 8–12 mapped to their original layout types.
  var lesson: int=answer if answer<8 else [0,7,4,6,5][answer-8]
  return text(LESSONS[lesson].title,language)

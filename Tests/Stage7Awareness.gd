@@ -60,6 +60,11 @@ func run() -> void:
     assert(game.get_global_rect().encloses(game.find_child(node_name,true,false).get_global_rect()),"Overflow: %s %s %d %s %s"%[node_name,lang,i,game.get_global_rect(),game.find_child(node_name,true,false).get_global_rect()])
    var indicator=game.find_child("AwarenessLesson%02d"%(i+1),true,false)
    assert(indicator.mouse_filter==Control.MOUSE_FILTER_IGNORE and indicator.find_child("AwarenessLessonCaption",true,false).text.contains(Data.text(Data.LESSONS[i].title,lang)))
+   if i>0:
+    var prior=game.find_child("AwarenessLesson%02d"%i,true,false)
+    var mark=prior.find_child("LessonVisited",true,false)
+    assert(mark is TextureRect and mark.size.x>=24)
+    assert(prior.get_global_rect().end.x-mark.get_global_rect().end.x>=12)
    var caption=indicator.find_child("AwarenessLessonCaption",true,false)
    assert(caption.get_line_count()<=2 and indicator.get_global_rect().encloses(caption.get_global_rect()))
    assert(game.find_child("AwarenessLessonTitle",true,false).get_theme_font_size("font_size")<game.find_child("Stage7LearningHeading",true,false).get_theme_font_size("font_size"))
@@ -186,7 +191,12 @@ func run() -> void:
    else:
     for option in range(4):
      var lesson: int=[0,7,4,5][option]
-     assert(game.find_child("Stage7Answer%d"%option,true,false).tooltip_text==Data.text(Data.LESSONS[lesson].title,lang))
+     var expected:=Data.text(Data.LESSONS[lesson].title,lang)
+     if option==2:
+      expected=expected.split(" + ")[0].split("＋")[0]
+     assert(game.find_child("Stage7Answer%d"%option,true,false).tooltip_text==expected)
+    var stream=game.find_child("Stage7CustomerSpeech",true,false).player.stream
+    assert(stream.resource_path=="res://Stage7/Assets/Quiz/reference-%s.mp3"%lang)
     assert(photo_card==null and game.find_child("Stage7QuestionPair",true,false).get_child_count()==1)
     assert(game.find_child("Stage7QuizDrawing",true,false)._texture.resource_path=="res://Levels/Level5/Assets/BuildingPlan.png")
    assert(game.find_child("CustomerCard",true,false).get_global_rect().end.x<game.find_child("Stage7QuestionCard",true,false).global_position.x)

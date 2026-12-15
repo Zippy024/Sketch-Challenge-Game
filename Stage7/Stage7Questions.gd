@@ -117,9 +117,9 @@ const QUESTIONS=[
   "plan": "res://Levels/Level5/Assets/BuildingPlan.png",
   "reference": true,
   "request": [
-   "Which kitchen type is shown in the original reference plan? Please select the most suitable answer.",
-   "ဒီအဆောက်အဦပုံမှာ ပြထားတဲ့ မီးဖိုချောင်က ဘယ်အမျိုးအစားနဲ့ ကိုက်ညီပါသလဲ။ သင့်တော်တဲ့အဖြေကို ရွေးပေးပါရှင့်။",
-   "元の参考図面にあるキッチンはどのタイプですか。適切なものを選んでください。"
+   "Which kitchen layout type matches the kitchen shown in the provided floor plan?",
+   "ပေးထားသော အဆောက်အဦးပုံမှာ ပါရှိတဲ့ မီးဖိုချောင်က ဘယ်အမျိုးအစားနဲ့ ကိုက်ညီပါသလဲ။",
+   "提示された間取り図のキッチンは、どの設置タイプに当てはまりますか？"
   ],
   "explanation": [
    "The counter faces the living and dining area, with one end attached to the wall: 対面.",
