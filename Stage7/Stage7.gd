@@ -113,9 +113,9 @@ func _lesson_card(parent: Control,caption: String,is_photo: bool) -> VBoxContain
  var icon:=TextureRect.new();icon.custom_minimum_size=Vector2(22,22);icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.size_flags_vertical=Control.SIZE_SHRINK_CENTER
  var artwork: String='<rect x="3" y="5" width="26" height="22" rx="2"/><circle cx="10" cy="12" r="2"/><path d="M4 24L12 16L17 21L23 14L29 21"/>' if is_photo else '<path d="M4 3H23V23H4ZM10 9H29V29H10ZM4 10H23M10 16H29M16 9V29M10 21H29"/>'
  icon.texture=UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g fill="none" stroke="#173453" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+artwork+'</g></svg>');row.add_child(icon)
- var heading:=label(caption,_learning_font(18),true);heading.autowrap_mode=TextServer.AUTOWRAP_OFF;heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(heading)
+ var heading:=label(caption,_learning_font(21),true);heading.autowrap_mode=TextServer.AUTOWRAP_OFF;heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.add_child(heading)
  if not is_photo:_wall_legend(row)
- var enlarge:=UI.button("↗",_open_lesson_image.bind(is_photo),false,44,17)
+ var enlarge:=UI.button("↗",_open_lesson_image.bind(is_photo),false,38,17)
  enlarge.add_theme_font_override("font",UI.font(true,"en"))
  enlarge.name="Stage7EnlargePhoto" if is_photo else "Stage7EnlargePlan"
  enlarge.tooltip_text=tr_text("Enlarge image","ပုံကို အကြီးချဲ့ကြည့်မယ်","画像を拡大")
@@ -127,11 +127,11 @@ func _wall_legend(row: HBoxContainer) -> void:
  var names: Array[String]=[tr_text("Full wall","နံရံအပြည့်","壁"),tr_text("Half wall","ခါးတဝက်နံရံ","腰壁"),"Cookscreen"]
  var colors: Array[Color]=[Color("1677b8"),Color("00977b"),Color("d97a16")]
  for i in range(3):
-  var chip:=PanelContainer.new();var skin:=_clean_box(UI.INPUT);skin.set_border_width_all(1);skin.set_content_margin_all(3);chip.add_theme_stylebox_override("panel",skin);chip.size_flags_vertical=Control.SIZE_SHRINK_CENTER;legend.add_child(chip)
-  var group:=HBoxContainer.new();group.add_theme_constant_override("separation",4);chip.add_child(group)
+  var chip:=PanelContainer.new();var skin:=_clean_box(UI.INPUT);skin.set_border_width_all(1);skin.set_content_margin_all(2);chip.add_theme_stylebox_override("panel",skin);chip.size_flags_vertical=Control.SIZE_SHRINK_CENTER;legend.add_child(chip)
+  var group:=HBoxContainer.new();group.add_theme_constant_override("separation",2);chip.add_child(group)
   var swatch:=PanelContainer.new();swatch.custom_minimum_size=Vector2(10,10);swatch.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-  var sample:=UI.box(Color("a9a6a6") if i==0 else (Color.WHITE if i==1 else colors[i]),colors[i],2,0);sample.shadow_size=0;sample.set_border_width_all(1);swatch.add_theme_stylebox_override("panel",sample);group.add_child(swatch)
-  var chip_text:=label(names[i],13,true);chip_text.autowrap_mode=TextServer.AUTOWRAP_OFF;group.add_child(chip_text)
+  var sample:=UI.box(Color("97d4ff") if i==0 else (Color("97efc7") if i==1 else colors[i]),colors[i],2,0);sample.shadow_size=0;sample.set_border_width_all(1);swatch.add_theme_stylebox_override("panel",sample);group.add_child(swatch)
+  var chip_text:=label(names[i],_learning_font(16),true);chip_text.autowrap_mode=TextServer.AUTOWRAP_OFF;group.add_child(chip_text)
 
 
 func _learning(parent: VBoxContainer) -> void:

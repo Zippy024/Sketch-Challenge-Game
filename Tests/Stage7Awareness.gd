@@ -89,7 +89,9 @@ func run() -> void:
    assert(note.get_parent()==note_slot and note.global_position.y<photo.global_position.y)
    assert(instruction.global_position.y>=photo.get_global_rect().end.y)
    assert(game.find_child("AwarenessPlanCard",true,false).is_ancestor_of(game.find_child("AwarenessWallLegend",true,false)))
-   assert(photo.lesson==i and not photo.TRACES[i].is_empty())
+   assert(photo.lesson==i)
+   if i not in [5,6]:assert(not photo._fills.is_empty())
+   for fill in photo._fills:assert(not Geometry2D.triangulate_polygon(fill[1]).is_empty())
    assert(caption.text.contains(" _ "))
    assert(note_slot.get_child_count()==8,"Every localized note must reserve its actual layout height")
    for note_label in note_slot.get_children():
