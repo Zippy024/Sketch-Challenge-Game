@@ -145,13 +145,15 @@ func _configure_model(_model: Control) -> void:
 func _create_technical_drawing() -> Control:
 	return preload("res://Levels/Level4/EquipmentTechnicalDrawing.gd").new()
 
-func _retry_count() -> int:
-	return _mistakes if _editor_preview else Progress.failed_count(_stage_number())
+var _preview_retries:=0
 
-func _refresh_retry_count() -> void:
-	var badge:=find_child("FailedCheckCount",true,false) as Label
-	badge.show()
-	badge.text=Progress.failure_text(_stage_number(),_retry_count())
+func _retry_count() -> int:
+	return _preview_retries if _editor_preview else Progress.retry_count(_stage_number())
+
+func _record_retry_if_failed() -> void:
+	if _last_result.is_empty() or _last_result.correct:return
+	if _editor_preview:_preview_retries+=1
+	else:Progress.record_retry(_stage_number())
 
 func _stage_number() -> int:
 	return 4
@@ -748,6 +750,7 @@ func _confirm_restart() -> void:
 	_retry()
 
 func _retry() -> void:
+	_record_retry_if_failed()
 	# Header Retry is a completely new Stage 5 attempt.
 	_view_mode="2d";_technical_mode=true;_elevation_side=0;_sidebar_open=true
 	_review_pose={};_review_model=null
@@ -770,6 +773,7 @@ func _retry() -> void:
 	_build()
 
 func _clear_attempt_feedback() -> void:
+	_record_retry_if_failed()
 	_feedback_history.clear()
 	_feedback=null
 	_missing_prompt_requested=false;_floor_prompt_armed=false
@@ -830,8 +834,6 @@ func _finish() -> void:
 	if _last_result.correct: step = Catalog.COUNT
 	else:
 		_mistakes += 1
-		if not _editor_preview:Progress.record_failed_check(4)
-		_refresh_retry_count()
 	_save_session()
 	if _editor_preview:
 		_preview_completed = _last_result.correct
@@ -1103,7 +1105,7 @@ func _open_feedback() -> void:
 	var icon_frame:=PanelContainer.new();icon_frame.add_theme_stylebox_override("panel",UI.box(Color("fff0eb"),Color("efc7bb"),12,10));header.add_child(icon_frame)
 	var review_icon:=UI.label("!",22,true);review_icon.add_theme_color_override("font_color",Color("ba5949"));review_icon.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;review_icon.custom_minimum_size=Vector2(22,26);icon_frame.add_child(review_icon)
 	header.add_theme_constant_override("separation",14)
-	var title:=UI.label(_tr("Feedback","အဖြေစစ်ဆေးချက်","回答の確認")+"   ·   "+Progress.failure_text(_stage_number(),_retry_count()),21,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(title)
+	var title:=UI.label(_tr("Feedback","အဖြေစစ်ဆေးချက်","回答の確認")+"   ·   "+Progress.retry_text(_stage_number(),_retry_count()),21,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(title)
 	var configuration_entries:Array[Dictionary]=_feedback_configuration_entries()
 	var review_count:int=_last_result.mismatches.size()+configuration_entries.size()
 	var count:=UI.label(_tr("%d items to review","ပြန်စစ်ရန် %d မျိုး","確認が必要な項目：%d")%review_count,16,true)

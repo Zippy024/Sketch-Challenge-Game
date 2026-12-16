@@ -22,6 +22,7 @@ var _dimension_total: Label
 var _dimension_plan: Control
 var seed_value: int=1
 var mistakes: int=0
+var _preview_retries:=0
 var _elapsed: float=0.0
 var _launching_next: bool=false
 var _completion_shown: bool=false
@@ -128,7 +129,7 @@ func _build() -> void:
  var right:=UI.card_stack(split,true);UI.frame_card(right,"workspace")
  var title_row:=HBoxContainer.new();title_row.size_flags_horizontal=Control.SIZE_EXPAND_FILL;title_row.add_theme_constant_override("separation",10);right.add_child(title_row)
  var title:=_label(_tr("Dishwasher & Kitchen Dimensions","Dishwasher နှင့် မီးဖိုချောင် အတိုင်းအတာ","食洗機とキッチン寸法"),20,true);title.name="Stage5WorkspaceHeading";UI.decorate_heading(title,"plan");UI.inset_text(title);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;title.size_flags_vertical=Control.SIZE_SHRINK_CENTER;title_row.add_child(title)
- title_row.add_child(UI.retry_badge(5,mistakes if _editor_preview else -1))
+ title_row.add_child(UI.retry_badge(5,_preview_retries if _editor_preview else -1))
  if phase==3:
   var done_pill:=PanelContainer.new();done_pill.name="Stage5DoneBadge"
   var pill_style:=UI.box(Color("def7ec"),Color("85d7a7"),14,0);pill_style.set_border_width_all(1);pill_style.content_margin_left=12;pill_style.content_margin_right=12;pill_style.content_margin_top=4;pill_style.content_margin_bottom=4;pill_style.shadow_size=0
@@ -338,7 +339,6 @@ func _evaluate_all_answers() -> void:
   _build()
  else:
   mistakes+=1
-  if not _editor_preview:Progress.record_failed_check(5)
   phase=4;_feedback_history.append({"correct":false,"kind":"diff"});_pending_verdict_animate=true
   _save_session()
   _build()
@@ -455,7 +455,13 @@ func _build_error_review(parent: VBoxContainer) -> void:
  var spacer:=Control.new();spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL;bottom_bar.add_child(spacer)
  var play_again:=UI.button(_tr("Play Again","ပြန်ကစားမည်","もう一度遊ぶ"),_restart_from_review,true,175,15)
  play_again.name="Level5PlayAgainButton";play_again.disabled=not _speech_ready;bottom_bar.add_child(play_again);_gate_buttons.append(play_again)
+func _record_retry_if_failed() -> void:
+ if phase!=4:return
+ if _editor_preview:_preview_retries+=1
+ else:Progress.record_retry(5)
+
 func _restart_from_review() -> void:
+ _record_retry_if_failed()
  if is_instance_valid(_voice):_voice.stop()
  if is_instance_valid(_question):_question.text=""
  _feedback_history.clear()
@@ -600,6 +606,7 @@ func _confirm_restart() -> void:
  _close_restart_confirmation()
  _retry()
 func _retry() -> void:
+ _record_retry_if_failed()
  if is_instance_valid(_voice):_voice.stop()
  if is_instance_valid(_question):_question.text=""
  phase=1;drawing="";dimension_values.clear();_dimension_review.clear();_feedback_history.clear();_calculation_step=0;mistakes=0;_elapsed=0.0;_launching_next=false;_completion_shown=false;_retry_feedback_pending=false;_pending_verdict_animate=false;seed_value=Mission.next_visit_seed(seed_value);_save_session();_build()

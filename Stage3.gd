@@ -420,6 +420,7 @@ func _phase_name(index: int) -> String:
 	][index]
 
 func _retry_stage() -> void:
+	if Progress.kitchen_retry_available():Progress.record_retry(3)
 	StageRating.begin(3,true)
 	Progress.open_stage(3)
 	step=0
@@ -821,6 +822,7 @@ func _show_attempt_review() -> void:
 	add_child(review)
 
 func _retry_failed_sections() -> void:
+	if Progress.kitchen_retry_available():Progress.record_retry(3)
 	step=Progress.retry_failed_kitchen_sections()
 	_awaiting_confirmation=false
 	_parts_answers.assign(Progress.kitchen_parts().answers)

@@ -25,7 +25,7 @@ func run() -> void:
   assert(game._missing_panel.size.is_equal_approx(initial_size))
   assert(not "、" in game._missing_label.text)
   if count<8:assert("မပြောင်းလဲရသေးသော" in game._missing_label.text and " | " in game._missing_label.text or count==7)
- game._feedback_history.append(false);game._mistakes=3;game._elapsed=15
+ game._feedback_history.append(false);game._last_result={"correct":false};game._mistakes=3;game._elapsed=15
  game._try_again();await settle()
  assert(game._mistakes==3 and game._elapsed>=15 and game._elapsed<16 and game.selections.count("")==8)
  assert(not game._customer_bubble.get_meta("feedback_badge").visible)
@@ -33,7 +33,7 @@ func run() -> void:
  assert(game._voice.playing and game._question_reveal.is_running())
  assert(game._feedback_history.is_empty() and not game._feedback_rows.visible)
  assert(game.find_child("FailedCheckCount",true,false).visible)
- assert(game.find_child("FailedCheckCount",true,false).text=="ပြန်ကြိုးစားမှု 3 ကြိမ်")
+ assert(game.find_child("FailedCheckCount",true,false).text=="ပြန်ကြိုးစားမှု 1 ကြိမ်")
  if DisplayServer.get_name()!="headless":
   await RenderingServer.frame_post_draw
   get_viewport().get_texture().get_image().save_png("res://.godot/footer-retry-preview.png")

@@ -49,20 +49,21 @@ static var show_home_on_open: bool = false
 # Set only by the Level Select button; skip the redundant Stage 1 intro screen.
 static var launch_from_level_menu: bool = false
 
-# Count failed submissions separately from individual scoring mistakes.
-static var _failed_checks:Dictionary={}
+# Old failed_checks counted submissions, including attempts never retried.
+# Start a separate per-stage history for explicit retries after a failed result.
+static var _retry_counts:Dictionary={}
 
-static func record_failed_check(stage:int) -> void:
+static func record_retry(stage:int) -> void:
 	_ensure_loaded()
-	_failed_checks[stage]=int(_failed_checks.get(stage,0))+1
+	_retry_counts[stage]=int(_retry_counts.get(stage,0))+1
 	_save()
 
-static func failed_count(stage:int) -> int:
+static func retry_count(stage:int) -> int:
 	_ensure_loaded()
-	return int(_failed_checks.get(stage,0))
+	return int(_retry_counts.get(stage,0))
 
-static func failure_text(stage:int,preview:int=-1) -> String:
-	var count:int=preview if preview>=0 else failed_count(stage)
+static func retry_text(stage:int,preview:int=-1) -> String:
+	var count:int=preview if preview>=0 else retry_count(stage)
 	return {"mm":"ပြန်ကြိုးစားမှု %d ကြိမ်","jp":"再挑戦 %d 回","en":"Retries: %d"}.get(get_language(),"Retries: %d")%count
 
 static func _ensure_loaded() -> void:
@@ -76,7 +77,7 @@ static func _ensure_loaded() -> void:
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) == OK:
 		for id in AVAILABLE_STAGE_IDS:
-			_failed_checks[id]=maxi(0,int(config.get_value("failed_checks",str(id),0)))
+			_retry_counts[id]=maxi(0,int(config.get_value("stage_retries",str(id),0)))
 		_stage1_cleared = bool(config.get_value("progress", "stage1_cleared", false))
 		_stage2_cleared = bool(config.get_value("progress", "stage2_cleared", false))
 		_stage3_cleared = bool(config.get_value("progress", "stage3_cleared", false))
@@ -182,7 +183,7 @@ static func _ensure_loaded() -> void:
 
 static func _save() -> void:
 	var config := ConfigFile.new()
-	for id in _failed_checks:config.set_value("failed_checks",str(id),_failed_checks[id])
+	for id in _retry_counts:config.set_value("stage_retries",str(id),_retry_counts[id])
 	config.set_value("progress", "stage1_cleared", _stage1_cleared)
 	config.set_value("progress", "stage2_cleared", _stage2_cleared)
 	config.set_value("progress", "stage3_cleared", _stage3_cleared)
@@ -315,7 +316,7 @@ static func next_stage() -> int:
 static func reset_progress(keep_best_scores: bool=false) -> void:
 	_ensure_loaded()
 	Rating.reset_run(keep_best_scores)
-	_failed_checks.clear()
+	_retry_counts.clear()
 	_stage1_cleared = false
 	_stage2_cleared = false
 	_stage3_cleared = false
@@ -444,7 +445,6 @@ static func score_kitchen_parts() -> void:
 	for i in range(Parts.COUNT):
 		if not Parts.is_correct(i,_stage3_answers[i]):Rating.mistake(3)
 	_stage3_parts_scored=true
-	if not kitchen_attempt_passed():record_failed_check(3)
 	_save()
 
 
@@ -502,6 +502,10 @@ static func next_kitchen_step() -> int:
 	for phase in range(2):
 		if _stage3_choices[phase]<0:return phase
 	return 2+_stage3_submitted.count(true)
+
+static func kitchen_retry_available() -> bool:
+	_ensure_loaded()
+	return _stage3_parts_scored and not kitchen_attempt_passed()
 
 static func retry_failed_kitchen_sections() -> int:
 	_ensure_loaded()
@@ -576,7 +580,6 @@ static func awareness_submit() -> bool:
 		for i in range(6):
 			if _stage7_answers[i]!=Awareness.CORRECT[i]:Rating.mistake(7)
 		_stage7_scored=true
-		if not awareness_passed():record_failed_check(7)
 	_stage7_phase=2;_save();return true
 
 static func _validated_dishwasher_state(value: Dictionary) -> Dictionary:

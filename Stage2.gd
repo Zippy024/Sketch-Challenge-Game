@@ -415,6 +415,9 @@ func _build_progress_panel(parent: VBoxContainer) -> void:
 	_set_progress_state("pending")
 
 func _replay_stage_two() -> void:
+	if last_eval_state=="needs":
+		Progress.record_retry(2)
+		UI.refresh_retry_badge(self,2)
 	# Restart even when the player has not submitted yet.
 	_reset_answer()
 	Progress.open_stage(2)
@@ -611,8 +614,6 @@ func _show_check_result(correct: bool) -> void:
 		_play_voice("good")
 	else:
 		StageRating.mistake(2)
-		Progress.record_failed_check(2)
-		UI.refresh_retry_badge(self,2)
 		last_eval_state = "needs"
 		question_label.visible = true
 		question_label.text = UI.bullet_text(str(d["question"]))

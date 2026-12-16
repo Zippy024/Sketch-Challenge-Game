@@ -18,7 +18,7 @@ func _ready() -> void:
  card.add_theme_stylebox_override("panel",UI.box(UI.PANEL,UI.EDGE,20,20))
  var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",12);card.add_child(stack)
  var title:=UI.label(tr_text("Stage 4 · Answer review","အဆင့် ၄ · အဖြေစစ်ဆေးချက်","ステージ4・回答結果"),25,true)
- title.text+="   ·   "+P.failure_text(3)
+ title.text+="   ·   "+P.retry_text(3)
  title.name="Stage3ReviewTitle";stack.add_child(title)
  UI.review_summary(stack,false,UI.label(tr_text("All three sections must be correct to pass.","အပိုင်းသုံးခုလုံး မှန်ကန်မှ အဆင့် ၄ အောင်မြင်ပါမည်။","3つの項目すべて正解するとクリアです。"),16))
  var scroll:=ScrollContainer.new();scroll.name="Stage3ReviewScroll";scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;stack.add_child(scroll)

@@ -443,6 +443,7 @@ func _next() -> void:
    P.awareness_set_question(int(state.question)+1);_build()
   elif P.awareness_submit():_build()
 func _retry_all() -> void:
+ if int(state.phase)==2 and not P.awareness_passed():P.record_retry(7)
  _spoken_key="";P.open_stage(7);_build()
 func _change_language(lang: String) -> void:
  language=lang;P.set_language(lang);_build()

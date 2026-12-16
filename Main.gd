@@ -1117,6 +1117,9 @@ func _sync_stage1_retry_text() -> void:
 	# The compact header keeps its Retry label while the tooltip reflects the attempt.
 
 func _on_again_pressed() -> void:
+	if last_eval_state=="wrong":
+		Progress.record_retry(1)
+		UI.refresh_retry_badge(self,1)
 	# Full fresh attempt: clear drawing, reset score and replay the question.
 	typing_token += 1
 	StageRating.begin(1,true)
@@ -1149,8 +1152,6 @@ func _confirm() -> void:
 		_play_voice("correct")
 	else:
 		StageRating.mistake(1)
-		Progress.record_failed_check(1)
-		UI.refresh_retry_badge(self,1)
 		last_eval_state = "wrong"
 		canvas.set_drawing_enabled(false)
 		request_label.visible = true
