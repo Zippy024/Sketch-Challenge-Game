@@ -52,6 +52,7 @@ func _feedback_anchors_for(model:Control) -> Array[Vector2]:
  for field in Mission.FIELDS:anchors.append(model.camera.unproject_position(positions[field[0]]))
  return anchors
 func _stage_number() -> int:return 10
+func _retry_count() -> int:return _mistakes
 func _customer_prompt() -> String:
  return _tr("I'd like to renovate my kitchen. Please use the reference drawings to create the design I want.","ကျွန်မ မီးဖိုချောင်ကို ပြန်ပြင်ချင်လို့ ပေးထားတဲ့ ပုံစာရွက်တွေကို ကြည့်ပြီး လိုချင်တဲ့ပုံရအောင် ဆွဲပြပေးပါ။","キッチンをリフォームしたいので、参考図面を見ながら希望どおりのプランを作ってください。")
 func _ready() -> void:
@@ -311,7 +312,9 @@ func _finish() -> void:
  _last_result=Mission.evaluate(configuration,selections)
  _feedback_history.append(bool(_last_result.correct))
  if _last_result.correct:Progress.complete(10)
- else:_mistakes+=1
+ else:
+  _mistakes+=1
+  _refresh_retry_count()
  _save_session();_update_completion()
  _show_result(true)
  if not _last_result.correct:_queue_feedback()

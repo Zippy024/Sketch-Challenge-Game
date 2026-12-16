@@ -145,6 +145,14 @@ func _configure_model(_model: Control) -> void:
 func _create_technical_drawing() -> Control:
 	return preload("res://Levels/Level4/EquipmentTechnicalDrawing.gd").new()
 
+func _retry_count() -> int:
+	return _mistakes if _editor_preview else Progress.failed_count(_stage_number())
+
+func _refresh_retry_count() -> void:
+	var badge:=find_child("FailedCheckCount",true,false) as Label
+	badge.show()
+	badge.text=Progress.failure_text(_stage_number(),_retry_count())
+
 func _stage_number() -> int:
 	return 4
 
@@ -262,7 +270,7 @@ func _build() -> void:
 	_progress_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_progress_label.custom_minimum_size.x = 56
 	_progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	header.add_child(UI.retry_badge(4,_mistakes if _editor_preview else -1))
+	header.add_child(UI.retry_badge(_stage_number(),_retry_count()))
 	header.add_child(_progress_label)
 	var top_instruction := UI.label(_tr("Read the request, choose an item in each category, then press Check Answer.","တောင်းဆိုချက်ကိုကြည့်ပြီး menu မှ ပစ္စည်းအမျိုးအစားတစ်ခုစီကို ရွေးပါ။ အားလုံးရွေးပြီးလျှင် အဖြေစစ်မည် ကိုနှိပ်ပါ။","ご依頼の内容を確認し、各カテゴリーから設備を選んでください。選び終えたら 「回答を確認」を押してください。"),13,false,UI.MUTED)
 	top_instruction.name = "Stage4TopInstruction"
@@ -823,9 +831,7 @@ func _finish() -> void:
 	else:
 		_mistakes += 1
 		if not _editor_preview:Progress.record_failed_check(4)
-		var badge:=find_child("FailedCheckCount",true,false) as Label
-		badge.show()
-		badge.text=Progress.failure_text(4,_mistakes if _editor_preview else -1)
+		_refresh_retry_count()
 	_save_session()
 	if _editor_preview:
 		_preview_completed = _last_result.correct
@@ -1097,7 +1103,7 @@ func _open_feedback() -> void:
 	var icon_frame:=PanelContainer.new();icon_frame.add_theme_stylebox_override("panel",UI.box(Color("fff0eb"),Color("efc7bb"),12,10));header.add_child(icon_frame)
 	var review_icon:=UI.label("!",22,true);review_icon.add_theme_color_override("font_color",Color("ba5949"));review_icon.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;review_icon.custom_minimum_size=Vector2(22,26);icon_frame.add_child(review_icon)
 	header.add_theme_constant_override("separation",14)
-	var title:=UI.label(_tr("Feedback","အဖြေစစ်ဆေးချက်","回答の確認")+"   ·   "+Progress.failure_text(4,_mistakes if _editor_preview else -1),21,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(title)
+	var title:=UI.label(_tr("Feedback","အဖြေစစ်ဆေးချက်","回答の確認")+"   ·   "+Progress.failure_text(_stage_number(),_retry_count()),21,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(title)
 	var configuration_entries:Array[Dictionary]=_feedback_configuration_entries()
 	var review_count:int=_last_result.mismatches.size()+configuration_entries.size()
 	var count:=UI.label(_tr("%d items to review","ပြန်စစ်ရန် %d မျိုး","確認が必要な項目：%d")%review_count,16,true)
