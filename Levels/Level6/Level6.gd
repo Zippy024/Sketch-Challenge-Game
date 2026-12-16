@@ -291,6 +291,7 @@ func _enter_room() -> void:
  if step not in Mission.required_categories(configuration):step=_first_unselected()
  in_room=true;_view_mode="3d";_review_pose={};_build();_save_session()
 func _back_to_configuration() -> void:
+ if _feedback_pending or _feedback_opening or _completion_pending:return
  in_room=false
  if is_instance_valid(_voice):_voice.stop()
  _build()
@@ -304,20 +305,16 @@ func _save_session() -> void:
 func _open_reference() -> void:
  var overlay:=preload("res://Stage4Assets/ReferencePlanOverlay.gd").new();add_child(overlay);overlay.viewer.texture=_reference_texture();overlay.viewer.show_boundary=false;overlay.viewer.queue_redraw()
 func _finish() -> void:
- if not _speech_ready:return
- if _first_unselected()<8:
+ if not _speech_ready or _feedback_pending or _feedback_opening or not _last_result.is_empty():return
+ if _first_unselected()<Catalog.COUNT:
   _missing_prompt_requested=true;_update_completion();return
- if not _last_result.is_empty():_open_feedback();return
- _last_result=Mission.evaluate(configuration,selections);_feedback_history.append(bool(_last_result.correct))
- if not _last_result.correct:_mistakes+=1
- else:
-  _save_session();Progress.complete(10)
+ _last_result=Mission.evaluate(configuration,selections)
+ _feedback_history.append(bool(_last_result.correct))
+ if _last_result.correct:Progress.complete(10)
+ else:_mistakes+=1
  _save_session();_update_completion()
- if _last_result.mismatches.is_empty() and not _last_result.correct:
-  UI.set_customer_feedback(_customer_bubble,"incorrect");_render_feedback_history(true);_open_feedback()
- else:_show_result(true)
-func _open_feedback() -> void:
- super._open_feedback()
+ _show_result(true)
+ if not _last_result.correct:_queue_feedback()
 func _feedback_configuration_entries() -> Array[Dictionary]:
  var entries:Array[Dictionary]=[]
  var shown:PackedStringArray=[]
@@ -343,12 +340,12 @@ func _feedback_configuration_entries() -> Array[Dictionary]:
  return entries
 
 func _try_again() -> void:
- in_room=false;configuration=Mission.defaults();selections=Catalog.empty_choices();step=0;_last_result={};_pending_review_categories.clear();_missing_prompt_requested=false;_floor_prompt_armed=false;_completion_pending=false;_feedback_cache_key="";_feedback_texture=null;_review_pose={}
- if is_instance_valid(_voice):_voice.stop()
- if is_instance_valid(_customer_question):_customer_question.text=""
+ _clear_attempt_feedback()
+ in_room=false;configuration=Mission.defaults();selections=Catalog.empty_choices();step=0
+ _feedback_cache_key="";_feedback_texture=null;_feedback_anchor_cache.clear();_review_pose={}
  _ensure_default_items();_save_session();_build()
 func _retry() -> void:
- _mistakes=0;_elapsed=0;_feedback_history.clear();_try_again()
+ _mistakes=0;_elapsed=0;_try_again()
 func _open_game_menu() -> void:
  super._open_game_menu()
  if is_instance_valid(_pause_menu):_pause_menu.pause_level=10

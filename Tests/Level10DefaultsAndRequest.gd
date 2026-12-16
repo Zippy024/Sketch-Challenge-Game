@@ -38,5 +38,32 @@ func run() -> void:
  game._mistakes=2;game._try_again();await settle()
  assert(game._mistakes==2 and Mission.complete(game.configuration) and not game._next.disabled and not game.selections.has(""))
  game._enter_room();await settle();assert(game.in_room)
+ # Both equipment and configuration errors should open review from one press.
+ Progress.set_language("mm")
+ for configuration_only in [false,true]:
+  game.configuration=Mission.defaults()
+  game.selections.assign(Mission.ITEMS)
+  if configuration_only:game.configuration.wall=2
+  else:game.selections[0]=OldRequest.CHOICES[0]
+  game._build();await settle()
+  game._voice.stop();game._on_voice_finished()
+  var count:int=game._mistakes
+  game._finish_button.pressed.emit()
+  assert(game._last_result.mismatches.is_empty()==configuration_only)
+  assert(game._voice.playing and game._feedback_pending and game._finish_button.disabled)
+  assert(game._feedback_history.size()==1 and game._mistakes==count+1)
+  assert(game.find_child("EquipmentFeedbackOverlay",true,false)==null)
+  await game._voice.finished
+  if game._result_reveal.is_running():await game._result_reveal.finished
+  await settle()
+  assert(game.find_children("EquipmentFeedbackOverlay","CanvasLayer",true,false).size()==1)
+  game.find_child("FeedbackTryAgain",true,false).pressed.emit()
+  await settle()
+  assert(not game.in_room and game._mistakes==count+1)
+  game._enter_room();await settle()
+  assert(game._feedback_history.is_empty() and game._last_result.is_empty())
+  assert(game.find_child("EquipmentResultMessage_0",true,false)==null)
+  assert(not game._customer_bubble.get_meta("feedback_badge").visible)
+  assert(game.find_child("EquipmentFeedbackOverlay",true,false)==null)
  print("LEVEL10_DEFAULTS_REQUEST_PASS: eight distinct requests, valid initial defaults, immediate 3D entry, both reference-tab scrollers stable, retry defaults")
  get_tree().quit()

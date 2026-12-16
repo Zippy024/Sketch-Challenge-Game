@@ -761,16 +761,20 @@ func _retry() -> void:
 	_save_session()
 	_build()
 
-func _try_again() -> void:
+func _clear_attempt_feedback() -> void:
 	_feedback_history.clear()
 	_feedback=null
 	_missing_prompt_requested=false;_floor_prompt_armed=false
 	_feedback_pending=false
 	_completion_pending=false;_launching_next=false
 	_pending_review_categories.clear();_last_result.clear()
-	selections.assign(Catalog.empty_choices());step=0;_preview_completed=false
 	if is_instance_valid(_voice):_voice.stop()
 	if is_instance_valid(_customer_question):_customer_question.text=""
+	if _result_reveal!=null:_result_reveal.kill()
+
+func _try_again() -> void:
+	_clear_attempt_feedback()
+	selections.assign(Catalog.empty_choices());step=0;_preview_completed=false
 	_save_session();_build()
 
 func _first_unselected() -> int:
@@ -849,7 +853,7 @@ func _show_result(animate_new: bool = false) -> void:
 	if correct:
 		_progress_label.text = _tr("Stage 5 complete!","အဆင့် ၅ အောင်မြင်ပါပြီ။","ステージ5 クリア！")
 		# Show the review after the verdict narration finishes.
-	else:
+	elif not _last_result.mismatches.is_empty():
 		_go_step(int(_last_result.mismatches[0]))
 	_apply_error_blink()
 
