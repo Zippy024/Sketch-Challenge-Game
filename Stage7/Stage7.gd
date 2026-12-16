@@ -34,6 +34,7 @@ func _ready() -> void:
  name="Stage7"
  set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  theme=UI.make_theme()
+ get_viewport().size_changed.connect(_resize_lesson_checks)
  if P.resume_stage()!=7:P.open_stage(7,true)
  language=P.get_language()
  if int(P.awareness_state().phase)!=2:Rating.begin(7)
@@ -135,6 +136,16 @@ func _wall_legend(row: HBoxContainer) -> void:
  for chip in legend.get_children():chip.custom_minimum_size=common+Vector2(6,0)
 
 
+func _resize_lesson_checks() -> void:
+ for check in find_children("LessonVisited","TextureRect",true,false):
+  _fit_lesson_check(check)
+
+func _fit_lesson_check(check:TextureRect) -> void:
+ if not check.is_inside_tree() or check.size.x<1:return
+ # The source is antialiased once at the screen resolution, without a second filter pass.
+ UI.Gloss.fit_icon_pixels(check)
+ check.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+
 func _learning(parent: VBoxContainer) -> void:
  var index: int=int(state.lesson)
  var workspace:=UI.workspace_split(parent);workspace.name="AwarenessWorkspace"
@@ -187,6 +198,7 @@ func _learning(parent: VBoxContainer) -> void:
    check.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
    check.size_flags_vertical=Control.SIZE_SHRINK_CENTER
    check.mouse_filter=Control.MOUSE_FILTER_IGNORE
+   check.resized.connect(_fit_lesson_check.bind(check))
    row.add_child(check)
   indicator.custom_minimum_size.y=54;tabs.add_child(indicator)
   if active:scroll.ensure_control_visible.call_deferred(indicator)
@@ -310,8 +322,6 @@ func _quiz(parent: VBoxContainer) -> void:
   var badge_box:=PanelContainer.new();badge_box.custom_minimum_size=Vector2(30,32);badge_box.size_flags_vertical=Control.SIZE_SHRINK_CENTER;badge_box.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge_box.add_theme_stylebox_override("panel",UI.box(UI.TEAL if selected else Color("e4f3ff"),Color("b3d5ed"),4,2));row.add_child(badge_box)
   var badge:=label(char(65+i),18,true,Color.WHITE if selected else UI.INK);badge.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge_box.add_child(badge)
   var caption:=label(Data.answer_name(type_index,language),16,true);caption.text=Data.answer_name(type_index,language);caption.size_flags_horizontal=Control.SIZE_EXPAND_FILL;caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(caption)
-  if selected:
-   var tick:=label("✓",18,true,UI.TEAL);tick.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(tick)
   choice.tooltip_text=caption.text
   choices.add_child(choice)
  var saved:=label(tr_text("Answer saved. Results appear after all 6 questions." if int(state.answers[index])>=0 else "Select one answer.","အဖြေမှတ်ထားပြီးပါပြီ။ ၆ ခုလုံးဖြေပြီးမှ ရလဒ်ပြပါမယ်။" if int(state.answers[index])>=0 else "အဖြေတစ်ခု ရွေးပါ။","回答を保存しました。6問の回答後に結果を表示します。" if int(state.answers[index])>=0 else "答えを1つ選んでください。"),14,false,UI.MUTED);saved.name="Stage7SavedAnswerHint";right.add_child(saved)
