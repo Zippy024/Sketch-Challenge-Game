@@ -693,7 +693,7 @@ func _build_ui() -> void:
 	var text_container: VBoxContainer = VBoxContainer.new()
 	text_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	text_container.add_theme_constant_override("separation", 8)
+	text_container.add_theme_constant_override("separation", 4)
 	dialog_scroll.add_child(text_container)
 
 	request_label = _rich_label(16, "102c51")
@@ -711,6 +711,8 @@ func _build_ui() -> void:
 	feedback_label = _label("", 14, "99534c")
 	feedback_label.visible = false
 	text_container.add_child(feedback_label)
+	feedback_label.resized.connect(func():
+		if feedback_label.visible:dialog_scroll.ensure_control_visible.call_deferred(feedback_label))
 
 	var meter_row:=HBoxContainer.new()
 	meter_row.name="ConversationSpeakingRow"
@@ -899,15 +901,15 @@ func _build_ui() -> void:
 
 	_build_reference_popup(loaded_tex)
 
-func _style_request_text() -> void:
+func _style_request_text(verdict: bool=false) -> void:
 	request_label.language={"jp":"ja","mm":"my","en":"en"}[current_lang]
 	request_label.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY if current_lang in ["jp","mm"] else TextServer.AUTOWRAP_WORD_SMART
 	var dialogue_font:=UI.font(false,current_lang).duplicate() as FontVariation
 	dialogue_font.spacing_top=0
 	dialogue_font.spacing_bottom=0
 	request_label.add_theme_font_override("normal_font",dialogue_font)
-	request_label.add_theme_font_size_override("normal_font_size",16)
-	request_label.add_theme_constant_override("line_separation",6)
+	request_label.add_theme_font_size_override("normal_font_size",15 if verdict else 16)
+	request_label.add_theme_constant_override("line_separation",1 if verdict else 6)
 
 func _update_lang_buttons_style() -> void:
 	if is_instance_valid(request_label):
@@ -938,8 +940,8 @@ func _switch_language(lang: String) -> void:
 	UI.style_customer_name(speaker_name_label)
 	_sync_stage1_retry_text()
 	if last_eval_state == "correct":
-		request_label.visible = false
-		feedback_divider.visible = false
+		request_label.visible = true
+		feedback_divider.visible = true
 		feedback_label.visible = true
 		feedback_label.text = DIALOGUE_TEXTS[current_lang]["correct"]
 		# Hide the button while the current-language thank-you voice is playing.
@@ -982,11 +984,12 @@ func _open_reference_popup() -> void:
 		popup_overlay.call("open_popup")
 		popup_viewer.play_boundary_hint()
 
-# Keep the conversation at the beginning instead of jumping down while typing.
+# Follow the response only after the question has finished.
 func _scroll_dialog_to_bottom() -> void:
 	await get_tree().process_frame
 	if is_instance_valid(dialog_scroll):
-		dialog_scroll.scroll_vertical = 0
+		if feedback_label.visible:dialog_scroll.ensure_control_visible(feedback_label)
+		else:dialog_scroll.scroll_vertical = 0
 
 func _type_rich_text(target_rich: RichTextLabel, bbcode_msg: String, duration: float = 1.6) -> void:
 	typing_token += 1
@@ -1137,11 +1140,10 @@ func _confirm() -> void:
 		StageRating.finish(1)
 		Progress.unlock_level(2)
 		last_eval_state = "correct"
-		request_label.visible = false
-		feedback_divider.visible = false
+		request_label.visible = true
+		feedback_divider.visible = true
 		feedback_label.visible = true
 		UI.set_customer_feedback(dialog_bubble,"correct")
-		feedback_label.add_theme_color_override("font_color", Color("14532d"))
 		_set_status("Please wait for the customer to finish speaking.", false, true)
 		feedback_label.text = DIALOGUE_TEXTS[current_lang]["correct"]
 		_play_voice("correct")
@@ -1155,8 +1157,6 @@ func _confirm() -> void:
 		feedback_divider.visible = true
 		feedback_label.visible = true
 		UI.set_customer_feedback(dialog_bubble,"incorrect")
-		feedback_divider.color = Color("d6a49a")
-		feedback_label.add_theme_color_override("font_color", Color("b91c1c"))
 		_set_status("Red highlighted parts on the drawing are incorrect. Click 'Try Again'.", true)
 		feedback_label.text = DIALOGUE_TEXTS[current_lang]["wrong"]
 		_play_voice("wrong")
@@ -1186,7 +1186,13 @@ func _voice_path(kind: String) -> String:
 	return ""
 
 func _play_voice(kind: String) -> void:
+	_style_request_text(kind in ["correct","wrong"])
 	_stop_voice()
+	if kind in ["correct","wrong"]:
+		request_label.text=UI.bullet_text(DIALOGUE_TEXTS[current_lang]["request"])
+		request_label.visible_characters=-1
+		UI.style_verdict_text(feedback_label,kind=="correct")
+		feedback_divider.color=UI.verdict_rule(kind=="correct")
 	voice_kind = kind
 	if kind=="talk":
 		conversation_finished=false

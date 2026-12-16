@@ -104,15 +104,26 @@ static func style_customer_name(control: Label) -> void:
 	control.clip_text=true
 	control.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	control.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-	control.set_meta("locale_preserve_font_role",true)
+	control.set_meta("locale_font_role","customer_name")
 
 static func style_dialogue_label(control: Label, lang: String) -> void:
 	control.language={"jp":"ja","mm":"my","en":"en"}[lang]
-	control.set_meta("locale_preserve_font_role",true)
+	control.set_meta("locale_font_role","dialogue")
 	control.add_theme_font_override("font",font(false,lang))
 	control.add_theme_font_size_override("font_size",16)
 	control.add_theme_constant_override("line_spacing",6)
 	control.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY if lang in ["jp","mm"] else TextServer.AUTOWRAP_WORD_SMART
+
+static func verdict_rule(correct: bool) -> Color:
+	return Color("75bd9a") if correct else Color("eb6a77")
+
+static func style_verdict_text(control: Label,correct: bool) -> void:
+	style_dialogue_label(control,Progress.get_language())
+	control.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+	control.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	control.add_theme_color_override("font_color",Color("167044") if correct else Color("b91c1c"))
+	control.add_theme_font_size_override("font_size",15)
+	control.add_theme_constant_override("line_spacing",1)
 
 static func refresh_language_theme(root: Control) -> void:
 	if root.theme == null or root.theme.default_font != font():
@@ -642,17 +653,22 @@ static func customer(parent: Control) -> Dictionary:
 	scroller.name="CustomerDialogueScroll"
 	scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	scroller.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	bubble.add_child(scroller)
+	# Keep the result above the scrollable request in every customer panel.
+	var shell:=VBoxContainer.new()
+	shell.add_theme_constant_override("separation",8)
+	bubble.add_child(shell)
+	add_customer_feedback(bubble,shell)
+	shell.add_child(scroller)
 	var dialogue := VBoxContainer.new()
 	dialogue.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	dialogue.add_theme_constant_override("separation",9)
 	scroller.add_child(dialogue)
-	add_customer_feedback(bubble,dialogue)
 	var question := label("",16,false,Color("15335e"))
 	question.set_script(preload("res://SharpDialogueLabel.gd"))
 	style_dialogue_label(question,Progress.get_language())
 	question.set_meta("locale_ignore",true)
 	dialogue.add_child(question)
+	bubble.set_meta("request_label",question)
 	var voice := HBoxContainer.new()
 	voice.name="ConversationSpeakingRow"
 	voice.alignment=BoxContainer.ALIGNMENT_END
@@ -687,37 +703,50 @@ static func request_plate() -> StyleBoxTexture:
 	return style
 
 static func conversation_style(state: String="neutral") -> StyleBoxFlat:
-	var accent:=SUCCESS if state=="correct" else FAILURE
 	var fill:=SPEECH
-	if state=="incorrect":fill=Color("eed5db")
-	elif state=="correct":fill=Color("c4e5d9")
 	var edge:=EDGE
-	if state!="neutral":
-		fill=fill.lerp(accent,FEEDBACK_TINT)
-		edge=edge.lerp(accent,0.22)
-	var style:=box(fill,edge,18,12)
+	if state=="incorrect":
+		fill=Color("fff8f7")
+		edge=Color("ed9a98")
+	elif state=="correct":
+		fill=Color("f4fcf8")
+		edge=Color("64c5a0")
+	var style:=box(fill,edge,18,12 if state=="neutral" else 9)
 	style.set_border_width_all(2)
 	style.shadow_size=0
 	return style
+
+static func verdict_texture(correct: bool) -> Texture2D:
+	var color: String="#00855e" if correct else "#d83e48"
+	var path: String="M6 12l4 4 8-8" if correct else "M8 8l8 8M16 8l-8 8"
+	return Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="11.5" fill="%s"/><path d="%s" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'%[color,path])
+
+static func verdict_icon(correct: bool,side: int=18) -> TextureRect:
+	var mark:=TextureRect.new()
+	mark.name="AnswerVerdictIcon"
+	mark.custom_minimum_size=Vector2(side,side)
+	mark.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	mark.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	mark.texture=verdict_texture(correct)
+	return mark
 
 static func add_customer_feedback(bubble: PanelContainer,feedback_parent: VBoxContainer) -> void:
 	# A separate feedback chip below the request tab, above the speech text.
 	var badge:=PanelContainer.new()
 	badge.name="CustomerAnswerBadge"
-	badge.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	badge.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	badge.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	feedback_parent.add_child(badge)
 	var row:=HBoxContainer.new()
 	row.add_theme_constant_override("separation",7)
 	badge.add_child(row)
-	var mark:=TextureRect.new()
-	mark.name="AnswerVerdictIcon"
-	mark.custom_minimum_size=Vector2(18,18)
-	mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	row.add_child(mark)
+	row.add_child(verdict_icon(true,20))
 	var caption:=inline_label("",14,true)
 	caption.name="CustomerAnswerLabel"
+	caption.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	caption.add_theme_color_override("font_color",Color.WHITE)
 	row.add_child(caption)
 	badge.hide()
@@ -733,22 +762,30 @@ static func set_customer_feedback(bubble: PanelContainer,state: String,animate: 
 	var changed: bool=str(bubble.get_meta("answer_state","neutral"))!=state
 	bubble.set_meta("answer_state",state)
 	bubble.set_meta("tint_strength",0.0 if state=="neutral" else FEEDBACK_TINT)
-	var previous:=bubble.get_theme_stylebox("panel") as StyleBoxFlat
 	var surface:=conversation_style(state)
-	var target:=surface.bg_color
-	if changed and animate and previous:surface.bg_color=previous.bg_color
 	bubble.set_meta("gloss_kind","")
 	bubble.add_theme_stylebox_override("panel",surface)
 	if state=="neutral":Gloss.bind_panel(bubble,"speech",surface)
-	var old: Variant=bubble.get_meta("feedback_tween") if bubble.has_meta("feedback_tween") else null
-	if old is Tween and old.is_valid():old.kill()
-	if changed and animate and bubble.is_inside_tree():
-		var tween:=bubble.create_tween()
-		bubble.set_meta("feedback_tween",tween)
-		tween.tween_property(surface,"bg_color",target,0.24).set_trans(Tween.TRANS_SINE)
+	if bubble.has_meta("request_label"):
+		var request: Label=bubble.get_meta("request_label")
+		request.get_parent().add_theme_constant_override("separation",9 if state=="neutral" else 4)
+		if state=="neutral":style_dialogue_label(request,Progress.get_language())
+		else:
+			request.add_theme_font_size_override("font_size",15)
+			request.add_theme_constant_override("line_spacing",1)
+	# Keep the audio meter on the status line, freeing space for the spoken text.
+	var voice:=bubble.find_child("ConversationSpeakingRow",true,false) as HBoxContainer
+	if voice:
+		var row:=badge.get_child(0)
+		if state!="neutral" and voice.get_parent()!=row:
+			voice.set_meta("dialogue_parent",voice.get_parent())
+			voice.reparent(row,false)
+		elif state=="neutral" and voice.get_parent()==row:
+			voice.reparent(voice.get_meta("dialogue_parent"),false)
+			voice.remove_meta("dialogue_parent")
 	badge.visible=state!="neutral"
 	if not badge.visible:return
-	var accent:=Color("237454") if state=="correct" else Color("a84655")
+	var accent:=Color("006848") if state=="correct" else Color("a82432")
 	var style:=box(Color("e7f6ee") if state=="correct" else Color("fff0f2"),Color("a5d9be") if state=="correct" else Color("e9b7c0"),10,4)
 	style.content_margin_left=9
 	style.content_margin_right=9
@@ -758,14 +795,30 @@ static func set_customer_feedback(bubble: PanelContainer,state: String,animate: 
 	verdict_label.text=text("Correct" if state=="correct" else "Incorrect")
 	verdict_label.add_theme_color_override("font_color",accent)
 	var verdict_icon:=badge.find_child("AnswerVerdictIcon",true,false) as TextureRect
-	verdict_icon.texture=icon("check" if state=="correct" else "close")
-	verdict_icon.modulate=accent
+	verdict_icon.texture=verdict_texture(state=="correct")
 	if changed and animate:
 		badge.scale=Vector2(0.94,0.94)
 		badge.modulate.a=0.3
 		var pop:=badge.create_tween().set_parallel()
 		pop.tween_property(badge,"scale",Vector2.ONE,0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		pop.tween_property(badge,"modulate:a",1.0,0.18)
+
+# Stages 1 and 4 grade a batch of answers, without a narrated verdict.
+static func review_summary(parent: VBoxContainer,correct: bool,message: Label) -> void:
+	var panel:=PanelContainer.new()
+	panel.name="ReviewSummary"
+	parent.add_child(panel)
+	var stack:=VBoxContainer.new()
+	stack.add_theme_constant_override("separation",5)
+	panel.add_child(stack)
+	add_customer_feedback(panel,stack)
+	set_customer_feedback(panel,"correct" if correct else "incorrect",false)
+	var divider:=ColorRect.new()
+	divider.custom_minimum_size.y=1
+	divider.color=verdict_rule(correct)
+	stack.add_child(divider)
+	style_verdict_text(message,correct)
+	stack.add_child(message)
 
 static func go_home(owner: Node) -> void:
 	if not is_instance_valid(owner):return

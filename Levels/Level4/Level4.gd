@@ -168,13 +168,6 @@ func _build() -> void:
 	_customer_bubble = customer.bubble
 	_customer_question = customer.question
 	_dialogue_scroll=customer.dialogue.get_parent() as ScrollContainer
-	# Keep the verdict badge visible while the conversation scrolls beneath it.
-	var verdict_badge:=_customer_bubble.get_meta("feedback_badge",null) as PanelContainer
-	if is_instance_valid(verdict_badge):
-		verdict_badge.get_parent().remove_child(verdict_badge)
-		_customer_bubble.remove_child(_dialogue_scroll)
-		var dialogue_shell:=VBoxContainer.new();dialogue_shell.add_theme_constant_override("separation",8)
-		_customer_bubble.add_child(dialogue_shell);dialogue_shell.add_child(verdict_badge);dialogue_shell.add_child(_dialogue_scroll)
 	_feedback_scroll = ScrollContainer.new()
 	_feedback_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_feedback_scroll.custom_minimum_size.y = 108
@@ -811,9 +804,6 @@ func _show_result(animate_new: bool = false) -> void:
 		_completion_pending=correct
 		_set_speech_ready(not _voice.speak(verdict_text,Progress.get_language()))
 		if correct and _speech_ready:_complete_after_speech.call_deferred()
-		if correct:
-			get_tree().create_timer(1.0,false).timeout.connect(func():
-				if is_instance_valid(_customer_bubble):UI.set_customer_feedback(_customer_bubble,"neutral"))
 	if is_instance_valid(_review_model): _review_model.set_error_categories([])
 
 	UI.set_customer_feedback(_customer_bubble,"correct" if correct else "incorrect")
@@ -840,12 +830,11 @@ func _render_feedback_history(animate_new: bool) -> void:
 		_feedback=UI.label(message,16,false)
 		_feedback.name="EquipmentResultMessage_%d"%i
 		_feedback.set_meta("locale_ignore",true)
-		UI.style_dialogue_label(_feedback,Progress.get_language())
-		_feedback.add_theme_color_override("font_color",Color("167044") if correct else Color("b91c1c"))
-		var entry:=VBoxContainer.new();entry.add_theme_constant_override("separation",8)
+		UI.style_verdict_text(_feedback,correct)
+		var entry:=VBoxContainer.new();entry.add_theme_constant_override("separation",4)
 		_feedback_rows.add_child(entry)
 		var separator:=HSeparator.new();separator.name="FeedbackDivider_%d"%i
-		var rule:=StyleBoxLine.new();rule.color=Color("75bd9a") if correct else Color("eb6a77");rule.thickness=1
+		var rule:=StyleBoxLine.new();rule.color=UI.verdict_rule(correct);rule.thickness=1
 		separator.add_theme_stylebox_override("separator",rule);entry.add_child(separator);entry.add_child(_feedback)
 		if animate_new and i==_feedback_history.size()-1:_result_reveal=_reveal_caption(_feedback)
 	if is_instance_valid(_feedback) and is_instance_valid(_dialogue_scroll):

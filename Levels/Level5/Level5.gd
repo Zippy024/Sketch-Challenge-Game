@@ -91,12 +91,6 @@ func _build() -> void:
  var left:=VBoxContainer.new();left.size_flags_horizontal=Control.SIZE_EXPAND_FILL;left.add_theme_constant_override("separation",18);split.add_child(left)
  var customer:=UI.customer(left);_bubble=customer.bubble;_question=customer.question;_bubble.custom_minimum_size.y=0
  _dialogue_scroll=customer.dialogue.get_parent() as ScrollContainer
- var verdict_badge:=_bubble.get_meta("feedback_badge",null) as PanelContainer
- if is_instance_valid(verdict_badge):
-  verdict_badge.get_parent().remove_child(verdict_badge)
-  _bubble.remove_child(_dialogue_scroll)
-  var dialogue_shell:=VBoxContainer.new();dialogue_shell.add_theme_constant_override("separation",8)
-  _bubble.add_child(dialogue_shell);dialogue_shell.add_child(verdict_badge);dialogue_shell.add_child(_dialogue_scroll)
  _feedback_rows=VBoxContainer.new();_feedback_rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL;_feedback_rows.add_theme_constant_override("separation",6)
  _feedback_rows.visible=not _feedback_history.is_empty()
  customer.dialogue.add_child(_feedback_rows)
@@ -385,22 +379,27 @@ func _make_error_item_card(index: int,key: String,wrong: bool,inline: bool=false
  style.set_border_width_all(2 if wrong else 1);style.content_margin_left=12;style.content_margin_right=12;style.content_margin_top=8;style.content_margin_bottom=8;style.shadow_size=0
  card.add_theme_stylebox_override("panel",style)
  var entered: String=str(dimension_values.get(key,"")).strip_edges()
- var val_text: String="%s  %s"%[entered if not entered.is_empty() else "-","✕" if wrong else "✓"]
+ var val_text: String=entered if not entered.is_empty() else "-"
  var title:=_label(_error_item_title(index),12,true)
  title.add_theme_color_override("font_color",Color("991b1b") if wrong else Color("065f46"))
  var val_label:=_label(val_text,16,true)
  val_label.autowrap_mode=TextServer.AUTOWRAP_OFF
  val_label.add_theme_color_override("font_color",Color("dc2626") if wrong else Color("059669"))
+ var value_row:=HBoxContainer.new()
+ value_row.add_theme_constant_override("separation",6)
+ value_row.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+ value_row.add_child(val_label)
+ value_row.add_child(UI.verdict_icon(not wrong,16))
  if inline:
   card.custom_minimum_size.y=50
   var row:=HBoxContainer.new();row.size_flags_horizontal=Control.SIZE_EXPAND_FILL;row.size_flags_vertical=Control.SIZE_SHRINK_CENTER;row.add_theme_constant_override("separation",8);card.add_child(row)
   title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;title.size_flags_vertical=Control.SIZE_SHRINK_CENTER;row.add_child(title)
-  val_label.size_flags_horizontal=Control.SIZE_SHRINK_END;val_label.size_flags_vertical=Control.SIZE_SHRINK_CENTER;row.add_child(val_label)
+  row.add_child(value_row)
  else:
   card.custom_minimum_size.y=68
   var col:=VBoxContainer.new();col.size_flags_vertical=Control.SIZE_SHRINK_CENTER;col.add_theme_constant_override("separation",4);card.add_child(col)
   col.add_child(title)
-  col.add_child(val_label)
+  col.add_child(value_row)
  return card
 func _build_error_review(parent: VBoxContainer) -> void:
  var mismatches: Array=_dimension_review.get("mismatches",[])
@@ -424,8 +423,14 @@ func _build_error_review(parent: VBoxContainer) -> void:
  var dw_style:=UI.box(Color("ecfdf5") if drawing_ok else Color("fef2f2"),Color("86efac") if drawing_ok else Color("ef4444"),10,0)
  dw_style.set_border_width_all(1);dw_style.content_margin_left=10;dw_style.content_margin_right=10;dw_style.content_margin_top=2;dw_style.content_margin_bottom=2;dw_style.shadow_size=0
  dw_pill.add_theme_stylebox_override("panel",dw_style);dw_pill.size_flags_horizontal=Control.SIZE_SHRINK_END;sum_right.add_child(dw_pill)
- var dw_lbl:=_label(_tr("Dishwasher symbol: %s","Dishwasher ပုံစံ: %s","食洗機図面: %s")%("✓" if drawing_ok else "✕"),12,true)
- dw_lbl.autowrap_mode=TextServer.AUTOWRAP_OFF;dw_lbl.add_theme_color_override("font_color",Color("059669") if drawing_ok else Color("dc2626"));dw_pill.add_child(dw_lbl)
+ var dw_row:=HBoxContainer.new()
+ dw_row.add_theme_constant_override("separation",6)
+ dw_pill.add_child(dw_row)
+ var dw_lbl:=_label(_tr("Dishwasher symbol","Dishwasher ပုံစံ","食洗機図面"),12,true)
+ dw_lbl.autowrap_mode=TextServer.AUTOWRAP_OFF
+ dw_lbl.add_theme_color_override("font_color",Color("065f46") if drawing_ok else Color("991b1b"))
+ dw_row.add_child(dw_lbl)
+ dw_row.add_child(UI.verdict_icon(drawing_ok,16))
  var track:=PanelContainer.new();track.custom_minimum_size=Vector2(210,12)
  var track_style:=UI.box(Color("fee2e2"),Color("fca5a5"),6,0);track_style.set_border_width_all(1);track_style.shadow_size=0
  track.add_theme_stylebox_override("panel",track_style);sum_right.add_child(track)
@@ -519,9 +524,6 @@ func _show_result(animate_new: bool=false) -> void:
   var message:=_verdict_text(correct,kind)
   _speech_ready=not _voice.speak(message,Progress.get_language())
   if correct and _speech_ready:_complete_after_speech.call_deferred()
-  if correct:
-   get_tree().create_timer(1.0,false).timeout.connect(func():
-    if is_instance_valid(_bubble):UI.set_customer_feedback(_bubble,"neutral"))
  UI.set_customer_feedback(_bubble,"correct" if correct else "incorrect")
 func _restore_customer_verdict() -> void:
  var state: String="neutral"
@@ -539,12 +541,11 @@ func _render_feedback_history(animate_new: bool) -> void:
   _feedback=UI.label(message,16,false)
   _feedback.name="Level5ResultMessage_%d"%i
   _feedback.set_meta("locale_ignore",true)
-  UI.style_dialogue_label(_feedback,Progress.get_language())
-  _feedback.add_theme_color_override("font_color",Color("167044") if correct else Color("b91c1c"))
-  var entry:=VBoxContainer.new();entry.add_theme_constant_override("separation",8)
+  UI.style_verdict_text(_feedback,correct)
+  var entry:=VBoxContainer.new();entry.add_theme_constant_override("separation",4)
   _feedback_rows.add_child(entry)
   var separator:=HSeparator.new();separator.name="Level5FeedbackDivider_%d"%i
-  var rule:=StyleBoxLine.new();rule.color=Color("75bd9a") if correct else Color("eb6a77");rule.thickness=1
+  var rule:=StyleBoxLine.new();rule.color=UI.verdict_rule(correct);rule.thickness=1
   separator.add_theme_stylebox_override("separator",rule);entry.add_child(separator);entry.add_child(_feedback)
   if animate_new and i==_feedback_history.size()-1:_result_reveal=_reveal_caption(_feedback)
  if is_instance_valid(_feedback) and is_instance_valid(_dialogue_scroll):

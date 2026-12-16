@@ -20,14 +20,20 @@ func _ready() -> void:
  var title:=UI.label(tr_text("Stage 4 · Answer review","အဆင့် ၄ · အဖြေစစ်ဆေးချက်","ステージ4・回答結果"),25,true)
  title.text+="   ·   "+P.failure_text(3)
  title.name="Stage3ReviewTitle";stack.add_child(title)
- stack.add_child(UI.label(tr_text("All three sections must be correct to pass.","အပိုင်းသုံးခုလုံး မှန်ကန်မှ အဆင့် ၄ အောင်မြင်ပါမည်။","3つの項目すべて正解するとクリアです。"),16))
+ UI.review_summary(stack,false,UI.label(tr_text("All three sections must be correct to pass.","အပိုင်းသုံးခုလုံး မှန်ကန်မှ အဆင့် ၄ အောင်မြင်ပါမည်။","3つの項目すべて正解するとクリアです。"),16))
  var scroll:=ScrollContainer.new();scroll.name="Stage3ReviewScroll";scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;stack.add_child(scroll)
  var results:=VBoxContainer.new();results.size_flags_horizontal=Control.SIZE_EXPAND_FILL;results.add_theme_constant_override("separation",10);scroll.add_child(results)
  var status:=P.kitchen_section_status();var choices:=P.kitchen_choices();var parts:=P.kitchen_parts()
  var titles=[tr_text("Kitchen type","မီးဖိုချောင်ပုံစံ","キッチンタイプ"),tr_text("Layout detail","ပုံစံအသေးစိတ်","レイアウト詳細"),tr_text("Components","အစိတ်အပိုင်းများ","部材の名前")]
  for i in range(3):
   var column:=_result_panel(results,"SectionResult%d"%i,status[i])
-  column.add_child(UI.label(("✓ " if status[i] else "× ")+str(i+1)+" · "+titles[i],18,true,_ink(status[i])))
+  var heading:=HBoxContainer.new()
+  heading.add_theme_constant_override("separation",7)
+  column.add_child(heading)
+  heading.add_child(UI.verdict_icon(status[i]))
+  var section:=UI.label(str(i+1)+" · "+titles[i],18,true,_ink(status[i]))
+  section.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+  heading.add_child(section)
   if i<2:
    var selected: String=UI.text(OPTIONS[i][choices[i]]) if choices[i]>=0 else "—"
    var correct: String=UI.text(OPTIONS[i][P.KITCHEN_CORRECT[i]])
@@ -39,7 +45,13 @@ func _ready() -> void:
     var correct: bool=Parts.is_correct(part,parts.answers[part])
     var item:=_result_panel(grid,"ComponentResult%d"%part,correct)
     item.get_parent().size_flags_horizontal=Control.SIZE_EXPAND_FILL
-    item.add_child(UI.label(("✓ " if correct else "× ")+str(part+1)+" · "+_details(parts.answers[part],Parts.NAMES[part],correct),15,false,_ink(correct)))
+    var row:=HBoxContainer.new()
+    row.add_theme_constant_override("separation",7)
+    item.add_child(row)
+    row.add_child(UI.verdict_icon(correct))
+    var caption:=UI.label(str(part+1)+" · "+_details(parts.answers[part],Parts.NAMES[part],correct),15,false,_ink(correct))
+    caption.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    row.add_child(caption)
  var actions:=HBoxContainer.new();actions.add_theme_constant_override("separation",12);stack.add_child(actions)
  var retry:=UI.button(tr_text("Replay","ပြန်ကစားမည်","もう一度プレイ"),func():retry_requested.emit(),true,0,17)
  retry.name="Stage3Replay";retry.size_flags_horizontal=Control.SIZE_EXPAND_FILL;actions.add_child(retry)

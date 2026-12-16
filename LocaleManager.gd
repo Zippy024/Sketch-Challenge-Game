@@ -146,8 +146,8 @@ func _sync_typography(node: Node) -> void:
 	var code := UI.language_code(value)
 	if node is Label or node is Button or node is RichTextLabel:
 		node.language = code
-	if node is Label and node.get_meta("locale_preserve_font_role",false):
-		UI.style_customer_name(node)
+	if node is Label and node.has_meta("locale_font_role"):
+		if node.get_meta("locale_font_role")=="customer_name":UI.style_customer_name(node)
 		return
 	if node is Label or node is Button:
 		var control := node as Control

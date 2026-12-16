@@ -344,7 +344,7 @@ func _result_screen(parent: VBoxContainer) -> void:
   if int(state.answers[i])==int(Data.CORRECT[i]):correct+=1
  var score:=label(tr_text("%d / 6 correct","၆ ခုမှာ %d ခု မှန်ပါတယ်။","6問中 %d 問正解")%correct,20,true)
  score.name="Stage7ResultScore"
- parent.add_child(score)
+ UI.review_summary(parent,correct==6,score)
  var scroll:=ScrollContainer.new()
  scroll.name="Stage7ResultReview"
  scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -370,15 +370,7 @@ func _result_screen(parent: VBoxContainer) -> void:
   var question:=label(tr_text("Question %d","မေးခွန်း %d","問題 %d")%(position+1),17,true,ink)
   question.size_flags_horizontal=Control.SIZE_EXPAND_FILL
   line.add_child(question)
-  var mark:=TextureRect.new()
-  mark.custom_minimum_size=Vector2(21,21)
-  mark.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-  mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-  mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-  mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
-  mark.texture=UI.icon("check" if valid else "close",64)
-  mark.modulate=ink
-  line.add_child(mark)
+  line.add_child(UI.verdict_icon(valid,21))
   var verdict:=tr_text("Correct","မှန်","正解") if valid else tr_text("Incorrect","မှား","不正解")
   var status:=label(verdict,17,true,ink)
   status.autowrap_mode=TextServer.AUTOWRAP_OFF

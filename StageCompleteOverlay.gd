@@ -189,6 +189,8 @@ func _build_feedback(mission:String) -> void:
 	panel.add_child(stack)
 	stack.add_child(UI.label(_tr("Feedback","အဖြေစစ်ဆေးချက်","回答の確認")+"   ·   "+mission,23,true))
 	stack.add_child(UI.label(Progress.failure_text(stage_index),16,true,UI.MUTED))
+	if stage_index==3:
+		UI.review_summary(stack,true,UI.label(_tr("All three sections are correct.","အပိုင်းသုံးခုလုံး မှန်ပါတယ်။","3つの項目すべて正解です。")))
 	var scroll:=ScrollContainer.new()
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL

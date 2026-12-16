@@ -87,6 +87,12 @@ func run() -> void:
  assert(game._feedback!=null and game._voice.last_text==game._feedback.text and game._voice.playing)
  assert(not "ပဲ နော်" in game._feedback.text)
  assert(game.find_child("Level5ErrorSummaryCard",true,false)!=null and game.find_child("Level5ErrorDrawing",true,false)!=null)
+ for key in Dimensions.KEYS:
+  var result_card=game.find_child("Level5ErrorCard_"+key,true,false)
+  var symbol=result_card.find_child("AnswerVerdictIcon",true,false)
+  assert(symbol is TextureRect and symbol.texture==game.UI.verdict_texture(not key in game._dimension_review.mismatches))
+ var dishwasher=game.find_child("Level5ErrorDishwasherBadge",true,false)
+ assert(dishwasher.find_child("AnswerVerdictIcon",true,false).texture==game.UI.verdict_texture(Mission.drawing_correct(game.drawing)))
  var play_again:=game.find_child("Level5PlayAgainButton",true,false) as Button
  assert(play_again!=null and play_again.disabled)
  assert(game.find_child("Level5ErrorBottomBar",true,false).find_children("*","Button",true,false).size()==1)

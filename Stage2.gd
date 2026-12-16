@@ -301,6 +301,9 @@ func _build_ui() -> void:
 	dialogue.add_child(feedback_divider)
 	feedback_label = UI.label("",14)
 	dialogue.add_child(feedback_label)
+	var request_scroll:=dialogue.get_parent() as ScrollContainer
+	feedback_label.resized.connect(func():
+		if feedback_label.visible:request_scroll.ensure_control_visible.call_deferred(feedback_label))
 	var meter:=Meter.new()
 	meter.audio_player=voice_player
 	customer.voice.add_child(meter)
@@ -485,8 +488,8 @@ func _change_language(lang: String) -> void:
 	status_label.text = "AI CHECK · 3 MODELS" if _is_ai_configured() else "LOCAL CHECK · OFFLINE"
 
 	if last_eval_state == "good":
-		question_label.visible = false
-		feedback_divider.visible = false
+		question_label.visible = true
+		feedback_divider.visible = true
 		feedback_label.visible = true
 		_set_progress_state("completed")
 		progress_actions.hide()
@@ -599,11 +602,10 @@ func _show_check_result(correct: bool) -> void:
 		StageRating.finish(2)
 		Progress.complete(2)
 		last_eval_state = "good"
-		question_label.visible = false
-		feedback_divider.visible = false
+		question_label.visible = true
+		feedback_divider.visible = true
 		feedback_label.visible = true
 		UI.set_customer_feedback(bubble,"correct")
-		feedback_label.add_theme_color_override("font_color", Color("14532d"))
 		_set_progress_state("completed")
 		progress_actions.hide()
 		_play_voice("good")
@@ -617,8 +619,6 @@ func _show_check_result(correct: bool) -> void:
 		feedback_divider.visible = true
 		feedback_label.visible = true
 		UI.set_customer_feedback(bubble,"incorrect")
-		feedback_divider.color = Color("f87171")
-		feedback_label.add_theme_color_override("font_color", Color("b91c1c"))
 		_set_progress_state("incorrect")
 		_play_voice("needs")
 
@@ -712,6 +712,11 @@ func _voice_path(kind: String) -> String:
 
 func _play_voice(kind: String) -> void:
 	_stop_voice()
+	if kind in ["good","needs"]:
+		question_label.text=UI.bullet_text(str(QUESTIONS[current_lang]["question"]))
+		question_label.visible_characters=-1
+		UI.style_verdict_text(feedback_label,kind=="good")
+		feedback_divider.color=UI.verdict_rule(kind=="good")
 	if kind in ["question","needs"]:
 		_set_question_ready(false)
 	voice_kind = kind
