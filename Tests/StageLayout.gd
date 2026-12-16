@@ -23,6 +23,12 @@ func run() -> void:
 				assert(change_scene_to_file(P.scene_for_stage(stage))==OK)
 				await settle()
 				var scene=current_scene
+				var heading=scene.find_child("ReferencePlanHeading",true,false)
+				var skin:=heading.get_theme_stylebox("normal") as StyleBoxFlat
+				assert(skin.bg_color==Color("d6f1ff") and skin.border_width_left==0)
+				assert(skin.content_margin_left==44 and heading.has_node("ReferencePlanIcon"))
+				assert(heading.get_theme_font_size("font_size")==20)
+				if heading is Button:assert(not heading.flat and heading.pressed.has_connections())
 				var frames: Array[Rect2]=[
 					rect(scene,"Stage1Header" if stage==1 else "GameHeader"),
 					rect(scene,"Stage1CustomerCard" if stage==1 else "CustomerCard"),

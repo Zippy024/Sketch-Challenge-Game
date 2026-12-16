@@ -340,7 +340,7 @@ func _build() -> void:
 	_elevation_controls.add_child(UI.button("‹",func():
 		_turn_elevation(-1)
 	,false,38,14))
-	_elevation_label = UI.label("",12)
+	_elevation_label = UI.label("",14,true)
 	_elevation_label.custom_minimum_size.x = 64
 	_elevation_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_elevation_controls.add_child(_elevation_label)
@@ -411,15 +411,16 @@ func _style_toolbar() -> void:
 		UI.Gloss.disable_button(button)
 		button.set_meta("smooth_capsule",true)
 		preload("res://WelcomeStyle.gd").button(button,active,38,false,Color("0677c8"))
-		button.add_theme_font_size_override("font_size",14)
+		button.add_theme_font_size_override("font_size",15 if UI.text_locale(button.text)=="mm" else 14)
+		button.add_theme_font_override("font",UI.font_for_text(button.text,true))
 		for state in ["normal","pressed","hover","disabled"]:
 			var skin:=button.get_theme_stylebox(state) as StyleBoxFlat
 			if skin:
 				skin.set_corner_radius_all(19)
 				skin.set_border_width_all(1)
 				skin.border_color=Color("91b7dd") if state=="disabled" else (Color("0754cd") if active else Color("1568e2"))
-				skin.content_margin_left=8
-				skin.content_margin_right=8
+				skin.content_margin_left=11
+				skin.content_margin_right=11
 		for key in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:
 			button.add_theme_color_override(key,Color.WHITE if active else UI.INK)
 		button.add_theme_stylebox_override("hover_pressed",button.get_theme_stylebox("pressed"))
@@ -541,6 +542,8 @@ func _update_elevation_controls() -> void:
 		_technical_plan.elevation_side=_elevation_side;_technical_plan.queue_redraw()
 	var sides: Array=[_tr("Front","ရှေ့","正面"),_tr("Right","ညာ","右側面"),_tr("Rear","နောက်","背面"),_tr("Left","ဘယ်","左側面")]
 	_elevation_label.text=sides[_elevation_side]
+	_elevation_label.language=UI.language_code(_elevation_label.text)
+	_elevation_label.add_theme_font_override("font",UI.font_for_text(_elevation_label.text,true))
 
 func _update_completion() -> void:
 	if _missing_glow != null:_missing_glow.kill()

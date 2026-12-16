@@ -115,7 +115,8 @@ static func surface(kind: String,width: int,height: int) -> Texture2D:
 		body+='<path d="M20 %sQ70 %s 142 7" fill="none" stroke="#ffffff" stroke-width="3" opacity=".75"/><path d="M22 %sQ90 %s 154 9" fill="none" stroke="#48b7ef" stroke-width="1" opacity=".5"/>'%[str(h-10),str(h-4),str(h-9),str(h-7)]
 	if kind in ["frame","header"]:body+='<rect x="3" y="3" width="%d" height="%d" rx="%s" fill="none" stroke="#ffffff" stroke-width="1.0"/>'%[w-6,h-9,str(radius-2)]
 	if _surfaces.size()>=128:_surfaces.erase(_surfaces.keys()[0])
-	var texture=vector('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+body+'</svg>',2.0 if kind in ["tab","caption","panel","reference","primary","name"] else 1.0)
+	var markup:String='<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">'%[w,h]+defs+body+'</svg>'
+	var texture:=icon(markup) if kind=="name" else vector(markup,2.0 if kind in ["tab","caption","panel","reference","primary"] else 1.0)
 	_surfaces[key]=texture
 	return texture
 
@@ -144,6 +145,7 @@ static func refresh_panel(panel) -> void:
 	var kind=str(panel.get_meta("gloss_kind",""))
 	if kind.is_empty():return
 	panel.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	if kind=="name":panel.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if kind in ["panel","reference"]:
 		var native_style:=StyleBoxFlat.new()
 		native_style.bg_color=Color("ffffff")

@@ -308,7 +308,9 @@ func _build_ui() -> void:
 	var reference := UI.card_stack(left,true)
 	UI.frame_card(reference,"sidebar")
 	reference.get_parent().name="Stage2ReferenceCard"
-	var ref_title := UI.button("Reference Plan  ↗",_open_reference_popup,false,160,16)
+	var ref_title:=Button.new()
+	ref_title.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+	ref_title.pressed.connect(_open_reference_popup)
 	UI.reference_heading(ref_title)
 	reference.add_child(ref_title)
 	var texture := preload("res://reference_ps_stage2.png")

@@ -23,8 +23,5 @@ void fragment() {
 	float inset_aa=max(fwidth(inset),0.0001);
 	float inset_line=1.0-smoothstep(0.5-inset_aa*0.5,0.5+inset_aa*0.5,abs(inset));
 	color=mix(color,vec3(114.0,214.0,245.0)/255.0,inset_line*0.14);
-	float line_aa=max(fwidth(p.x),0.0001);
-	float divider=(1.0-smoothstep(0.5-line_aa*0.5,0.5+line_aa*0.5,abs(p.x-839.0)))*step(14.0,p.y)*step(p.y,50.0);
-	color=mix(color,vec3(139.0,219.0,242.0)/255.0,divider*0.5);
 	COLOR=vec4(color,1.0-smoothstep(1.5-aa*0.5,1.5+aa*0.5,d));
 }

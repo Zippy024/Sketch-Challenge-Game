@@ -50,12 +50,12 @@ func _flush() -> void:
 		var scale := transform.get_scale().abs()
 		
 		# Buttons use a tighter coverage ramp; panel smoothing keeps its existing width.
-		var button_like: bool=control is BaseButton or control is TextEdit or control is LineEdit or bool(control.get_meta("crisp_button_like",false))
+		var button_like: bool=(control is BaseButton and not control.has_meta("reference_heading")) or control is TextEdit or control is LineEdit or bool(control.get_meta("crisp_button_like",false))
 		var aa := clampf((1.0 if button_like else 1.25) / maxf(0.01, maxf(scale.x, scale.y)), 0.01, 10.0)
 		for state in STATES:
 			if not control.has_theme_stylebox(state): continue
 			var original := control.get_theme_stylebox(state)
-			if control.get_meta("smooth_capsule",false) and state in ["normal","hover","pressed","hover_pressed","disabled","focus"]:
+			if control.get_meta("smooth_capsule",false) and state in ["panel","normal","hover","pressed","hover_pressed","disabled","focus"]:
 				if control.size.x>=8 and control.size.y>=8:
 					_apply_capsule(control,state,original,scale)
 				continue
@@ -73,12 +73,18 @@ func _flush() -> void:
 # Rasterize only the small round controls at their actual screen size. Preserve
 # the original margins so measuring the button never depends on the texture.
 func _apply_capsule(control:Control,state:String,style:StyleBox,scale:Vector2) -> void:
-	var pixels:Vector2i=Vector2i((control.size*scale).round())
+	var rect:=preload("res://GlossSurfaces.gd").pixel_rect(control,Rect2(Vector2.ZERO,control.size))
+	var pixels:=Vector2i((rect.size*scale).round())
 	if pixels.x<6 or pixels.y<6 or style.get_meta("capsule_pixels",Vector2i.ZERO)==pixels:return
 	var source:StyleBox=style.get_meta("capsule_source",style)
 	if not source is StyleBoxFlat:return
 	var face:=StyleBoxTexture.new()
-	control.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	# Snap the face to physical pixels while keeping text and icons smoothly filtered.
+	control.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	face.expand_margin_left=-rect.position.x
+	face.expand_margin_top=-rect.position.y
+	face.expand_margin_right=rect.end.x-control.size.x
+	face.expand_margin_bottom=rect.end.y-control.size.y
 	var width:=maxi(2,roundi((3 if state=="focus" else 2)*scale.y))
 	var fill: String="none" if state=="focus" else "#"+source.bg_color.to_html(false)
 	var edge:Color=source.border_color

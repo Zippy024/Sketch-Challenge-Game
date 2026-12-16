@@ -724,15 +724,7 @@ func _build_ui() -> void:
 
 	# Reference Plan
 	var ref_title_btn: Button = Button.new()
-	ref_title_btn.text = "Reference Plan"
-	ref_title_btn.flat = true
-	ref_title_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	ref_title_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	ref_title_btn.add_theme_font_size_override("font_size", 19)
-	_stage1_bold(ref_title_btn)
-	ref_title_btn.icon = preload("res://Stage1Assets/plan.svg")
-	ref_title_btn.add_theme_color_override("font_color", Color("0c315b"))
-	ref_title_btn.add_theme_color_override("font_hover_color", Color("117489"))
 	ref_title_btn.pressed.connect(_open_reference_popup)
 	UI.reference_heading(ref_title_btn)
 

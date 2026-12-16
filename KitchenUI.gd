@@ -535,25 +535,45 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 static func reference_heading(control: Control) -> void:
 	control.name="ReferencePlanHeading"
 	control.set_meta("locale_ignore",true)
+	control.set_meta("reference_heading",true)
 	control.text="Reference Plan"
+	control.language="en"
 	control.custom_minimum_size.y=36
-	control.add_theme_font_override("font",font(true))
+	control.add_theme_font_override("font",font(true,"en"))
 	control.add_theme_font_size_override("font_size",20)
+	control.add_theme_color_override("font_color",INK)
+	var face:=box(Color("d6f1ff"),Color.TRANSPARENT,6,0)
+	face.set_border_width_all(0)
+	face.shadow_size=0
+	face.content_margin_left=44
+	control.add_theme_stylebox_override("normal",face)
 	if control is Button:
-		Gloss.disable_button(control)
-		control.text="Reference Plan"
-		control.icon=null
 		control.alignment=HORIZONTAL_ALIGNMENT_LEFT
-		for property in ["font_hover_color","font_pressed_color","font_focus_color","font_disabled_color"]:
-			control.add_theme_color_override(property,INK)
+		for state in ["hover","pressed","disabled","hover_pressed"]:
+			control.add_theme_stylebox_override(state,face)
+		for key in ["font_hover_color","font_pressed_color","font_focus_color","font_disabled_color"]:
+			control.add_theme_color_override(key,INK)
+		var focus:=box(Color.TRANSPARENT,TEAL,6,0)
+		focus.draw_center=false
+		focus.shadow_size=0
+		control.add_theme_stylebox_override("focus",focus)
 	elif control is Label:
 		control.autowrap_mode=TextServer.AUTOWRAP_OFF
-	decorate_heading(control,"plan")
-	control.add_theme_font_override("font",font(true,"en"))
-	control.language="en"
-	if control is Button:
-		for state in ["hover","pressed","disabled"]:
-			control.add_theme_stylebox_override(state,control.get_theme_stylebox("normal"))
+		control.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	var mark:=TextureRect.new()
+	mark.name="ReferencePlanIcon"
+	mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	mark.texture=icon("plan",20)
+	mark.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	mark.modulate=INK
+	control.add_child(mark)
+	mark.anchor_top=.5
+	mark.anchor_bottom=.5
+	mark.offset_left=12
+	mark.offset_right=32
+	mark.offset_top=-10
+	mark.offset_bottom=10
 
 static func customer_heading(parent: VBoxContainer) -> Label:
 	var tag := PanelContainer.new()

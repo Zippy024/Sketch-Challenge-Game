@@ -38,7 +38,9 @@ func _put(parent: Control, node: Control, rect: Rect2) -> void:
 func _caption(value: String, rect: Rect2, font_size: int, bold: bool = false, ink: Color = UI.INK, numeric: bool = false) -> Label:
 	# Establish the wrapping width before text can raise the label's minimum height.
 	var label := UI.label("", font_size, bold, ink)
-	if numeric:label.add_theme_font_override("font",UI.font(bold,"en"))
+	label.add_theme_font_override("font",UI.font(bold,"en") if numeric else UI.font_for_text(value,bold))
+	label.language=UI.language_code(value)
+	label.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_put(_design, label, rect)
@@ -58,8 +60,8 @@ func _panel(name: String, rect: Rect2, fill: Color, outline: Color, radius: int 
 func _svg(name: String, markup: String, rect: Rect2) -> TextureRect:
 	var sprite := TextureRect.new()
 	sprite.name = name
-	sprite.texture = UI.Gloss.vector(markup, 2.0)
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sprite.texture = UI.Gloss.icon(markup)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sprite.stretch_mode = TextureRect.STRETCH_SCALE
 	sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -128,7 +130,7 @@ func _ready() -> void:
 	var missions := ["LDK Boundary Drawing", "Pipe Shaft Q&A", "S-Class Kitchen Selection", "Kitchen Equipment Selection", "Dishwasher & Kitchen Dimensions"]
 	var mission_name := _tr("Kitchen Layout Awareness", "မီးဖိုချောင်ပုံစံများ လေ့လာမယ်", "キッチンレイアウト学習") if stage_index == 7 else UI.text(missions[clampi(stage_index-1, 0, missions.size()-1)])
 	if stage_index==4:mission_name=_tr("Kitchen Equipment Selection","မီးဖိုချောင်သုံး ပစ္စည်းများ ရွေးချယ်ခြင်း","キッチン設備の選択")
-	var mission := _caption(mission_name, Rect2(26,47,760,40),18,true,Color("dbf2ff"))
+	var mission := _caption(mission_name, Rect2(26,47,760,40),19,true,Color.WHITE)
 	mission.name = "CompletionMission"
 	for i in range(3):
 		var side:=106 if i==1 else 80
@@ -147,7 +149,7 @@ func _ready() -> void:
 		var field: String=["Time","Mistakes","Rating"][i]
 		_panel("Completion"+field+"Card",Rect2(x,316,232,118),fills[i],fills[i],18)
 		_stat_icon(i,x+96)
-		_caption(captions[i],Rect2(x+2,343,228,38),15,true,inks[i])
+		_caption(captions[i],Rect2(x+2,343,228,38),16,true,inks[i])
 		var value:=_caption(values[i],Rect2(x+2,375,228,48),26,true,UI.INK,true)
 		value.name="Completion"+field
 	var retry := _action("CompletionRetry", _tr("Retry", "ပြန်ကစားမည်", "もう一度"), Rect2(40,460,218,64), false, func(): retry_requested.emit())
@@ -252,7 +254,7 @@ func show_award() -> void:
 		create_tween().tween_property(_design, "modulate:a", 1.0, 0.27).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _fit() -> void:
-	var factor := maxf(0.1, minf(1.0, minf((size.x-32.0)/POPUP_SIZE.x, (size.y-32.0)/(POPUP_SIZE.y+70.0))))
+	var factor := maxf(0.1, minf(0.84, minf((size.x-32.0)/POPUP_SIZE.x, (size.y-32.0)/(POPUP_SIZE.y+70.0))))
 	_design.scale = Vector2.ONE*factor
 	_design.position = ((size-POPUP_SIZE*factor)*0.5+Vector2(0,35*factor)).round()
 
