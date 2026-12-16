@@ -30,17 +30,6 @@ jobs:
       - name: Checkout Godot source
         uses: actions/checkout@v4
 
-      - name: Verify Stage 10 configuration and request
-        shell: python
-        run: |
-          import subprocess
-          checks = [("Level10DefaultsAndRequest", "LEVEL10_DEFAULTS_REQUEST_PASS"), ("Level10HeaterAndRequest", "LEVEL10_HEATER_REQUEST_PASS"), ("Level6ConfigurationFeedback", "LEVEL6_CONFIGURATION_FEEDBACK_PASS"), ("Level6Installation", "LEVEL6_INSTALLATION_PASS")]
-          for scene, marker in checks:
-              result = subprocess.run(["godot", "--headless", "--audio-driver", "Dummy", "--path", ".", "res://Tests/" + scene + ".tscn", "--max-fps", "120", "--quit-after", "14400"], capture_output=True, text=True, timeout=150)
-              log = result.stdout + result.stderr
-              print(log, flush=True)
-              assert result.returncode == 0 and marker in log and "SCRIPT ERROR" not in log, scene
-
       - name: Install Godot 4.7.2 and Web export templates
         uses: chickensoft-games/setup-godot@v2
         with:
@@ -137,6 +126,17 @@ jobs:
         run: |
           import subprocess
           for scene, marker in [("EquipmentTwoD", "EQUIPMENT_TWO_D_OK"), ("EquipmentFeedback", "EQUIPMENT_FEEDBACK_OK"), ("EquipmentFeedbackCache", "EQUIPMENT_FEEDBACK_CACHE_OK"), ("EquipmentGuidanceLayout", "EQUIPMENT_GUIDANCE_LAYOUT_OK"), ("EquipmentRestartConfirm", "EQUIPMENT_RESTART_CONFIRM_OK"), ("EquipmentSelection", "EQUIPMENT_WORKSPACE_OK"), ("EquipmentTextReveal", "EQUIPMENT_TEXT_REVEAL_OK"), ("Level5Mission", "LEVEL5_MISSION_OK"), ("Level45Narration", "LEVEL45_NARRATION_OK")]:
+              result = subprocess.run(["godot", "--headless", "--audio-driver", "Dummy", "--path", ".", "res://Tests/" + scene + ".tscn", "--max-fps", "120", "--quit-after", "14400"], capture_output=True, text=True, timeout=150)
+              log = result.stdout + result.stderr
+              print(log, flush=True)
+              assert result.returncode == 0 and marker in log and "SCRIPT ERROR" not in log, scene
+
+      - name: Verify Stage 10 configuration and request
+        shell: python
+        run: |
+          import subprocess
+          checks = [("Level10DefaultsAndRequest", "LEVEL10_DEFAULTS_REQUEST_PASS"), ("Level10HeaterAndRequest", "LEVEL10_HEATER_REQUEST_PASS"), ("Level6ConfigurationFeedback", "LEVEL6_CONFIGURATION_FEEDBACK_PASS"), ("Level6Installation", "LEVEL6_INSTALLATION_PASS")]
+          for scene, marker in checks:
               result = subprocess.run(["godot", "--headless", "--audio-driver", "Dummy", "--path", ".", "res://Tests/" + scene + ".tscn", "--max-fps", "120", "--quit-after", "14400"], capture_output=True, text=True, timeout=150)
               log = result.stdout + result.stderr
               print(log, flush=True)
