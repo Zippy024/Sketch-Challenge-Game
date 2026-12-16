@@ -16,7 +16,11 @@ func run() -> void:
  game._finish()
  assert(game._finish_button.text==game.UI.answer_caption())
  assert(not game._feedback_scroll.visible)
- game._voice.stop();game._on_voice_finished()
+ await get_tree().create_timer(0.2).timeout
+ assert(game._voice.playing and game.find_child("EquipmentFeedbackOverlay",true,false)==null)
+ game._voice.seek(game._voice.stream.get_length()-0.08)
+ await game._voice.finished
+ if game._result_reveal.is_running():await game._result_reveal.finished
  await get_tree().process_frame
  await get_tree().create_timer(0.2).timeout
  assert(game.find_child("EquipmentFeedbackOverlay",true,false)!=null)

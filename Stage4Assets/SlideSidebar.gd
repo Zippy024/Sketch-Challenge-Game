@@ -33,8 +33,9 @@ func _ready() -> void:
 	_handle.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_handle.toggle_mode = true
 	_handle.add_theme_font_size_override("font_size",12)
-	for state in ["normal","hover","pressed","focus"]:
-		var style := UI.box(UI.INPUT,UI.EDGE,8,2)
+	_handle.add_theme_color_override("font_disabled_color",Color("526b84"))
+	for state in ["normal","hover","pressed","focus","disabled"]:
+		var style := UI.box(Color("e3eff8") if state=="disabled" else UI.INPUT,UI.EDGE,8,2)
 		style.shadow_size = 0
 		_handle.add_theme_stylebox_override(state,style)
 	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:

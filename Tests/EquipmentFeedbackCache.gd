@@ -22,7 +22,7 @@ func run() -> void:
  assert(game._customer_question.text==intro)
  assert(game.find_child("FeedbackDivider_0",true,false)!=null)
  assert(game._customer_bubble.get_meta("feedback_badge").visible)
- game._voice.stop();game._on_voice_finished()
+ game._voice.stop();await game._on_voice_finished()
  var start:int=Time.get_ticks_usec()
  await game._open_feedback()
  print("CACHED_FEEDBACK_OPEN_MS=",(Time.get_ticks_usec()-start)/1000.0)

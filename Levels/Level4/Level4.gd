@@ -57,6 +57,7 @@ var _elapsed: float = 0.0
 var _mistakes: int = 0
 var _launching_next: bool = false
 var _speech_ready: bool = false
+var _feedback_pending := false
 var _completion_pending: bool = false
 var _feedback_opening: bool = false
 signal feedback_preview_ready
@@ -276,8 +277,9 @@ func _build() -> void:
 		tab.add_theme_constant_override("icon_max_width",20)
 		tab.custom_minimum_size = Vector2(26,28)
 		tab.disabled = not _speech_ready
-		for state in ["normal","hover","pressed","focus"]:
-			var style := UI.box(UI.INPUT,UI.EDGE,8,2)
+		tab.add_theme_color_override("icon_disabled_color",Color("607f99"))
+		for state in ["normal","hover","pressed","focus","disabled"]:
+			var style := UI.box(Color("e3eff8") if state=="disabled" else UI.INPUT,UI.EDGE,8,2)
 			style.shadow_size = 0
 			tab.add_theme_stylebox_override(state,style)
 		_sidebar.rail.add_child(tab)
@@ -394,7 +396,7 @@ func _build() -> void:
 	_update_completion()
 	if not _last_result.is_empty():
 		_show_result()
-		if not _last_result.correct:_open_feedback.call_deferred()
+		if not _last_result.correct:_queue_feedback()
 		else:
 			_completion_pending=true
 			if _speech_ready:_complete_after_speech.call_deferred()
@@ -642,6 +644,7 @@ func _build_choices(parent: Control) -> void:
 				card.add_theme_stylebox_override(state,skin)
 		else:
 			card.add_theme_stylebox_override("normal",UI.box(Color.WHITE,UI.EDGE,12,0))
+			card.add_theme_stylebox_override("disabled",UI.box(Color("eff5fa"),UI.EDGE,12,0))
 			card.add_theme_stylebox_override("hover",UI.box(Color("e9f5ff"),UI.TEAL,12,0))
 			card.add_theme_stylebox_override("pressed",UI.box(Color("d6ebff"),UI.TEAL,12,0))
 		card.add_theme_stylebox_override("focus",UI.box(Color.TRANSPARENT,UI.TEAL,12,0))
@@ -675,17 +678,6 @@ func _build_choices(parent: Control) -> void:
 		if selected:
 			caption.add_theme_color_override("font_color",Color("006546"))
 			caption.add_theme_font_override("font",UI.font(true,"en"))
-			var mark:=TextureRect.new()
-			mark.name="EquipmentSelectedCheck"
-			mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
-			mark.texture=UI.Gloss.icon('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="11" fill="#008657" stroke="white" stroke-width="2"/><path d="M7 12l3.2 3.4L17 8.6" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-			mark.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			card.add_child(mark)
-			mark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-			mark.offset_left=-30
-			mark.offset_right=-6
-			mark.offset_top=6
-			mark.offset_bottom=30
 	_apply_error_blink()
 
 func _open_reference() -> void:
@@ -724,6 +716,7 @@ func _retry() -> void:
 	if is_instance_valid(_customer_question):_customer_question.text=""
 	_missing_prompt_requested=false;_floor_prompt_armed=false
 	_pending_review_categories.clear()
+	_feedback_pending=false
 	_completion_pending=false
 	_last_result.clear()
 	_feedback_history.clear()
@@ -740,6 +733,7 @@ func _try_again() -> void:
 	_feedback_history.clear()
 	_feedback=null
 	_missing_prompt_requested=false;_floor_prompt_armed=false
+	_feedback_pending=false
 	_completion_pending=false;_launching_next=false
 	_pending_review_categories.clear();_last_result.clear()
 	selections.assign(Catalog.empty_choices());step=0;_preview_completed=false
@@ -803,7 +797,7 @@ func _finish() -> void:
 		Progress.complete(4)
 	_update_completion()
 	_show_result(true)
-	if not _last_result.correct:_open_feedback()
+	if not _last_result.correct:_queue_feedback()
 
 func _show_result(animate_new: bool = false) -> void:
 	var correct: bool = _last_result.correct
@@ -905,7 +899,22 @@ func _go_home() -> void:
 	Progress.show_levels_on_open = false
 	get_tree().change_scene_to_file("res://GameMenu.tscn")
 
+func _queue_feedback() -> void:
+	# Prepare the 3D image during narration, keeping the customer visible.
+	_feedback_pending=true
+	_prepare_feedback_preview()
+	if _speech_ready:
+		_set_speech_ready(false)
+		_on_voice_finished.call_deferred()
+
 func _on_voice_finished() -> void:
+	if _feedback_pending:
+		if _result_reveal != null and _result_reveal.is_running():await _result_reveal.finished
+		if not is_inside_tree() or not _feedback_pending:return
+		_feedback_pending=false
+		_set_speech_ready(true)
+		_open_feedback()
+		return
 	_set_speech_ready(true)
 	if _completion_pending:_complete_after_speech()
 

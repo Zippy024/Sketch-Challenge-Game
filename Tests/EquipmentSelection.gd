@@ -51,10 +51,12 @@ func _run() -> void:
  game._go_step(1)
  game._select(Catalog.CATEGORIES[1].options[0][0])
  game._go_step(0)
- assert(game.find_child("EquipmentOption_sk001",true,false).has_node("EquipmentSelectedCheck"))
+ assert(game.find_child("EquipmentOption_sk001",true,false).get_meta("selected"))
  game._select(Catalog.CATEGORIES[0].options[1][0])
- assert(not game.find_child("EquipmentOption_sk001",true,false).has_node("EquipmentSelectedCheck"))
- assert(game.find_children("EquipmentSelectedCheck","TextureRect",true,false).size()==1)
+ assert(not game.find_child("EquipmentOption_sk001",true,false).get_meta("selected"))
+ assert(game.find_children("EquipmentSelectedCheck","TextureRect",true,false).is_empty())
+ var chosen=game.find_child("EquipmentOption_"+Catalog.CATEGORIES[0].options[1][0],true,false)
+ assert(chosen.get_meta("selected") and chosen.get_theme_stylebox("normal").bg_color==Color("daf7ed"))
  # Any category is available before the others have been answered.
  for category in [7,3,0,6,2,5,1,4]:
   game._go_step(category)
@@ -129,7 +131,7 @@ func _run() -> void:
  assert(game._customer_question.visible and not game._feedback_scroll.visible)
  assert(game._finish_button.text==game.UI.answer_caption() and game._blink==null)
  assert(game._review_model._error_meshes.is_empty())
- game._voice.stop();game._on_voice_finished()
+ game._voice.stop();await game._on_voice_finished()
  for category in range(Catalog.COUNT):
   game._go_step(category)
   game._select(request.CHOICES[category])
