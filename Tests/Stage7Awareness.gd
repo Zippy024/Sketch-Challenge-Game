@@ -322,7 +322,7 @@ func run() -> void:
  var home=preload("res://HomeProgress.gd").new();root.add_child(home);await settle()
  assert(home.find_child("HomeBestStars",true,false).get_meta("stars")==3)
  assert(home.find_child("HomeLastPlayed",true,false).get_meta("stage")==7)
- assert(home.find_child("HomeBestStars",true,false).find_child("ProgressCaption",true,false).text.contains("12"))
+ assert(home.find_child("HomeBestStars",true,false).find_child("ProgressCaption",true,false).text.contains(str(Rating.TARGET_SECONDS.size()*3)))
  home.queue_free()
  for pos in range(6):
   assert(game.find_child("Stage7QuestionResult%d"%pos,true,false).get_meta("correct"))
