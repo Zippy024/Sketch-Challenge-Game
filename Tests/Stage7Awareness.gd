@@ -30,7 +30,7 @@ func run() -> void:
  assert(not P.is_completed(7),"An older quiz result cannot clear the new picture-pair assessment")
  assert(migrated.visited.count(true)==8,"Quiz migration must retain the eight studied lessons")
  P.reset_progress();P.set_language("en")
- assert(P.available_stage_ids()==[7,1,2,3,4,5] and P.get_highest_unlocked()==7)
+ assert(P.available_stage_ids()==[7,1,2,3,4,5,10] and P.get_highest_unlocked()==10)
  for n in [6,8,9,10]:assert(not P.is_level_unlocked(n))
  P.complete(7);assert(not P.is_completed(7))
  assert(not P.awareness_begin_quiz() and not P.awareness_answer(0,0))

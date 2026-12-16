@@ -63,6 +63,17 @@ jobs:
               print(log, flush=True)
               assert result.returncode == 0 and marker in log and "SCRIPT ERROR" not in log, scene
 
+      - name: Verify Stage 10 configuration and request
+        shell: python
+        run: |
+          import subprocess
+          checks = [("Level10DefaultsAndRequest", "LEVEL10_DEFAULTS_REQUEST_PASS"), ("Level10HeaterAndRequest", "LEVEL10_HEATER_REQUEST_PASS"), ("Level6ConfigurationFeedback", "LEVEL6_CONFIGURATION_FEEDBACK_PASS"), ("Level6Installation", "LEVEL6_INSTALLATION_PASS")]
+          for scene, marker in checks:
+              result = subprocess.run(["godot", "--headless", "--audio-driver", "Dummy", "--path", ".", "res://Tests/" + scene + ".tscn", "--max-fps", "120", "--quit-after", "14400"], capture_output=True, text=True, timeout=150)
+              log = result.stdout + result.stderr
+              print(log, flush=True)
+              assert result.returncode == 0 and marker in log and "SCRIPT ERROR" not in log, scene
+
       - name: Verify Web export
         run: |
           mkdir -p /tmp/game-web-export

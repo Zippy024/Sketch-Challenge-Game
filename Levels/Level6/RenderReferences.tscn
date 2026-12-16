@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://Levels/Level6/RenderReferences.gd" id="1"]
+[node name="RenderReferences" type="Node"]
+script = ExtResource("1")

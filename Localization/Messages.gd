@@ -1,5 +1,6 @@
 extends RefCounted
 const MESSAGES = [
+	{"en":"Kitchen Configuration & Equipment","mm":"မီးဖိုချောင်ပုံစံနှင့် ပစ္စည်းရွေးချယ်ခြင်း","jp":"キッチンの構成と設備選択","aliases":[]},
 	{"en":"Pass Stage 3","mm":"အဆင့် ၃ အောင်ပါ","jp":"ステージ3をクリア","aliases":[]},
 	{"en":"Stage","mm":"အဆင့်","jp":"ステージ","aliases":[]},
 	{"en":"Start","mm":"စတင်မည်","jp":"スタート","aliases":[]},
@@ -183,6 +184,12 @@ const MESSAGES = [
 		"mm": "Dishwasher နှင့် မီးဖိုချောင် အတိုင်းအတာ",
 		"jp": "食洗機とキッチン寸法",
 		"aliases": ["Dishwasher & Drawing"]
+	},
+	{
+		"en": "Door & Inch Basics",
+		"mm": "တံခါးနှင့် Inches-mm အခြေခံ",
+		"jp": "ドア・インチ基礎",
+		"aliases": ["Door Zone Awareness", "Inches & Door Basics"]
 	},
 	{
 		"en": "Open stage",

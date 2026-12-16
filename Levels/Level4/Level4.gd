@@ -81,6 +81,8 @@ class ReviewPins:
 	var anchors:Array[Vector2]=[]
 	var texture_size:=Vector2.ONE
 	var categories:Array[int]=[]
+	var label_names:Array[String]=[]
+	var spread_all:bool=false
 	func _draw() -> void:
 		var factor:float=minf(size.x/texture_size.x,size.y/texture_size.y)
 		var drawn:Vector2=texture_size*factor
@@ -91,16 +93,20 @@ class ReviewPins:
 		for i in range(anchors.size()):
 			var category:int=categories[i]
 			var target:Vector2=offset+anchors[i]*factor
+			var right:bool=(i%2==1) if spread_all else category in [0,1,6,7]
+			var label_width:float=116 if spread_all else 94
 			var pos:Vector2=offset+slots[category]*drawn
-			var rect:=Rect2(pos,Vector2(94,26))
-			var right:bool=category in [0,1,6,7]
+			if spread_all:
+				var rows:int=ceili(anchors.size()/2.0)
+				pos=Vector2(size.x-label_width-8 if right else 8,40+floori(i/2.0)*maxf(30,(size.y-86)/maxi(1,rows)))
+			var rect:=Rect2(pos,Vector2(label_width,26))
 			var edge:Vector2=rect.position+Vector2(0 if right else rect.size.x,13)
 			draw_line(edge,target,Color(0.84,0.36,0.30,0.7),1.2,true)
 			draw_circle(target,3,red)
 			var style:=StyleBoxFlat.new();style.bg_color=Color("263f51");style.border_color=Color("263f51");style.set_border_width_all(1);style.set_corner_radius_all(8)
 			draw_style_box(style,rect)
 			draw_rect(Rect2(pos,Vector2(3,26)),red)
-			draw_string(ThemeDB.fallback_font,pos+Vector2(7,18),str(i+1).pad_zeros(2)+"  "+names[category],HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color.WHITE)
+			draw_string(ThemeDB.fallback_font,pos+Vector2(7,18),str(i+1).pad_zeros(2)+"  "+(label_names[i] if i<label_names.size() else names[category]),HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color.WHITE)
 
 
 func _process(delta: float) -> void:
@@ -133,6 +139,24 @@ func _category(index: int) -> String:
 func _option_label(option: Array) -> String:
 	return Catalog.display_name(option,Progress.get_language())
 
+func _configure_model(_model: Control) -> void:
+	pass
+
+func _create_technical_drawing() -> Control:
+	return preload("res://Levels/Level4/EquipmentTechnicalDrawing.gd").new()
+
+func _stage_number() -> int:
+	return 4
+
+func _customer_prompt() -> String:
+	return _tr("I'll provide a list of items for my kitchen. Could you draw the design accurately and show it to me?","ကျွန်မရဲ့ မီးဖိုချောင်အတွက် လိုအပ်တဲ့ ပစ္စည်း စာရင်းပေးပါ့မယ်၊ ဒီဇိုင်းလေး မှန်မှန်ကန်ကန်ဆွဲပြီး ပြပေးနိုင်လားရှင့်။","キッチンに必要な設備のリストをお渡しします。内容に合わせて正確にデザインして、見せていただけますか？")
+
+func _reference_texture() -> Texture2D:
+	return Catalog.request_texture(Progress.get_language())
+
+func _equipment_options(category: int) -> Array:
+	return Catalog.CATEGORIES[category].options
+
 func _build() -> void:
 	UI.refresh_language_theme(self)
 	# Match the other stages: no scene-level inset outside the shared page.
@@ -152,7 +176,7 @@ func _build() -> void:
 		if child == _voice: continue
 		remove_child(child)
 		child.queue_free()
-	var page := UI.page(self,4,_tr("Equipment selection","ပစ္စည်းအမျိုးအစား ရွေးချယ်ခြင်း","設備の種類を選択"),_open_game_menu,_change_lang,_request_restart)
+	var page := UI.page(self,_stage_number(),_tr("Equipment selection","ပစ္စည်းအမျိုးအစား ရွေးချယ်ခြင်း","設備の種類を選択"),_open_game_menu,_change_lang,_request_restart)
 	var shared_footer:=page.get_meta("frame_root").get_node_or_null("GameFooterBounds") as Control
 	if shared_footer!=null:shared_footer.hide()
 	var split := UI.workspace_split(page)
@@ -179,7 +203,7 @@ func _build() -> void:
 	customer.dialogue.add_child(_feedback_rows)
 	customer.dialogue.move_child(_feedback_rows,customer.voice.get_index())
 
-	customer.question.text = UI.bullet_text(_tr("I'll provide a list of items for my kitchen. Could you draw the design accurately and show it to me?","ကျွန်မရဲ့ မီးဖိုချောင်အတွက် လိုအပ်တဲ့ ပစ္စည်း စာရင်းပေးပါ့မယ်၊ ဒီဇိုင်းလေး မှန်မှန်ကန်ကန်ဆွဲပြီး ပြပေးနိုင်လားရှင့်။","キッチンに必要な設備のリストをお渡しします。内容に合わせて正確にデザインして、見せていただけますか？"))
+	customer.question.text = UI.bullet_text(_customer_prompt())
 	_question_reveal = _reveal_caption(_customer_question,previous_shown if previous_text == _customer_question.text else 0)
 	if previous_text != _customer_question.text:
 		_speech_ready = not _voice.speak(_customer_question.text,Progress.get_language())
@@ -211,7 +235,7 @@ func _build() -> void:
 	brief.add_child(open)
 	var plan := TextureRect.new()
 	plan.name = "EquipmentReferencePlan"
-	plan.texture = Catalog.request_texture(Progress.get_language())
+	plan.texture = _reference_texture()
 	plan.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	plan.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	plan.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -490,7 +514,7 @@ func _refresh_model(spin: bool = false) -> void:
 		_model_host.remove_child(_review_model)
 		_review_model.queue_free()
 	_review_model=null
-	_technical_plan=preload("res://Levels/Level4/EquipmentTechnicalDrawing.gd").new()
+	_technical_plan=_create_technical_drawing()
 	_technical_plan.choices.assign(selections)
 	_technical_plan.custom_minimum_size=Vector2(150,220)
 	_technical_plan.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -505,6 +529,7 @@ func _refresh_model(spin: bool = false) -> void:
 		model.custom_minimum_size=Vector2(150,220)
 		model.size_flags_vertical=Control.SIZE_EXPAND_FILL
 		model.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		_configure_model(model)
 		_model_host.add_child(model);_review_model=model
 		model.elevation_side=_elevation_side
 		if _view_mode=="3d" and had_pose and not bool(_review_pose.get("flat_view",false)):
@@ -604,6 +629,9 @@ func _paint_missing_glow(amount: float) -> void:
 		skin.shadow_size=roundi(7*amount)
 		skin.set_corner_radius_all(14)
 
+func _equipment_unavailable_reason(_category:int,_option_id:String) -> String:
+	return ""
+
 func _build_choices(parent: Control) -> void:
 	var surface := PanelContainer.new()
 	surface.add_theme_stylebox_override("panel",UI.box(UI.INPUT,Color("b4d2e3"),8,4))
@@ -615,7 +643,7 @@ func _build_choices(parent: Control) -> void:
 	cards.add_theme_constant_override("v_separation",8)
 	surface.add_child(cards)
 	var active: int = mini(step,Catalog.COUNT-1)
-	var options: Array = Catalog.CATEGORIES[active].options
+	var options: Array = _equipment_options(active)
 	for i in range(options.size()):
 		var option: Array = options[i]
 		var option_id: String = option[0]
@@ -625,7 +653,13 @@ func _build_choices(parent: Control) -> void:
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		card.tooltip_text = _option_label(option)
-		card.disabled = not _speech_ready
+		var unavailable:String=_equipment_unavailable_reason(active,option_id)
+		card.set_meta("unavailable_reason",unavailable)
+		card.disabled = not _speech_ready or not unavailable.is_empty()
+		if not unavailable.is_empty():
+			card.tooltip_text=unavailable
+			card.custom_minimum_size.y=220
+			card.add_theme_stylebox_override("disabled",UI.box(Color("f0f5f8"),Color("bacbd7"),12,0))
 		card.pressed.connect(_select.bind(option_id))
 		var selected:=selections[active]==option_id
 		card.set_meta("selected",selected)
@@ -653,7 +687,7 @@ func _build_choices(parent: Control) -> void:
 		stack.add_theme_constant_override("separation",8)
 		var art := Preview.new()
 		art.category = mini(step,Catalog.COUNT-1)
-		art.variant = i
+		art.variant = Catalog.CATEGORIES[active].options.find(option)
 		art.custom_minimum_size.y = 64
 		art.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		stack.add_child(art)
@@ -671,6 +705,11 @@ func _build_choices(parent: Control) -> void:
 		if selected:
 			caption.add_theme_color_override("font_color",Color("006546"))
 			caption.add_theme_font_override("font",UI.font(true,"en"))
+		if not unavailable.is_empty():
+			var notice:=UI.label(unavailable,10,false,Color("a14343"))
+			notice.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+			notice.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			stack.add_child(notice)
 	_apply_error_blink()
 
 func _open_reference() -> void:
@@ -681,7 +720,7 @@ func _request_restart() -> void:
 	if is_instance_valid(_restart_confirmation):return
 	_restart_was_paused=get_tree().paused
 	_restart_confirmation=preload("res://Stage4Assets/RestartConfirmation.gd").new()
-	_restart_confirmation.configure(4,Progress.get_language())
+	_restart_confirmation.configure(_stage_number(),Progress.get_language())
 	_restart_confirmation.confirmed.connect(_confirm_restart)
 	_restart_confirmation.canceled.connect(_cancel_restart)
 	add_child(_restart_confirmation)
@@ -924,7 +963,7 @@ func _set_speech_ready(ready: bool) -> void:
 			if tab != null: tab.disabled = not ready
 	if is_instance_valid(_choice_content):
 		for button in _choice_content.find_children("EquipmentOption_*","Button",true,false):
-			(button as Button).disabled = not ready
+			(button as Button).disabled = not ready or not str(button.get_meta("unavailable_reason","")).is_empty()
 	if is_instance_valid(_finish_button): _update_completion()
 	_update_elevation_controls()
 
@@ -1013,6 +1052,7 @@ func _prepare_feedback_preview() -> void:
 	if temporary:
 		if _kitchen_model_script==null:_kitchen_model_script=load(KITCHEN_MODEL_PATH)
 		model=_kitchen_model_script.new();model.choices.assign(selections)
+		_configure_model(model)
 		model.size=Vector2(760,570);model.position=Vector2(-5000,0)
 		add_child(model);model.set_view("3d")
 	var anchors:=_feedback_anchors_for(model)
@@ -1033,6 +1073,9 @@ func _prepare_feedback_preview() -> void:
 		_feedback_capture_count+=1
 	_feedback_preparing=false;feedback_preview_ready.emit()
 
+func _feedback_configuration_entries() -> Array[Dictionary]:
+	return []
+
 func _open_feedback() -> void:
 	if _last_result.is_empty() or _last_result.correct or _feedback_opening or find_child("EquipmentFeedbackOverlay",true,false)!=null:return
 	_feedback_opening=true
@@ -1044,14 +1087,16 @@ func _open_feedback() -> void:
 	var margin:=MarginContainer.new();margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left","right","top","bottom"]:margin.add_theme_constant_override("margin_"+side,40)
 	shade.add_child(margin)
-	var panel:=PanelContainer.new();panel.add_theme_stylebox_override("panel",UI.box(Color("f5f9fc"),UI.EDGE,20,24));margin.add_child(panel)
+	var panel:=PanelContainer.new();panel.name="FeedbackPanel";panel.add_theme_stylebox_override("panel",UI.box(Color("f5f9fc"),UI.EDGE,20,24));margin.add_child(panel)
 	var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",16);panel.add_child(stack)
 	var header:=HBoxContainer.new();stack.add_child(header)
 	var icon_frame:=PanelContainer.new();icon_frame.add_theme_stylebox_override("panel",UI.box(Color("fff0eb"),Color("efc7bb"),12,10));header.add_child(icon_frame)
 	var review_icon:=UI.label("!",22,true);review_icon.add_theme_color_override("font_color",Color("ba5949"));review_icon.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;review_icon.custom_minimum_size=Vector2(22,26);icon_frame.add_child(review_icon)
 	header.add_theme_constant_override("separation",14)
 	var title:=UI.label(_tr("Feedback","အဖြေစစ်ဆေးချက်","回答の確認")+"   ·   "+Progress.failure_text(4,_mistakes if _editor_preview else -1),21,true);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(title)
-	var count:=UI.label(_tr("%d items to review","ပြန်စစ်ရန် %d မျိုး","確認が必要な項目：%d")%_last_result.mismatches.size(),16,true)
+	var configuration_entries:Array[Dictionary]=_feedback_configuration_entries()
+	var review_count:int=_last_result.mismatches.size()+configuration_entries.size()
+	var count:=UI.label(_tr("%d items to review","ပြန်စစ်ရန် %d မျိုး","確認が必要な項目：%d")%review_count,16,true)
 	count.autowrap_mode=TextServer.AUTOWRAP_OFF
 	count.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	count.add_theme_color_override("font_color",Color("a55243"))
@@ -1064,12 +1109,18 @@ func _open_feedback() -> void:
 	image_stack.add_child(UI.label(_tr("Your kitchen plan","သင်ရွေးထားသော မီးဖိုချောင်","選択したキッチンプラン"),18,true))
 	var picture:=TextureRect.new();picture.name="FeedbackKitchenPicture";picture.size_flags_horizontal=Control.SIZE_EXPAND_FILL;picture.size_flags_stretch_ratio=1;picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;image_stack.add_child(picture);picture.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	picture.texture=_feedback_texture
-	var pins:=ReviewPins.new();pins.mouse_filter=Control.MOUSE_FILTER_IGNORE;pins.texture_size=_feedback_texture_size
+	var pins:=ReviewPins.new();pins.name="FeedbackImagePins";pins.spread_all=not configuration_entries.is_empty();pins.mouse_filter=Control.MOUSE_FILTER_IGNORE;pins.texture_size=_feedback_texture_size
 	for category in _last_result.mismatches:
 		pins.categories.append(category)
 		pins.anchors.append(_feedback_anchor_cache[category])
+	for entry in configuration_entries:
+		var anchor_index:int=int(entry.get("anchor_index",-1))
+		if anchor_index<0 or anchor_index>=_feedback_anchor_cache.size():continue
+		while pins.label_names.size()<pins.anchors.size():
+			pins.label_names.append(["Sink","Faucet","Hood","Cooktop","Counter","Handle","Floor","Drawer"][pins.categories[pins.label_names.size()]])
+		pins.categories.append(0);pins.anchors.append(_feedback_anchor_cache[anchor_index]);pins.label_names.append(str(entry.get("pin_label",entry.title)))
 	picture.add_child(pins);pins.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);pins.resized.connect(pins.queue_redraw)
-	var scroll:=ScrollContainer.new();scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL;columns.add_child(scroll)
+	var scroll:=ScrollContainer.new();scroll.name="FeedbackItemsList";scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL;columns.add_child(scroll)
 	var list:=VBoxContainer.new();list.size_flags_horizontal=Control.SIZE_EXPAND_FILL;list.add_theme_constant_override("separation",16);scroll.add_child(list)
 	for category in _last_result.get("mismatches",[]):
 		var selected_name: String=""
@@ -1083,6 +1134,15 @@ func _open_feedback() -> void:
 		body.add_child(UI.label(selected_name,15,false))
 		var note:=UI.label(_tr("Type differs from the request. Please check again.","တောင်းဆိုထားသောအမျိုးအစားနှင့် လွဲနေပါတယ်။ ပြန်စစ်ပေးပါ။","ご希望の種類と異なります。再確認してください。"),13,false)
 		note.add_theme_color_override("font_color",Color("8c5b54"));body.add_child(note)
+	for index in range(configuration_entries.size()):
+		var entry:Dictionary=configuration_entries[index]
+		var card:=PanelContainer.new();card.add_theme_stylebox_override("panel",UI.box(Color.WHITE,Color("dbe6ee"),12,14));list.add_child(card)
+		var row:=HBoxContainer.new();row.add_theme_constant_override("separation",12);card.add_child(row)
+		var marker:=UI.label(str(_last_result.mismatches.size()+index+1).pad_zeros(2),20,true);marker.add_theme_color_override("font_color",Color("c15a49"));marker.custom_minimum_size.x=24;row.add_child(marker)
+		var body:=VBoxContainer.new();body.size_flags_horizontal=Control.SIZE_EXPAND_FILL;body.add_theme_constant_override("separation",5);row.add_child(body)
+		body.add_child(UI.label(str(entry.title),17,true))
+		if not str(entry.selected).is_empty():body.add_child(UI.label(str(entry.selected),15))
+		var note:=UI.label(str(entry.note),13);note.add_theme_color_override("font_color",Color("8c5b54"));body.add_child(note)
 	var divider:=HSeparator.new();divider.add_theme_color_override("separator",Color("dce6ed"));stack.add_child(divider)
 	var buttons:=HBoxContainer.new();buttons.alignment=BoxContainer.ALIGNMENT_END;buttons.add_theme_constant_override("separation",12);stack.add_child(buttons)
 	var menu_button:=UI.button(_tr("Level Menu","အဆင့်များ","ステージ一覧"),_go_levels,false,160,16);buttons.add_child(menu_button)

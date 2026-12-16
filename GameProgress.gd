@@ -3,7 +3,7 @@ const Equipment=preload("res://Levels/Level4/EquipmentCatalog.gd")
 const EquipmentRequest=preload("res://Levels/Level4/EquipmentRequest.gd")
 const Rating=preload("res://StageRating.gd")
 const Awareness=preload("res://Stage7/Stage7Data.gd")
-const AVAILABLE_STAGE_IDS: Array[int]=[7,1,2,3,4,5]
+const AVAILABLE_STAGE_IDS: Array[int]=[7,1,2,3,4,5,10]
 const Parts=preload("res://Stage3Assets/Model/JapaneseParts.gd")
 # Shared language and level progress. Works in desktop builds and in Web user:// storage.
 # Scene IDs are permanent save keys. Only their positions are player-facing.
@@ -17,6 +17,7 @@ static var _stage3_verified_pass: bool = false
 const KITCHEN_CORRECT: Array[int]=[2,1]
 static var _stage4_cleared: bool = false
 static var _stage5_cleared: bool=false
+static var _stage10_cleared: bool=false
 static var _dishwasher: Dictionary={}
 static var _stage7_cleared: bool=false
 static var _stage7_visited: Array[bool]=[false,false,false,false,false,false,false,false]
@@ -68,6 +69,9 @@ static func _ensure_loaded() -> void:
 	if _loaded:
 		return
 	_loaded = true
+	if not FileAccess.file_exists("user://level10_testing.cfg"):
+		var legacy:=ConfigFile.new()
+		if legacy.load("user://level6_testing.cfg")==OK:legacy.save("user://level10_testing.cfg")
 	_reset_awareness_attempt()
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) == OK:
@@ -80,6 +84,7 @@ static func _ensure_loaded() -> void:
 		_stage4_cleared = bool(config.get_value("progress","stage4_cleared",false))
 		_dishwasher=_validated_dishwasher_state(config.get_value("dishwasher","state",{}))
 		_stage5_cleared=bool(config.get_value("progress","stage5_cleared",false)) and _dishwasher.phase==3
+		_stage10_cleared=bool(config.get_value("progress","stage10_cleared",config.get_value("progress","stage6_cleared",false)))
 		_stage7_cleared = bool(config.get_value("progress","stage7_cleared",false))
 		var viewed: Variant=config.get_value("awareness","visited",[])
 		if viewed is Array and viewed.size()==8:
@@ -108,6 +113,7 @@ static func _ensure_loaded() -> void:
 		_language = saved_lang if saved_lang in ["jp", "mm", "en"] else "jp"
 		# Migrate a removed-stage session without losing completed missions or drafts.
 		_resume_stage = int(config.get_value("session","stage",0))
+		if _resume_stage==6:_resume_stage=10
 		if _resume_stage not in AVAILABLE_STAGE_IDS:_resume_stage=0
 		_last_played=int(config.get_value("session","last_played",_resume_stage))
 		_stage1_draft.clear()
@@ -185,6 +191,7 @@ static func _save() -> void:
 	config.set_value("progress","stage5_cleared",_stage5_cleared)
 	config.set_value("dishwasher","state",_dishwasher)
 	config.set_value("progress","stage7_cleared",_stage7_cleared)
+	config.set_value("progress","stage10_cleared",_stage10_cleared)
 	config.set_value("awareness","visited",_stage7_visited)
 	config.set_value("awareness","lesson",_stage7_lesson)
 	config.set_value("awareness","phase",_stage7_phase)
@@ -252,10 +259,11 @@ static func available_stage_ids() -> Array[int]:
 
 static func get_highest_unlocked() -> int:
 	_ensure_loaded()
-	return 7
+	return 10
 
 static func is_completed(stage: int) -> bool:
 	_ensure_loaded()
+	if stage==10:return _stage10_cleared
 	return _stage1_cleared if stage == 1 else (_stage2_cleared if stage == 2 else (_stage3_cleared if stage == 3 else (_stage4_cleared if stage == 4 else (_stage5_cleared if stage==5 else (_stage7_cleared if stage==7 else false)))))
 
 static func complete(stage: int) -> void:
@@ -272,6 +280,11 @@ static func complete(stage: int) -> void:
 	elif stage == 5:
 		if _validated_dishwasher_state(_dishwasher).phase!=3:return
 		_stage5_cleared=true
+	elif stage == 10:
+		var attempt:=ConfigFile.new()
+		if attempt.load("user://level10_testing.cfg")!=OK:return
+		if not preload("res://Levels/Level6/Mission.gd").evaluate(attempt.get_value("attempt","configuration",{}),attempt.get_value("attempt","items",[])).correct:return
+		_stage10_cleared=true
 	elif stage == 7:
 		if not awareness_passed():return
 		_stage7_cleared=true
@@ -291,7 +304,7 @@ static func complete(stage: int) -> void:
 
 static func completed_count() -> int:
 	_ensure_loaded()
-	return int(_stage1_cleared)+int(_stage2_cleared)+int(_stage3_cleared)+int(_stage4_cleared)+int(_stage5_cleared)+int(_stage7_cleared)
+	return int(_stage10_cleared)+int(_stage1_cleared)+int(_stage2_cleared)+int(_stage3_cleared)+int(_stage4_cleared)+int(_stage5_cleared)+int(_stage7_cleared)
 
 static func next_stage() -> int:
 	for stage in AVAILABLE_STAGE_IDS:
@@ -309,6 +322,7 @@ static func reset_progress(keep_best_scores: bool=false) -> void:
 	_stage3_verified_pass = false
 	_stage4_cleared = false
 	_stage5_cleared=false
+	_stage10_cleared=false
 	_dishwasher.clear()
 	_stage7_cleared = false
 	_reset_awareness_attempt()
@@ -348,6 +362,7 @@ static func open_stage(stage: int, resume: bool = false) -> void:
 			_stage1_zoom=1.0
 			_stage1_pan=Vector2(72,60)
 		if stage==2: _stage2_draft=""
+		if stage==10:ConfigFile.new().save("user://level10_testing.cfg")
 		if stage==7:_reset_awareness_attempt()
 		if stage==4:
 			_equipment_choices.assign(Equipment.empty_choices())
@@ -434,7 +449,7 @@ static func score_kitchen_parts() -> void:
 
 
 static func scene_for_stage(stage: int) -> String:
-	return {1:"res://main.tscn",2:"res://stage_2.tscn",3:"res://stage_3.tscn",4:"res://Levels/Level4/Level4.tscn",5:"res://Levels/Level5/Level5.tscn",7:"res://Stage7/Stage7.tscn"}.get(stage,"")
+	return {1:"res://main.tscn",2:"res://stage_2.tscn",3:"res://stage_3.tscn",4:"res://Levels/Level4/Level4.tscn",5:"res://Levels/Level5/Level5.tscn",7:"res://Stage7/Stage7.tscn",10:"res://Levels/Level10/Level10.tscn"}.get(stage,"")
 
 
 static func equipment_choices() -> Dictionary:

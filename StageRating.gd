@@ -1,7 +1,7 @@
 extends RefCounted
 # A stage attempt gets 1–3 stars; best results persist separately from level unlocks.
 const SAVE_PATH := "user://stage_rating_v1.cfg"
-const TARGET_SECONDS := {1: 300, 2: 180, 3: 360, 7: 600}
+const TARGET_SECONDS := {1: 300, 2: 180, 3: 360, 7: 600, 8: 360}
 static var sessions: Dictionary = {}
 static var latest: Dictionary = {}
 static var _loaded: bool=false
@@ -16,6 +16,12 @@ static func _ensure_loaded() -> void:
 	_loaded=true
 	_config=ConfigFile.new()
 	_config.load(SAVE_PATH)
+	for section in ["best","latest","attempts"]:
+		if not _config.has_section_key(section,"stage_10") and _config.has_section_key(section,"stage_6"):
+			_config.set_value(section,"stage_10",_config.get_value(section,"stage_6"))
+			_config.erase_section_key(section,"stage_6")
+			_dirty=true
+	if _dirty:_config.save(SAVE_PATH)
 	sessions.clear()
 	latest.clear()
 	for stage in TARGET_SECONDS:
