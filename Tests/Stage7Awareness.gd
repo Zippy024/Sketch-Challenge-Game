@@ -99,6 +99,16 @@ func run() -> void:
    assert(photo.lesson==i)
    assert(photo.highlight_walls)
    assert(photo.yaw==0 and photo.find_children("*","Button",true,false).is_empty())
+   if i in [4,5]:
+    assert(photo.is_processing())
+    var glass:StandardMaterial3D=photo.materials[photo.COOKSCREEN]
+    photo.pulse_time=0
+    photo._process(0)
+    assert(glass.albedo_color.is_equal_approx(Color(photo.COOKSCREEN)))
+    photo._process(1.6)
+    assert(glass.albedo_color.is_equal_approx(Color(photo.SCREEN_HIGHLIGHT)))
+    photo._process(1.8)
+    assert(glass.albedo_color.is_equal_approx(Color(photo.COOKSCREEN)))
    if i==2:
     photo.pulse_time=0
     photo._process(0)

@@ -31,6 +31,8 @@ const INK="222935"
 const TOP="e7e4dc"
 const BLUE="71b0db"
 const GREEN="71cf9d"
+const COOKSCREEN="a6d7ef66"
+const SCREEN_HIGHLIGHT="ff8e18df"
 const FINISH=["363941","254973","e3b783","c4bfb1","e6bb84","754328","615351","b6c7a4"]
 
 func _ready():
@@ -69,7 +71,7 @@ func _ready():
  fill.rotation_degrees=Vector3(-30,115,0)
  fill.light_energy=.11
  _build()
- set_process(highlight_walls and (materials.has(BLUE) or materials.has(GREEN)))
+ set_process(highlight_walls and (materials.has(BLUE) or materials.has(GREEN) or materials.has(COOKSCREEN)))
  area.gui_input.connect(_input_view)
  area.resized.connect(_resize.bind(area))
  _resize(area)
@@ -284,6 +286,8 @@ func _process(delta:float):
  for key in [BLUE,GREEN]:
   if materials.has(key):
    materials[key].albedo_color=Color(WALL).lerp(Color(key),tint*.68)
+ if materials.has(COOKSCREEN):
+  materials[COOKSCREEN].albedo_color=Color(COOKSCREEN).lerp(Color(SCREEN_HIGHLIGHT),tint)
  viewport.render_target_update_mode=SubViewport.UPDATE_ONCE
 
 func _room(w:float,d:float):
@@ -393,5 +397,5 @@ func _build():
    _box(run,0,.57,-.395,3.2,1.14,.11,GREEN)
   if lesson<4:_box(run,1.63,.57,0,.11,1.14,.72,GREEN)
  if lesson in [4,5]:
-  _box(run,-1.03,1.08,-.304,.84,.35,.022,"ff9a3088" if lesson==4 else "a6d7ef66")
+  _box(run,-1.03,1.08,-.304,.84,.35,.022,COOKSCREEN)
 
