@@ -77,7 +77,10 @@ func _build() -> void:
 	_build_equipment()
 	var open:=find_child("EquipmentReferenceOpen",true,false)
 	var brief:=open.get_parent()
-	brief.get_child(0).text=_tr("Reference documents","ကိုးကားရန် ပုံများ","参考資料")
+	var title:=brief.get_node("ReferencePlanHeading") as Label
+	title.text=_tr("Reference documents","ကိုးကားရန် ပုံများ","参考資料")
+	title.language=UI.language_code(title.text)
+	title.add_theme_font_override("font",UI.font_for_text(title.text,true))
 	var tabs:=HFlowContainer.new()
 	brief.add_child(tabs)
 	brief.move_child(tabs,open.get_index())
