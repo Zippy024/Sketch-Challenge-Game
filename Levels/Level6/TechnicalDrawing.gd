@@ -143,7 +143,7 @@ func _front(index:int,area:Rect2,reversed:bool) -> void:
       rectangle(Rect2(drawer_x,limits[0],remaining,limits[1]-limits[0]))
       line(Vector2(drawer_x+3,limits[1]-3),Vector2(drawer_x+remaining-3,limits[0]+3))
       if limits[0]<middle-1:line(Vector2(drawer_x+3,limits[0]+3),Vector2(drawer_x+remaining-3,limits[1]-3))
-   elif index==0 and i==1 and spec.dishwasher:
+   elif index==0 and i==int(run.get("dishwasher_module",1)) and spec.dishwasher:
     var low:float=Geometry.dishwasher_bottom(spec,bottom)
     var y0:float=top+.055*factor;var y1:float=floor_y-low*factor
     rectangle(Rect2(cursor,y0,width,y1-y0))

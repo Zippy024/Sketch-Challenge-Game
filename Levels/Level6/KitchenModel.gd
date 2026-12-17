@@ -61,7 +61,7 @@ func _build_run(index:int) -> void:
  var widths:Array=Geometry.modules(spec,index);var x:float=-length*.5
  for module in range(widths.size()):
   var width:float=widths[module];var center:float=x+width*.5;x+=width
-  var dishwasher:bool=index==0 and module==1 and spec.dishwasher
+  var dishwasher:bool=index==0 and module==int(run.get("dishwasher_module",1)) and spec.dishwasher
   var stove_bay:bool=index==int(spec.stove.run) and module==int(run.get("stove_module",-1))
   var sink_bay:bool=index==int(spec.sink.run) and module==(0 if spec.sink.offset<0 else widths.size()-1)
   var gap:float=.004

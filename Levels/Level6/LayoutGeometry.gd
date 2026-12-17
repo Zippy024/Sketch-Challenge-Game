@@ -35,6 +35,10 @@ static func describe(values:Dictionary) -> Dictionary:
   var sink_bay:float=maxf(.77,minf(1.05,a-stove_bay-.30))
   main_modules=[stove_bay,a-stove_bay-sink_bay,sink_bay]
   if sink_left:main_modules.reverse()
+ # Fixed island from the Stage 9 drawing, including its two 15 mm ends.
+ if values.get("consultation",false):
+  main_modules=[.765,.30,.45,1.065]
+  runs[0].dishwasher_module=2
  runs[0].modules=main_modules
  for index in range(runs.size()):
   runs[index].back_wall=false;runs[index].end_wall=0;runs[index].upper=false
@@ -61,6 +65,9 @@ static func describe(values:Dictionary) -> Dictionary:
  else:
   var stove_modules:Array=runs[stove_run].modules
   stove_offset=-float(runs[stove_run].length)*.5+float(stove_modules[0])*.5 if int(runs[stove_run].stove_module)==0 else float(runs[stove_run].length)*.5-float(stove_modules[-1])*.5
+ if values.get("consultation",false):
+  stove_offset=-.9
+  sink_offset=.75
  var sink:Dictionary={"run":0,"offset":sink_offset}
  var stove:Dictionary={"run":stove_run,"offset":stove_offset}
  var hood_mount:String="back"

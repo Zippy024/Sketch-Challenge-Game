@@ -515,6 +515,7 @@ func _card(stage: int, rect: Rect2) -> void:
 		wash.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		_put(image_frame,wash,Rect2(2,2,220,86))
 	var caption: String=["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1] if stage<=3 else ("Kitchen Parts" if stage==4 else (LocaleManager.text("Dishwasher & Kitchen Dimensions") if stage==5 else ({"en":"Layout Awareness","mm":"မီးဖိုချောင်ပုံစံများ လေ့လာမယ်","jp":"レイアウトを学ぼう"}.get(Progress.get_language(),"Layout Awareness") if stage==7 else "")))
+	if stage==9:caption=preload("res://Levels/Level9/Consultation.gd").title(Progress.get_language())
 	if stage==10:caption=LocaleManager.text("Kitchen Configuration & Equipment")
 	# Measure the localized string, including Myanmar combining marks.
 	caption=LocaleManager.text(caption)

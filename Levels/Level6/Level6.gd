@@ -349,7 +349,7 @@ func _retry() -> void:
  _mistakes=0;_elapsed=0;_try_again()
 func _open_game_menu() -> void:
  super._open_game_menu()
- if is_instance_valid(_pause_menu):_pause_menu.pause_level=10
+ if is_instance_valid(_pause_menu):_pause_menu.pause_level=_stage_number()
 func _show_completion() -> void:
  var popup:=preload("res://StageCompleteOverlay.gd").new();popup.stage_index=10;popup.result_override={"stars":3 if _mistakes==0 else 2,"seconds":maxi(1,ceili(_elapsed)),"mistakes":_mistakes};popup.configure("","","Finish","Level Menu");popup.next_requested.connect(_go_levels);popup.levels_requested.connect(_go_levels);popup.home_requested.connect(_go_home);popup.retry_requested.connect(_retry);add_child(popup)
 

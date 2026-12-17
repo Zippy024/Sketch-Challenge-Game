@@ -168,6 +168,9 @@ func _equipment_options(category: int) -> Array:
 	return Catalog.CATEGORIES[category].options
 
 func _build() -> void:
+	_build_equipment()
+
+func _build_equipment() -> void:
 	UI.refresh_language_theme(self)
 	# Match the other stages: no scene-level inset outside the shared page.
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -859,7 +862,7 @@ func _show_result(animate_new: bool = false) -> void:
 
 	UI.set_customer_feedback(_customer_bubble,"correct" if correct else "incorrect")
 	if correct:
-		_progress_label.text = _tr("Stage 5 complete!","အဆင့် ၅ အောင်မြင်ပါပြီ။","ステージ5 クリア！")
+		_progress_label.text = UI.text("Stage %d complete!") % Progress.display_number(_stage_number())
 		# Show the review after the verdict narration finishes.
 	elif not _last_result.mismatches.is_empty():
 		_go_step(int(_last_result.mismatches[0]))
@@ -1023,7 +1026,7 @@ func _open_game_menu() -> void:
 	_save_session()
 	var menu := preload("res://GameMenu.gd").new()
 	menu.is_pause_overlay = true
-	menu.pause_level = 4
+	menu.pause_level = _stage_number()
 	menu.process_mode = Node.PROCESS_MODE_ALWAYS
 	menu.resume_requested.connect(func():
 		get_tree().paused = false
