@@ -436,7 +436,9 @@ func _set_progress_state(state: String,message: String="") -> void:
 			edge=Color("7acbb5")
 			ink=Color("246c58")
 		"incorrect":
-			text="Revise your explanation and try again."
+			text={"mm":"ပြန်ဖြေဖို့ ပြန်စမည် ကို နှိပ်ပါ။","jp":"「やり直す」を押して、もう一度回答してください。","en":"Press Retry to answer again."}[current_lang]
+			submit_button.text={"mm":"ပြန်စမည်","en":"Retry","jp":"やり直す"}[current_lang]
+			submit_button.icon=UI.icon("undo")
 			fill=Color("fff3f2")
 			edge=Color("edafa9")
 			ink=Color("ad3743")
@@ -522,6 +524,7 @@ func _reset_answer() -> void:
 	_cancel_ai_request()
 	_stop_voice()
 	last_eval_state = "none"
+	UI.style_answer_button(submit_button)
 	last_evaluation_source = "none"
 	status_label.text = "AI CHECK · 3 MODELS" if _is_ai_configured() else "LOCAL CHECK · OFFLINE"
 	answer_input.clear()
@@ -548,6 +551,9 @@ func _cancel_ai_request() -> void:
 		submit_button.disabled = false
 
 func _check_ai_or_demo_answer() -> void:
+	if last_eval_state=="needs":
+		_replay_stage_two()
+		return
 	if not _question_ready or _ai_busy or last_eval_state=="good":
 		return
 	var answer: String = answer_input.text.strip_edges()
@@ -811,9 +817,9 @@ func _replay_voice() -> void:
 func _set_question_ready(ready: bool) -> void:
 	_question_ready=ready
 	if is_instance_valid(answer_input):
-		answer_input.editable=ready and last_eval_state!="good"
+		answer_input.editable=ready and last_eval_state=="none"
 	if is_instance_valid(submit_button):
-		submit_button.disabled=not ready or _ai_busy or last_eval_state=="good"
+		submit_button.disabled=(not ready and last_eval_state!="needs") or _ai_busy or last_eval_state=="good"
 
 func _on_voice_finished() -> void:
 	if voice_kind in ["question","needs"] and last_eval_state!="good":
