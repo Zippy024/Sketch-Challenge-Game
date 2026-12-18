@@ -1159,18 +1159,18 @@ func _confirm() -> void:
 func _voice_path(kind: String) -> String:
 	if current_lang == "en":
 		match kind:
-			"talk": return "res://Question eng stage 1.mp3"
+			"talk": return "res://Stage2 eng.mp3"
 			"wrong": return "res://Stage 1 eng wrong.mp3"
 			"correct": return "res://Stage 1 eng thanks.mp3"
 	if current_lang == "jp":
 		match kind:
-			"talk": return "res://Talk.mp3"
+			"talk": return "res://Stage2 jp.mp3"
 			"wrong": return "res://Wrong.mp3"
 			"correct": return "res://Arigatou.mp3"
 	# Myanmar voice uses the user's supplied MP3 filenames.
 	else:
 		match kind:
-			"talk": return "res://Question mm stage 1.mp3"
+			"talk": return "res://Stage2 mm.mp3"
 			"wrong": return "res://Wrongmm.mp3"
 			"correct": return "res://Thanksmm.mp3"
 	return ""
@@ -1225,7 +1225,7 @@ func _play_voice(kind: String) -> void:
 			"必要なエリアをきれいに描いてもらえますか？\n",
 			"リビングダイニングとキッチンを、正しい縮尺で描いてもらえますか？"
 		]
-		voice_segment_times = [0.0, 3.29, 6.79, 10.50, stream.get_length()]
+		voice_segment_times = [0.0, 3.24, 6.76, 10.49, stream.get_length()]
 	elif current_lang == "jp" and kind == "correct":
 		voice_segment_texts = ["よくわかりました。\n", "ありがとうございます。"]
 		voice_segment_times = [0.0, 2.21, stream.get_length()]
@@ -1236,9 +1236,9 @@ func _play_voice(kind: String) -> void:
 			voice_segment_texts.append(sentences[index] + ("\n" if index < sentences.size() - 1 else ""))
 		# Sentence onsets measured in the supplied English and Myanmar recordings.
 		if current_lang == "en":
-			voice_segment_times = [0.0, 3.03, 6.67, 10.47, stream.get_length()]
+			voice_segment_times = [0.0, 3.03, 6.67, 10.45, stream.get_length()]
 		else:
-			voice_segment_times = [0.0, 4.39, 9.64, 15.40, stream.get_length()]
+			voice_segment_times = [0.0, 4.39, 9.64, 15.43, stream.get_length()]
 	elif current_lang == "mm" and kind == "correct":
 		voice_segment_texts = ["သေချာနားလည်သွားပါပြီ။\n", "ကျေးဇူးအများကြီးတင်ပါတယ်။"]
 		voice_segment_times = [0.0, 2.7, stream.get_length()]

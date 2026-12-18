@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dsho8u807m6ef"
+path="res://.godot/imported/Stage2 jp.mp3-4a4e463c85c903aa5fd63cd3fc1f7cbe.mp3str"
+
+[deps]
+
+source_file="res://Stage2 jp.mp3"
+dest_files=["res://.godot/imported/Stage2 jp.mp3-4a4e463c85c903aa5fd63cd3fc1f7cbe.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
