@@ -1,0 +1,407 @@
+{
+  "instructor|en|These symbols on the drawing represent the positions of doors that open and close.": {
+    "path": "res://Levels/Narration/stage8-instructor-en-7079cf9a945ce5.mp3",
+    "voice": "en-US-AriaNeural",
+    "rate": "+10%",
+    "pitch": "+8Hz",
+    "role": "instructor",
+    "language": "en",
+    "text": "These symbols on the drawing represent the positions of doors that open and close."
+  },
+  "instructor|mm|Drawing ပုံထဲက ဒီသင်္ကေတလေးတွေဟာ အဖွင့်အပိတ် တံခါးရှိတဲ့ နေရာကို ကိုယ်စားပြုပြီး ရေးဆွဲထားတာ ဖြစ်ပါတယ်။": {
+    "path": "res://Levels/Narration/stage8-instructor-mm-5f51a8bec73c82.mp3",
+    "voice": "my-MM-NilarNeural",
+    "rate": "+10%",
+    "pitch": "+10Hz",
+    "role": "instructor",
+    "language": "mm",
+    "text": "Drawing ပုံထဲက ဒီသင်္ကေတလေးတွေဟာ အဖွင့်အပိတ် တံခါးရှိတဲ့ နေရာကို ကိုယ်စားပြုပြီး ရေးဆွဲထားတာ ဖြစ်ပါတယ်။"
+  },
+  "instructor|jp|図面のこの記号は、開閉するドアの位置を表しています。": {
+    "path": "res://Levels/Narration/stage8-instructor-jp-326df2d2048c88.mp3",
+    "voice": "ja-JP-NanamiNeural",
+    "rate": "+10%",
+    "pitch": "+10Hz",
+    "role": "instructor",
+    "language": "jp",
+    "text": "図面のこの記号は、開閉するドアの位置を表しています。"
+  },
+  "instructor|en|The door opening path is drawn so that, when placing a kitchen or cupboard, you can check whether it stays clear of the door.": {
+    "path": "res://Levels/Narration/stage8-instructor-en-a44af2a0b0d1e3.mp3",
+    "voice": "en-US-AriaNeural",
+    "rate": "+10%",
+    "pitch": "+8Hz",
+    "role": "instructor",
+    "language": "en",
+    "text": "The door opening path is drawn so that, when placing a kitchen or cupboard, you can check whether it stays clear of the door."
+  },
+  "instructor|mm|ဘာလို့ အခုပုံစံလိုမျိုး ပြထားရသလဲဆိုရင် ပစ္စည်းတစ်ခုခု၊ ဥပမာ မီးဖိုချောင်၊ ဗီရိုကို နေရာချတော့မယ်ဆိုရင် အဲဒီနေရာတွေနဲ့ လွတ်ကင်းရဲ့လားဆိုတာ သိနိုင်အောင် ပြထားပေးခြင်း ဖြစ်ပါတယ်။": {
+    "path": "res://Levels/Narration/stage8-instructor-mm-a641741b577616.mp3",
+    "voice": "my-MM-NilarNeural",
+    "rate": "+10%",
+    "pitch": "+10Hz",
+    "role": "instructor",
+    "language": "mm",
+    "text": "ဘာလို့ အခုပုံစံလိုမျိုး ပြထားရသလဲဆိုရင် ပစ္စည်းတစ်ခုခု၊ ဥပမာ မီးဖိုချောင်၊ ဗီရိုကို နေရာချတော့မယ်ဆိုရင် အဲဒီနေရာတွေနဲ့ လွတ်ကင်းရဲ့လားဆိုတာ သိနိုင်အောင် ပြထားပေးခြင်း ဖြစ်ပါတယ်။"
+  },
+  "instructor|jp|キッチンや収納などを配置するときに、ドアの開閉範囲に当たらないか確認できるよう、この形で描かれています。": {
+    "path": "res://Levels/Narration/stage8-instructor-jp-127c21c4dda685.mp3",
+    "voice": "ja-JP-NanamiNeural",
+    "rate": "+10%",
+    "pitch": "+10Hz",
+    "role": "instructor",
+    "language": "jp",
+    "text": "キッチンや収納などを配置するときに、ドアの開閉範囲に当たらないか確認できるよう、この形で描かれています。"
+  },
+  "instructor|en|Traditional Myanmar house dimensions are often shown in feet and inches, while Japanese house drawings usually show dimensions in millimeters.": {
+    "path": "res://Levels/Narration/stage8-instructor-en-c317cc8f36b458.mp3",
+    "voice": "en-US-AriaNeural",
+    "rate": "+10%",
+    "pitch": "+8Hz",
+    "role": "instructor",
+    "language": "en",
+    "text": "Traditional Myanmar house dimensions are often shown in feet and inches, while Japanese house drawings usually show dimensions in millimeters."
+  },
+  "instructor|mm|မြန်မာ့ရိုးရာ အိမ်အတိုင်းအတာတွေကို ပေ၊ လက်မ အစရှိသဖြင့် ဖော်ပြလေ့ရှိပေမယ့် ဂျပန်အိမ်ပုံစံတွေမှာတော့ မီလီမီတာနဲ့ ဖော်ပြလေ့ရှိကြပါတယ်။": {
+    "path": "res://Levels/Narration/stage8-instructor-mm-68de4556913aed.mp3",
+    "voice": "my-MM-NilarNeural",
+    "rate": "+10%",
+    "pitch": "+10Hz",
+    "role": "instructor",
+    "language": "mm",
+    "text": "မြန်မာ့ရိုးရာ အိမ်အတိုင်းအတာတွေကို ပေ၊ လက်မ အစရှိသဖြင့် ဖော်ပြလေ့ရှိပေမယ့် ဂျပန်အိမ်ပုံစံတွေမှာတော့ မီလီမီတာနဲ့ ဖော်ပြလေ့ရှိကြပါတယ်။"
+  },
+  "instructor|jp|ミャンマーの伝統的な住宅寸法はフィート・インチで、日本の住宅図面は主にミリメートルで表されます。": {
+    "path": "res://Levels/Narration/stage8-instructor-jp-b4a72ae84d13a9.mp3",
+    "voice": "ja-JP-NanamiNeural",
+    "rate": "+10%",
+    "pitch": "+10Hz",
+    "role": "instructor",
+    "language": "jp",
+    "text": "ミャンマーの伝統的な住宅寸法はフィート・インチで、日本の住宅図面は主にミリメートルで表されます。"
+  },
+  "instructor|en|One inch equals 25.4 millimeters. One foot equals 304.8 millimeters.": {
+    "path": "res://Levels/Narration/stage8-instructor-en-d524fd88cc8628.mp3",
+    "voice": "en-US-AriaNeural",
+    "rate": "+10%",
+    "pitch": "+8Hz",
+    "role": "instructor",
+    "language": "en",
+    "text": "One inch equals 25.4 millimeters. One foot equals 304.8 millimeters."
+  },
+  "instructor|mm|တစ်လက်မရဲ့ အရွယ်အစားဟာ 25.4 မီလီမီတာနဲ့ ညီမျှပါတယ်။ တစ်ပေဆိုရင် 304.8 မီလီမီတာနဲ့ ညီမျှပါတယ်။": {
+    "path": "res://Levels/Narration/stage8-instructor-mm-f63c9e2493d122.mp3",
+    "voice": "my-MM-NilarNeural",
+    "rate": "+10%",
+    "pitch": "+10Hz",
+    "role": "instructor",
+    "language": "mm",
+    "text": "တစ်လက်မရဲ့ အရွယ်အစားဟာ 25.4 မီလီမီတာနဲ့ ညီမျှပါတယ်။ တစ်ပေဆိုရင် 304.8 မီလီမီတာနဲ့ ညီမျှပါတယ်။"
+  },
+  "instructor|jp|1インチは25.4ミリメートル、1フィートは304.8ミリメートルです。": {
+    "path": "res://Levels/Narration/stage8-instructor-jp-924159ece3c13d.mp3",
+    "voice": "ja-JP-NanamiNeural",
+    "rate": "+10%",
+    "pitch": "+10Hz",
+    "role": "instructor",
+    "language": "jp",
+    "text": "1インチは25.4ミリメートル、1フィートは304.8ミリメートルです。"
+  },
+  "instructor|en|To picture this in real life, a house measuring 15 feet from the ground to the roof ridge is 4572 millimeters high.": {
+    "path": "res://Levels/Narration/stage8-instructor-en-68be3e78bb5f5b.mp3",
+    "voice": "en-US-AriaNeural",
+    "rate": "+10%",
+    "pitch": "+8Hz",
+    "role": "instructor",
+    "language": "en",
+    "text": "To picture this in real life, a house measuring 15 feet from the ground to the roof ridge is 4572 millimeters high."
+  },
+  "instructor|mm|လက်တွေ့ မြင်ယောင်ကြည့်မယ်ဆိုရင် ၁၅ ပေမြင့်တဲ့ အိမ်တစ်လုံးရဲ့ အမြင့်ဟာ မီလီမီတာအားဖြင့် 4572 မီလီမီတာ ရှိပါတယ်။": {
+    "path": "res://Levels/Narration/stage8-instructor-mm-1be297085aab68.mp3",
+    "voice": "my-MM-NilarNeural",
+    "rate": "+10%",
+    "pitch": "+10Hz",
+    "role": "instructor",
+    "language": "mm",
+    "text": "လက်တွေ့ မြင်ယောင်ကြည့်မယ်ဆိုရင် ၁၅ ပေမြင့်တဲ့ အိမ်တစ်လုံးရဲ့ အမြင့်ဟာ မီလီမီတာအားဖြင့် 4572 မီလီမီတာ ရှိပါတယ်။"
+  },
+  "instructor|jp|実際の大きさを想像してみましょう。地面から屋根の頂点まで15フィートの家は、高さ4572ミリメートルです。": {
+    "path": "res://Levels/Narration/stage8-instructor-jp-b6712e22f7463a.mp3",
+    "voice": "ja-JP-NanamiNeural",
+    "rate": "+10%",
+    "pitch": "+10Hz",
+    "role": "instructor",
+    "language": "jp",
+    "text": "実際の大きさを想像してみましょう。地面から屋根の頂点まで15フィートの家は、高さ4572ミリメートルです。"
+  },
+  "customer|en|How many swinging door openings are shown in this drawing?": {
+    "path": "res://Levels/Narration/stage8-customer-en-e4f3b8bb20cbed.mp3",
+    "voice": "en-US-JennyNeural",
+    "rate": "-6%",
+    "pitch": "-4Hz",
+    "role": "customer",
+    "language": "en",
+    "text": "How many swinging door openings are shown in this drawing?"
+  },
+  "customer|mm|ဒီ Drawing ထဲမှာ အဖွင့်အပိတ် တံခါးပေါက် စုစုပေါင်း ဘယ်နှစ်ခုရှိသလဲ။": {
+    "path": "res://Levels/Narration/stage8-customer-mm-7e59723a064448.mp3",
+    "voice": "my-MM-NilarNeural",
+    "rate": "-6%",
+    "pitch": "-12Hz",
+    "role": "customer",
+    "language": "mm",
+    "text": "ဒီ Drawing ထဲမှာ အဖွင့်အပိတ် တံခါးပေါက် စုစုပေါင်း ဘယ်နှစ်ခုရှိသလဲ။"
+  },
+  "customer|jp|この図面の開き戸の出入口は全部でいくつありますか。": {
+    "path": "res://Levels/Narration/stage8-customer-jp-252863d7e4f59b.mp3",
+    "voice": "ja-JP-NanamiNeural",
+    "rate": "-6%",
+    "pitch": "-10Hz",
+    "role": "customer",
+    "language": "jp",
+    "text": "この図面の開き戸の出入口は全部でいくつありますか。"
+  },
+  "customer|en|I would like to place a cupboard here. Choose a position that does not block the door opening or passage.": {
+    "path": "res://Levels/Narration/stage8-customer-en-71187d1e423ef9.mp3",
+    "voice": "en-US-JennyNeural",
+    "rate": "-6%",
+    "pitch": "-4Hz",
+    "role": "customer",
+    "language": "en",
+    "text": "I would like to place a cupboard here. Choose a position that does not block the door opening or passage."
+  },
+  "customer|mm|ဒီအနားမှာ ဗီရိုတစ်ခု ထားချင်ပါတယ်။ တံခါးဖွင့်ရာနဲ့ လမ်းကြောင်း မပိတ်တဲ့နေရာကို ရွေးပါ။": {
+    "path": "res://Levels/Narration/stage8-customer-mm-3cfb08cdfa4673.mp3",
+    "voice": "my-MM-NilarNeural",
+    "rate": "-6%",
+    "pitch": "-12Hz",
+    "role": "customer",
+    "language": "mm",
+    "text": "ဒီအနားမှာ ဗီရိုတစ်ခု ထားချင်ပါတယ်။ တံခါးဖွင့်ရာနဲ့ လမ်းကြောင်း မပိတ်တဲ့နေရာကို ရွေးပါ။"
+  },
+  "customer|jp|ここに収納を置きたいです。ドアの開閉や通路を塞がない位置を選んでください。": {
+    "path": "res://Levels/Narration/stage8-customer-jp-3caeab599fc2f9.mp3",
+    "voice": "ja-JP-NanamiNeural",
+    "rate": "-6%",
+    "pitch": "-10Hz",
+    "role": "customer",
+    "language": "jp",
+    "text": "ここに収納を置きたいです。ドアの開閉や通路を塞がない位置を選んでください。"
+  },
+  "customer|en|How many millimeters are in one inch?": {
+    "path": "res://Levels/Narration/stage8-customer-en-70fccb62a3b13c.mp3",
+    "voice": "en-US-JennyNeural",
+    "rate": "-6%",
+    "pitch": "-4Hz",
+    "role": "customer",
+    "language": "en",
+    "text": "How many millimeters are in one inch?"
+  },
+  "customer|mm|တစ်လက်မမှာ မီလီမီတာ ဘယ်လောက်ရှိသလဲ။": {
+    "path": "res://Levels/Narration/stage8-customer-mm-acc74e6a80cb75.mp3",
+    "voice": "my-MM-NilarNeural",
+    "rate": "-6%",
+    "pitch": "-12Hz",
+    "role": "customer",
+    "language": "mm",
+    "text": "တစ်လက်မမှာ မီလီမီတာ ဘယ်လောက်ရှိသလဲ။"
+  },
+  "customer|jp|1インチは何ミリメートルですか。": {
+    "path": "res://Levels/Narration/stage8-customer-jp-0523846d0fddbc.mp3",
+    "voice": "ja-JP-NanamiNeural",
+    "rate": "-6%",
+    "pitch": "-10Hz",
+    "role": "customer",
+    "language": "jp",
+    "text": "1インチは何ミリメートルですか。"
+  },
+  "customer|en|How many inches are in 3400 millimeters?": {
+    "path": "res://Levels/Narration/stage8-customer-en-66a5a2d6e71119.mp3",
+    "voice": "en-US-JennyNeural",
+    "rate": "-6%",
+    "pitch": "-4Hz",
+    "role": "customer",
+    "language": "en",
+    "text": "How many inches are in 3400 millimeters?"
+  },
+  "customer|mm|၃၄၀၀ မီလီမီတာမှာ ဘယ်နှစ်လက်မရှိသလဲ။": {
+    "path": "res://Levels/Narration/stage8-customer-mm-bf6e41977b6b10.mp3",
+    "voice": "my-MM-NilarNeural",
+    "rate": "-6%",
+    "pitch": "-12Hz",
+    "role": "customer",
+    "language": "mm",
+    "text": "၃၄၀၀ မီလီမီတာမှာ ဘယ်နှစ်လက်မရှိသလဲ။"
+  },
+  "customer|jp|3400ミリメートルは何インチですか。": {
+    "path": "res://Levels/Narration/stage8-customer-jp-89903f2e3b3743.mp3",
+    "voice": "ja-JP-NanamiNeural",
+    "rate": "-6%",
+    "pitch": "-10Hz",
+    "role": "customer",
+    "language": "jp",
+    "text": "3400ミリメートルは何インチですか。"
+  },
+  "customer|en|Which is longer: 10 millimeters or one inch?": {
+    "path": "res://Levels/Narration/stage8-customer-en-fc008e0925bc72.mp3",
+    "voice": "en-US-JennyNeural",
+    "rate": "-6%",
+    "pitch": "-4Hz",
+    "role": "customer",
+    "language": "en",
+    "text": "Which is longer: 10 millimeters or one inch?"
+  },
+  "customer|mm|10 mm နဲ့ 1 inch ရဲ့ အရွယ်အစား ဘယ်ဟာက ပိုကြီးသလဲ။": {
+    "path": "res://Levels/Narration/stage8-customer-mm-d84cbf564acf04.mp3",
+    "voice": "my-MM-NilarNeural",
+    "rate": "-6%",
+    "pitch": "-12Hz",
+    "role": "customer",
+    "language": "mm",
+    "text": "10 mm နဲ့ 1 inch ရဲ့ အရွယ်အစား ဘယ်ဟာက ပိုကြီးသလဲ။"
+  },
+  "customer|jp|10mmと1インチでは、どちらが長いですか。": {
+    "path": "res://Levels/Narration/stage8-customer-jp-3948aa6c223e9f.mp3",
+    "voice": "ja-JP-NanamiNeural",
+    "rate": "-6%",
+    "pitch": "-10Hz",
+    "role": "customer",
+    "language": "jp",
+    "text": "10mmと1インチでは、どちらが長いですか。"
+  },
+  "customer|en|Does this door push open into the room or pull open out of the room?": {
+    "path": "res://Levels/Narration/stage8-customer-en-48f4bbf0521357.mp3",
+    "voice": "en-US-JennyNeural",
+    "rate": "-6%",
+    "pitch": "-4Hz",
+    "role": "customer",
+    "language": "en",
+    "text": "Does this door push open into the room or pull open out of the room?"
+  },
+  "customer|mm|ဒီတံခါးက အထဲကို တွန်းဖွင့်ရတာလား၊ အပြင်ကို ဆွဲဖွင့်ရတာလား။": {
+    "path": "res://Levels/Narration/stage8-customer-mm-32601844fbecf7.mp3",
+    "voice": "my-MM-NilarNeural",
+    "rate": "-6%",
+    "pitch": "-12Hz",
+    "role": "customer",
+    "language": "mm",
+    "text": "ဒီတံခါးက အထဲကို တွန်းဖွင့်ရတာလား၊ အပြင်ကို ဆွဲဖွင့်ရတာလား။"
+  },
+  "customer|jp|このドアは、室内へ押して開きますか。室外へ引いて開きますか。": {
+    "path": "res://Levels/Narration/stage8-customer-jp-5ec5a94ea153d9.mp3",
+    "voice": "ja-JP-NanamiNeural",
+    "rate": "-6%",
+    "pitch": "-10Hz",
+    "role": "customer",
+    "language": "jp",
+    "text": "このドアは、室内へ押して開きますか。室外へ引いて開きますか。"
+  },
+  "customer|en|How many millimeters is the height of a five-foot-tall person?": {
+    "path": "res://Levels/Narration/stage8-customer-en-90c1700c72449e.mp3",
+    "voice": "en-US-JennyNeural",
+    "rate": "-6%",
+    "pitch": "-4Hz",
+    "role": "customer",
+    "language": "en",
+    "text": "How many millimeters is the height of a five-foot-tall person?"
+  },
+  "customer|mm|အရပ် ၅ ပေရှိတဲ့ လူတစ်ယောက်ကို မီလီမီတာနဲ့ ဖော်ပြရင် ဘယ်လောက်ဖြစ်မလဲ။": {
+    "path": "res://Levels/Narration/stage8-customer-mm-204d506ec685d7.mp3",
+    "voice": "my-MM-NilarNeural",
+    "rate": "-6%",
+    "pitch": "-12Hz",
+    "role": "customer",
+    "language": "mm",
+    "text": "အရပ် ၅ ပေရှိတဲ့ လူတစ်ယောက်ကို မီလီမီတာနဲ့ ဖော်ပြရင် ဘယ်လောက်ဖြစ်မလဲ။"
+  },
+  "customer|jp|身長5フィートの人の身長は何ミリメートルですか。": {
+    "path": "res://Levels/Narration/stage8-customer-jp-0901b8dfd380ff.mp3",
+    "voice": "ja-JP-NanamiNeural",
+    "rate": "-6%",
+    "pitch": "-10Hz",
+    "role": "customer",
+    "language": "jp",
+    "text": "身長5フィートの人の身長は何ミリメートルですか。"
+  },
+  "customer|en|What should you do in the situation shown?": {
+    "path": "res://Levels/Narration/stage8-customer-en-097f9a54c8ead1.mp3",
+    "voice": "en-US-JennyNeural",
+    "rate": "-6%",
+    "pitch": "-4Hz",
+    "role": "customer",
+    "language": "en",
+    "text": "What should you do in the situation shown?"
+  },
+  "customer|en|A few things still seem a little off.": {
+    "path": "res://Levels/Narration/stage8-customer-en-db1ffed9c4e9f3.mp3",
+    "voice": "en-US-JennyNeural",
+    "rate": "-6%",
+    "pitch": "-4Hz",
+    "role": "customer",
+    "language": "en",
+    "text": "A few things still seem a little off."
+  },
+  "customer|mm|နည်းနည်းလွဲနေတာတွေ ရှိသေးသလိုပဲနော်။": {
+    "path": "res://Levels/Narration/stage8-customer-mm-b9fe48c9eb6ed5.mp3",
+    "voice": "my-MM-NilarNeural",
+    "rate": "-6%",
+    "pitch": "-12Hz",
+    "role": "customer",
+    "language": "mm",
+    "text": "နည်းနည်းလွဲနေတာတွေ ရှိသေးသလိုပဲနော်။"
+  },
+  "customer|jp|少し違うところがあるようですね。": {
+    "path": "res://Levels/Narration/stage8-customer-jp-24bdfbf0a1f320.mp3",
+    "voice": "ja-JP-NanamiNeural",
+    "rate": "-6%",
+    "pitch": "-10Hz",
+    "role": "customer",
+    "language": "jp",
+    "text": "少し違うところがあるようですね。"
+  },
+  "customer|en|You understand it well now.": {
+    "path": "res://Levels/Narration/stage8-customer-en-f1726bf9a39733.mp3",
+    "voice": "en-US-JennyNeural",
+    "rate": "-6%",
+    "pitch": "-4Hz",
+    "role": "customer",
+    "language": "en",
+    "text": "You understand it well now."
+  },
+  "customer|mm|ကောင်းကောင်းနားလည်ပါပြီရှင်။": {
+    "path": "res://Levels/Narration/stage8-customer-mm-d7ca7fb88f79bb.mp3",
+    "voice": "my-MM-NilarNeural",
+    "rate": "-6%",
+    "pitch": "-12Hz",
+    "role": "customer",
+    "language": "mm",
+    "text": "ကောင်းကောင်းနားလည်ပါပြီရှင်။"
+  },
+  "customer|jp|よく理解できましたね。": {
+    "path": "res://Levels/Narration/stage8-customer-jp-496db469feff33.mp3",
+    "voice": "ja-JP-NanamiNeural",
+    "rate": "-6%",
+    "pitch": "-10Hz",
+    "role": "customer",
+    "language": "jp",
+    "text": "よく理解できましたね。"
+  },
+  "customer|mm|ပုံထဲကအတိုင်းဆိုရင် ဘာဆက်လုပ်သင့်သလဲ။": {
+    "path": "res://Levels/Narration/stage8-customer-mm-a08bfc1cab28d7.mp3",
+    "voice": "my-MM-NilarNeural",
+    "rate": "-6%",
+    "pitch": "-12Hz",
+    "role": "customer",
+    "language": "mm",
+    "text": "ပုံထဲကအတိုင်းဆိုရင် ဘာဆက်လုပ်သင့်သလဲ။"
+  },
+  "customer|jp|図の状況では、どうすればよいですか。": {
+    "path": "res://Levels/Narration/stage8-customer-jp-362b2adc3f9716.mp3",
+    "voice": "ja-JP-NanamiNeural",
+    "rate": "-6%",
+    "pitch": "-10Hz",
+    "role": "customer",
+    "language": "jp",
+    "text": "図の状況では、どうすればよいですか。"
+  }
+}

@@ -178,7 +178,7 @@ func _run() -> void:
 		assert(screen.find_child("MissionBrief",true,false)==null)
 		var cards=screen.find_children("StageCard*","Button",true,false)
 		assert(cards.size()==Progress.STAGE_IDS.size())
-		assert(Progress.STAGE_IDS==[7,1,2,3,4,5,6,8,9,10])
+		assert(Progress.STAGE_IDS==[7,1,2,3,4,5,8,6,9,10])
 		assert(cards[0].find_child("SelectedPlayButton",true,false)!=null)
 		for idx in range(cards.size()):
 			assert(cards[idx].get_meta("stage")==Progress.STAGE_IDS[idx])

@@ -3,11 +3,12 @@ const Equipment=preload("res://Levels/Level4/EquipmentCatalog.gd")
 const EquipmentRequest=preload("res://Levels/Level4/EquipmentRequest.gd")
 const Rating=preload("res://StageRating.gd")
 const Awareness=preload("res://Stage7/Stage7Data.gd")
-const AVAILABLE_STAGE_IDS: Array[int]=[7,1,2,3,4,5,9,10]
+const AVAILABLE_STAGE_IDS: Array[int]=[7,1,2,3,4,5,8,9,10]
 const Parts=preload("res://Stage3Assets/Model/JapaneseParts.gd")
 # Shared language and level progress. Works in desktop builds and in Web user:// storage.
 # Scene IDs are permanent save keys. Only their positions are player-facing.
-const STAGE_IDS: Array[int] = [7,1,2,3,4,5,6,8,9,10]
+# Door and unit lessons retain save ID 8 and occupy player-facing Level 7.
+const STAGE_IDS: Array[int] = [7,1,2,3,4,5,8,6,9,10]
 const SAVE_PATH := "user://sketch_challenge_progress_v8.cfg"
 static var _loaded: bool = false
 static var _stage1_cleared: bool = false
@@ -17,6 +18,8 @@ static var _stage3_verified_pass: bool = false
 const KITCHEN_CORRECT: Array[int]=[2,1]
 static var _stage4_cleared: bool = false
 static var _stage5_cleared: bool=false
+static var _stage8_cleared:bool=false
+static var _door_state:Dictionary={}
 static var _stage9_cleared:=false
 static var consultation:Dictionary={}
 static var _stage10_cleared: bool=false
@@ -111,6 +114,8 @@ static func _ensure_loaded() -> void:
 			_stage7_cleared=false
 		if _stage7_visited.count(true)<8:_stage7_phase=0
 		elif _stage7_phase==2 and _stage7_answers.has(-1):_stage7_phase=1
+		_door_state=config.get_value("door","state",{}) if config.get_value("door","state",{}) is Dictionary else {}
+		_stage8_cleared=bool(config.get_value("progress","stage8_cleared",false)) and _door_attempt_passed()
 		var equipment: Variant = config.get_value("equipment","choices",[])
 		if equipment is Array: _equipment_choices.assign(Equipment.migrate_choices(equipment,int(config.get_value("equipment","version",1))))
 		_equipment_step = clampi(int(config.get_value("equipment","step",0)),0,Equipment.COUNT)
@@ -195,6 +200,8 @@ static func _save() -> void:
 	config.set_value("progress","stage3_verified_pass",_stage3_verified_pass)
 	config.set_value("progress","stage4_cleared",_stage4_cleared)
 	config.set_value("progress","stage5_cleared",_stage5_cleared)
+	config.set_value("door","state",_door_state)
+	config.set_value("progress","stage8_cleared",_stage8_cleared)
 	config.set_value("dishwasher","state",_dishwasher)
 	config.set_value("progress","stage7_cleared",_stage7_cleared)
 	config.set_value("progress","stage9_cleared",_stage9_cleared)
@@ -271,6 +278,7 @@ static func get_highest_unlocked() -> int:
 
 static func is_completed(stage: int) -> bool:
 	_ensure_loaded()
+	if stage==8:return _stage8_cleared
 	if stage==9:return _stage9_cleared
 	if stage==10:return _stage10_cleared
 	return _stage1_cleared if stage == 1 else (_stage2_cleared if stage == 2 else (_stage3_cleared if stage == 3 else (_stage4_cleared if stage == 4 else (_stage5_cleared if stage==5 else (_stage7_cleared if stage==7 else false)))))
@@ -289,6 +297,9 @@ static func complete(stage: int) -> void:
 	elif stage == 5:
 		if _validated_dishwasher_state(_dishwasher).phase!=3:return
 		_stage5_cleared=true
+	elif stage == 8:
+		if not _door_attempt_passed():return
+		_stage8_cleared=true
 	elif stage == 9:
 		if not preload("res://Levels/Level9/Consultation.gd").passed(consultation):return
 		_stage9_cleared=true
@@ -316,7 +327,7 @@ static func complete(stage: int) -> void:
 
 static func completed_count() -> int:
 	_ensure_loaded()
-	return int(_stage9_cleared)+int(_stage10_cleared)+int(_stage1_cleared)+int(_stage2_cleared)+int(_stage3_cleared)+int(_stage4_cleared)+int(_stage5_cleared)+int(_stage7_cleared)
+	return int(_stage8_cleared)+int(_stage9_cleared)+int(_stage10_cleared)+int(_stage1_cleared)+int(_stage2_cleared)+int(_stage3_cleared)+int(_stage4_cleared)+int(_stage5_cleared)+int(_stage7_cleared)
 
 static func next_stage() -> int:
 	for stage in AVAILABLE_STAGE_IDS:
@@ -334,6 +345,7 @@ static func reset_progress(keep_best_scores: bool=false) -> void:
 	_stage3_verified_pass = false
 	_stage4_cleared = false
 	_stage5_cleared=false
+	_stage8_cleared=false;_door_state.clear()
 	_stage9_cleared=false
 	consultation.clear()
 	_stage10_cleared=false
@@ -376,6 +388,7 @@ static func open_stage(stage: int, resume: bool = false) -> void:
 			_stage1_zoom=1.0
 			_stage1_pan=Vector2(72,60)
 		if stage==2: _stage2_draft=""
+		if stage==8:_door_state.clear()
 		if stage==9:consultation.clear()
 		if stage==10:ConfigFile.new().save("user://level10_testing.cfg")
 		if stage==7:_reset_awareness_attempt()
@@ -463,7 +476,7 @@ static func score_kitchen_parts() -> void:
 
 
 static func scene_for_stage(stage: int) -> String:
-	return {1:"res://main.tscn",2:"res://stage_2.tscn",3:"res://stage_3.tscn",4:"res://Levels/Level4/Level4.tscn",5:"res://Levels/Level5/Level5.tscn",7:"res://Stage7/Stage7.tscn",9:"res://Levels/Level9/Level9.tscn",10:"res://Levels/Level10/Level10.tscn"}.get(stage,"")
+	return {1:"res://main.tscn",2:"res://stage_2.tscn",3:"res://stage_3.tscn",4:"res://Levels/Level4/Level4.tscn",5:"res://Levels/Level5/Level5.tscn",7:"res://Stage7/Stage7.tscn",8:"res://Levels/Level7/Level7.tscn",9:"res://Levels/Level9/Level9.tscn",10:"res://Levels/Level10/Level10.tscn"}.get(stage,"")
 
 
 static func equipment_choices() -> Dictionary:
@@ -628,3 +641,23 @@ static func _valid_awareness_order(value: Variant) -> bool:
 	if not value is Array or value.size()!=6 or int(value[5])!=5:return false
 	var ordered: Array=value.duplicate();ordered.sort()
 	return ordered==[0,1,2,3,4,5]
+
+
+static func door_state() -> Dictionary:
+	_ensure_loaded()
+	return _door_state.duplicate(true)
+
+static func save_door_state(value: Dictionary) -> void:
+	_ensure_loaded()
+	_door_state = value.duplicate(true)
+	if not _door_attempt_passed(): _stage8_cleared = false
+	_save()
+
+static func _door_attempt_passed() -> bool:
+	var door_data := preload("res://Levels/Level7/DoorData.gd")
+	if int(_door_state.get("question_revision",0))!=6:return false
+	var ans: Variant = _door_state.get("answers", [])
+	if not (ans is Array) or ans.size() != door_data.QUESTION_COUNT: return false
+	for i in range(door_data.QUESTION_COUNT):
+		if int(ans[i]) != int(door_data.QUESTIONS[i].correct): return false
+	return true

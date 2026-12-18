@@ -160,6 +160,7 @@ func _select(stage: int) -> void:
 	_number.text="%02d"%P.display_number(stage);_title.text=UI.text("Stage %02d")%P.display_number(stage)
 	_caption.text=UI.text(["Draw the layout","Plan Q&A","Kitchen Selection"][stage-1]) if stage<=3 else UI.text("Kitchen Parts") if stage==4 else {"en":"Kitchen Layout Awareness","mm":"မီးဖိုချောင်ပုံစံများ လေ့လာခြင်း","jp":"キッチンレイアウト学習"}.get(P.get_language(),"Kitchen Layout Awareness") if stage==7 else UI.text("Dishwasher & Kitchen Dimensions") if stage==5 else UI.text("Coming soon")
 	if stage==9:_caption.text=preload("res://Levels/Level9/Consultation.gd").title(P.get_language())
+	if stage==8:_caption.text=UI.text("Door & Inch Basics")
 	if stage==10:_caption.text=UI.text("Kitchen Configuration & Equipment")
 	var face := UI.font_for_text(_caption.text,true)
 	_caption.language=UI.language_code(_caption.text)

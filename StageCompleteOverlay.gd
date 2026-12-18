@@ -129,6 +129,7 @@ func _ready() -> void:
 	var missions := ["LDK Boundary Drawing", "Pipe Shaft Q&A", "S-Class Kitchen Selection", "Kitchen Equipment Selection", "Dishwasher & Kitchen Dimensions"]
 	var mission_name := _tr("Kitchen Layout Awareness", "မီးဖိုချောင်ပုံစံများ လေ့လာမယ်", "キッチンレイアウト学習") if stage_index == 7 else UI.text(missions[clampi(stage_index-1, 0, missions.size()-1)])
 	if stage_index==4:mission_name=_tr("Kitchen Equipment Selection","မီးဖိုချောင်သုံး ပစ္စည်းများ ရွေးချယ်ခြင်း","キッチン設備の選択")
+	if stage_index==8:mission_name=UI.text("Door & Inch Basics")
 	if stage_index==9:mission_name=preload("res://Levels/Level9/Consultation.gd").title(Progress.get_language())
 	if stage_index==10:mission_name=UI.text("Kitchen Configuration & Equipment")
 	var mission := _caption(mission_name, Rect2(26,47,760,40),19,true,Color.WHITE)

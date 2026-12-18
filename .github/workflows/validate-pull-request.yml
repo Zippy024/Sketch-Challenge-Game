@@ -74,6 +74,20 @@ jobs:
               print(log, flush=True)
               assert result.returncode == 0 and marker in log and "SCRIPT ERROR" not in log, scene
 
+      - name: Verify Level 7 lesson, result table and speech gating
+        shell: python
+        run: |
+          import subprocess
+          checks = [("--script", "res://Tests/Level7Release.gd", "LEVEL7_RELEASE_OK"), ("scene", "res://Tests/Level7SimpleFlow.tscn", "LEVEL8_SIMPLE_FLOW_PASS"), ("scene", "res://Tests/Level7SpeechGate.tscn", "LEVEL8_SPEECH_GATE_PASS"), ("scene", "res://Tests/Level7DrawingZoom.tscn", "LEVEL8_DRAWING_ZOOM_PASS")]
+          for kind, path, marker in checks:
+              command = ["godot", "--headless", "--audio-driver", "Dummy", "--path", "."]
+              if kind == "--script": command.append(kind)
+              command += [path, "--max-fps", "120", "--quit-after", "14400"]
+              result = subprocess.run(command, capture_output=True, text=True, timeout=150)
+              log = result.stdout + result.stderr
+              print(log, flush=True)
+              assert result.returncode == 0 and marker in log and "SCRIPT ERROR" not in log, path
+
       - name: Verify Web export
         run: |
           mkdir -p /tmp/game-web-export
