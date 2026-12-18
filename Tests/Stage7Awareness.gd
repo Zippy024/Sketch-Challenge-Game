@@ -126,8 +126,9 @@ func run() -> void:
    assert(note.text==Data.text(Data.LESSONS[i].note,lang))
    assert(game.find_child("AwarenessCompareButton",true,false)==null)
    assert(game.find_child("AwarenessCompareOverlay",true,false)==null)
-   var workspace: HBoxContainer=game.find_child("AwarenessWorkspace",true,false)
+   var workspace: BoxContainer=game.find_child("AwarenessWorkspace",true,false)
    var details: PanelContainer=game.find_child("AwarenessDetailPanel",true,false)
+   assert(not workspace.vertical)
    assert(workspace.get_child_count()==2 and workspace.get_child(0)==sidebar and workspace.get_child(1)==details,"Awareness must use two framed workspace columns")
    assert(absf(sidebar.size.x-roundf((workspace.size.x-14.0)/3.0))<=1.0,"Left panel must match other stages' one-third workspace width")
    assert(is_equal_approx(sidebar.size.y,details.size.y),"Both workspace columns must share the same height")
@@ -145,6 +146,12 @@ func run() -> void:
    assert(game.find_child("AwarenessLessonTitle",true,false).text.contains(" _ "),"Kitchen type and installation style must appear together")
    if i==0:baseline_frame=photo_size
    assert(photo_size.is_equal_approx(baseline_frame),"All lesson frames must retain the same size: %s %d %s %s"%[lang,i,photo_size,baseline_frame])
+   if i==7 and lang=="en":
+    root.size=Vector2i(390,844);await settle()
+    assert(workspace.vertical and sidebar.get_global_rect().end.y<=details.global_position.y)
+    assert(is_equal_approx(sidebar.size.x,details.size.x))
+    root.size=Vector2i(1440,810);await settle()
+    assert(not workspace.vertical and sidebar.get_global_rect().end.x<=details.global_position.x)
   assert(not game.find_child("Stage7QuizTab",true,false).disabled)
  assert(game.find_child("LessonViewToggle",true,false)==null)
  var model=game.find_child("Kitchen3D",true,false)
