@@ -7,6 +7,10 @@ const Questions=preload("res://Stage7/Stage7Questions.gd")
 const Diagram=preload("res://Stage7/Stage7View.gd")
 var language: String="en"
 var state: Dictionary={}
+var _review_time:=0.0
+var _results:ScrollContainer
+var _timer_button:Button
+var _award:Control
 var _spoken_key: String=""
 var _navigation_parent: VBoxContainer
 var _part_heading: HBoxContainer
@@ -42,7 +46,28 @@ func _ready() -> void:
 func _process(delta: float) -> void:
  if not state.is_empty() and int(state.phase)!=2:Rating.advance(7,delta)
 
+ if _review_time<=0 or not is_instance_valid(_award):return
+ _review_time=maxf(0,_review_time-delta)
+ _timer_button.text=tr_text("Pause","ခဏရပ်မည်","一時停止")+"  ·  %d s"%ceili(_review_time)
+ var bar:=_results.get_v_scroll_bar()
+ _results.scroll_vertical=roundi(maxf(0,bar.max_value-bar.page)*clampf((9.0-_review_time)/6.0,0,1))
+ if _review_time<=0:_show_results()
+
+func _pause_review() -> void:
+ _review_time=0
+ _timer_button.hide()
+
+func _show_results() -> void:
+ _pause_review()
+ _award.show_award()
+
+func _read_again() -> void:
+ _award.hide()
+ _results.scroll_vertical=0
+ find_child("Stage7NextStage",true,false).grab_focus()
+
 func _build() -> void:
+ _review_time=0
  UI.refresh_language_theme(self)
  _zoom_overlay=null
  _navigation_parent=null
@@ -79,6 +104,9 @@ func _build() -> void:
   popup.retry_requested.connect(_retry_all)
   popup.levels_requested.connect(_go_levels)
   add_child(popup)
+  _award=popup
+  popup.review_requested.connect(_read_again)
+  _review_time=12.0
 
 func _next_stage() -> void:
  if int(state.phase)!=2 or not P.awareness_passed():return
@@ -279,7 +307,7 @@ func _quiz(parent: VBoxContainer) -> void:
  UI.style_customer_name(trainer_name)
  customer.name.get_parent().get_parent().get_child(0).name="Stage7CustomerPortrait"
  var question: Label=customer.question;question.name="Stage7CustomerQuestion"
- question.text=UI.bullet_text(Data.text(Questions.QUESTIONS[index].request,language));question.visible_characters=-1
+ question.text=UI.bullet_text(Data.text(Questions.QUESTIONS[index].request,language));question.visible_characters=0
  customer.voice.hide()
  var speech:=preload("res://Stage7/Stage7CustomerVoice.gd").new();left.add_child(speech);speech.name="Stage7CustomerSpeech";speech.hide()
  var path: String="res://Stage7/Assets/Quiz/%s-%s.mp3"%["reference" if reference else "common",language]
@@ -379,12 +407,20 @@ func _result_screen(parent: VBoxContainer) -> void:
   var answer:=label(tr_text("Your answer: ","သင်ရွေးခဲ့တဲ့အဖြေ — ","あなたの回答：")+selected,16)
   answer.name="SelectedAnswer"
   stack.add_child(answer)
- var actions:=CenterContainer.new()
+ var actions:=HBoxContainer.new()
+ actions.alignment=BoxContainer.ALIGNMENT_CENTER
+ actions.add_theme_constant_override("separation",12)
  parent.add_child(actions)
  if P.awareness_passed():
-  var advance:=UI.button(tr_text("Show results","ရလဒ်ကြည့်မည်","結果を見る"),func():
-   var popup=find_child("Stage7CompleteOverlay",true,false)
-   if popup:popup.show_award(),true,240,18)
+  _results=scroll
+  _timer_button=UI.button("",_pause_review,false,205,16)
+  _timer_button.name="PauseReview"
+  actions.add_child(_timer_button)
+  scroll.gui_input.connect(func(event):
+   if (event is InputEventMouseButton and event.pressed) or event is InputEventPanGesture or event is InputEventScreenDrag:_pause_review())
+  scroll.get_v_scroll_bar().gui_input.connect(func(event):
+   if event is InputEventMouseButton and event.pressed:_pause_review())
+  var advance:=UI.button(tr_text("Show results","ရလဒ်ကြည့်မည်","結果を見る"),_show_results,true,240,18)
   advance.name="Stage7NextStage"
   advance.custom_minimum_size.y=54
   actions.add_child(advance)

@@ -50,7 +50,7 @@ func _flush() -> void:
 		var scale := transform.get_scale().abs()
 		
 		# Buttons use a tighter coverage ramp; panel smoothing keeps its existing width.
-		var button_like: bool=(control is BaseButton and not control.has_meta("reference_heading")) or control is TextEdit or control is LineEdit or bool(control.get_meta("crisp_button_like",false))
+		var button_like: bool=(control is BaseButton and not control.has_meta("reference_heading") and not control.has_meta("custom_surface")) or control is TextEdit or control is LineEdit or bool(control.get_meta("crisp_button_like",false))
 		var aa := clampf((1.0 if button_like else 1.25) / maxf(0.01, maxf(scale.x, scale.y)), 0.01, 10.0)
 		for state in STATES:
 			if not control.has_theme_stylebox(state): continue
@@ -77,10 +77,11 @@ func _apply_capsule(control:Control,state:String,style:StyleBox,scale:Vector2) -
 	var pixels:=Vector2i((rect.size*scale).round())
 	if pixels.x<6 or pixels.y<6 or style.get_meta("capsule_pixels",Vector2i.ZERO)==pixels:return
 	var source:StyleBox=style.get_meta("capsule_source",style)
+	if source is StyleBoxTexture:source=ButtonEdges.outline(control,state,source)
 	if not source is StyleBoxFlat:return
 	var face:=StyleBoxTexture.new()
 	# Snap the face to physical pixels while keeping text and icons smoothly filtered.
-	control.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	control.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	face.expand_margin_left=-rect.position.x
 	face.expand_margin_top=-rect.position.y
 	face.expand_margin_right=rect.end.x-control.size.x
@@ -95,7 +96,8 @@ func _apply_capsule(control:Control,state:String,style:StyleBox,scale:Vector2) -
 		var image:=Image.new()
 		if image.load_svg_from_string(svg,4.0)!=OK:return
 		image.fix_alpha_edges()
-		image.resize(pixels.x,pixels.y,Image.INTERPOLATE_LANCZOS)
+		image.resize(pixels.x*2,pixels.y*2,Image.INTERPOLATE_LANCZOS)
+		image.generate_mipmaps()
 		if capsule_textures.size()>=128:capsule_textures.clear()
 		capsule_textures[svg]=ImageTexture.create_from_image(image)
 	face.texture=capsule_textures[svg]

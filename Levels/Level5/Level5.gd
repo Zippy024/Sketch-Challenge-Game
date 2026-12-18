@@ -151,7 +151,11 @@ func _build_reference(parent: VBoxContainer) -> void:
  var heading:=HBoxContainer.new();reference.add_child(heading)
  _reference_title=_label("",20,true);UI.reference_heading(_reference_title);_reference_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;heading.add_child(_reference_title)
  _action=UI.button("→",func():_reference_index=(_reference_index+1)%2;_update_reference(),false,36,20);_action.name="Level5Next";heading.add_child(_action)
- _reference_image=TextureRect.new();_reference_image.name="Level5ReferenceImage";_reference_image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;_reference_image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;_reference_image.size_flags_vertical=Control.SIZE_EXPAND_FILL;_reference_image.custom_minimum_size.y=220;reference.add_child(_reference_image)
+ var frame:=PanelContainer.new()
+ frame.size_flags_vertical=Control.SIZE_EXPAND_FILL
+ frame.add_theme_stylebox_override("panel",UI.reference_surface())
+ reference.add_child(frame)
+ _reference_image=TextureRect.new();_reference_image.name="Level5ReferenceImage";_reference_image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;_reference_image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;_reference_image.size_flags_vertical=Control.SIZE_EXPAND_FILL;_reference_image.custom_minimum_size.y=206;frame.add_child(_reference_image)
  _reference_image.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
  _reference_image.gui_input.connect(func(event: InputEvent):
   if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:_open_reference()

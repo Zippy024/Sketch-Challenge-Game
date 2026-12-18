@@ -1,4 +1,5 @@
 extends Control
+signal review_requested
 signal next_requested
 signal levels_requested
 signal home_requested
@@ -170,12 +171,20 @@ func _ready() -> void:
 	_confetti.set_process(false)
 	# Display Stage 1 owns its quiz review and explicitly opens the award.
 	if stage_index==7:
+		var review:=UI.button(_tr("Review answers","အဖြေပြန်ကြည့်မည်","回答を見直す"),func():review_requested.emit(),false,0,14)
+		review.name="ReviewAnswers"
+		review.set_meta("smooth_capsule",true)
+		UI.Gloss.disable_button(review)
+		_put(_design,review,Rect2(568,203,214,48))
 		hide()
 	else:
 		show_award()
 
 func show_award() -> void:
-	if _awarded:return
+	if _awarded:
+		show()
+		_design.find_child("CompletionNext",true,false).grab_focus()
+		return
 	_awarded=true
 	show()
 	_design.show()

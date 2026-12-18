@@ -19,7 +19,7 @@ class PlanView extends Control:
   mouse_filter=Control.MOUSE_FILTER_IGNORE if passive else Control.MOUSE_FILTER_STOP
   mouse_default_cursor_shape=Control.CURSOR_ARROW if passive else Control.CURSOR_DRAG
   clip_contents=true
-  texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+  texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST if passive else CanvasItem.TEXTURE_FILTER_LINEAR
   resized.connect(queue_redraw)
   get_viewport().size_changed.connect(queue_redraw)
   play_boundary_hint()

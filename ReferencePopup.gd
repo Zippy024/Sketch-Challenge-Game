@@ -61,6 +61,7 @@ func build(view: Control, close_name: String="CloseReferencePlan", extra: Contro
 	heading.add_child(title)
 	close_button=Button.new()
 	close_button.name=close_name
+	close_button.set_meta("smooth_capsule",true)
 	close_button.text="Close"
 	close_button.language="en"
 	close_button.icon=UI.icon("close",24)

@@ -81,6 +81,7 @@ func _snapshot(scene: Node) -> Dictionary:
 			if control is BaseButton or control is TextEdit or control is LineEdit or bool(control.get_meta("crisp_button_like",false)):continue
 			if not control.has_theme_stylebox(state): continue
 			var style = control.get_theme_stylebox(state)
+			if style.has_meta("capsule_source"): style=style.get_meta("capsule_source")
 			if not style is StyleBoxFlat: continue
 			var values := [style.bg_color, style.border_color, style.shadow_color, style.shadow_size]
 			for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:

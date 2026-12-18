@@ -126,7 +126,7 @@ func _ready() -> void:
 	var rail=ColorRect.new();rail.color=Color("1499d9");rail.mouse_filter=Control.MOUSE_FILTER_IGNORE;put(design,rail,Rect2(40,322,520,4))
 	for i in P.STAGE_IDS:
 		var b=action(design,"",Rect2(19+P.STAGE_IDS.find(i)*(520.0/maxi(1,P.STAGE_IDS.size()-1)),301,42,42),_select.bind(i));UI.Gloss.disable_button(b);b.set_meta("smooth_capsule",true);b.name="StagePopupChoice%02d"%i;b.set_meta("stage",i);_choices.append(b)
-		var number=UI.inline_label("%02d"%P.display_number(i),18,true);number.name="StageChoiceNumber";number.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;number.add_theme_font_override("font",UI.font(true,"en"));put(b,number,Rect2(0,0,42,38))
+		var number=UI.inline_label("%02d"%P.display_number(i),18,true);number.name="StageChoiceNumber";number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;number.add_theme_font_override("font",UI.font(true,"en"));put(b,number,Rect2(0,0,42,38))
 		var lock=art(b,Nav.lock_icon(),Rect2(14,25,14,15));lock.name="StageChoiceLock"
 		_checks.append(art(design,Symbols.symbol("check"),Rect2(0,0,14,14)));_checks[-1].name="StagePopupCheck%02d"%i
 	_crown=art(design,Symbols.symbol("crown"),Rect2(0,0,22,18));_crown.name="SelectedStageCrown"

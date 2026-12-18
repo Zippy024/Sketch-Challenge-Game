@@ -81,8 +81,19 @@ func _option_label(option:Array) -> String:
 func _reference_texture() -> Texture2D:
  var file:String="FloorPlan.png" if reference_index==0 else ("KitchenDrawing.png" if reference_index==1 else ("RequestJP.png" if Progress.get_language()=="jp" else "RequestEN.png"))
  return load("res://Levels/Level6/Assets/"+file)
+func _add_reference_tabs(parent:Node) -> void:
+ var tabs:=HFlowContainer.new()
+ tabs.name="Stage10ReferenceTabs"
+ parent.add_child(tabs)
+ parent.move_child(tabs,1)
+ for i in 3:
+  tabs.add_child(UI.button(["Floor Plan","2D Drawing","Customer Request"][i],_change_reference.bind(i),i==reference_index,0,13))
+
 func _change_reference(index:int) -> void:
  reference_index=index
+ var tabs:=find_child("Stage10ReferenceTabs",true,false)
+ if tabs:
+  for i in 3:UI.style_button(tabs.get_child(i),i==index,13)
  var picture:TextureRect=find_child("EquipmentReferencePlan",true,false) as TextureRect if in_room else _reference_picture
  if is_instance_valid(picture):picture.texture=_reference_texture()
 func _ensure_default_configuration() -> void:
@@ -112,10 +123,9 @@ func _build() -> void:
   _model_host.add_child(back);_model_host.move_child(back,0)
   var plan=find_child("EquipmentReferencePlan",true,false)
   if plan!=null:
-   var tabs:=HBoxContainer.new();plan.get_parent().get_parent().add_child(tabs)
-   tabs.add_child(UI.button("Floor Plan",func():_change_reference(0)))
-   tabs.add_child(UI.button("2D Drawing",func():_change_reference(1)))
-   tabs.add_child(UI.button("Customer Request",func():_change_reference(2)))
+   var brief:=plan.get_parent().get_parent()
+   brief.get_node("ReferencePlanHeading").text="Reference Plan"
+   _add_reference_tabs(brief)
   return
  var previous_text:String=_customer_question.text if is_instance_valid(_customer_question) else ""
  var previous_shown:int=_customer_question.visible_characters if is_instance_valid(_customer_question) else 0
@@ -131,12 +141,15 @@ func _build() -> void:
  _customer_question=customer.question
  _question_reveal=_reveal_caption(customer.question,previous_shown if previous_text==customer.question.text else 0)
  var reference:=UI.card_stack(left,true)
- reference.add_child(UI.label("TESTING / Reference documents",17,true))
- var tabs:=HBoxContainer.new();reference.add_child(tabs)
- tabs.add_child(UI.button("Floor Plan",func():_change_reference(0)))
- tabs.add_child(UI.button("2D Drawing",func():_change_reference(1)))
- tabs.add_child(UI.button("Customer Request",func():_change_reference(2)))
- var picture:=TextureRect.new();_reference_picture=picture;picture.texture=_reference_texture();picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;picture.size_flags_vertical=SIZE_EXPAND_FILL;picture.custom_minimum_size.y=180;reference.add_child(picture)
+ var heading:=UI.label("Reference Plan",18,true)
+ UI.reference_heading(heading)
+ reference.add_child(heading)
+ _add_reference_tabs(reference)
+ var frame:=PanelContainer.new()
+ frame.size_flags_vertical=Control.SIZE_EXPAND_FILL
+ frame.add_theme_stylebox_override("panel",UI.reference_surface())
+ reference.add_child(frame)
+ var picture:=TextureRect.new();_reference_picture=picture;picture.texture=_reference_texture();picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;picture.size_flags_vertical=SIZE_EXPAND_FILL;picture.custom_minimum_size.y=180;frame.add_child(picture)
  picture.gui_input.connect(func(event:InputEvent):
   if event is InputEventMouseButton and event.pressed:_open_reference())
  var middle:=UI.card_stack(split,true);middle.get_parent().size_flags_stretch_ratio=8

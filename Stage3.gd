@@ -181,7 +181,9 @@ func _refresh() -> void:
 			item.custom_minimum_size=Vector2(0,30)
 			item.alignment=HORIZONTAL_ALIGNMENT_LEFT
 			item.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
-			item.icon=UI.icon("pencil",16)
+			item.set_meta("custom_surface",true)
+			item.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			item.icon=UI.icon("pencil",18)
 			item.icon_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 			item.expand_icon=true
 			item.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -237,7 +239,7 @@ func _refresh() -> void:
 		chip.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		chip.custom_minimum_size.y=38
 		chip.add_theme_stylebox_override("panel",UI.box(UI.TEAL if i==phase else UI.INPUT,UI.TEAL if i==phase else UI.EDGE,12,3))
-		UI.Gloss.bind_panel(chip,"primary" if i==phase else "button",chip.get_theme_stylebox("panel"))
+		chip.set_meta("smooth_capsule",true)
 		phases.add_child(chip)
 		var caption:=UI.label(str(i+1)+" · "+_phase_name(i),14,true)
 		caption.name="Stage3SectionCaption%d"%i
@@ -298,8 +300,7 @@ func _style_part_entry(index: int) -> void:
 			"disabled":
 				fill=base.lerp(Color("e7edf0"),.28)
 		var frame:=UI.box(fill,border,7,0)
-		frame.set_border_width_all(1)
-		frame.border_width_bottom=2
+		frame.set_border_width_all(2)
 		frame.shadow_size=0
 		frame.anti_aliasing=true
 		frame.anti_aliasing_size=1.0
@@ -392,12 +393,14 @@ func _reference_tile(parent: VBoxContainer) -> void:
 	plan.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var open:=UI.button("",_open_reference,false,160,12)
 	open.name="Stage3ReferenceOpen"
+	open.set_meta("custom_surface",true)
 	open.tooltip_text=_tr("Click to enlarge","နှိပ်၍ အကြီးချဲ့ကြည့်ပါ","クリックして拡大")
 	open.custom_minimum_size.y=100
 	UI.Gloss.disable_button(open)
 	for state in ["normal","hover","pressed","focus"]:
 		var frame:=UI.reference_surface()
 		open.add_theme_stylebox_override(state,frame)
+	open.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 	open.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	parent.add_child(open)
 	open.add_child(plan)
@@ -646,6 +649,8 @@ func _draw_parts() -> void:
 		orbit.tooltip_text=UI.text("Rotate left" if direction==-1 else "Rotate right")
 		toolbar.add_child(orbit)
 	for direction in [-1,1]:toolbar.add_child(UI.button("+" if direction==-1 else "−",model.zoom_by.bind(float(direction)*0.2),false,30,15))
+	for tool in toolbar.get_children():
+		tool.set_meta("smooth_capsule",true)
 	_parts_count_label=UI.label(_tr("%d / %d answered","%d / %d ခု ဖြေပြီး","%d / %d 回答済み")%[_parts_submitted.count(true),Parts.COUNT],12,true,UI.TEAL)
 	_parts_count_label.autowrap_mode=TextServer.AUTOWRAP_OFF
 	_parts_count_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT

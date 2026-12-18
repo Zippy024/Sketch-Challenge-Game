@@ -243,6 +243,8 @@ func _build_equipment() -> void:
 		var frame := UI.reference_surface()
 		open.add_theme_stylebox_override(state,frame)
 	open.name = "EquipmentReferenceOpen"
+	open.set_meta("custom_surface",true)
+	open.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 	open.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	open.custom_minimum_size.y = 100
 	brief.add_child(open)
