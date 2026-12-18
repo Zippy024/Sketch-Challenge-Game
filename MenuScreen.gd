@@ -588,6 +588,8 @@ func _fit() -> void:
 	if not is_instance_valid(_design):return
 	var factor := minf(size.x/1440.0,size.y/810.0)
 	var design_scale := factor if levels else factor * WELCOME_SCALE
+	if not levels and size.y>size.x:
+		design_scale=minf(size.x/740.0,size.y/960.0)
 	_design.scale=Vector2.ONE*design_scale
 	_design.position=((size-Vector2(1440,810)*design_scale)*0.5).round()
 	if levels and factor>0.0:

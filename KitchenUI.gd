@@ -392,8 +392,8 @@ static func workspace_guidance(value: String, size: int=16) -> Label:
 	inset_text(guidance)
 	return guidance
 
-static func workspace_split(parent: Control) -> HBoxContainer:
-	var split:=HBoxContainer.new()
+static func workspace_split(parent: Control, fixed_sidebar:=true) -> BoxContainer:
+	var split:=BoxContainer.new()
 	split.name="GameWorkspaceSplit"
 	split.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -402,14 +402,28 @@ static func workspace_split(parent: Control) -> HBoxContainer:
 	# A lesson can replace the entire workspace before a queued layout callback runs.
 	var split_ref: WeakRef=weakref(split)
 	var align_sidebar=func():
-		var live_split: HBoxContainer=split_ref.get_ref() as HBoxContainer
+		var live_split:=split_ref.get_ref() as BoxContainer
 		if live_split==null or not live_split.is_inside_tree() or live_split.is_queued_for_deletion():return
 		if live_split.get_child_count()<2 or live_split.size.x<=0:return
 		var sidebar:=live_split.get_child(0) as Control
-		sidebar.size_flags_horizontal=Control.SIZE_FILL
-		sidebar.custom_minimum_size.x=roundf((live_split.size.x-14.0)/3.0)
 		var workspace:=live_split.get_child(1) as Control
-		workspace.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		if not sidebar or not workspace:return
+		var portrait:=live_split.size.y>live_split.size.x
+		live_split.vertical=portrait
+		if portrait:
+			if not live_split.has_meta("layout_flags"):
+				live_split.set_meta("layout_flags",[sidebar.size_flags_vertical,workspace.size_flags_vertical])
+			sidebar.size_flags_vertical=Control.SIZE_EXPAND_FILL
+			workspace.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		elif live_split.has_meta("layout_flags"):
+			var flags:Array=live_split.get_meta("layout_flags")
+			sidebar.size_flags_vertical=flags[0]
+			workspace.size_flags_vertical=flags[1]
+			live_split.remove_meta("layout_flags")
+		if fixed_sidebar:
+			sidebar.size_flags_horizontal=Control.SIZE_EXPAND_FILL if portrait else Control.SIZE_FILL
+			sidebar.custom_minimum_size.x=0 if portrait else roundf((live_split.size.x-14.0)/3.0)
+			workspace.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	split.resized.connect(align_sidebar)
 	split.child_order_changed.connect(align_sidebar)
 	align_sidebar.call_deferred()

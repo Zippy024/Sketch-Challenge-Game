@@ -1,10 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#00bfff"><title>$GODOT_PROJECT_NAME</title>
+<meta name="theme-color" content="#00bfff"><title>Kitchen Layout Game</title>
 $GODOT_HEAD_INCLUDE
 <script>
 const kitchenConfig = $GODOT_CONFIG;
+// Keep the browser's native reload shortcut even when the game owns focus.
+window.addEventListener('keydown', event => {
+  if (event.key === 'F5' || ((event.ctrlKey || event.metaKey) && event.code === 'KeyR')) {
+    event.stopImmediatePropagation();
+  }
+}, true);
 // Each published build has a unique executable name. Unversioned previews bypass storage.
 const restoreFetch = (() => {
   const original = window.fetch;
@@ -69,6 +75,24 @@ const restoreFetch = (() => {
 .failed .loading-track,.failed #status-pct{display:none}
 .failed #status-text{display:block}
 @media(prefers-reduced-motion:reduce){#sketch-loading,#loading-fill{transition:none}}
+@media (any-pointer:coarse) {
+  body {padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);height:100dvh}
+  #canvas {width:100%!important;height:100%!important;touch-action:pinch-zoom}
+  .loading-logo {width:720px;left:360px}
+  .loading-footer {width:1100px}
+  #status-pct {font-size:46px}
+}
+/* Keep Godot's real editor visible above the keyboard for caret and selection. */
+body > :is(input,textarea).touch-editor:focus {
+  position:fixed!important;z-index:9999!important;box-sizing:border-box;
+  top:calc(var(--keyboard-top,0px) + env(safe-area-inset-top) + 6px)!important;
+  left:50%!important;transform:translateX(-50%);
+  width:min(92vw,540px)!important;height:48px!important;padding:6px 12px!important;
+  color:#10365f;background:white!important;caret-color:#006be3;
+  font:18px/1.5 system-ui,sans-serif;overflow:auto!important;
+  border:2px solid #0872eb!important;border-radius:8px;box-shadow:0 4px 14px #00225438;
+}
+body > textarea.touch-editor:focus {height:min(96px,28dvh)!important}
 </style></head><body>
 <canvas id="canvas" tabindex="0">A browser with WebGL is required.</canvas>
 <div id="sketch-loading" role="status" aria-live="polite" aria-label="Loading Kitchen Layout Game">
@@ -103,6 +127,19 @@ const restoreFetch = (() => {
       addEventListener('resize',fitLoading); fitLoading();
       caption.textContent = loadingPrefix + '0%';
       const canvas = document.getElementById('canvas');
+      // The Web export creates native controls immediately before the canvas.
+      // Godot writes lowercase inputmode as a property. Browsers use inputMode.
+      document.addEventListener('focusin', event => {
+        const field = event.target;
+        if (field.parentElement !== document.body || !field.matches('input,textarea')) return;
+        if (field.inputmode != null) field.inputMode = field.inputmode;
+        field.classList.add('touch-editor');
+      });
+      function alignKeyboard() {
+        document.documentElement.style.setProperty('--keyboard-top', (window.visualViewport?.offsetTop || 0) + 'px');
+      }
+      window.visualViewport?.addEventListener('scroll', alignKeyboard);
+      window.visualViewport?.addEventListener('resize', alignKeyboard);
       // One sizing owner: the browser supplies exact physical canvas pixels.
       // Godot's manual policy consumes this buffer without flooring/re-scaling it.
       let pixelSource = 'devicePixelRatio';
@@ -166,6 +203,7 @@ const restoreFetch = (() => {
           requestAnimationFrame(revealWhenReady);
           return;
         }
+        document.title = 'Kitchen Layout Game';
         requestAnimationFrame(() => requestAnimationFrame(() => {
           caption.textContent = loadingPrefix + '100%';
           fill.style.width = '100%'; track.setAttribute('aria-valuenow','100');

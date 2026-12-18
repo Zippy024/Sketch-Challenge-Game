@@ -225,10 +225,7 @@ func _build() -> void:
 		if not wrong.is_empty() and not wrong.has(review_index):review_index=wrong[0]
 		question_index=review_index
 
-	var split := HBoxContainer.new()
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 14)
-	page.add_child(split)
+	var split := UI.workspace_split(page,false)
 
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -687,6 +684,7 @@ func _jump_step(target: int) -> void:
 
 func _make_number_input(q:Dictionary)->LineEdit:
 	var input:=LineEdit.new();input.name="Stage8NumberInput";input.placeholder_text=_number_placeholder(q);input.max_length=14
+	input.virtual_keyboard_type=LineEdit.KEYBOARD_TYPE_NUMBER_DECIMAL
 	input.text=number_answers[question_index];input.size_flags_horizontal=Control.SIZE_EXPAND_FILL;input.custom_minimum_size.y=52
 	input.add_theme_stylebox_override("normal",UI.box(Color("f3faff"),Color("3d9fc2"),9,10))
 	input.add_theme_stylebox_override("focus",UI.box(Color.WHITE,Color("1685cf"),9,10))
@@ -712,7 +710,7 @@ func _number_placeholder(q:Dictionary)->String:
 	return _tr("Enter your answer","အဖြေကို ရေးပါ","答えを入力してください")
 
 func _normalized_number(value:String)->String:
-	var normalized:=value.strip_edges()
+	var normalized:=value.strip_edges().replace(",",".")
 	for i in range(10):normalized=normalized.replace("၀၁၂၃၄၅၆၇၈၉"[i],str(i))
 	return normalized
 

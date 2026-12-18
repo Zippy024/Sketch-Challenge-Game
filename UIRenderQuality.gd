@@ -9,9 +9,20 @@ var capsule_textures:Dictionary={}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
+	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
+		get_window().size_changed.connect(_fit_phone)
+		_fit_phone()
 	get_tree().node_added.connect(_watch)
 	get_viewport().size_changed.connect(_refresh_all)
 	_refresh_all()
+
+func _fit_phone() -> void:
+	var window:=get_window()
+	# A stacked workspace needs room for both panels, including on short phones.
+	var target:=Vector2i(1440,810)
+	if window.size.y>window.size.x:
+		target.x=clampi(roundi(2050.0*window.size.x/maxi(1,window.size.y)),1024,1440)
+	if window.content_scale_size!=target:window.content_scale_size=target
 
 func _refresh_all() -> void:
 	for node in get_tree().root.find_children("*", "Control", true, false):

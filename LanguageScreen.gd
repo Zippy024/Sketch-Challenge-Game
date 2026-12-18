@@ -116,7 +116,7 @@ func _place(parent: Control, child: Control, rect: Rect2) -> void:
 	child.size = rect.size
 
 func _fit() -> void:
-	var factor := minf(size.x / 1440.0, size.y / 810.0)
+	var factor := minf(size.x / (640.0 if size.y > size.x else 1440.0), size.y / 810.0)
 	_layout.scale = Vector2.ONE * factor
 	_layout.position = ((size - Vector2(1440, 810) * factor) * 0.5).round()
 
