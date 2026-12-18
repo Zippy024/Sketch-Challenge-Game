@@ -72,11 +72,15 @@ func build(view: Control, close_name: String="CloseReferencePlan", extra: Contro
 	close_button.add_theme_font_size_override("font_size",16)
 	close_button.add_theme_constant_override("icon_max_width",20)
 	close_button.add_theme_constant_override("h_separation",10)
-	for state in ["normal","hover","pressed","disabled","focus"]:
+	for state in ["normal","hover","pressed","disabled"]:
 		var skin:=UI.box(Color("e3f1ff") if state=="hover" else Color("f8fbff"),Color("255b96"),22,8)
 		skin.shadow_size=0
 		close_button.add_theme_stylebox_override(state,skin)
-	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","icon_normal_color","icon_hover_color","icon_pressed_color","icon_focus_color"]:
+	# Focus is painted over normal by Godot. Highlight the label and X instead of stroking the rim twice.
+	close_button.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+	for state in ["font_focus_color","icon_focus_color"]:
+		close_button.add_theme_color_override(state,Color("005fc7"))
+	for state in ["font_color","font_hover_color","font_pressed_color","icon_normal_color","icon_hover_color","icon_pressed_color"]:
 		close_button.add_theme_color_override(state,Color("10365f"))
 	close_button.pressed.connect(close_popup)
 	heading.add_child(close_button)
