@@ -38,7 +38,6 @@ static func describe(values:Dictionary) -> Dictionary:
  # Fixed island from the Stage 9 drawing, including its two 15 mm ends.
  if values.get("consultation",false):
   main_modules=[.765,.30,.45,1.065]
-  runs[0].dishwasher_module=2
  runs[0].modules=main_modules
  for index in range(runs.size()):
   runs[index].back_wall=false;runs[index].end_wall=0;runs[index].upper=false
