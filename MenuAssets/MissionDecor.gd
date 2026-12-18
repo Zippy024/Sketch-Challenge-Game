@@ -24,17 +24,13 @@ func _star(center: Vector2, radius: float, filled: bool) -> void:
 func _draw() -> void:
 	match kind:
 		Kind.NUMBER:
-			var points:=PackedVector2Array([Vector2(16,0),Vector2(57,0),Vector2(45,38),Vector2(0,42),Vector2(0,16)])
-			for i in range(1,32):
-				var angle: float=PI+float(i)*PI/64
-				points.append(Vector2(16,16)+Vector2(cos(angle),sin(angle))*16)
-			var light:=Color("00bfff") if available else Color("aacbdd")
-			var dark:=Color("0079ac") if available else Color("6d8da5")
-			var colors:=PackedColorArray()
-			for point in points:colors.append(light.lerp(dark,point.y/42.0))
-			draw_polygon(points,colors)
-			points.append(points[0])
-			draw_polyline(points,light,0.8,true)
+			var badge := StyleBoxFlat.new()
+			badge.bg_color = Color("009eff") if available else Color("7798b1")
+			badge.corner_radius_top_left = 17
+			badge.corner_radius_bottom_right = 13
+			badge.corner_detail = 32
+			badge.anti_aliasing = true
+			draw_style_box(badge, Rect2(0, 0, 47, 37))
 		Kind.STARS:
 			for i in range(3):_star(Vector2(size.x*0.5+(i-1)*26,size.y*0.5),10.0 if jewel_stars else 8.5,i<earned)
 		Kind.TOTAL_STAR:

@@ -153,13 +153,14 @@ func _ready() -> void:
 		_caption(captions[i],Rect2(x+2,343,228,38),16,true,inks[i])
 		var value:=_caption(values[i],Rect2(x+2,375,228,48),26,true,UI.INK,true)
 		value.name="Completion"+field
-	var retry := _action("CompletionRetry", _tr("Retry", "ပြန်ကစားမည်", "もう一度"), Rect2(40,460,218,64), false, func(): retry_requested.emit())
+	var actions_y := 478 if stage_index == 7 else 460
+	var retry := _action("CompletionRetry", _tr("Retry", "ပြန်ကစားမည်", "もう一度"), Rect2(40,actions_y,218,64), false, func(): retry_requested.emit())
 	retry.tooltip_text = _tr("Play this stage again", "ဒီအဆင့်ကို အသစ်ပြန်ကစားမည်", "このステージをやり直す")
 	var next_label := _tr("Next Stage", "နောက်အဆင့်", "次のステージ") if stage_index!=7 else next_text
 	if stage_index == Progress.AVAILABLE_STAGE_IDS.back(): next_label = UI.text("View Levels")
-	var next := _action("CompletionNext", next_label, Rect2(272,460,268,64), true, func(): next_requested.emit())
+	var next := _action("CompletionNext", next_label, Rect2(272,actions_y,268,64), true, func(): next_requested.emit())
 	next.focus_mode=Control.FOCUS_ALL
-	_action("CompletionHome", _tr("Home", "ပင်မမီနူး", "ホーム"), Rect2(554,460,218,64), false, func(): home_requested.emit())
+	_action("CompletionHome", _tr("Home", "ပင်မမီနူး", "ホーム"), Rect2(554,actions_y,218,64), false, func(): home_requested.emit())
 	var levels := UI.button(levels_text, func(): levels_requested.emit(), false, 0, 12)
 	levels.name = "CompletionLevels"
 	levels.visible = false
@@ -171,11 +172,21 @@ func _ready() -> void:
 	_confetti.set_process(false)
 	# Display Stage 1 owns its quiz review and explicitly opens the award.
 	if stage_index==7:
-		var review:=UI.button(_tr("Review answers","အဖြေပြန်ကြည့်မည်","回答を見直す"),func():review_requested.emit(),false,0,14)
-		review.name="ReviewAnswers"
-		review.set_meta("smooth_capsule",true)
-		UI.Gloss.disable_button(review)
-		_put(_design,review,Rect2(568,203,214,48))
+		var row := CenterContainer.new()
+		_put(_design, row, Rect2(40, 434, 732, 44))
+		var review := LinkButton.new()
+		review.name = "ReviewAnswers"
+		review.text = _tr("Review answers", "အဖြေပြန်ကြည့်မည်", "回答を見直す")
+		review.add_theme_font_override("font", UI.font_for_text(review.text, true))
+		review.add_theme_font_size_override("font_size", 16)
+		review.add_theme_color_override("font_color", Color("0967bf"))
+		for state in ["font_hover_color", "font_focus_color", "font_pressed_color"]:
+			review.add_theme_color_override(state, Color("063d83"))
+		review.underline = LinkButton.UNDERLINE_MODE_ALWAYS
+		review.add_theme_constant_override("underline_spacing", 7)
+		review.focus_mode = Control.FOCUS_ALL
+		review.pressed.connect(func(): review_requested.emit())
+		row.add_child(review)
 		hide()
 	else:
 		show_award()
