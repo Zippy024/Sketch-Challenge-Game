@@ -476,7 +476,7 @@ func _build_learn_workspace(parent: VBoxContainer) -> void:
 	_lesson_diagram.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lesson_diagram.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_lesson_diagram.learn_action.connect(_on_learn_action)
-	if lesson_index in [0,1,4] or (lesson_index in [2,3] and Progress.get_language()=="mm"):
+	if lesson_index in [0,1,2,4] or (lesson_index==3 and Progress.get_language()=="mm"):
 		_lesson_diagram.hide()
 		dia_frame.add_child(_lesson_diagram)
 		var inset:=MarginContainer.new()
@@ -522,7 +522,7 @@ func _build_learn_workspace(parent: VBoxContainer) -> void:
 		_play_btn = UI.button(_tr("⏸ Pause", "⏸ ရပ်မည်", "⏸ 停止") if lesson_playing else _tr("▶ Play", "▶ ဖွင့်မည်", "▶ 再生"), _toggle_lesson_play, false, 100, 13)
 		_play_btn.name = "Stage8LessonPlayPause"
 		nav_row.add_child(_play_btn)
-	if lesson_index in [0,1,4] or (lesson_index in [2,3] and Progress.get_language()=="mm"):
+	if lesson_index in [0,1,2,4] or (lesson_index==3 and Progress.get_language()=="mm"):
 		var replay:=UI.button(_tr("Replay","ပြန်ကြည့်မည်","もう一度見る"),func():_select_lesson(lesson_index),false,130,13)
 		replay.name="Stage8ReplayTour";nav_row.add_child(replay)
 	if lesson_index > 0:
