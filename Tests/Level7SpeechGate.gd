@@ -2,9 +2,13 @@ extends "res://Tests/Level7Presentation.gd"
 func finish_short_clip(game:Control)->void:
  var clip:=AudioStreamWAV.new();clip.format=AudioStreamWAV.FORMAT_8_BITS;clip.mix_rate=16000
  var samples:=PackedByteArray();samples.resize(1600);samples.fill(128);clip.data=samples
+ var completion:Dictionary={"finished":false}
+ game._voice.finished.connect(func():completion.finished=true,CONNECT_ONE_SHOT)
  game._voice.stream=clip;game._voice.play()
- await get_tree().create_timer(.3).timeout
- assert(not game._voice.playing)
+ var deadline:int=Time.get_ticks_msec()+5000
+ while not completion.finished and Time.get_ticks_msec()<deadline:
+  await get_tree().create_timer(.05).timeout
+ assert(completion.finished and not game._voice.playing)
  game._sync_answer_gate()
 func run()->void:
  var vp:=SubViewport.new();vp.size=Vector2i(1440,810);add_child(vp)
