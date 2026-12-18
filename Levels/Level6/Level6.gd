@@ -353,6 +353,11 @@ func _feedback_configuration_entries() -> Array[Dictionary]:
   entries.append({"title":title,"selected":selected,"note":note,"anchor_index":anchor_index,"pin_label":pin_label})
  return entries
 
+func _resume_after_feedback() -> void:
+ var edit_configuration:bool=not _last_result.get("configuration",[]).is_empty()
+ super._resume_after_feedback()
+ if edit_configuration:_back_to_configuration()
+
 func _try_again() -> void:
  _clear_attempt_feedback()
  in_room=false;configuration=Mission.defaults();selections=Catalog.empty_choices();step=0

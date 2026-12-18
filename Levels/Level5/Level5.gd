@@ -61,7 +61,7 @@ func _start_visit(saved: Dictionary) -> void:
 func _tr(en: String, mm: String, jp: String) -> String:return {"en":en,"mm":mm,"jp":jp}.get(Progress.get_language(),jp)
 func _label(text: String,font_size: int=16,bold: bool=false) -> Label:
  var label:=UI.label(text,font_size,bold);label.set_meta("locale_ignore",true);return label
-func _build() -> void:
+func _build(resume:=false) -> void:
  UI.refresh_language_theme(self)
  var previous_question: String=_question.text if is_instance_valid(_question) else ""
  var shown: int=_question.visible_characters if is_instance_valid(_question) else 0
@@ -101,7 +101,10 @@ func _build() -> void:
   var final_prompt: Array=Dimensions.prompt(Dimensions.KEYS[-1])
   _question.text=UI.bullet_text(_tr(final_prompt[0],final_prompt[1],final_prompt[2]))
  var is_verdict_phase: bool=phase in [3,4]
- if _pending_verdict_animate:
+ if resume:
+  _question_reveal=_reveal_caption(_question,-1)
+  _speech_ready=true
+ elif _pending_verdict_animate:
   _question_reveal=_reveal_caption(_question,-1)
  elif is_verdict_phase:
   _question_reveal=_reveal_caption(_question,-1)
@@ -467,8 +470,13 @@ func _restart_from_review() -> void:
  if is_instance_valid(_question):_question.text=""
  _feedback_history.clear()
  _feedback=null
- _reference_index=0
- phase=1;drawing="";dimension_values.clear();_dimension_review.clear();_calculation_step=0;_elapsed=0.0;_launching_next=false;_completion_shown=false;_retry_feedback_pending=false;_pending_verdict_animate=false;seed_value=Mission.next_visit_seed(seed_value);_save_session();_build()
+ phase=2 if Mission.drawing_correct(drawing) else 1
+ var wrong:Array=_dimension_review.get("mismatches",[])
+ _calculation_step=Dimensions.KEYS.find(wrong[0]) if phase==2 and not wrong.is_empty() else 0
+ _dimension_review.clear()
+ _pending_verdict_animate=false
+ _save_session()
+ _build(true)
 
 func _build_complete(parent: VBoxContainer) -> void:
  # Keep the finished drawing visible while the customer speaks.

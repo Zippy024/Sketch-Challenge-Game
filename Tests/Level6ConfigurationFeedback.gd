@@ -29,9 +29,10 @@ func run() -> void:
  if DisplayServer.get_name()!="headless":
   await RenderingServer.frame_post_draw
   vp.get_texture().get_image().save_png("res://DesignPreviews/LV6/configuration-feedback-four-pins.png")
+ var prior=game.configuration.duplicate()
  game._mistakes=2;retry.pressed.emit()
  for frame in range(5):await get_tree().process_frame
- assert(game._mistakes==2 and game.configuration==Mission.defaults() and not game.in_room)
+ assert(game._mistakes==2 and game.configuration==prior and not game.in_room)
  assert(game.find_child("EquipmentFeedbackOverlay",true,false)==null)
  game._retry()
  print("LEVEL6_CONFIGURATION_FEEDBACK_PASS: centered/bounded at 1440x810, long Japanese text scrolls, no duplicate popup, retry preserves mistakes")

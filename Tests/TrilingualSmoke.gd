@@ -403,8 +403,9 @@ func _run() -> void:
 			game.find_child("ConfirmRestart",true,false).pressed.emit()
 		else:retry_action.pressed.emit()
 		assert(Progress.retry_count(1)==count_before+1 and retry_action.text==UI.answer_caption())
-		assert(game.get("last_eval_state")=="none" and not drawing.drawing_enabled)
-		assert(not game.get("conversation_finished") and game.get("ok_button").disabled)
+		assert(game.get("last_eval_state")=="none")
+		assert(drawing.drawing_enabled==(language!="jp"))
+		assert(game.conversation_finished==(language!="jp") and game.ok_button.disabled==(language=="jp"))
 		assert(live_retry.is_visible_in_tree() and drawing.lines.is_empty())
 		# Language changes must not restore the old, hard-coded customer name.
 		var alternate_language="jp" if language!="jp" else "en"
@@ -531,9 +532,10 @@ func _run() -> void:
 		game.call("_stop_voice")
 		game.call("_on_voice_finished")
 		assert(not input.editable and not retry_answer.disabled)
+		var prior_answer:String=input.text
 		retry_answer.pressed.emit()
 		assert(Progress.retry_count(2)==before_retry+1)
-		assert(input.text.is_empty() and retry_answer.text==UI.answer_caption())
+		assert(input.text==prior_answer and input.editable and not game.voice_player.playing and retry_answer.text==UI.answer_caption())
 		game.call("_stop_voice")
 		game.call("_on_voice_finished")
 		assert(game.get("_question_ready") and input.editable)
@@ -780,7 +782,7 @@ func _run() -> void:
 		assert(game.find_child("Stage3CompleteOverlay",true,false)==null)
 		failed.find_child("Stage3Replay",true,false).pressed.emit()
 		await _wait()
-		assert(game.step==0 and Progress.kitchen_parts().submitted.count(true)==0)
+		assert(game.step==0 and game._speech_ready and not game._speech.player.playing)
 		game._speech.player.stop();game._speech._finished();game._choose(2)
 		await create_timer(1.1).timeout
 		game._speech.player.stop();game._speech._finished();game._choose(1)

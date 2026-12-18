@@ -243,7 +243,7 @@ var typing_token: int = 0
 const DIALOGUE_TEXTS: Dictionary = {
 	"en": {
 		"speaker": "Ms. Hosokawa",
-		"request": "I'm thinking about remodeling my kitchen.\nI have a floor plan, but I don't quite understand it.\nCould you redraw the necessary areas clearly and neatly?\nI'd like to know the exact layout of the combined living and dining area and the kitchen.",
+		"request": "I'm thinking about remodeling my kitchen.\nI have a floor plan, but I don't quite understand it.\nCould you redraw the necessary areas clearly and neatly?\nCould you draw the combined living and dining area and the kitchen to scale?",
 		"correct": "I understand now.\nThank you very much.",
 		"wrong": "Something seems a little different.",
 		"try_again": "Try Again",
@@ -251,7 +251,7 @@ const DIALOGUE_TEXTS: Dictionary = {
 	},
 	"jp": {
 		"speaker": "細川さん（女性）",
-		"request": "キッチンのリフォームを考えています。\n図面はあったけど、よくわかりません。\n必要なエリアをきれいに描いてもらえますか？\nリビングダイニングとキッチンの間取りを正確に知りたいです。",
+		"request": "キッチンのリフォームを考えています。\n図面はあったけど、よくわかりません。\n必要なエリアをきれいに描いてもらえますか？\nリビングダイニングとキッチンを、正しい縮尺で描いてもらえますか？",
 		"correct": "よくわかりました。\nありがとうございます。",
 		"wrong": "ちょっと違うような気がしますけど。",
 		"try_again": "Try Again",
@@ -259,7 +259,7 @@ const DIALOGUE_TEXTS: Dictionary = {
 	},
 	"mm": {
 		"speaker": "ဟိုဆိုကာဝါစံ",
-		"request": "မီးဖိုချောင်ကို ပြန်လည်ပြုပြင်ဖို့ စဉ်းစားနေပါတယ်ရှင်။\nအိမ်ရဲ့ အခန်းဖွဲ့စည်းပုံ ပုံကြမ်းရှိပေမယ့် သေသေချာချာ နားမလည်ပါဘူး။\nလိုအပ်တဲ့ နေရာတွေကို ရှင်းရှင်းလင်းလင်းနဲ့ သပ်သပ်ရပ်ရပ် ပြန်ဆွဲပေးလို့ရမလားရှင်။\nဧည့်ခန်းနဲ့ ထမင်းစားခန်း ပေါင်းထားတဲ့အခန်းရယ်၊ မီးဖိုချောင်ရယ်ကို ဘယ်လိုဖွဲ့စည်းထားလဲဆိုတာ တိတိကျကျ သိချင်ပါတယ်ရှင်။",
+		"request": "မီးဖိုချောင်ကို ပြန်လည်ပြုပြင်ဖို့ စဉ်းစားနေပါတယ်ရှင်။\nအိမ်ရဲ့ အခန်းဖွဲ့စည်းပုံ ပုံကြမ်းရှိပေမယ့် သေသေချာချာ နားမလည်ပါဘူး။\nလိုအပ်တဲ့ နေရာတွေကို ရှင်းရှင်းလင်းလင်းနဲ့ သပ်သပ်ရပ်ရပ် ပြန်ဆွဲပေးလို့ရမလားရှင်။\nဧည့်ခန်းနဲ့ ထမင်းစားခန်း ပေါင်းထားတဲ့ အခန်းရယ်၊ မီးဖိုချောင်ရယ်ကို အတိုင်းအတာမှန်အောင် ဆွဲပြပေးလို့ရမလားရှင့်။",
 		"correct": "သေချာနားလည်သွားပါပြီ။\nကျေးဇူးအများကြီးတင်ပါတယ်။",
 		"wrong": "နည်းနည်းလေး လွဲနေသလိုပဲနော်、、、",
 		"try_again": "Try Again",
@@ -1111,7 +1111,14 @@ func _on_again_pressed() -> void:
 
 func _confirm() -> void:
 	if last_eval_state=="wrong":
-		_on_again_pressed()
+		Progress.record_retry(1)
+		UI.refresh_retry_badge(self,1)
+		_reset_feedback_ui()
+		voice_kind="talk"
+		voice_caption=request_label
+		canvas._clear_validation_highlights()
+		canvas.set_drawing_enabled(true)
+		_set_status("Draw the requested layout, then click OK.", false)
 		return
 	if not conversation_finished or not is_drawing_started:
 		return
@@ -1216,7 +1223,7 @@ func _play_voice(kind: String) -> void:
 			"キッチンのリフォームを考えています。\n",
 			"図面はあったけど、よくわかりません。\n",
 			"必要なエリアをきれいに描いてもらえますか？\n",
-			"リビングダイニングとキッチンの間取りを正確に知りたいです。"
+			"リビングダイニングとキッチンを、正しい縮尺で描いてもらえますか？"
 		]
 		voice_segment_times = [0.0, 3.29, 6.79, 10.50, stream.get_length()]
 	elif current_lang == "jp" and kind == "correct":

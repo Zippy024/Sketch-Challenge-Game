@@ -67,8 +67,11 @@ func run() -> void:
   assert(panel.find_children("*","Label",true,false).any(func(item):return item.text.ends_with(expected)))
   game.find_child("FeedbackTryAgain",true,false).pressed.emit()
   await settle()
-  assert(not game.in_room and game._mistakes==count+1)
-  game._enter_room();await settle()
+  assert(game.in_room!=configuration_only and game._mistakes==count+1)
+  if configuration_only:
+   assert(game.configuration.wall==2)
+   game._enter_room();await settle()
+  else:assert(game.selections[0]==OldRequest.CHOICES[0])
   var badge=game.find_child("FailedCheckCount",true,false)
   assert(badge.visible and badge.text==Progress.retry_text(10,retries+1))
   assert(Progress.retry_count(4)==2 and Progress.retry_count(10)==retries+1)

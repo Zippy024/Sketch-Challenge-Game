@@ -99,13 +99,13 @@ func run() -> void:
  game._voice.stop();game._on_voice_finished();await get_tree().process_frame
  assert(not play_again.disabled)
  play_again.pressed.emit();await get_tree().process_frame
- assert(game.phase==1 and game.mistakes==1 and game.drawing.is_empty() and game.dimension_values.is_empty())
+ assert(game.phase==1 and game.mistakes==1 and game.drawing=="plain_drawer" and game.dimension_values.size()==5)
  assert(game._bubble.get_meta("answer_state","")=="neutral")
  assert(not game._bubble.get_meta("feedback_badge").visible)
  assert(game._feedback_history.is_empty() and not game._feedback_rows.visible and game._feedback==null)
  assert("1" in game.find_child("FailedCheckCount",true,false).text)
- assert(game._voice.playing and not game._voice.last_text.is_empty() and game._voice.last_text in game._question.text)
- assert(game._question_reveal!=null and game._question.visible_characters>=0 and game._question.visible_characters<game._question.get_total_character_count())
+ assert(not game._voice.playing and game._speech_ready and game._question_reveal==null)
+ game.dimension_values.clear() # Exercise empty inputs on the next drawing.
  await get_tree().process_frame
  assert(game._dialogue_scroll.scroll_vertical==0)
  game._voice.stop();game._on_voice_finished();await get_tree().process_frame
@@ -138,12 +138,9 @@ func run() -> void:
  assert(game.find_child("Level5ErrorDrawing",true,false).incorrect.size()==5)
  game._voice.stop();game._on_voice_finished();await get_tree().process_frame
  game.find_child("Level5PlayAgainButton",true,false).pressed.emit();await get_tree().process_frame
- assert(game.phase==1 and game.mistakes==2 and game.drawing.is_empty())
- assert(game.dimension_values.is_empty() and game._dimension_review.is_empty())
- assert(game._calculation_step==0 and game._cards.size()==3)
- game._voice.stop();game._on_voice_finished();await get_tree().process_frame
- game._choose_drawing("match");await get_tree().process_frame
- assert(game.phase==2 and game._dimension_fields.size()==1 and game._calculation_step==0)
+ assert(game.phase==2 and game.mistakes==2 and game.drawing=="match")
+ assert(game.dimension_values.size()==5 and game._dimension_review.is_empty())
+ assert(game._calculation_step==0 and game._speech_ready and not game._voice.playing)
  for i in range(Dimensions.KEYS.size()):
   var key: String=Dimensions.KEYS[i]
   if not game._speech_ready:
@@ -152,7 +149,7 @@ func run() -> void:
   assert(game.find_child("Phase2SummaryPanel",true,false)!=null)
   assert(game.find_child("Phase2SummaryValue_%d"%(i+1),true,false).text==str(Dimensions.EXPECTED[key]))
   if i<Dimensions.KEYS.size()-1:
-   field.text_submitted.emit(field.text);await get_tree().process_frame
+   game._go_calculation(i+1);await get_tree().process_frame
  game._dimension_fields[Dimensions.KEYS[-1]].text_submitted.emit(str(Dimensions.EXPECTED[Dimensions.KEYS[-1]]));await get_tree().process_frame
  assert(game.phase==3 and Progress._stage5_cleared==previous_completion)
  assert(game._feedback!=null and game._voice.playing)

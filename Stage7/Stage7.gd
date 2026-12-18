@@ -432,10 +432,10 @@ func _result_screen(parent: VBoxContainer) -> void:
   advance.custom_minimum_size.y=54
   actions.add_child(advance)
   return
- var retry:=UI.button(tr_text("Retry","ပြန်ကစားမည်","もう一度"),_retry_all,true,240,18)
+ var retry:=UI.button(tr_text("Retry","ပြန်ကစားမည်","もう一度"),_retry_answers,true,240,18)
  retry.name="Stage7RetryAll"
  retry.custom_minimum_size.y=54
- retry.tooltip_text=tr_text("Restart Stage 1 from lesson 1","အဆင့် ၁ ကို ပထမသင်ခန်းစာကနေ ပြန်စမယ်။","ステージ1を最初のレッスンからやり直します。")
+ retry.tooltip_text=tr_text("Edit answers","အဖြေပြင်မည်","回答を修正")
  actions.add_child(retry)
  retry.call_deferred("grab_focus")
 
@@ -485,6 +485,12 @@ func _next() -> void:
   if int(state.question)<5:
    P.awareness_set_question(int(state.question)+1);_build()
   elif P.awareness_submit():_build()
+func _retry_answers() -> void:
+ P.retry_awareness_answers()
+ var attempt:=P.awareness_state()
+ _spoken_key="%d:%s"%[attempt.order[attempt.question],language]
+ _build()
+
 func _retry_all() -> void:
  if int(state.phase)==2 and not P.awareness_passed():P.record_retry(7)
  _spoken_key="";P.open_stage(7);_build()

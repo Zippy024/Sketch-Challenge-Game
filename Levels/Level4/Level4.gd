@@ -752,7 +752,7 @@ func _retry() -> void:
 	_save_session()
 	_build()
 
-func _clear_attempt_feedback() -> void:
+func _clear_attempt_feedback(resume:=false) -> void:
 	_record_retry_if_failed()
 	_feedback_history.clear()
 	_feedback=null
@@ -761,8 +761,21 @@ func _clear_attempt_feedback() -> void:
 	_completion_pending=false;_launching_next=false
 	_pending_review_categories.clear();_last_result.clear()
 	if is_instance_valid(_voice):_voice.stop()
-	if is_instance_valid(_customer_question):_customer_question.text=""
+	if not resume and is_instance_valid(_customer_question):_customer_question.text=""
 	if _result_reveal!=null:_result_reveal.kill()
+
+func _resume_after_feedback() -> void:
+	var wrong:Array=_last_result.get("mismatches",[])
+	if not wrong.is_empty():step=wrong[0]
+	_clear_attempt_feedback(true)
+	_render_feedback_history(false)
+	_restore_customer_verdict()
+	_customer_question.visible_characters=-1
+	_speech_ready=true
+	_refresh_choices()
+	_set_speech_ready(true)
+	UI.refresh_retry_badge(self,_stage_number())
+	_save_session()
 
 func _try_again() -> void:
 	_clear_attempt_feedback()
@@ -1135,7 +1148,7 @@ func _open_feedback() -> void:
 	var buttons:=HBoxContainer.new();buttons.alignment=BoxContainer.ALIGNMENT_END;buttons.add_theme_constant_override("separation",12);stack.add_child(buttons)
 	var menu_button:=UI.button(_tr("Level Menu","အဆင့်များ","ステージ一覧"),_go_levels,false,160,16);buttons.add_child(menu_button)
 	var retry_button:=UI.button(_tr("Try Again","ပြန်စမည်","もう一度"),func():
-		layer.queue_free();_try_again(),true,170,16);buttons.add_child(retry_button)
+		layer.queue_free();_resume_after_feedback(),true,170,16);buttons.add_child(retry_button)
 	retry_button.name="FeedbackTryAgain"
 	menu_button.name="FeedbackMenu"
 	menu_button.disabled=not _speech_ready

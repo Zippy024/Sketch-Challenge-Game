@@ -33,6 +33,7 @@ var _editor_preview: bool = false
 var _session_save_suspended: bool = false
 
 var _speech_key:String=""
+var _resume_question:=false
 var _caption_elapsed:float=0.0
 var _caption_duration:float=1.0
 var _caption_boundaries:Array[int]=[]
@@ -325,7 +326,11 @@ func _build_left_column(left: VBoxContainer) -> void:
 	var role:String="instructor" if step==Data.STEP_LEARN else "customer"
 	var key:String=role+"|"+Progress.get_language()+"|"+str(step)+"|"+prompt_text
 	_voice.set("speaker_role",role)
-	if key!=_speech_key:
+	if _resume_question:
+		_resume_question=false
+		_speech_key=key
+		_caption_elapsed=_caption_duration
+	elif key!=_speech_key:
 		_speech_key=key;_caption_elapsed=0.0
 		_voice.speak(prompt_text,Progress.get_language())
 		_caption_duration=_voice.stream.get_length() if _voice.stream!=null else maxf(2.0,prompt_text.length()/18.0)
@@ -625,9 +630,14 @@ func _shuffle_questions()->void:
 func _restart_questions()->void:
 	if not _editor_preview and step==Data.STEP_REVIEW and not _all_correct():Progress.record_retry(8)
 	if is_instance_valid(_voice):_voice.stop()
-	_shuffle_questions()
-	_speech_key="";step=Data.STEP_QUIZ;question_index=question_order[0];review_index=0
-	answers.fill(-1);number_answers.fill("");_scored_questions.fill(false)
+	_resume_question=true
+	step=Data.STEP_QUIZ
+	review_index=0
+	for i in question_order:
+		if answers[i]!=int(Data.QUESTIONS[i].correct):
+			question_index=i
+			break
+	_scored_questions.fill(false)
 	_completion_shown=false;_save_session();_build()
 
 func _on_learn_action(action: String, val: int) -> void:

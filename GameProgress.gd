@@ -600,6 +600,18 @@ static func awareness_passed() -> bool:
 	_ensure_loaded()
 	return _stage7_visited.count(true)==8 and _stage7_answers==Awareness.CORRECT
 
+static func retry_awareness_answers() -> void:
+	if _stage7_phase!=2 or awareness_passed():return
+	record_retry(7)
+	_stage7_phase=1
+	_stage7_scored=false
+	for pos in range(_stage7_order.size()):
+		var index:int=_stage7_order[pos]
+		if _stage7_answers[index]!=Awareness.CORRECT[index]:
+			_stage7_question=pos
+			break
+	_save()
+
 static func awareness_submit() -> bool:
 	_ensure_loaded()
 	if _stage7_phase!=1 or _stage7_visited.count(true)!=8 or _stage7_answers.has(-1):return false

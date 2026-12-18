@@ -315,8 +315,9 @@ func run() -> void:
  game.find_child("Stage7RetryAll",true,false).pressed.emit();await settle()
  var fresh=P.awareness_state()
  assert(game.find_child("FailedCheckCount",true,false).visible and P.retry_count(7)==1)
- assert(fresh.phase==0 and fresh.lesson==0 and fresh.visited.count(true)==1 and fresh.question==0)
- assert(fresh.answers.count(-1)==6 and not fresh.scored and Rating.current(7).mistakes==0)
+ assert(fresh.phase==1 and fresh.visited.count(true)==8 and fresh.question==0)
+ assert(fresh.answers.count(-1)==0 and not fresh.scored and Rating.current(7).mistakes==1)
+ game._retry_all();await settle()
  assert(not P.awareness_begin_quiz())
  for lesson in range(8):
   game._next();await settle()

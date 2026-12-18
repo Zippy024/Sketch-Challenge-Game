@@ -518,8 +518,8 @@ func _change_language(lang: String) -> void:
 		_play_voice("question")
 	UI.set_customer_feedback(bubble,{"good":"correct","needs":"incorrect"}.get(last_eval_state,"neutral"),false)
 
-func _reset_answer() -> void:
-	StageRating.begin(2,true)
+func _reset_answer(resume:=false) -> void:
+	if not resume:StageRating.begin(2,true)
 	_completion_shown=false
 	_cancel_ai_request()
 	_stop_voice()
@@ -527,11 +527,12 @@ func _reset_answer() -> void:
 	UI.style_answer_button(submit_button)
 	last_evaluation_source = "none"
 	status_label.text = "AI CHECK · 3 MODELS" if _is_ai_configured() else "LOCAL CHECK · OFFLINE"
-	answer_input.clear()
+	if not resume:answer_input.clear()
 	feedback_label.text=""
 	_set_progress_state("pending")
-	_set_question_ready(false)
+	_set_question_ready(resume)
 	question_label.visible = true
+	question_label.visible_characters=-1 if resume else 0
 	question_label.text = UI.bullet_text(str(QUESTIONS[current_lang]["question"]))
 	feedback_divider.visible = false
 	feedback_label.visible = false
@@ -552,7 +553,11 @@ func _cancel_ai_request() -> void:
 
 func _check_ai_or_demo_answer() -> void:
 	if last_eval_state=="needs":
-		_replay_stage_two()
+		Progress.record_retry(2)
+		UI.refresh_retry_badge(self,2)
+		_reset_answer(true)
+		voice_kind="question"
+		voice_caption=question_label
 		return
 	if not _question_ready or _ai_busy or last_eval_state=="good":
 		return

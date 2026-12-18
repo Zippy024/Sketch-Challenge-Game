@@ -32,8 +32,8 @@ func run()->void:
   vp.get_texture().get_image().save_png("res://DesignPreviews/Level7/simple-result-retry.png")
  var old_order:=game.question_order.duplicate();var mistakes:int=game.mistakes
  game.find_child("Stage8RetryWrongButton",true,false).pressed.emit()
- assert(game.question_order!=old_order and game.question_index==game.question_order[0])
- for i in range(8):assert(game.question_order.has(i) and game.answers[i]==-1 and game.number_answers[i].is_empty())
+ assert(game.question_order==old_order and game.question_index==2 and game._answers_unlocked())
+ assert(game.number_answers[2]=="24.5" and game.number_answers[6]=="1500")
  assert(game.mistakes==mistakes)
  var order:=game.question_order.duplicate();game._build();assert(order==game.question_order)
  for i in range(8):
@@ -49,7 +49,7 @@ func run()->void:
  if DisplayServer.get_name()!="headless":
   await RenderingServer.frame_post_draw
   vp.get_texture().get_image().save_png("res://DesignPreviews/Level7/simple-result-pass.png")
- print("LEVEL8_SIMPLE_FLOW_PASS: 24 localized layouts fit, random full retry, preserved mistakes, stable attempt order, simple pass/fail")
+ print("LEVEL8_SIMPLE_FLOW_PASS: 24 localized layouts fit, immediate correction, preserved mistakes, stable attempt order, simple pass/fail")
  game._voice.stop();game.queue_free()
  for tick in range(5):await get_tree().process_frame
  get_tree().quit()

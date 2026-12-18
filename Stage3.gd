@@ -134,7 +134,7 @@ func _clear() -> void:
 		child.queue_free()
 
 
-func _refresh() -> void:
+func _refresh(resume:=false) -> void:
 	UI.refresh_language_theme(self)
 	_clear()
 	var completed: bool=step>=Parts.CHALLENGE_STEPS and not _awaiting_confirmation
@@ -160,8 +160,8 @@ func _refresh() -> void:
 	_speech.dialogue_started.connect(func():_set_speech_ready(false))
 	_speech.dialogue_finished.connect(func():_set_speech_ready(true))
 	customer.question.visible_characters_behavior=TextServer.VC_CHARS_AFTER_SHAPING
-	customer.question.visible_characters=-1 if completed else 0
-	if not completed:_begin_question_speech.call_deferred(_speech,customer.question,Speech.voice_path(current_lang,mini(step,2)))
+	customer.question.visible_characters=-1 if completed or resume else 0
+	if not completed and not resume:_begin_question_speech.call_deferred(_speech,customer.question,Speech.voice_path(current_lang,mini(step,2)))
 	UI.set_customer_feedback(_customer_bubble,_answer_state)
 	var reference := UI.card_stack(left,true)
 	UI.frame_card(reference,"sidebar")
@@ -292,6 +292,7 @@ func _refresh() -> void:
 	progress.add_child(_challenge_count)
 	if _last_phase>=0 and _last_phase!=phase:_enter_phase(right.get_parent())
 	_last_phase=phase
+	if resume:_set_speech_ready(true)
 	if completed:
 		_set_speech_ready(false)
 		_show_completion()
@@ -393,6 +394,7 @@ func _sync_checklist_selection(which: int) -> void:
 		_part_checklist[i].set_pressed_no_signal(i==which)
 
 func _begin_question_speech(speech: Control, caption: Label, path: String) -> void:
+	if not is_inside_tree():return
 	await get_tree().process_frame
 	while is_instance_valid(speech) and speech==_speech and _transitioning:
 		await get_tree().process_frame
@@ -872,7 +874,7 @@ func _go_home() -> void:
 
 func _show_attempt_review() -> void:
 	var review:=preload("res://Stage3AttemptReview.gd").new()
-	review.retry_requested.connect(_retry_stage)
+	review.retry_requested.connect(_retry_failed_sections)
 	review.home_requested.connect(_go_home)
 	add_child(review)
 
@@ -884,7 +886,7 @@ func _retry_failed_sections() -> void:
 	_parts_solved.assign(Progress.kitchen_parts().solved)
 	_parts_submitted.assign(Progress.kitchen_parts().submitted)
 	_last_phase=-1
-	_refresh()
+	_refresh(true)
 
 func _show_completion() -> void:
 	if not Progress.kitchen_attempt_passed():
