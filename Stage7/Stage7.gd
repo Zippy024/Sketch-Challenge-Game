@@ -9,7 +9,9 @@ var language: String="en"
 var state: Dictionary={}
 var _review_time:=0.0
 var _results:ScrollContainer
-var _timer_button:Button
+const REVIEW_SECONDS := 10
+var _countdown:Label
+var _auto_scroll:=true
 var _award:Control
 var _spoken_key: String=""
 var _navigation_parent: VBoxContainer
@@ -48,17 +50,16 @@ func _process(delta: float) -> void:
 
  if _review_time<=0 or not is_instance_valid(_award):return
  _review_time=maxf(0,_review_time-delta)
- _timer_button.text=tr_text("Pause","ခဏရပ်မည်","一時停止")+"  ·  %d s"%ceili(_review_time)
- var bar:=_results.get_v_scroll_bar()
- _results.scroll_vertical=roundi(maxf(0,bar.max_value-bar.page)*clampf((9.0-_review_time)/6.0,0,1))
+ _countdown.text="%ds"%ceili(_review_time)
+ if _auto_scroll:
+  var bar:=_results.get_v_scroll_bar()
+  var progress:=clampf((REVIEW_SECONDS-2.0-_review_time)/6.0,0,1)
+  _results.scroll_vertical=roundi(maxf(0,bar.max_value-bar.page)*progress)
  if _review_time<=0:_show_results()
 
-func _pause_review() -> void:
- _review_time=0
- _timer_button.hide()
-
 func _show_results() -> void:
- _pause_review()
+ _review_time=0
+ _countdown.text="0s"
  _award.show_award()
 
 func _read_again() -> void:
@@ -106,7 +107,8 @@ func _build() -> void:
   add_child(popup)
   _award=popup
   popup.review_requested.connect(_read_again)
-  _review_time=12.0
+  _auto_scroll=true
+  _review_time=REVIEW_SECONDS
 
 func _next_stage() -> void:
  if int(state.phase)!=2 or not P.awareness_passed():return
@@ -413,13 +415,18 @@ func _result_screen(parent: VBoxContainer) -> void:
  parent.add_child(actions)
  if P.awareness_passed():
   _results=scroll
-  _timer_button=UI.button("",_pause_review,false,205,16)
-  _timer_button.name="PauseReview"
-  actions.add_child(_timer_button)
+  _countdown=UI.inline_label("%ds"%REVIEW_SECONDS,18,true)
+  _countdown.name="ReviewCountdown"
+  _countdown.custom_minimum_size.x=52
+  _countdown.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+  _countdown.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+  _countdown.add_theme_color_override("font_color",UI.TEAL)
+  actions.add_child(_countdown)
+  # Manual scrolling takes over the list without stopping the award countdown.
   scroll.gui_input.connect(func(event):
-   if (event is InputEventMouseButton and event.pressed) or event is InputEventPanGesture or event is InputEventScreenDrag:_pause_review())
+   if (event is InputEventMouseButton and event.pressed) or event is InputEventPanGesture or event is InputEventScreenDrag:_auto_scroll=false)
   scroll.get_v_scroll_bar().gui_input.connect(func(event):
-   if event is InputEventMouseButton and event.pressed:_pause_review())
+   if event is InputEventMouseButton and event.pressed:_auto_scroll=false)
   var advance:=UI.button(tr_text("Show results","ရလဒ်ကြည့်မည်","結果を見る"),_show_results,true,240,18)
   advance.name="Stage7NextStage"
   advance.custom_minimum_size.y=54
