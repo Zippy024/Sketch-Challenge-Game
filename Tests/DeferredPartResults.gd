@@ -71,7 +71,11 @@ func run() -> void:
  for i in range(1,Parts.COUNT):
   game._open_answer(i);game._submit_part_answer(Parts.NAMES[i])
  assert(P.kitchen_confirmation_pending() and not P.is_completed(3))
- game.find_child("Stage3SubmitParts",true,false).pressed.emit()
+ await settle()
+ var submit=game.find_child("Stage3SubmitParts",true,false)
+ assert(submit.global_position.y>=game._parts_model.get_global_rect().end.y)
+ assert(absf(submit.get_global_rect().end.x-game._answer_area.get_global_rect().end.x)<2)
+ submit.pressed.emit()
  await settle()
  var review=game.find_child("Stage3AttemptReview",true,false)
  assert(review!=null and not P.is_completed(3) and int(R.current(3).mistakes)==2)

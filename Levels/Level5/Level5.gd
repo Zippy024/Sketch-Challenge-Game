@@ -6,7 +6,6 @@ const ReferenceOverlay=preload("res://Stage4Assets/ReferencePlanOverlay.gd")
 const ReasoningDrawing=preload("res://Levels/Level5/ReasoningDrawing.gd")
 const Dimensions=preload("res://Levels/Level5/DimensionMission.gd")
 const Drawing=preload("res://Levels/Level5/KitchenDrawing.gd")
-const STUDIO_KITCHEN_PATH:="res://Levels/Level5/Assets/StudioKitchenComplete.png"
 var _voice: AudioStreamPlayer
 var _restart_confirmation:ConfirmationDialog
 var _restart_was_paused:bool=false
@@ -470,30 +469,13 @@ func _restart_from_review() -> void:
  phase=1;drawing="";dimension_values.clear();_dimension_review.clear();_calculation_step=0;_elapsed=0.0;_launching_next=false;_completion_shown=false;_retry_feedback_pending=false;_pending_verdict_animate=false;seed_value=Mission.next_visit_seed(seed_value);_save_session();_build()
 
 func _build_complete(parent: VBoxContainer) -> void:
- var banner:=PanelContainer.new();banner.name="Level5CompleteBanner"
- var banner_style:=UI.box(Color("e6f8ef"),Color("8fd7b6"),12,0);banner_style.set_border_width_all(1);banner_style.content_margin_left=12;banner_style.content_margin_right=12;banner_style.content_margin_top=6;banner_style.content_margin_bottom=6;banner_style.shadow_size=0
- banner.add_theme_stylebox_override("panel",banner_style);parent.add_child(banner)
- var banner_row:=HBoxContainer.new();banner_row.add_theme_constant_override("separation",10);banner.add_child(banner_row)
- var check_badge:=PanelContainer.new();var check_style:=UI.box(Color("197a43"),Color.TRANSPARENT,13,0);check_style.set_border_width_all(0);check_style.shadow_size=0;check_style.content_margin_left=0;check_style.content_margin_right=0;check_style.content_margin_top=0;check_style.content_margin_bottom=0
- check_badge.add_theme_stylebox_override("panel",check_style);check_badge.custom_minimum_size=Vector2(26,26);check_badge.size_flags_vertical=Control.SIZE_SHRINK_CENTER;banner_row.add_child(check_badge)
- var check_mark:=_label("✓",14,true);check_mark.add_theme_color_override("font_color",Color.WHITE);check_mark.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;check_mark.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;check_badge.add_child(check_mark)
- var complete_title:=_label(_tr("Stage 6 complete!","အဆင့် ၆ အောင်မြင်ပါပြီ။","ステージ6 クリア！"),18,true);complete_title.add_theme_color_override("font_color",Color("0f5132"));complete_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;complete_title.size_flags_vertical=Control.SIZE_SHRINK_CENTER;banner_row.add_child(complete_title)
- var cards_row:=HBoxContainer.new();cards_row.name="Level5CompleteCards";cards_row.size_flags_horizontal=Control.SIZE_EXPAND_FILL;cards_row.size_flags_vertical=Control.SIZE_EXPAND_FILL;cards_row.add_theme_constant_override("separation",14);parent.add_child(cards_row)
- var card_style:=UI.box(Color.WHITE,Color("cbe4f3"),16,8);card_style.set_border_width_all(1);card_style.shadow_size=4;card_style.shadow_offset=Vector2(0,3);card_style.shadow_color=Color(0.04,0.25,0.42,0.08)
- var drawing_card:=PanelContainer.new();drawing_card.name="Level5CompleteDrawingCard";drawing_card.size_flags_horizontal=Control.SIZE_EXPAND_FILL;drawing_card.size_flags_vertical=Control.SIZE_EXPAND_FILL;drawing_card.add_theme_stylebox_override("panel",card_style);cards_row.add_child(drawing_card)
- var plan:=ReasoningDrawing.new();plan.answers=dimension_values.duplicate();plan.reviewed=true;plan.size_flags_horizontal=Control.SIZE_EXPAND_FILL;plan.size_flags_vertical=Control.SIZE_EXPAND_FILL;drawing_card.add_child(plan)
- var studio_card:=PanelContainer.new();studio_card.name="Level5CompleteStudioCard";studio_card.size_flags_horizontal=Control.SIZE_EXPAND_FILL;studio_card.size_flags_vertical=Control.SIZE_EXPAND_FILL;studio_card.add_theme_stylebox_override("panel",card_style.duplicate());cards_row.add_child(studio_card)
- var studio_image:=TextureRect.new();studio_image.name="Level5StudioKitchenImage";studio_image.texture=load(STUDIO_KITCHEN_PATH) as Texture2D;studio_image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;studio_image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;studio_image.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;studio_image.size_flags_horizontal=Control.SIZE_EXPAND_FILL;studio_image.size_flags_vertical=Control.SIZE_EXPAND_FILL;studio_card.add_child(studio_image)
- var summary:=PanelContainer.new();summary.name="Level5CompleteSummary"
- var summary_style:=UI.box(Color("f5fbff"),Color("c6e2f2"),10,0);summary_style.set_border_width_all(1);summary_style.content_margin_left=12;summary_style.content_margin_right=12;summary_style.content_margin_top=6;summary_style.content_margin_bottom=6;summary_style.shadow_size=0
- summary.add_theme_stylebox_override("panel",summary_style);parent.add_child(summary)
- var summary_label:=_label(_tr("✓ Correct! Both the dishwasher symbol and kitchen dimensions are correct.","✓ မှန်ပါတယ်။ Dishwasher သင်္ကေတနဲ့ မီးဖိုချောင်အတိုင်းအတာ နှစ်ခုလုံးကို မှန်ကန်စွာ ဖြေဆိုနိုင်ပါပြီ။","✓ 正解です。食洗機の記号とキッチンの寸法を正しく読み取れました。"),13,true);summary_label.add_theme_color_override("font_color",Color("174667"));summary.add_child(summary_label)
- var results:=UI.button(_tr("Show results","ရလဒ်ကြည့်မည်","結果を見る"),func():
-  var award=find_child("Stage5CompleteOverlay",true,false)
-  if award:award.show_award(),true,185,16)
- results.name="Level5ShowResults"
- results.disabled=true
- banner_row.add_child(results)
+ # Keep the finished drawing visible while the customer speaks.
+ var plan:=ReasoningDrawing.new()
+ plan.name="CompletedDimensionPlan"
+ plan.answers=dimension_values.duplicate()
+ plan.reviewed=true
+ plan.size_flags_vertical=Control.SIZE_EXPAND_FILL
+ parent.add_child(plan)
  UI.set_customer_feedback(_bubble,"correct")
  if not _voice.playing and (_result_reveal==null or not _result_reveal.is_running()):_complete_after_speech.call_deferred()
 func _show_completion() -> void:
@@ -510,7 +492,6 @@ func _show_completion() -> void:
  popup.levels_requested.connect(_go_levels)
  popup.retry_requested.connect(_retry)
  add_child(popup)
- find_child("Level5ShowResults",true,false).disabled=false
 func _go_home() -> void:
  _save_session();get_tree().paused=false;Progress.show_home_on_open=true;Progress.show_levels_on_open=false;get_tree().change_scene_to_file("res://GameMenu.tscn")
 func _verdict_text(correct: bool,kind: String="") -> String:

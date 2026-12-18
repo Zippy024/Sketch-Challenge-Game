@@ -647,14 +647,13 @@ func _draw_parts() -> void:
 		toolbar.add_child(orbit)
 	for direction in [-1,1]:toolbar.add_child(UI.button("+" if direction==-1 else "−",model.zoom_by.bind(float(direction)*0.2),false,30,15))
 	_parts_count_label=UI.label(_tr("%d / %d answered","%d / %d ခု ဖြေပြီး","%d / %d 回答済み")%[_parts_submitted.count(true),Parts.COUNT],12,true,UI.TEAL)
-	_parts_count_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_parts_count_label.autowrap_mode=TextServer.AUTOWRAP_OFF
 	_parts_count_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-	toolbar.add_child(_parts_count_label)
 	_finish_parts_button=UI.answer_button(_finish_written_parts)
 	_finish_parts_button.name="Stage3SubmitParts"
 	_finish_parts_button.visible=_awaiting_confirmation
 	_finish_parts_button.disabled=not _speech_ready
-	toolbar.add_child(_finish_parts_button)
+	_finish_parts_button.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	model.part_selected.connect(_select_part)
 	model.part_hovered.connect(_hover_model_part)
 	model.interaction_started.connect(_close_answer)
@@ -663,7 +662,16 @@ func _draw_parts() -> void:
 	model.apply_view_state(_model_pose)
 	model.set_solved(_parts_submitted)
 	model.set_selected(-1)
-	_answer_area.add_child(UI.label(_tr("Click a part · Drag to rotate · Right-drag to move · Scroll to zoom","ပစ္စည်းကို နှိပ်၍ဖြေ · ဆွဲ၍လှည့် · ညာမောက်ဖိဆွဲ၍ရွှေ့ · Scroll ဖြင့်ချဲ့","パーツをクリックして回答・ドラッグで回転・右ドラッグで移動・スクロールで拡大"),12,false,UI.MUTED))
+	var footer:=HBoxContainer.new()
+	footer.name="PartsFooter"
+	footer.custom_minimum_size.y=44
+	footer.add_theme_constant_override("separation",12)
+	_answer_area.add_child(footer)
+	var hint:=UI.label(_tr("Click a part · Drag to rotate · Right-drag to move · Scroll to zoom","ပစ္စည်းကို နှိပ်၍ဖြေ · ဆွဲ၍လှည့် · ညာမောက်ဖိဆွဲ၍ရွှေ့ · Scroll ဖြင့်ချဲ့","パーツをクリックして回答・ドラッグで回転・右ドラッグで移動・スクロールで拡大"),12,false,UI.MUTED)
+	hint.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	footer.add_child(hint)
+	footer.add_child(_parts_count_label)
+	footer.add_child(_finish_parts_button)
 	var editor:=AnswerPopover.new()
 	# A sibling overlay must not bubble form input into the model orbit handler.
 	add_child(editor)

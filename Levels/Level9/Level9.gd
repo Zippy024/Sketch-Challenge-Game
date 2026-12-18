@@ -202,8 +202,6 @@ func _show_completion() -> void:
 	var popup:=preload("res://StageCompleteOverlay.gd").new()
 	popup.name="ConsultationComplete"
 	popup.stage_index=9
-	popup.feedback_items.append(_tr("All eight equipment choices match the confirmed request.","ရွေးထားတဲ့ ပစ္စည်း ၈ မျိုးလုံး ဝယ်ယူသူနဲ့ အတည်ပြုထားတဲ့အတိုင်း ကိုက်ညီပါတယ်။","8点すべて確認後のご希望に合っています。"))
-	popup.feedback_items.append(_tr("The island has no rear wall. The standard hood mounts to the ceiling.","Island နောက်မှာ နံရံမရှိလို့ မျက်နှာကြက်မှာ တပ်နိုင်တဲ့ Standard Hood ကို ရွေးတာ မှန်ပါတယ်။","背面に壁がないアイランドには天井取付の標準フードが適しています。"))
 	popup.configure("","","Stage 10","Level Menu")
 	popup.next_requested.connect(_next9)
 	popup.home_requested.connect(_go_home)

@@ -14,9 +14,7 @@ var next_text: String = "Next Stage"
 var levels_text: String = "View Levels"
 var result_override: Dictionary = {}
 var _design: Control
-var feedback_items:Array[String]=[]
 var _confetti:Control
-var _review:Control
 var _awarded:=false
 
 func configure(title_value: String, _subtitle: String = "", next_value: String = "Next Stage", levels_value: String = "View Levels") -> void:
@@ -170,71 +168,15 @@ func _ready() -> void:
 	_design.hide()
 	_confetti.hide()
 	_confetti.set_process(false)
-	if stage_index in [7,5]:
-		# These two workspaces already contain the full review and its Continue button.
+	# Display Stage 1 owns its quiz review and explicitly opens the award.
+	if stage_index==7:
 		hide()
-	elif stage_index==3 or not feedback_items.is_empty():
-		_build_feedback(mission_name)
 	else:
 		show_award()
-
-func _build_feedback(mission:String) -> void:
-	var frame:=MarginContainer.new()
-	_review=frame
-	frame.name="PassedFeedback"
-	add_child(frame)
-	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for edge in ["left","right","top","bottom"]:frame.add_theme_constant_override("margin_"+edge,42)
-	var panel:=PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",UI.box(Color("f4f9ff"),UI.EDGE,20,26))
-	frame.add_child(panel)
-	var stack:=VBoxContainer.new()
-	stack.add_theme_constant_override("separation",16)
-	panel.add_child(stack)
-	stack.add_child(UI.label(_tr("Feedback","အဖြေစစ်ဆေးချက်","回答の確認")+"   ·   "+mission,23,true))
-	stack.add_child(UI.label(Progress.retry_text(stage_index),16,true,UI.MUTED))
-	if stage_index==3:
-		UI.review_summary(stack,true,UI.label(_tr("All three sections are correct.","အပိုင်းသုံးခုလုံး မှန်ပါတယ်။","3つの項目すべて正解です。")))
-	var scroll:=ScrollContainer.new()
-	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	stack.add_child(scroll)
-	var rows:=VBoxContainer.new()
-	rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	rows.add_theme_constant_override("separation",10)
-	scroll.add_child(rows)
-	if stage_index==3:
-		var review=preload("res://Stage3AttemptReview.gd")
-		var choices:=Progress.kitchen_choices()
-		for i in range(2):
-			if choices[i]>=0:feedback_items.append(UI.text(review.OPTIONS[i][choices[i]]))
-		for part in Progress.kitchen_parts().answers:feedback_items.append(str(part))
-	for item in feedback_items:
-		var card:=PanelContainer.new()
-		card.add_theme_stylebox_override("panel",UI.box(Color("e8f9f1"),Color("9bd6ba"),12,14))
-		rows.add_child(card)
-		var line:=HBoxContainer.new()
-		line.add_theme_constant_override("separation",16)
-		card.add_child(line)
-		var check:=TextureRect.new()
-		check.texture=UI.icon("check",32)
-		check.modulate=Color("10724f")
-		check.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-		line.add_child(check)
-		var label:=UI.label(item,18,true,Color("155844"))
-		label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-		line.add_child(label)
-	var proceed:=UI.button(_tr("Show results","ရလဒ်ကြည့်မည်","結果を見る"),show_award,true,230,18)
-	proceed.name="FeedbackContinue"
-	proceed.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
-	stack.add_child(proceed)
-	proceed.grab_focus()
 
 func show_award() -> void:
 	if _awarded:return
 	_awarded=true
-	if is_instance_valid(_review):_review.hide()
 	show()
 	_design.show()
 	_confetti.show()

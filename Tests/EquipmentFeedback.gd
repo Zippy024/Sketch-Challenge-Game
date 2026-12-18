@@ -52,8 +52,7 @@ func run() -> void:
  game._voice.stop();game._on_voice_finished()
  await get_tree().create_timer(2.0).timeout
  assert(game.find_child("Stage4CompleteOverlay",true,false)!=null)
- assert(not game.find_child("ResultPopupContent",true,false).visible)
- game.find_child("FeedbackContinue",true,false).pressed.emit()
+ assert(game.find_child("FeedbackContinue",true,false)==null)
  assert(game.find_child("ResultPopupContent",true,false).visible)
  game._view_mode="3d";game._mistakes=4;game._elapsed=19.0
  game._retry()

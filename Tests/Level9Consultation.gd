@@ -57,7 +57,7 @@ func run():
 	for frame in 680:
 		if game.has_node("ConsultationComplete"):break
 		await process_frame
-	assert(game.get_node("ConsultationComplete").feedback_items.size()==2)
+	assert(game.get_node("ConsultationComplete").find_child("ResultPopupContent",true,false).visible)
 	assert(P.Rating.best(9).mistakes==1)
 	game._retry()
 	assert(not game.hood_confirmed)

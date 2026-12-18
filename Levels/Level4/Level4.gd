@@ -909,10 +909,6 @@ func _show_completion() -> void:
 	var popup := preload("res://StageCompleteOverlay.gd").new()
 	popup.name = "Stage4CompleteOverlay"
 	popup.stage_index = 4
-	for category in Catalog.MENU_ORDER:
-		for option in Catalog.CATEGORIES[category].options:
-			if option[0]==selections[category]:
-				popup.feedback_items.append(_category(category)+"   —   "+_option_label(option))
 	var stars: int = 3 if _mistakes == 0 else (2 if _mistakes <= 2 else 1)
 	popup.result_override = {"stars":stars,"seconds":maxi(1,ceili(_elapsed)),"mistakes":_mistakes}
 	popup.configure("","",_tr("Continue to Stage 6","အဆင့် ၆ သို့ ဆက်သွားမည်","ステージ6へ進む"),"View Levels")

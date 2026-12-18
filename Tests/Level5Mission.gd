@@ -157,18 +157,15 @@ func run() -> void:
  assert(game.phase==3 and Progress._stage5_cleared==previous_completion)
  assert(game._feedback!=null and game._voice.playing)
  assert(game._voice.last_text==game._feedback.text)
- assert(game.find_child("Level5CompleteDrawingCard",true,false)!=null and game.find_child("Level5CompleteStudioCard",true,false)!=null)
- assert(game.find_child("Level5StudioKitchenImage",true,false).texture!=null)
- assert(game.find_child("Level5CompleteCards",true,false).find_children("*","Button",true,false).is_empty())
+ assert(game.find_child("CompletedDimensionPlan",true,false)!=null)
+ assert(game.find_child("Level5ShowResults",true,false)==null)
  assert(game.find_child("Stage5CompleteOverlay",true,false)==null)
  game._voice.seek(game._voice.stream.get_length()-0.05)
  await game._voice.finished
  if game._result_reveal!=null and game._result_reveal.is_running():await game._result_reveal.finished
  await get_tree().process_frame
  var overlay:=game.find_child("Stage5CompleteOverlay",true,false)
- assert(overlay!=null and not overlay.visible)
- game.find_child("Level5ShowResults",true,false).pressed.emit()
- assert(overlay.visible)
+ assert(overlay!=null and overlay.visible)
  assert(game.find_child("Stage5WorkspaceHeading",true,false).text==overlay.find_child("CompletionMission",true,false).text)
  assert(Dimensions.evaluate(game.dimension_values).correct)
  assert(Progress._validated_dishwasher_state({"phase":3,"drawing":"match","dimensions":game.dimension_values}).phase==3)
