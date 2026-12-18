@@ -343,8 +343,7 @@ func _build_left_column(left: VBoxContainer) -> void:
 	if step == Data.STEP_LEARN:
 		lower.add_theme_constant_override("separation", 4)
 		var chap_heading := _label(_tr("Teaching Steps (5)", "သင်ခန်းစာ အဆင့် (၅) ဆင့်", "学習ステップ（5段階）"), 14, true)
-		UI.reference_heading(chap_heading)
-		chap_heading.text = _tr("Teaching Steps (5)", "သင်ခန်းစာ အဆင့် (၅) ဆင့်", "学習ステップ（5段階）")
+		UI.reference_heading(chap_heading, chap_heading.text)
 		lower.add_child(chap_heading)
 		var lesson_grid:=GridContainer.new();lesson_grid.columns=1;lesson_grid.add_theme_constant_override("h_separation",8);lesson_grid.add_theme_constant_override("v_separation",8);lower.add_child(lesson_grid)
 		for i: int in range(Data.LESSONS.size()):
@@ -373,8 +372,7 @@ func _build_left_column(left: VBoxContainer) -> void:
 			lesson_grid.add_child(btn)
 	else:
 		var prog_heading := _label(_tr("Questions (8)", "မေးခွန်း (၈) ခု", "問題一覧（8問）"), 15, true)
-		UI.reference_heading(prog_heading)
-		prog_heading.text = _tr("Questions (8)", "မေးခွန်း (၈) ခု", "問題一覧（8問）")
+		UI.reference_heading(prog_heading, prog_heading.text)
 		lower.add_child(prog_heading)
 
 		var question_scroll:=ScrollContainer.new()

@@ -547,14 +547,14 @@ static func decorate_heading(control: Control, glyph: String = "planqa") -> void
 	if control is Label:control.minimum_size_changed.connect(refresh)
 	refresh.call_deferred()
 
-static func reference_heading(control: Control) -> void:
+static func reference_heading(control: Control, heading: String = "Reference Plan") -> void:
 	control.name="ReferencePlanHeading"
 	control.set_meta("locale_ignore",true)
 	control.set_meta("reference_heading",true)
-	control.text="Reference Plan"
-	control.language="en"
+	control.text=heading
+	control.language=language_code(heading)
 	control.custom_minimum_size.y=36
-	control.add_theme_font_override("font",font(true,"en"))
+	control.add_theme_font_override("font",font_for_text(heading,true))
 	control.add_theme_font_size_override("font_size",20)
 	control.add_theme_color_override("font_color",INK)
 	var face:=box(Color("d6f1ff"),Color.TRANSPARENT,6,0)

@@ -237,17 +237,36 @@ func _refresh() -> void:
 	for i in range(3):
 		var chip:=PanelContainer.new()
 		chip.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		chip.custom_minimum_size.y=38
-		chip.add_theme_stylebox_override("panel",UI.box(UI.TEAL if i==phase else UI.INPUT,UI.TEAL if i==phase else UI.EDGE,12,3))
-		chip.set_meta("smooth_capsule",true)
+		chip.custom_minimum_size.y=46
+		var active:=i==phase
+		var blue:=Color("086be3")
+		var face:=UI.box(blue if active else Color.WHITE,blue if active else Color("b4cfeb"),8,3)
+		face.set_border_width_all(2)
+		face.shadow_size=0
+		chip.add_theme_stylebox_override("panel",face)
 		phases.add_child(chip)
-		var caption:=UI.label(str(i+1)+" · "+_phase_name(i),14,true)
+		var row:=HBoxContainer.new()
+		row.alignment=BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation",10)
+		chip.add_child(row)
+		var number:=UI.inline_label(str(i+1),15,true)
+		number.custom_minimum_size=Vector2(28,28)
+		number.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		number.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		var badge:=UI.box(Color.WHITE if active else Color("e0edfa"),Color.TRANSPARENT,5,0)
+		badge.set_border_width_all(0)
+		badge.shadow_size=0
+		number.add_theme_stylebox_override("normal",badge)
+		number.add_theme_color_override("font_color",blue if active else Color("395b82"))
+		row.add_child(number)
+		var caption:=UI.label(_phase_name(i),15,true)
 		caption.name="Stage3SectionCaption%d"%i
 		caption.autowrap_mode=TextServer.AUTOWRAP_OFF
 		caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 		caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		if i==phase:caption.add_theme_color_override("font_color",Color.WHITE)
-		chip.add_child(caption)
+		row.add_child(caption)
 	_answer_area = VBoxContainer.new()
 	_answer_area.add_theme_constant_override("separation",14)
 	_answer_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -621,6 +640,25 @@ func _expire_verdict(revision: int) -> void:
 	if is_instance_valid(_feedback):_feedback.text=""
 	if is_instance_valid(_feedback_panel):_feedback_panel.hide()
 
+func _style_view_tool(tool:Button) -> void:
+	UI.Gloss.disable_button(tool)
+	tool.set_meta("custom_surface",true)
+	tool.custom_minimum_size.y=40
+	for state in ["normal","hover","pressed","hover_pressed","focus"]:
+		var selected:bool=state in ["pressed","hover_pressed"]
+		var fill:=Color("086be3") if selected else (Color("edf6ff") if state=="hover" else Color.WHITE)
+		var edge:=Color("086be3") if selected or state=="focus" else Color("bdd5ef")
+		var frame:=UI.box(fill,edge,6,0)
+		frame.shadow_size=0
+		frame.set_border_width_all(1)
+		frame.draw_center=state!="focus"
+		frame.content_margin_left=10 if tool.toggle_mode else 5
+		frame.content_margin_right=frame.content_margin_left
+		tool.add_theme_stylebox_override(state,frame)
+		var suffix:String="" if state=="normal" else "_"+state
+		for role in ["font","icon"]:
+			tool.add_theme_color_override(role+suffix+"_color",Color.WHITE if selected else Color("10447b"))
+
 func _draw_parts() -> void:
 	_answer_area.add_theme_constant_override("separation",6)
 	var toolbar:=HBoxContainer.new()
@@ -631,26 +669,30 @@ func _draw_parts() -> void:
 	model.custom_minimum_size=Vector2(300,220)
 	model.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	model.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	var views:=ButtonGroup.new()
 	for preset in ["perspective","front","rear"]:
-		toolbar.add_child(UI.button({"perspective":"3D","front":"Front view","rear":"Rear view"}[preset],model.set_view.bind(preset),false,54,11))
+		var view:=UI.button({"perspective":"3D","front":"Front view","rear":"Rear view"}[preset],model.set_view.bind(preset),false,56,15)
+		view.toggle_mode=true
+		view.button_group=views
+		view.button_pressed=preset=="perspective"
+		_style_view_tool(view)
+		toolbar.add_child(view)
+	toolbar.add_child(VSeparator.new())
 	for direction in [-1,1]:
-		var orbit:=UI.button("",model.rotate_by.bind(float(direction)*PI/4),false,34,18)
+		var orbit:=UI.button("",model.rotate_by.bind(float(direction)*PI/4),false,40,18)
 		orbit.icon=UI.icon("undo" if direction==-1 else "redo")
 		orbit.expand_icon=true
-		orbit.add_theme_constant_override("icon_max_width",18)
-		orbit.custom_minimum_size=Vector2(40,40)
-		for state in ["normal","hover","pressed","focus"]:
-			var frame:=orbit.get_theme_stylebox(state).duplicate()
-			frame.content_margin_left=5
-			frame.content_margin_right=5
-			orbit.add_theme_stylebox_override(state,frame)
-		for state in ["icon_normal_color","icon_hover_color","icon_pressed_color","icon_focus_color"]:orbit.add_theme_color_override(state,UI.TEAL)
+		orbit.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		orbit.add_theme_constant_override("icon_max_width",20)
 		orbit.name="OrbitLeft" if direction==-1 else "OrbitRight"
 		orbit.tooltip_text=UI.text("Rotate left" if direction==-1 else "Rotate right")
+		_style_view_tool(orbit)
 		toolbar.add_child(orbit)
-	for direction in [-1,1]:toolbar.add_child(UI.button("+" if direction==-1 else "−",model.zoom_by.bind(float(direction)*0.2),false,30,15))
-	for tool in toolbar.get_children():
-		tool.set_meta("smooth_capsule",true)
+	toolbar.add_child(VSeparator.new())
+	for direction in [-1,1]:
+		var zoom:=UI.button("+" if direction==-1 else "−",model.zoom_by.bind(float(direction)*0.2),false,40,19)
+		_style_view_tool(zoom)
+		toolbar.add_child(zoom)
 	_parts_count_label=UI.label(_tr("%d / %d answered","%d / %d ခု ဖြေပြီး","%d / %d 回答済み")%[_parts_submitted.count(true),Parts.COUNT],12,true,UI.TEAL)
 	_parts_count_label.autowrap_mode=TextServer.AUTOWRAP_OFF
 	_parts_count_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
