@@ -790,9 +790,9 @@ const MESSAGES = [
 		"aliases": []
 	},
 	{
-		"en": "Red highlighted parts on the drawing are incorrect. Click 'Try Again'.",
-		"mm": "အနီဖြင့်ပြထားသော အပိုင်းများ မမှန်သေးပါ။ ထပ်ကြိုးစားမည် ကို နှိပ်ပါ။",
-		"jp": "赤い部分が正しくありません。「もう一度」を押してください。",
+		"en": "Red highlighted parts on the drawing are incorrect. Click 'Retry'.",
+		"mm": "အနီဖြင့်ပြထားသော အပိုင်းများ မမှန်သေးပါ။ ပြန်စမည် ကို နှိပ်ပါ။",
+		"jp": "赤い部分が正しくありません。「やり直す」を押してください。",
 		"aliases": []
 	},
 	{

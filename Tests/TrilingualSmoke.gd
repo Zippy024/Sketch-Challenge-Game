@@ -352,7 +352,7 @@ func _run() -> void:
 		for line in request.text.split("\n"): assert(line.replace("\u00a0"," ").begins_with("• "))
 		assert(request_header.get_global_rect().end.y<=game.get("dialog_bubble").global_position.y)
 		assert(game.find_child("CustomerAnswerBadge",true,false).get_parent().get_parent()==game.get("dialog_bubble"))
-		for tool in game.find_child("Stage1SixToolGroup",true,false).get_children():
+		for tool in game.find_child("Stage1DrawingTools",true,false).get_children():
 			assert(tool.size.y<=48)
 			assert(drawing_card.get_global_rect().encloses(tool.get_global_rect()))
 		assert(absf(customer_card.size.x/workspace.size.x-0.33)<0.03)
@@ -364,7 +364,8 @@ func _run() -> void:
 		assert(undo_icon!=null and undo_icon.get_size()==Vector2(32,32))
 		var plan=game.get("ref_viewer")
 		assert(plan.plan_texture!=null and plan.plan_texture.get_width()>0 and plan.plan_texture.get_height()>0)
-		# Exercise the toolbar Reset View and the relocated header Retry.
+		# Only Undo, Redo and Delete remain on the drawing toolbar.
+		assert(game.find_child("Stage1DrawingTools",true,false).get_child_count()==3)
 		var drawing=game.get("canvas")
 		var live_retry=game.find_child("Stage1Retry",true,false)
 		assert(live_retry!=null and live_retry.is_visible_in_tree())
@@ -378,18 +379,8 @@ func _run() -> void:
 		drawing.selected_line_index=0
 		game.find_child("Stage1ToolDelete",true,false).pressed.emit()
 		assert(drawing.lines.size()==1)
-		game.find_child("Stage1ToolDeleteLast",true,false).pressed.emit()
-		assert(drawing.lines.is_empty())
-		drawing.lines.append(wall)
-		game.find_child("Stage1ToolZoomIn",true,false).pressed.emit()
-		assert(drawing.zoom_level>1.0)
-		game.find_child("Stage1ToolZoomOut",true,false).pressed.emit()
-		assert(is_equal_approx(drawing.zoom_level,1.0))
-		drawing.pan=Vector2(200,200)
-		game.find_child("Stage1ResetView",true,false).pressed.emit()
-		assert(drawing.pan==Vector2(72,60) and drawing.lines.size()==1)
-		assert(game.find_child("Stage1ResetDrawing",true,false)==null)
-		game.find_child("Stage1ToolDeleteLast",true,false).pressed.emit()
+		drawing.selected_line_index=0
+		game.find_child("Stage1ToolDelete",true,false).pressed.emit()
 		assert(drawing.lines.is_empty() and drawing.drawing_enabled)
 		game.find_child("Stage1CheckAnswer",true,false).pressed.emit()
 		await _wait()
@@ -403,7 +394,12 @@ func _run() -> void:
 			var control=game.find_child(control_name,true,false)
 			assert((game if control_name=="Stage1CheckAnswer" else drawing_card).get_global_rect().encloses(control.get_global_rect()))
 		assert(active_header.get_global_rect().encloses(game.get("again_button").get_global_rect()))
-		game.get("again_button").pressed.emit()
+		var retry_action=game.get("ok_button")
+		assert(retry_action.text=={"mm":"ပြန်စမည်","en":"Retry","jp":"やり直す"}[language])
+		var count_before=Progress.retry_count(1)
+		if language=="jp":live_retry.pressed.emit()
+		else:retry_action.pressed.emit()
+		assert(Progress.retry_count(1)==count_before+1 and retry_action.text==UI.answer_caption())
 		assert(game.get("last_eval_state")=="none" and not drawing.drawing_enabled)
 		assert(not game.get("conversation_finished") and game.get("ok_button").disabled)
 		assert(live_retry.is_visible_in_tree() and drawing.lines.is_empty())

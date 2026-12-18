@@ -173,8 +173,10 @@ func _ready() -> void:
 	if stage_index in [7,5]:
 		# These two workspaces already contain the full review and its Continue button.
 		hide()
-	else:
+	elif stage_index==3 or not feedback_items.is_empty():
 		_build_feedback(mission_name)
+	else:
+		show_award()
 
 func _build_feedback(mission:String) -> void:
 	var frame:=MarginContainer.new()
@@ -201,18 +203,12 @@ func _build_feedback(mission:String) -> void:
 	rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation",10)
 	scroll.add_child(rows)
-	match stage_index:
-		1:feedback_items.append(_tr("Your LDK boundary matches the reference drawing.","သင်ဆွဲထားတဲ့ LDK နယ်နိမိတ်က မူရင်းပုံနဲ့ ကိုက်ညီပါတယ်။","LDKの範囲が参考図面と一致しています。"))
-		2:
-			feedback_items.append(_tr("Your explanation of the pipe shaft is correct.","ပိုက်လိုင်းနေရာအကြောင်း ဖြေဆိုထားတာ မှန်ပါတယ်။","パイプシャフトの説明は正解です。"))
-			var answer=get_parent().get("answer_input")
-			if answer is TextEdit:feedback_items.append(answer.text)
-		3:
-			var review=preload("res://Stage3AttemptReview.gd")
-			var choices:=Progress.kitchen_choices()
-			for i in range(2):
-				if choices[i]>=0:feedback_items.append(UI.text(review.OPTIONS[i][choices[i]]))
-			for part in Progress.kitchen_parts().answers:feedback_items.append(str(part))
+	if stage_index==3:
+		var review=preload("res://Stage3AttemptReview.gd")
+		var choices:=Progress.kitchen_choices()
+		for i in range(2):
+			if choices[i]>=0:feedback_items.append(UI.text(review.OPTIONS[i][choices[i]]))
+		for part in Progress.kitchen_parts().answers:feedback_items.append(str(part))
 	for item in feedback_items:
 		var card:=PanelContainer.new()
 		card.add_theme_stylebox_override("panel",UI.box(Color("e8f9f1"),Color("9bd6ba"),12,14))

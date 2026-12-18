@@ -806,7 +806,7 @@ func _build_ui() -> void:
 	tools_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	toolbar.add_child(tools_frame)
 	var tools_row := HBoxContainer.new()
-	tools_row.name = "Stage1SixToolGroup"
+	tools_row.name = "Stage1DrawingTools"
 	tools_row.add_theme_constant_override("separation", 10)
 	tools_frame.add_child(tools_row)
 
@@ -818,7 +818,7 @@ func _build_ui() -> void:
 		button.clip_text = false
 		button.add_theme_font_size_override("font_size", 14)
 		_compact_button_style(button, warning)
-		var kind: String = {"Undo":"undo","Redo":"redo","Delete Last":"trash","Delete":"trash","Zoom In":"zoom","Zoom Out":"zoomout"}[label_text]
+		var kind: String = {"Undo":"undo","Redo":"redo","Delete":"trash"}[label_text]
 		button.icon = UI.icon(kind)
 		button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		button.add_theme_color_override("icon_normal_color",Color("0751a8") if warning else Color("006dff"))
@@ -827,22 +827,7 @@ func _build_ui() -> void:
 		tools_row.add_child(button)
 	add_tool.call("Undo", _undo, 80)
 	add_tool.call("Redo", _redo, 80)
-	add_tool.call("Delete Last", _delete, 124, true)
 	add_tool.call("Delete", func() -> void: canvas.delete_selected_line(), 92, true)
-	add_tool.call("Zoom In", _zoom_in, 106)
-	add_tool.call("Zoom Out", _zoom_out, 116)
-
-	# Separate Reset control keeps its original reset-view (zoom/pan) behavior.
-	var reset_view_button := _button("Reset", _reset_view, 98)
-	reset_view_button.name = "Stage1ResetView"
-	reset_view_button.tooltip_text = "Reset drawing view (zoom and pan)"
-	reset_view_button.custom_minimum_size = Vector2(72, 38)
-	reset_view_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	reset_view_button.add_theme_font_size_override("font_size", 14)
-	_compact_button_style(reset_view_button)
-	# All seven tools share the same glass toolbar, preserving both Reset actions.
-	tools_row.add_child(reset_view_button)
-
 	var drawing_frame := PanelContainer.new()
 	drawing_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	drawing_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1070,12 +1055,6 @@ func _undo() -> void:
 	if is_drawing_started: canvas.undo_line()
 func _redo() -> void:
 	if is_drawing_started: canvas.redo_line()
-func _delete() -> void:
-	if is_drawing_started: canvas.delete_last_line()
-func _zoom_in() -> void: canvas.zoom_in()
-func _zoom_out() -> void: canvas.zoom_out()
-func _reset_view() -> void: canvas.reset_view()
-
 func _clear() -> void:
 	if is_drawing_started:
 		_reset_feedback_ui()
@@ -1108,13 +1087,12 @@ func _reset_feedback_ui() -> void:
 
 func _sync_stage1_retry_text() -> void:
 	if not is_instance_valid(again_button):return
-	var caption: String
+	var caption: String={"en":"Retry","jp":"やり直す","mm":"ပြန်စမည်"}.get(current_lang,"Retry")
 	if last_eval_state=="wrong":
-		caption={"en":"Try Again","jp":"もう一度","mm":"ထပ်ကြိုးစားမည်"}.get(current_lang,"Try Again")
-	else:
-		caption={"en":"Retry","jp":"やり直す","mm":"ပြန်စမည်"}.get(current_lang,"Retry")
+		ok_button.text=caption
+		ok_button.icon=UI.icon("undo")
+		ok_button.disabled=false
 	again_button.tooltip_text=caption
-	# The compact header keeps its Retry label while the tooltip reflects the attempt.
 
 func _on_again_pressed() -> void:
 	if last_eval_state=="wrong":
@@ -1132,6 +1110,9 @@ func _on_again_pressed() -> void:
 	_run_conversation()
 
 func _confirm() -> void:
+	if last_eval_state=="wrong":
+		_on_again_pressed()
+		return
 	if not conversation_finished or not is_drawing_started:
 		return
 	ok_button.disabled = true
@@ -1158,12 +1139,13 @@ func _confirm() -> void:
 		feedback_divider.visible = true
 		feedback_label.visible = true
 		UI.set_customer_feedback(dialog_bubble,"incorrect")
-		_set_status("Red highlighted parts on the drawing are incorrect. Click 'Try Again'.", true)
+		_set_status("Red highlighted parts on the drawing are incorrect. Click 'Retry'.", true)
 		feedback_label.text = DIALOGUE_TEXTS[current_lang]["wrong"]
 		_play_voice("wrong")
 		again_button.visible = true
 		_sync_stage1_retry_text()
 		await _scroll_dialog_to_bottom()
+		return
 	ok_button.disabled = last_eval_state=="correct"
 
 # ---------------- Recorded voices and synchronized subtitles ----------------
