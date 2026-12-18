@@ -11,14 +11,14 @@ func run() -> void:
  game._voice.stop();game._on_voice_finished()
  game.selections[0]="sk001";game._mistakes=4
  game.find_child("Stage4Retry",true,false).pressed.emit()
- assert(game._restart_confirmation!=null and get_tree().paused)
+ assert(game.has_node("RestartConfirmation") and get_tree().paused)
  assert(game.selections[0]=="sk001" and game._mistakes==4)
- game._restart_confirmation.canceled.emit()
+ game.find_child("CancelRestart",true,false).pressed.emit()
  assert(not get_tree().paused and game._mistakes==4 and game.selections[0]=="sk001")
  await get_tree().process_frame
- game._request_restart()
+ game.find_child("Stage4Retry",true,false).pressed.emit()
  assert(game._mistakes==4)
- game._restart_confirmation.confirmed.emit()
+ game.find_child("ConfirmRestart",true,false).pressed.emit()
  assert(not get_tree().paused and game._mistakes==0 and game.selections.count("")==8)
  assert(game._voice.playing)
  print("EQUIPMENT_RESTART_CONFIRM_OK: header opens modal, cancel preserves state, OK resets")

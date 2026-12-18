@@ -133,7 +133,7 @@ func _build() -> void:
  if is_instance_valid(_voice):_voice.stop()
  _voice=null
  for child in get_children():remove_child(child);child.queue_free()
- var page:=UI.page(self,_stage_number(),_tr("Kitchen configuration","မီးဖိုချောင်ပုံစံ ရွေးချယ်ခြင်း","キッチンの設定"),_open_game_menu,_change_lang,_request_restart)
+ var page:=UI.page(self,_stage_number(),_tr("Kitchen configuration","မီးဖိုချောင်ပုံစံ ရွေးချယ်ခြင်း","キッチンの設定"),_open_game_menu,_change_lang,_retry)
  var split:=UI.workspace_split(page)
  var left:=VBoxContainer.new();left.size_flags_horizontal=SIZE_EXPAND_FILL;left.size_flags_stretch_ratio=4;split.add_child(left)
  var customer:=UI.customer(left)

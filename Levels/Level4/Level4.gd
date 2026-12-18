@@ -67,8 +67,6 @@ var _feedback_texture: Texture2D
 var _feedback_texture_size:=Vector2.ONE
 var _feedback_anchor_cache: Array[Vector2]=[]
 var _feedback_capture_count:int=0
-var _restart_confirmation: ConfirmationDialog
-var _restart_was_paused: bool=false
 class LoadingSpinner:
 	extends Control
 	func _draw() -> void:
@@ -189,7 +187,7 @@ func _build_equipment() -> void:
 		if child == _voice: continue
 		remove_child(child)
 		child.queue_free()
-	var page := UI.page(self,_stage_number(),_tr("Equipment selection","ပစ္စည်းအမျိုးအစား ရွေးချယ်ခြင်း","設備の種類を選択"),_open_game_menu,_change_lang,_request_restart)
+	var page := UI.page(self,_stage_number(),_tr("Equipment selection","ပစ္စည်းအမျိုးအစား ရွေးချယ်ခြင်း","設備の種類を選択"),_open_game_menu,_change_lang,_retry)
 	var shared_footer:=page.get_meta("frame_root").get_node_or_null("GameFooterBounds") as Control
 	if shared_footer!=null:shared_footer.hide()
 	var split := UI.workspace_split(page)
@@ -730,29 +728,6 @@ func _build_choices(parent: Control) -> void:
 func _open_reference() -> void:
 	if find_child("Stage4RequestOverlay",true,false) != null: return
 	add_child(preload("res://Levels/Level4/EquipmentRequestOverlay.gd").new())
-
-func _request_restart() -> void:
-	if is_instance_valid(_restart_confirmation):return
-	_restart_was_paused=get_tree().paused
-	_restart_confirmation=preload("res://Stage4Assets/RestartConfirmation.gd").new()
-	_restart_confirmation.configure(_stage_number(),Progress.get_language())
-	_restart_confirmation.confirmed.connect(_confirm_restart)
-	_restart_confirmation.canceled.connect(_cancel_restart)
-	add_child(_restart_confirmation)
-	get_tree().paused=true
-	_restart_confirmation.popup_centered(Vector2i(520,240))
-
-func _close_restart_confirmation() -> void:
-	get_tree().paused=_restart_was_paused
-	if is_instance_valid(_restart_confirmation):_restart_confirmation.queue_free()
-	_restart_confirmation=null
-
-func _cancel_restart() -> void:
-	_close_restart_confirmation()
-
-func _confirm_restart() -> void:
-	_close_restart_confirmation()
-	_retry()
 
 func _retry() -> void:
 	_record_retry_if_failed()

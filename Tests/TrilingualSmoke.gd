@@ -397,7 +397,10 @@ func _run() -> void:
 		var retry_action=game.get("ok_button")
 		assert(retry_action.text=={"mm":"ပြန်စမည်","en":"Retry","jp":"やり直す"}[language])
 		var count_before=Progress.retry_count(1)
-		if language=="jp":live_retry.pressed.emit()
+		if language=="jp":
+			live_retry.pressed.emit()
+			assert(paused and game.last_eval_state=="wrong" and Progress.retry_count(1)==count_before)
+			game.find_child("ConfirmRestart",true,false).pressed.emit()
 		else:retry_action.pressed.emit()
 		assert(Progress.retry_count(1)==count_before+1 and retry_action.text==UI.answer_caption())
 		assert(game.get("last_eval_state")=="none" and not drawing.drawing_enabled)

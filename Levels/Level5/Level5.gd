@@ -7,8 +7,6 @@ const ReasoningDrawing=preload("res://Levels/Level5/ReasoningDrawing.gd")
 const Dimensions=preload("res://Levels/Level5/DimensionMission.gd")
 const Drawing=preload("res://Levels/Level5/KitchenDrawing.gd")
 var _voice: AudioStreamPlayer
-var _restart_confirmation:ConfirmationDialog
-var _restart_was_paused:bool=false
 var _editor_preview: bool=false
 var _session_save_suspended: bool=false
 var phase: int=1
@@ -80,7 +78,7 @@ func _build() -> void:
  _gate_buttons.clear()
  _dimension_fields.clear()
  _completion_shown=false
- var page:=UI.page(self,5,_tr("Dishwasher & Kitchen Dimensions","Dishwasher နှင့် မီးဖိုချောင် အတိုင်းအတာ","食洗機とキッチン寸法"),_open_game_menu,_language,_request_restart)
+ var page:=UI.page(self,5,_tr("Dishwasher & Kitchen Dimensions","Dishwasher နှင့် မီးဖိုချောင် အတိုင်းအတာ","食洗機とキッチン寸法"),_open_game_menu,_language,_retry)
  var frame_root:=page.get_meta("frame_root",null) as Control
  var footer_bounds:=frame_root.get_node_or_null("GameFooterBounds") as Control if frame_root!=null else null
  if footer_bounds!=null:
@@ -572,24 +570,6 @@ func _save_session() -> void:
  var save_dims: Dictionary={} if phase==4 else dimension_values
  Progress.save_dishwasher_state({"version":7,"phase":save_phase,"drawing":save_drawing,"dimensions":save_dims,"seed":seed_value,"mistakes":mistakes})
 func _suspend_session_save() -> void:_session_save_suspended=true
-func _request_restart() -> void:
- if is_instance_valid(_restart_confirmation):return
- _restart_was_paused=get_tree().paused
- _restart_confirmation=preload("res://Stage4Assets/RestartConfirmation.gd").new()
- _restart_confirmation.configure(5,Progress.get_language())
- _restart_confirmation.confirmed.connect(_confirm_restart)
- _restart_confirmation.canceled.connect(_cancel_restart)
- add_child(_restart_confirmation)
- get_tree().paused=true
- _restart_confirmation.popup_centered(Vector2i(520,240))
-func _close_restart_confirmation() -> void:
- get_tree().paused=_restart_was_paused
- if is_instance_valid(_restart_confirmation):_restart_confirmation.queue_free()
- _restart_confirmation=null
-func _cancel_restart() -> void:_close_restart_confirmation()
-func _confirm_restart() -> void:
- _close_restart_confirmation()
- _retry()
 func _retry() -> void:
  _record_retry_if_failed()
  if is_instance_valid(_voice):_voice.stop()

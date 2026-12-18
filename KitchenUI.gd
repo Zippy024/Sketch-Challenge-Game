@@ -349,7 +349,11 @@ static func page(parent: Control, stage: int, title: String, menu_action: Callab
 	root.add_theme_constant_override("separation",0)
 	parent.add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(header(stage,title,menu_action,language_action,retry_action))
+	# Only the header discards an in-progress attempt. Footer retries stay direct.
+	var header_retry:=retry_action
+	if retry_action.is_valid():
+		header_retry=func():load("res://Stage4Assets/RestartConfirmation.gd").present(parent,stage,retry_action)
+	root.add_child(header(stage,title,menu_action,language_action,header_retry))
 	var margin := MarginContainer.new()
 	for side in ["left","right"]: margin.add_theme_constant_override("margin_"+side,12)
 	margin.add_theme_constant_override("margin_top",4)
