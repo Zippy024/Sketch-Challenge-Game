@@ -243,10 +243,15 @@ func _build() -> void:
 	else:
 		right=UI.card_stack(split,true);UI.frame_card(right,"workspace")
 		right.name="Stage8QuestionPanelContent";right.get_parent().name="Stage8AnswerCard";right.get_parent().size_flags_stretch_ratio=14.0;right.add_theme_constant_override("separation",10)
-		var nav:=HBoxContainer.new();nav.add_theme_constant_override("separation",8);right.add_child(nav)
-		var quiz_title:=_label(_tr("⚑  Challenges","⚑  စိန်ခေါ်မှုများ","⚑  チャレンジ"),22,true);quiz_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;nav.add_child(quiz_title)
-		nav.add_child(UI.button(_tr("Learn","သင်ကြားရေး","解説"),func():_jump_step(Data.STEP_LEARN),false,100,13))
-		nav.add_child(UI.button(_tr("Questions","မေးခွန်းများ","問題"),func():_jump_step(Data.STEP_QUIZ),true,100,13))
+		var header:=PanelContainer.new();header.add_theme_stylebox_override("panel",UI.box(Color("205f9e"),Color.TRANSPARENT,5,12));right.add_child(header)
+		var nav:=HBoxContainer.new();nav.add_theme_constant_override("separation",8);header.add_child(nav)
+		var quiz_title:=_label(_tr("⚑  Challenges","⚑  စိန်ခေါ်မှုများ","⚑  チャレンジ"),22,true);quiz_title.add_theme_color_override("font_color",Color.WHITE);quiz_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;nav.add_child(quiz_title)
+		for tab_index in range(2):
+			var tab:=UI.button(_tr("Learn","သင်ကြားရေး","解説") if tab_index==0 else _tr("Questions","မေးခွန်းများ","問題"),_jump_step.bind(Data.STEP_LEARN if tab_index==0 else Data.STEP_QUIZ),false,100,13)
+			preload("res://GlossSurfaces.gd").disable_button(tab);tab.set_meta("custom_surface",true)
+			for state in ["normal","hover","pressed","focus","disabled"]:tab.add_theme_stylebox_override(state,UI.box(Color("d9edff") if tab_index==1 else Color("12538e"),Color.TRANSPARENT,3,8))
+			for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:tab.add_theme_color_override(state,Color("165f9d") if tab_index==1 else Color.WHITE)
+			nav.add_child(tab)
 		if step==Data.STEP_REVIEW:_build_review_view(right)
 		else:_build_quiz_workspace(right)
 
@@ -627,13 +632,14 @@ func _shuffle_questions()->void:
 func _restart_questions()->void:
 	if not _editor_preview and step==Data.STEP_REVIEW and not _all_correct():Progress.record_retry(8)
 	if is_instance_valid(_voice):_voice.stop()
-	_resume_question=true
+	_shuffle_questions()
+	_resume_question=false
+	_speech_key=""
 	step=Data.STEP_QUIZ
+	question_index=question_order[0]
 	review_index=0
-	for i in question_order:
-		if answers[i]!=int(Data.QUESTIONS[i].correct):
-			question_index=i
-			break
+	answers.fill(-1)
+	number_answers.fill("")
 	_scored_questions.fill(false)
 	_completion_shown=false;_save_session();_build()
 
@@ -754,22 +760,21 @@ func _advance_question()->void:
 
 func _build_answer_summary(parent:HBoxContainer)->void:
 	var panel:=PanelContainer.new();panel.name="Stage8AnswerSummary";panel.custom_minimum_size.x=210;panel.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel",UI.box(Color("f7fbff"),Color("bed6e7"),12,12));parent.add_child(panel)
+	panel.add_theme_stylebox_override("panel",UI.box(Color("e3eff9"),Color("abcfe9"),4,12));parent.add_child(panel)
 	var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",6);panel.add_child(stack)
-	var heading:=_label(_tr("Your Answer","သင့်အဖြေ","あなたの回答"),16,true);heading.name="Stage8SummaryHeading";heading.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT;stack.add_child(heading)
+	var heading:=_label(_tr("Your Answer","သင့်အဖြေ","あなたの回答"),16,true);heading.name="Stage8SummaryHeading";stack.add_child(heading)
 	var count:=0
 	for i in range(Data.QUESTION_COUNT):
 		if answers[i]>=0:count+=1
-	stack.add_child(_label(_tr("Answered","ဖြေပြီး","回答済み")+"  %d / 8"%count,12))
-	var progress:=ProgressBar.new();progress.max_value=8;progress.value=count;progress.show_percentage=false;progress.custom_minimum_size.y=5;stack.add_child(progress)
+	var counter:=_label("%02d / 08"%count,25,true);counter.name="Stage8SummaryCount";counter.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;counter.custom_minimum_size.y=48;counter.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;counter.add_theme_color_override("font_color",Color("d8efff"));counter.add_theme_stylebox_override("normal",UI.box(Color("193e5d"),Color.TRANSPARENT,3,6));stack.add_child(counter)
 	for position in range(Data.QUESTION_COUNT):
 		var i:int=question_order[position]
-		var row:=HBoxContainer.new();row.custom_minimum_size.y=22;row.add_theme_constant_override("separation",8);stack.add_child(row)
-		var row_style:=UI.box(Color("eaf4fe") if i==question_index else Color("f5f9fd"),Color("b8d8f6"),7,8);row_style.shadow_size=0
-		var row_panel:=PanelContainer.new();stack.remove_child(row);row_panel.add_theme_stylebox_override("panel",row_style);stack.add_child(row_panel);row_panel.add_child(row)
-		var number:=_label("%02d"%[position+1],13,true);number.custom_minimum_size.x=26;row.add_child(number)
-		var value:=_label("—",13,false);value.name="Stage8SummaryValue_%d"%i;value.custom_minimum_size.x=100;value.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		value.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT;value.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;row.add_child(value);_summary_values[i]=value
+		var active:bool=i==question_index
+		var row_panel:=PanelContainer.new();row_panel.add_theme_stylebox_override("panel",UI.box(Color("257abc") if active else Color("d1e5f6"),Color("add0ed"),3,4));stack.add_child(row_panel)
+		var row:=HBoxContainer.new();row.custom_minimum_size.y=26;row.add_theme_constant_override("separation",6);row_panel.add_child(row)
+		var number:=_label("%02d"%[position+1],12,active);number.custom_minimum_size.x=30;number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;number.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;number.add_theme_color_override("font_color",Color.WHITE if active else Color("22679c"));row.add_child(number)
+		var value:=_label("—",12,false);value.name="Stage8SummaryValue_%d"%i;value.custom_minimum_size.x=100;value.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		value.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;value.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;value.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;value.add_theme_stylebox_override("normal",UI.box(Color.WHITE,Color("b6d8f1"),1,3));row.add_child(value);_summary_values[i]=value
 	_refresh_answer_summary()
 
 func _refresh_answer_summary()->void:
@@ -896,10 +901,12 @@ func _open_game_menu() -> void:
 	menu.is_pause_overlay = true
 	menu.pause_level = 8
 	menu.process_mode = Node.PROCESS_MODE_ALWAYS
+	var previous_language:String=Progress.get_language()
 	menu.resume_requested.connect(func():
 		get_tree().paused = false
 		menu.queue_free()
 		_pause_menu = null
+		if previous_language!=Progress.get_language():_build()
 	)
 	_pause_menu = menu
 	add_child(menu)

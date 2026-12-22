@@ -146,7 +146,7 @@ jobs:
         shell: python
         run: |
           import subprocess
-          checks = [("--script", "res://Tests/Level7Release.gd", "LEVEL7_RELEASE_OK"), ("scene", "res://Tests/Level7SimpleFlow.tscn", "LEVEL8_SIMPLE_FLOW_PASS"), ("scene", "res://Tests/Level7SpeechGate.tscn", "LEVEL8_SPEECH_GATE_PASS"), ("scene", "res://Tests/Level7DrawingZoom.tscn", "LEVEL8_DRAWING_ZOOM_PASS"), ("scene", "res://Tests/Level7UnitsVideo.tscn", "LEVEL7_UNITS_VIDEO_PASS")]
+          checks = [("--script", "res://Tests/Level7Release.gd", "LEVEL7_RELEASE_OK"), ("scene", "res://Tests/Level7SimpleFlow.tscn", "LEVEL8_SIMPLE_FLOW_PASS"), ("scene", "res://Tests/Level7SpeechGate.tscn", "LEVEL8_SPEECH_GATE_PASS"), ("scene", "res://Tests/Level7DrawingZoom.tscn", "LEVEL8_DRAWING_ZOOM_PASS"), ("scene", "res://Tests/Level7UnitsVideo.tscn", "LEVEL7_UNITS_VIDEO_PASS"), ("scene", "res://Tests/Level7MenuLanguage.tscn", "LEVEL7_MENU_LANGUAGE_PASS")]
           for kind, path, marker in checks:
               command = ["godot", "--headless", "--audio-driver", "Dummy", "--path", "."]
               if kind == "--script": command.append(kind)

@@ -253,9 +253,8 @@ func run() -> void:
  var values:=config();assert(Mission.complete(values));var spec:=Geometry.describe(values)
  assert(spec.a==2.4 and spec.b==1.8 and spec.dishwasher and absf(spec.runs[1].length-1.15)<.001)
  assert(spec.appliance==.75 and spec.runs[0].modules==[.975,.45,.975],"Drawing must match automatic dishwasher allocation and selected IH width")
- var original:=Image.load_from_file(ProjectSettings.globalize_path(ROOT+"SourceFloorPlan.png"))
- assert(not original.is_empty())
- original.save_png(ROOT+"FloorPlan.png")
+ # Preserve the reviewed, recolored plan without hand-drawn circles.
+ assert(ResourceLoader.exists(ROOT+"FloorPlan.png"))
  var viewport:=SubViewport.new();viewport.size=Vector2i(2400,1440);viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS;add_child(viewport)
  var drawing:=Drawing.new();drawing.configuration=values;drawing.choices.assign(Mission.ITEMS);viewport.add_child(drawing);drawing.size=Vector2(2400,1440)
  for frame in range(7):await get_tree().process_frame

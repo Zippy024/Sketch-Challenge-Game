@@ -21,15 +21,21 @@ func _tr(en:String,mm:String,jp:String)->String:return {"en":en,"mm":mm,"jp":jp}
 func _ready()->void:
  var style:=UI.box(Color.WHITE,Color("c4dcf5"),12,16);style.shadow_size=0;add_theme_stylebox_override("panel",style)
  var stack:=VBoxContainer.new();stack.add_theme_constant_override("separation",12);add_child(stack)
- var badge:=_label("%02d / 08"%[display_number],13,true);badge.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN;badge.autowrap_mode=TextServer.AUTOWRAP_OFF;badge.custom_minimum_size.x=70
- badge.add_theme_stylebox_override("normal",UI.box(Color("e6f3ff"),Color.TRANSPARENT,5,6));stack.add_child(badge)
- var title:=_label(Data.text(question.prompt,Progress.get_language()),16 if index==7 else 18,true);title.name="Stage8QuestionPrompt";stack.add_child(title)
+ var heading:=PanelContainer.new();heading.add_theme_stylebox_override("panel",UI.box(Color("edf7ff"),Color("d6eafa"),10,10));stack.add_child(heading)
+ var heading_row:=HBoxContainer.new();heading_row.add_theme_constant_override("separation",12);heading.add_child(heading_row)
+ var badge:=_label("%02d/08"%display_number,20,true);badge.custom_minimum_size=Vector2(68,48);badge.autowrap_mode=TextServer.AUTOWRAP_OFF;badge.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;badge.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+ badge.add_theme_color_override("font_color",Color.WHITE);badge.add_theme_stylebox_override("normal",UI.box(Color("176db7"),Color.TRANSPARENT,9,6));heading_row.add_child(badge)
+ var title:=_label(Data.text(question.prompt,Progress.get_language()),16 if index==7 else 18,true);title.name="Stage8QuestionPrompt";title.size_flags_horizontal=Control.SIZE_EXPAND_FILL;title.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;heading_row.add_child(title)
  var content:=HBoxContainer.new();content.size_flags_vertical=Control.SIZE_EXPAND_FILL;content.add_theme_constant_override("separation",14);stack.add_child(content)
  var illustrated:bool=index in [0,1,5,6,7]
  if illustrated:
   var art:=PanelContainer.new();art.name="Stage8IllustrationFrame";art.size_flags_horizontal=Control.SIZE_EXPAND_FILL;art.size_flags_vertical=Control.SIZE_EXPAND_FILL
   var border:=UI.box(Color.WHITE,Color("d4e5f6"),10,0);border.shadow_size=0;art.add_theme_stylebox_override("panel",border);content.add_child(art)
   var image_stack:=VBoxContainer.new();image_stack.add_theme_constant_override("separation",0);art.add_child(image_stack)
+  if index==0:
+   var toolbar:=PanelContainer.new();toolbar.add_theme_stylebox_override("panel",UI.box(Color("f0f7ff"),Color("d4e5f6"),0,8));image_stack.add_child(toolbar)
+   var tools_row:=HBoxContainer.new();toolbar.add_child(tools_row)
+   var drawing_label:=_label("▫  Drawing",11);drawing_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL;tools_row.add_child(drawing_label);tools_row.add_child(_label("2LDK",11))
   if index==7:
    var conflict:=preload("res://Levels/Level7/DoorCounterConflict.gd").new();conflict.size_flags_vertical=Control.SIZE_EXPAND_FILL;image_stack.add_child(conflict)
   elif index==5:
@@ -52,17 +58,22 @@ func _ready()->void:
  if question.input=="choice":
   var choices:=GridContainer.new();choices.columns=2 if index==3 else (3 if index==4 else 1);choices.size_flags_horizontal=Control.SIZE_EXPAND_FILL;choices.add_theme_constant_override("h_separation",10);choices.add_theme_constant_override("v_separation",10);_answer_area.add_child(choices)
   for i in range(question.options.size()):
-   var button:=Button.new();button.name="Stage8Option_%d"%i;button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;button.custom_minimum_size.y=56;button.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+   var button:=Button.new();button.name="Stage8Option_%d"%i;button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;button.custom_minimum_size.y=72 if index==0 else 60;button.set_meta("custom_surface",true);button.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
    var chosen:bool=selected==i
    button.disabled=reviewed
    for state in ["normal","hover","pressed","focus","disabled"]:
-    var stylebox:=UI.box(Color("e7f4ff") if chosen or state=="hover" else Color("f8fbff"),Color("1685d2") if chosen else Color("c5def6"),9,10);stylebox.shadow_size=0
+    var stylebox:=UI.box(Color("e7f4ff") if chosen or state=="hover" else Color.WHITE,Color("1685d2") if chosen else Color("c5def6"),9,10);stylebox.shadow_size=3;stylebox.shadow_color=Color("b7d7ed");stylebox.shadow_offset=Vector2(0,3)
     if reviewed and i==int(question.correct):stylebox.bg_color=Color("edf8f2");stylebox.border_color=Color("53b18c")
     elif reviewed and chosen:stylebox.bg_color=Color("fff2f2");stylebox.border_color=Color("db8585")
     button.add_theme_stylebox_override(state,stylebox)
-   button.text=char(65+i)+"   "+Data.text(question.options[i].label,Progress.get_language())+"   "+("●" if chosen else "○")
-   button.set_meta("locale_ignore",true);button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;button.alignment=HORIZONTAL_ALIGNMENT_LEFT
-   button.add_theme_font_override("font",UI.font_for_text(button.text,true));button.add_theme_font_size_override("font_size",14)
+   button.text=Data.text(question.options[i].label,Progress.get_language())
+   button.set_meta("locale_ignore",true);button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;button.alignment=HORIZONTAL_ALIGNMENT_CENTER if index==0 else HORIZONTAL_ALIGNMENT_LEFT
+   button.add_theme_font_override("font",UI.font_for_text(button.text,true));button.add_theme_font_size_override("font_size",28 if index==0 else 14)
+   for state in ["normal","hover","pressed","focus","disabled"]:
+    var option_style:StyleBoxFlat=button.get_theme_stylebox(state).duplicate();option_style.content_margin_left=40 if index!=0 else 12;option_style.content_margin_right=25;button.add_theme_stylebox_override(state,option_style)
+   var letter:=_label(char(65+i),12,true);letter.mouse_filter=Control.MOUSE_FILTER_IGNORE;letter.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;letter.add_theme_stylebox_override("normal",UI.box(Color("def1ff"),Color.TRANSPARENT,4,3));button.add_child(letter)
+   var radio:=_label("●" if chosen else "○",15);radio.mouse_filter=Control.MOUSE_FILTER_IGNORE;button.add_child(radio)
+   button.resized.connect(_position_option_marks.bind(button,letter,radio))
    for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_disabled_color"]:button.add_theme_color_override(state,Color("103657"))
    if index==7:
     button.custom_minimum_size.y=70;button.add_theme_font_size_override("font_size",13)
@@ -86,3 +97,7 @@ func _place_field()->void:
   _field.size_flags_horizontal=Control.SIZE_SHRINK_CENTER;_field.custom_minimum_size.x=230;_field.placeholder_text=_tr("Enter value","တန်ဖိုးဖြည့်ပါ","値を入力");equation.add_child(_field)
   var unit:=_label("mm",24,true);unit.autowrap_mode=TextServer.AUTOWRAP_OFF;unit.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;equation.add_child(unit)
  else:_answer_area.add_child(_field)
+
+func _position_option_marks(button:Button,letter:Label,radio:Label)->void:
+ letter.position=Vector2(7,7);letter.size=Vector2(25,22)
+ radio.position=Vector2(button.size.x-23,button.size.y-25);radio.size=Vector2(18,20)

@@ -126,20 +126,20 @@ const QUESTIONS := [
 			"この図面の開き戸の出入口は全部でいくつありますか。"
 		],
 		"hint": [
-			"Count every door leaf and opening arc once.",
-			"တံခါးရွက်နဲ့ အဖွင့်လမ်းကြောင်း တွဲပြထားတာကို တစ်ခုစီ ရေတွက်ပါ။",
-			"扉と円弧の組を一つずつ数えましょう。"
+			"Count each opening once, including closets and the bathroom.",
+			"ဗီရိုနဲ့ ရေချိုးခန်းတံခါးတွေအပါအဝင် တံခါးပေါက်တစ်ပေါက်ကို တစ်ခုစီ ရေတွက်ပါ။",
+			"収納と浴室も含め、出入口を一つずつ数えましょう。"
 		],
 		"explanation": [
-			"There are nine swing-door openings. Count each double-leaf opening once.",
-			"အကွေးမျဉ်းနဲ့ ပြထားတဲ့ တံခါးပေါက် ၉ နေရာ ရှိပါတယ်။ ရွက်နှစ်ဖက်ပါတဲ့ တံခါးပေါက်ကို တစ်ပေါက်လို့ ရေတွက်ထားပါတယ်။",
-			"円弧で示された開き戸の出入口は9か所です。両開きの扉は1か所と数えます。"
+			"There are ten swing-door openings, including the bathroom door. Count each double-leaf opening once.",
+			"ရေချိုးခန်းတံခါးအပါအဝင် တံခါးပေါက် ၁၀ ပေါက် ရှိပါတယ်။ ရွက်နှစ်ဖက်ပါတဲ့ တံခါးပေါက်ကို တစ်ပေါက်အဖြစ် ရေတွက်ထားပါတယ်။",
+			"浴室のドアを含めて出入口は10か所です。両開きの扉は1か所と数えます。"
 		],
 		"input": "choice",
-		"expected": 9,
+		"expected": 10,
 		"tolerance": 0,
 		"unit": "",
-		"correct": 1,
+		"correct": 2,
 		"options": [
 			{
 				"kind": "answer_0",
