@@ -48,10 +48,27 @@ static func profile(id:String) -> Dictionary:
  return {"code":data[0],"style":data[1],"cover_width":data[2],"cover_depth":data[3],
   "lip":data[4],"color":Color(data[5]),"depth":.60,"boot":false,"index":0}
 
-static func thumbnail(id:String) -> Texture2D:
- var index:int=EXTRA.keys().find(id)
- var image:=AtlasTexture.new()
- image.atlas=load("res://Levels/Level6/Assets/HoodCards.webp")
- image.region=Rect2((index%4)*384,floori(index/4.0)*320,384,320)
- image.filter_clip=true
- return image
+# Explicit mapping keeps the product photos independent of layout and card order.
+# The catalog uses the same front view for both flat-hood outlet directions.
+const PHOTOS = {
+ "rh001":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_48.jpeg"),
+ "rh002":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_70.jpeg"),
+ "rh003":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_64.jpeg"),
+ "rh004":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_69.jpeg"),
+ "rh005":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_80.jpeg"),
+ "rh006":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_40.jpeg"),
+ "rh007":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_49.jpeg"),
+ "rh008":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_71.jpeg"),
+ "rh009":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_72.jpeg"),
+ "rh010":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_35.jpeg"),
+ "rh011":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_35.jpeg"),
+ "rh012":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_16.jpeg"),
+ "rh013":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_52.jpeg"),
+ "rh014":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_7.jpeg"),
+ "rh015":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_63.jpeg"),
+ "rh016":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_26.jpeg"),
+ "rh017":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_39.jpeg"),
+ "rh018":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_51.jpeg"),
+ "rh019":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_46.jpeg"),
+ "rh020":preload("res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_25.jpeg"),
+}

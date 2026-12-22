@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://buw03ie1aojm2"
-path="res://.godot/imported/HoodCards.webp-2dc652409b9a6afed10639e75eae7527.ctex"
+uid="uid://yvomwah01dru"
+path="res://.godot/imported/HOOD_HD_64.jpeg-a69cddadf1366276e72e11174a1c4a3f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Levels/Level6/Assets/HoodCards.webp"
-dest_files=["res://.godot/imported/HoodCards.webp-2dc652409b9a6afed10639e75eae7527.ctex"]
+source_file="res://Levels/Level6/Assets/HoodPhotos/HOOD_HD_64.jpeg"
+dest_files=["res://.godot/imported/HOOD_HD_64.jpeg-a69cddadf1366276e72e11174a1c4a3f.ctex"]
 
 [params]
 

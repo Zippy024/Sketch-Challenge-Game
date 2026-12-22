@@ -707,7 +707,7 @@ func _build_choices(parent: Control) -> void:
 		caption.set_meta("locale_ignore",true)
 		caption.add_theme_font_override("font",UI.font(false,"en"))
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		caption.custom_minimum_size.y = 62
+		caption.custom_minimum_size.y = 34 if active==2 and _stage_number()==10 else 62
 		caption.max_lines_visible = 4
 		caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

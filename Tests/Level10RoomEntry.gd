@@ -44,7 +44,9 @@ func run()->void:
    if models.has(id):continue
    var card=game._choice_content.find_child("EquipmentOption_"+id,true,false)
    assert(card!=null and not card.disabled)
-   assert(card.find_children("*","TextureRect",true,false)[0].texture!=null)
+   var photo:Texture2D=card.find_children("*","TextureRect",true,false)[0].texture
+   assert(photo!=null and photo.resource_path.begins_with("res://Levels/Level6/Assets/HoodPhotos/"),id)
+   assert(photo==game.Hoods.PHOTOS[id],id)
    game._select(id)
    assert(game.selections[2]==id and game._review_model.choices[2]==id)
    assert(game._review_model._groups[2].has_node("MountedHoodCanopy"),id)

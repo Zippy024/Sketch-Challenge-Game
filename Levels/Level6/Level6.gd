@@ -81,13 +81,13 @@ func _valid_option(category:int,option_id:String) -> bool:
  return super._valid_option(category,option_id)
 
 func _option_preview(category:int,option:Array) -> TextureRect:
- if category!=2 or not Hoods.EXTRA.has(option[0]):return super._option_preview(category,option)
+ if category!=2 or _stage_number()!=10:return super._option_preview(category,option)
  var art:=TextureRect.new()
  art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
  art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
  art.mouse_filter=Control.MOUSE_FILTER_IGNORE
  art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
- art.texture=Hoods.thumbnail(option[0])
+ art.texture=Hoods.PHOTOS[option[0]]
  return art
 
 func _equipment_options(category:int) -> Array:return Mission.options(category,configuration)

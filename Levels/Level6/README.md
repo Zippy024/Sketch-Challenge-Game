@@ -48,8 +48,11 @@ bottom storage drawer under the dishwasher. No invented fixed service-plinth sub
 Hood installation mode stays authoritative. Existing catalog: rh001/2/4/5/6 rear wall;
 rh003 ceiling. Stage 10 adds 14 illustrative models (rh007–rh020). Their codes and dimensions
 are game conventions, not manufacturer specifications. HoodProducts.gd lists the
-eligible IDs for each layout. The four-column HoodCards atlas follows EXTRA insertion
-order, with each 384 × 320 tile rendered from the respective installed hood geometry.
+eligible IDs for each layout. Stage 10 uses the original Panasonic S-CLASS
+catalog JPEGs from the June 2026 i-HOW'S kitchen selector (https://sumai.panasonic.jp/ihows/).
+Files in Assets/HoodPhotos retain their source names from
+https://www14.arrow.mew.co.jp/wlp/kt/master/QS_2606/easy/images/ .
+The flat direct and top outlet versions share HOOD_HD_35.jpeg.
 The picker hides incompatible IDs and selection rejects them. Source menu structure does not imply that the full
 Panasonic product catalog or proprietary CAD engine has been copied.
 
