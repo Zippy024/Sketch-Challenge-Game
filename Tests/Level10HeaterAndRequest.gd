@@ -42,5 +42,22 @@ func run() -> void:
  if DisplayServer.get_name()!="headless":
   await RenderingServer.frame_post_draw
   vp.get_texture().get_image().save_png("res://DesignPreviews/LV6/stage4-stage10-heater.png")
- print("LEVEL10_HEATER_REQUEST_PASS: eight available checked items, invalid combinations rejected, exact shared W750 heater/fascia geometry, JP vs EN/MM sheet and names")
+ for heating in range(2):
+  for width in range(3):
+   var cooker:=preload("res://Levels/Level6/KitchenModel.gd").new()
+   cooker.configuration=Mission.defaults();cooker.configuration.heating=heating;cooker.configuration.width=width
+   cooker.choices.assign(Mission.ITEMS)
+   cooker.choices[3]="es0002" if heating==0 else ("gs0003" if width==2 else "gs0001")
+   vp.add_child(cooker)
+   for frame in range(3):await get_tree().process_frame
+   var surface:MeshInstance3D=cooker._groups[6].get_node("CooktopPlate")
+   var bounds:AABB=surface.global_transform*surface.get_aabb()
+   var fixture:Vector2=preload("res://Levels/Level6/LayoutGeometry.gd").fixture_point(cooker.specification,"stove")
+   var local_bounds:AABB=surface.transform*surface.get_aabb()
+   assert(absf(local_bounds.size.x-(cooker.specification.appliance-.016))<.0002,"Glass inset must remain 8 mm at every width")
+   assert(Vector2(bounds.get_center().x,bounds.get_center().z).distance_to(fixture)<.03,"Cooktop surface must stay centred in its bay")
+   assert(absf(bounds.position.y-cooker.specification.height-.002)<.0002,"All widths sit on the counter")
+   assert((cooker.scene.find_child("FixedGrillModule",true,false)==null)==(width==2))
+   cooker.queue_free();await get_tree().process_frame
+ print("LEVEL10_HEATER_REQUEST_PASS: eight available requests, W600/W750/W900 IH and gas surfaces, inset, placement, grill, shared Stage 4 geometry and JP/EN sheets")
  get_tree().quit()

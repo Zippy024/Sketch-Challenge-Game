@@ -5,6 +5,7 @@ const Model=preload("res://Levels/Level6/KitchenModel.gd")
 const Drawing=preload("res://Levels/Level6/TechnicalDrawing.gd")
 func _ready() -> void:run.call_deferred()
 func run() -> void:
+ DirAccess.make_dir_recursive_absolute("res://DesignPreviews/LV6")
  var baseline:Dictionary={}
  for field in Mission.FIELDS:baseline[field[0]]=field[3]
  var source_options=preload("res://Levels/Level6/SourceOptions.gd")
@@ -48,7 +49,8 @@ func run() -> void:
   assert(Vector2(actual_stove.x,actual_stove.z).distance_to(stove_point)<.001,"Cooktop belongs on the configured run")
   assert(model._groups[6].scale==Vector3.ONE)
   var cooktop:MeshInstance3D=model._groups[6].get_node("CooktopPlate")
-  assert(absf(cooktop.get_aabb().size.x-(spec.appliance-.016))<.001)
+  var cooktop_bounds:AABB=cooktop.transform*cooktop.get_aabb()
+  assert(absf(cooktop_bounds.size.x-(spec.appliance-.016))<.001)
   assert((model.scene.find_child("FixedGrillModule",true,false)==null)==(values.width==2),"Wide appliances must not keep the regular grill fascia")
   assert(not model.scene.find_children("Dishwasher450","MeshInstance3D",true,false).is_empty())
   if DisplayServer.get_name()!="headless":

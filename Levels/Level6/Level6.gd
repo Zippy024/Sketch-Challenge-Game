@@ -297,7 +297,13 @@ func _update_summary() -> void:
  if is_instance_valid(_configuration_count):_configuration_count.text=_tr("Selected: %d / %d","ရွေးပြီး: %d / %d","選択済み: %d / %d")%[selected_count,Mission.FIELDS.size()-2]
  _summary.text=(_tr("Still to select: ","ရွေးရန်ကျန်: ","未選択: ")+" | ".join(missing.slice(0,2))+(" (+%d)"%(missing.size()-2) if missing.size()>2 else "")) if not missing.is_empty() else (fit if not fit.is_empty() else _tr("Ready for 3D Room","3D Room သို့ သွားနိုင်ပါပြီ","3Dへ進めます"))
  _summary.add_theme_color_override("font_color",Color("bd493f") if not missing.is_empty() or not fit.is_empty() else Color("19715c"))
- _next.disabled=not Mission.complete(configuration);_next.tooltip_text=fit
+ # Catalog coverage must not prevent previewing an otherwise valid kitchen.
+ var catalog_notice:String=""
+ if preload("res://Levels/Level6/LayoutGeometry.gd").describe(configuration).hood_mount=="side":
+  catalog_notice=_tr("3D preview is available. A matching side-wall hood is not yet in the game catalog.","3D ကို ကြည့်နိုင်ပါပြီ။ ကိုက်ညီသော ဘေးနံရံကပ် Hood ကို ဂိမ်းစာရင်းတွင် မထည့်ရသေးပါ။","3D表示できます。対応するサイドフードはゲームの商品一覧に未収録です。")
+ if missing.is_empty() and fit.is_empty() and not catalog_notice.is_empty():
+  _summary.text=catalog_notice;_summary.add_theme_color_override("font_color",Color("98651d"))
+ _next.disabled=not Mission.complete(configuration);_next.tooltip_text=fit if not fit.is_empty() else catalog_notice
 func _enter_room() -> void:
  if not Mission.complete(configuration):return
  _sync_applicable_items()

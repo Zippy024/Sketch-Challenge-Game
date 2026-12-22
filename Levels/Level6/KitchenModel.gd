@@ -273,6 +273,12 @@ func _build_cooktop(v:int) -> void:
   for part in hob.get_children():
    part.position.x=COOKTOP_CENTER_X+(part.position.x-COOKTOP_CENTER_X)*ratio
    part.scale.x*=ratio
+  # Keep a stable surface reference for all three nominal equipment widths.
+  # The glass inset remains 8 mm per side instead of scaling with the appliance.
+  var plate:MeshInstance3D=hob.get_child(0)
+  plate.name="CooktopPlate"
+  plate.scale.x=(specification.appliance-.016)/(COOKTOP_WIDTH-.016)
+  plate.set_meta("nominal_width_mm",roundi(specification.appliance*1000))
   hob.set_meta("installed_width",specification.appliance)
   var points:Array[Vector2]=Profiles.burner_points(choices,configuration,specification.appliance)
   hob.set_meta("burner_points",points);hob.set_meta("burner_count",points.size());hob.set_meta("shared_stage4_product",true)
@@ -282,7 +288,7 @@ func _build_cooktop(v:int) -> void:
  var width:float=specification.appliance
  var center:float=COOKTOP_CENTER_X
  var surface:=Color(str(profile.color))
- var plate:=_box(hob,Vector3(width-.016,.012,.466),Vector3(center,.888,-.018),surface,-1,.25,false)
+ var plate:=_box(hob,Vector3(width-.016,.012,.466),Vector3(center,.892,-.018),surface,-1,.25,false)
  plate.name="CooktopPlate";plate.set_meta("nominal_width_mm",roundi(width*1000))
  _detail(hob,Vector3(width-.035,.008,.045),Vector3(center,.900,-.225),Color("343b40"),.35)
  for i in range(24):_detail(hob,Vector3(.004,.002,.028),Vector3(center-width*.43+width*.86*i/23.0,.905,-.225),Color("343e42"))

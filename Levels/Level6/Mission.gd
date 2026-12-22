@@ -39,7 +39,6 @@ static func complete(values:Dictionary) -> bool:
  return true
 static func fit_message(values:Dictionary) -> String:
  var spec:=preload("res://Levels/Level6/LayoutGeometry.gd").describe(values)
- if spec.hood_mount=="side":return "Side-wall hood products are not included in the current game catalog."
  if spec.layout==1 and spec.dishwasher:
   var corner_width:float=spec.runs[0].modules[int(spec.runs[0].corner_module)]
   if corner_width<spec.depth:return "This length does not leave enough room for the corner and dishwasher. Increase A or omit the dishwasher."
