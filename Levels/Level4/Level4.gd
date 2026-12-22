@@ -698,9 +698,7 @@ func _build_choices(parent: Control) -> void:
 		stack.offset_top = 8
 		stack.offset_bottom = -8
 		stack.add_theme_constant_override("separation",8)
-		var art := Preview.new()
-		art.category = mini(step,Catalog.COUNT-1)
-		art.variant = Catalog.CATEGORIES[active].options.find(option)
+		var art := _option_preview(active,option)
 		art.custom_minimum_size.y = 64
 		art.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		stack.add_child(art)
@@ -787,10 +785,19 @@ func _first_unselected() -> int:
 		if selections[i].is_empty(): return i
 	return Catalog.COUNT
 
+func _option_preview(category:int,option:Array) -> TextureRect:
+	var art:=Preview.new()
+	art.category=category
+	art.variant=Catalog.CATEGORIES[category].options.find(option)
+	return art
+
+func _valid_option(category:int,option_id:String) -> bool:
+	return Catalog.valid_selection(category,option_id)
+
 func _select(option_id: String) -> void:
 	if not _speech_ready: return
 	var category: int = mini(step,Catalog.COUNT-1)
-	if not Catalog.valid_selection(category,option_id): return
+	if not _valid_option(category,option_id): return
 	step = category
 	selections[category] = option_id
 	if category==6:_floor_prompt_armed=true

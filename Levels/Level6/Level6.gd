@@ -1,4 +1,5 @@
 extends "res://Levels/Level4/Level4.gd"
+const Hoods=preload("res://Levels/Level6/HoodProducts.gd")
 const Mission=preload("res://Levels/Level6/Mission.gd")
 const SourceOptions=preload("res://Levels/Level6/SourceOptions.gd")
 var _configuration_list:VBoxContainer
@@ -22,9 +23,6 @@ func _process(delta:float) -> void:
 func _configure_model(model:Control) -> void:
  model.configuration=configuration.duplicate()
  if not preload("res://Levels/Level6/HoodCompatibility.gd").allowed(configuration,model.choices[2]):model.choices[2]=""
- if model.choices[2].is_empty():
-  for id in ["rh001","rh003"]:
-   if preload("res://Levels/Level6/HoodCompatibility.gd").allowed(configuration,id):model.choices[2]=id;break
  if model.choices[3].is_empty() and not Mission.options(3,configuration).is_empty():model.choices[3]=Mission.options(3,configuration)[0][0]
 func _create_technical_drawing() -> Control:
  var drawing:=preload("res://Levels/Level6/TechnicalDrawing.gd").new()
@@ -58,13 +56,17 @@ func _ready() -> void:
  _kitchen_model_script=preload("res://Levels/Level6/KitchenModel.gd")
  theme=UI.make_theme()
  Progress.open_stage(10,true)
+ var restore_empty_hood:=false
  var file:=ConfigFile.new()
  if file.load(SESSION)==OK and file.get_value("attempt","revision",0)==4:
   configuration=file.get_value("attempt","configuration",{})
-  selections.assign(Catalog.migrate_choices(file.get_value("attempt","items",Catalog.empty_choices()),7))
+  var saved:Array=file.get_value("attempt","items",[])
+  selections.assign(Catalog.migrate_choices(saved,7))
+  restore_empty_hood=saved.size()>2 and saved[2]==""
+  if saved.size()>2 and Hoods.EXTRA.has(saved[2]):selections[2]=saved[2]
   _mistakes=int(file.get_value("attempt","mistakes",0))
  if selections[2]!="__not_applicable__" and not selections[2].is_empty() and not preload("res://Levels/Level6/HoodCompatibility.gd").allowed(configuration,selections[2]):selections[2]=""
- _ensure_default_configuration();_ensure_default_items()
+ _ensure_default_configuration();_ensure_default_items(restore_empty_hood)
  _build()
 func _equipment_unavailable_reason(category:int,option_id:String) -> String:
  if category!=2 or preload("res://Levels/Level6/HoodCompatibility.gd").allowed(configuration,option_id):return ""
@@ -73,6 +75,21 @@ func _equipment_unavailable_reason(category:int,option_id:String) -> String:
  if mount=="ceiling":return _tr("Ceiling-mounted hood required.","မျက်နှာကြက်ကပ် Hood လိုအပ်ပါသည်။","天井取付タイプが必要です。")
  if mount=="none":return _tr("No hood in this layout.","ဤပုံစံတွင် Hood မပါပါ။","このプランにフードはありません。")
  return _tr("Rear-wall hood required.","နောက်နံရံကပ် Hood လိုအပ်ပါသည်။","背面壁取付タイプが必要です。")
+func _valid_option(category:int,option_id:String) -> bool:
+ if category==2 and _stage_number()==10:
+  return preload("res://Levels/Level6/HoodCompatibility.gd").allowed(configuration,option_id)
+ return super._valid_option(category,option_id)
+
+func _option_preview(category:int,option:Array) -> TextureRect:
+ if category!=2 or not Hoods.EXTRA.has(option[0]):return super._option_preview(category,option)
+ var art:=TextureRect.new()
+ art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+ art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+ art.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ art.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+ art.texture=Hoods.thumbnail(option[0])
+ return art
+
 func _equipment_options(category:int) -> Array:return Mission.options(category,configuration)
 func _option_label(option:Array) -> String:
  var id:String=str(option[0])
@@ -108,11 +125,11 @@ func _ensure_default_configuration() -> void:
   if not allowed.is_empty() and int(configuration[field[0]]) not in allowed:
    configuration[field[0]]=int(field[3]) if int(field[3]) in allowed else int(allowed[0])
  configuration.unit=1 if int(configuration.floor)==1 else 0
-func _ensure_default_items() -> void:
+func _ensure_default_items(keep_empty_hood:bool=false) -> void:
  _sync_applicable_items()
  for category in Mission.required_categories(configuration):
   var options:Array=Mission.options(category,configuration)
-  if category==2:options=options.filter(func(option:Array):return preload("res://Levels/Level6/HoodCompatibility.gd").allowed(configuration,str(option[0])))
+  if category==2 and selections[2].is_empty() and keep_empty_hood:continue
   if not options.is_empty() and (selections[category].is_empty() or not selections[category] in options.map(func(option:Array):return str(option[0]))):selections[category]=str(options[0][0])
 func _build() -> void:
  set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -251,7 +268,7 @@ func _choose(key:String,index:int) -> void:
   var allowed:=Mission.options(3,configuration).map(func(option:Array):return option[0])
   if selections[3] not in allowed:selections[3]=""
  if selections[2]!="__not_applicable__" and not selections[2].is_empty() and not preload("res://Levels/Level6/HoodCompatibility.gd").allowed(configuration,selections[2]):selections[2]=""
- _ensure_default_items()
+ _ensure_default_items(true)
  _save_session();_update_summary()
 func _rebuild_configuration() -> void:
  var scroll_y:int=_config_scroll.scroll_vertical if is_instance_valid(_config_scroll) else 0
@@ -298,12 +315,7 @@ func _update_summary() -> void:
  _summary.text=(_tr("Still to select: ","ရွေးရန်ကျန်: ","未選択: ")+" | ".join(missing.slice(0,2))+(" (+%d)"%(missing.size()-2) if missing.size()>2 else "")) if not missing.is_empty() else (fit if not fit.is_empty() else _tr("Ready for 3D Room","3D Room သို့ သွားနိုင်ပါပြီ","3Dへ進めます"))
  _summary.add_theme_color_override("font_color",Color("bd493f") if not missing.is_empty() or not fit.is_empty() else Color("19715c"))
  # Catalog coverage must not prevent previewing an otherwise valid kitchen.
- var catalog_notice:String=""
- if preload("res://Levels/Level6/LayoutGeometry.gd").describe(configuration).hood_mount=="side":
-  catalog_notice=_tr("3D preview is available. A matching side-wall hood is not yet in the game catalog.","3D ကို ကြည့်နိုင်ပါပြီ။ ကိုက်ညီသော ဘေးနံရံကပ် Hood ကို ဂိမ်းစာရင်းတွင် မထည့်ရသေးပါ။","3D表示できます。対応するサイドフードはゲームの商品一覧に未収録です。")
- if missing.is_empty() and fit.is_empty() and not catalog_notice.is_empty():
-  _summary.text=catalog_notice;_summary.add_theme_color_override("font_color",Color("98651d"))
- _next.disabled=not Mission.complete(configuration);_next.tooltip_text=fit if not fit.is_empty() else catalog_notice
+ _next.disabled=not Mission.complete(configuration);_next.tooltip_text=fit
 func _enter_room() -> void:
  if not Mission.complete(configuration):return
  _sync_applicable_items()
@@ -394,5 +406,6 @@ func _update_completion() -> void:
   for category in range(8):
    var button:=_sidebar.rail.get_node_or_null("EquipmentCategory%d"%category) as Button
    if button!=null:
+    if category==2 and _stage_number()==10:button.visible=category in required
     button.disabled=category not in required
     if button.disabled:button.tooltip_text=_tr("Not applicable to this layout.","ဤပုံစံအတွက် မလိုအပ်ပါ။","このレイアウトでは使用しません。")

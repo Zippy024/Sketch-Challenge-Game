@@ -76,7 +76,7 @@ func run() -> void:
  var spec:=Geometry.describe(values)
  assert(spec.rear_storage=="plain" and spec.runs[1].length==1.15)
  game.step=2;game._refresh_choices();game._set_speech_ready(true)
- assert(game.find_child("EquipmentOption_rh003",true,false).disabled)
+ assert(game.find_child("EquipmentOption_rh003",true,false)==null)
  assert(not game.find_child("EquipmentOption_rh004",true,false).disabled)
  game.selections[2]="";game._select("rh003");assert(game.selections[2].is_empty())
  game.selections.assign(Mission.ITEMS);game._build()

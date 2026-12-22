@@ -1,4 +1,5 @@
 extends RefCounted
+const Hoods=preload("res://Levels/Level6/HoodProducts.gd")
 const Rules=preload("res://Levels/Level6/ConfiguratorRules.gd")
 const ROOM_SIZE:=Vector2(6.0,4.0)
 # One dimensioned installation description, shared by the model and drawings.
@@ -83,7 +84,7 @@ static func describe(values:Dictionary) -> Dictionary:
   if detail in [0,5]:upper_runs.assign([0,1])
  elif kind==2:
   runs[0].end_wall=-1 if stove_offset<=0 else 1
-  hood_mount="side" if detail==6 else ("back" if detail==7 else "ceiling")
+  hood_mount="back" if detail==7 else "side"
  elif kind==3:
   runs[1].back_wall=true
   if detail==10:runs[0].back_wall=true
@@ -91,7 +92,7 @@ static func describe(values:Dictionary) -> Dictionary:
    runs[0].end_wall=-1
    # A shorter sink run still ends at the same side wall as the cooker run.
    runs[0].center.x=(a-maxf(a,b))*.5
-  hood_mount={7:"back",8:"side",9:"ceiling"}.get(int(values.get("plan",7)),"back") if detail==10 else "back";upper_runs.append(1)
+  hood_mount="back";upper_runs.append(1)
  else:hood_mount="ceiling"
  # Opposing wall-mounted runs use the same fixed room depth.
  if kind==3:runs[1].center.y=ROOM_SIZE.y-d-(0.0 if detail==10 else 1.0)
@@ -157,6 +158,7 @@ static func hood_band(spec:Dictionary,hood_id:String) -> Dictionary:
  var index:int=["rh001","rh002","rh003","rh004","rh005","rh006"].find(hood_id)
  if index<0:index=0
  var thickness:float=[.035,.035,.045,.035,.080,.030][index]
+ if Hoods.EXTRA.has(hood_id):thickness=Hoods.profile(hood_id).lip
  var bottom:float=spec.wall-.75 if spec.hood_mount=="ceiling" else spec.height+.8-thickness
  var top:float=spec.wall if spec.hood_mount=="ceiling" else minf(spec.wall-.05,bottom+.75)
  # The boot body is 400 mm including its 80 mm lip; the upper fascia
@@ -165,18 +167,13 @@ static func hood_band(spec:Dictionary,hood_id:String) -> Dictionary:
  if index==4:bottom=top-.600
  var height:float=top-bottom
  var front:float=[.375,.343,.320,.343,.345,.330][index]
+ if Hoods.EXTRA.has(hood_id):front=Hoods.profile(hood_id).cover_depth
  return {"top":top,"bottom":bottom,"height":top-bottom,"front_depth":front,"hood_width":.75 if index==4 else .9,"canopy_thickness":thickness}
 
 # Installation type is an explicit product capability. Never change the selected
 # layout's mounting method to make an incompatible product fit.
-const HOOD_MOUNTS={"rh001":"back","rh002":"back","rh003":"ceiling","rh004":"back","rh005":"back","rh006":"back"}
 static func product_mount(spec:Dictionary,id:String) -> String:
- var required:String=str(HOOD_MOUNTS.get(id,""))
- if required.is_empty() or required!=spec.hood_mount:return ""
- if required=="back":
-  var run:Dictionary=spec.runs[int(spec.stove.run)]
-  if not run.back_wall and spec.detail_variant!=7:return ""
- return required
+ return spec.hood_mount if id in Hoods.ids(spec) else ""
 static func apply_product_mount(spec:Dictionary,_id:String) -> Dictionary:
  # Both 2D and 3D preserve the user's mounting selection.
  return spec

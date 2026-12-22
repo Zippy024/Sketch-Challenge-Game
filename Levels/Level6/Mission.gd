@@ -63,6 +63,7 @@ static func evaluate(values:Dictionary,items:Array) -> Dictionary:
  return {"correct":errors.is_empty() and mismatches.is_empty(),"mismatches":mismatches,"configuration":errors,"matched":required.size()-mismatches.size()}
 static func options(category:int,values:Dictionary) -> Array:
  if category not in required_categories(values):return []
+ if category==2 and not values.get("consultation",false):return preload("res://Levels/Level6/HoodProducts.gd").options(preload("res://Levels/Level6/LayoutGeometry.gd").describe(values))
  var source:Array=CATALOG.CATEGORIES[category].options
  if category!=3:return source
  var prefix:String="gs" if values.get("heating",0)==1 else "es"

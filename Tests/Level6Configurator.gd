@@ -32,8 +32,7 @@ func _ready() -> void:
  v.plan=6;assert(Geometry.describe(v).rear_storage=="partial")
  v.layout=0;v.details=0;v.plan=0;assert(Geometry.describe(v).rear_storage=="plain","I-type Basic is not dining storage")
  v.layout=3;v.details=10
- for pair in [[7,"back"],[8,"side"],[9,"ceiling"]]:
-  v.plan=pair[0];assert(Geometry.describe(v).hood_mount==pair[1])
+ assert(Source.plans(v).size()==1 and Geometry.describe(v).hood_mount=="back")
  v.layout=4;v.details=8
  assert(Rules.choices("floor",v)==[0] and Rules.choices("depth",v)==[2] and Rules.choices("dishwasher",v)==[1])
  v=Mission.defaults()

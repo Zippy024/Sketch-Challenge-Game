@@ -21,8 +21,7 @@ dishwasher -> heating -> equipment width. Room Height is supplied separately by 
 
 ConfiguratorRules owns allowed dimensional IDs and dependent options. SourceOptions
 owns picture choices and plan branches. I-type Essential/Simple/Basic are equipment
-packages; face/island Table/Semi-storage/All Storage are rear-storage plans. II wall
-plans choose rear/side/ceiling hood mounting. These must never be conflated.
+packages; face/island Table/Semi-storage/All Storage are rear-storage plans. Type II keeps the cooker on the rear wall across sink layouts.
 
 L offers High Stocker only. I Essential and Simple also allow High Stocker only;
 Basic exposes both verified floor systems. Low type automatically selects Low Type Stocker, requires Dishwasher Install,
@@ -47,8 +46,11 @@ are not claimed from manufacturer dimensional drawings. Both systems have a real
 bottom storage drawer under the dishwasher. No invented fixed service-plinth substitute.
 
 Hood installation mode stays authoritative. Existing catalog: rh001/2/4/5/6 rear wall;
-rh003 ceiling. Side products are not in the approved catalog. Incompatible cards and
-direct selection remain blocked. Source menu structure does not imply that the full
+rh003 ceiling. Stage 10 adds 14 illustrative models (rh007–rh020). Their codes and dimensions
+are game conventions, not manufacturer specifications. HoodProducts.gd lists the
+eligible IDs for each layout. The four-column HoodCards atlas follows EXTRA insertion
+order, with each 384 × 320 tile rendered from the respective installed hood geometry.
+The picker hides incompatible IDs and selection rejects them. Source menu structure does not imply that the full
 Panasonic product catalog or proprietary CAD engine has been copied.
 
 ## References and learning

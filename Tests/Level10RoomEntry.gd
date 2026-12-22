@@ -22,20 +22,47 @@ func run()->void:
     game.configuration=seed.duplicate();game.configuration.plan=int(plan[0]);game._ensure_default_configuration()
     assert(Mission.complete(game.configuration),"Source branch should allow 3D: "+str(game.configuration))
     branches+=1
- # Exercise actual room entry for each previously blocked source branch.
- for values in [{"layout":0,"details":2,"plan":3},{"layout":2,"details":6,"plan":4},{"layout":2,"details":6,"plan":5},{"layout":2,"details":6,"plan":6},{"layout":3,"details":10,"plan":8}]:
-  game.in_room=false;game.configuration=Mission.defaults();game.configuration.merge(values,true)
+ var models:Dictionary={}
+ for row in [[0,0,10],[0,1,10],[0,2,5],[0,3,4],[0,4,0],[0,5,0],[1,0,10],[2,6,5],[2,7,9],[2,8,5],[3,9,10],[3,10,10],[3,11,10],[4,6,4],[4,8,4]]:
+  game.in_room=false
+  game.configuration=Mission.defaults()
+  game.configuration.layout=row[0];game.configuration.details=row[1]
   game._ensure_default_configuration();game._ensure_default_items();game._build();await settle()
-  assert(not game._next.disabled,"Catalog coverage cannot block room entry")
-  assert(not game._summary.text.is_empty())
+  assert(not game._next.disabled)
   game._enter_room();await settle()
   assert(game.in_room and is_instance_valid(game._review_model))
-  assert(game._review_model._groups[2].get_child_count()==0,"Do not substitute an incompatible hood")
-  for product in Mission.options(2,game.configuration):assert(not Hood.allowed(game.configuration,str(product[0])))
+  var products:Array=Mission.options(2,game.configuration)
+  assert(products.size()==row[2],str(row))
+  if products.is_empty():
+   assert(game._review_model._groups[2].get_child_count()==0)
+   continue
+  game._set_speech_ready(true);game._go_step(2)
+  assert(game._choice_content.find_children("EquipmentOption_*","Button",true,false).size()==row[2])
+  for product in products:
+   var id:String=product[0]
+   assert(Hood.allowed(game.configuration,id))
+   if models.has(id):continue
+   var card=game._choice_content.find_child("EquipmentOption_"+id,true,false)
+   assert(card!=null and not card.disabled)
+   assert(card.find_children("*","TextureRect",true,false)[0].texture!=null)
+   game._select(id)
+   assert(game.selections[2]==id and game._review_model.choices[2]==id)
+   assert(game._review_model._groups[2].has_node("MountedHoodCanopy"),id)
+   models[id]=game._option_label(product)
+ assert(models.size()==20)
+ game._back_to_configuration();await settle()
+ game._choose("layout",0);await settle()
+ assert(game.selections[2].is_empty())
+ game._enter_room();await settle()
+ game._set_speech_ready(true);game._go_step(2);game._select("rh008")
+ game._back_to_configuration();await settle()
+ game._choose("details",1);await settle()
+ assert(game.selections[2]=="rh008")
+ game._retry();await settle()
  # True missing/invalid selections and physical-fit failures still block entry.
  var invalid:=Mission.defaults();invalid.erase("a");assert(not Mission.complete(invalid))
  invalid=Mission.defaults();invalid.details=2;assert(not Mission.complete(invalid))
  invalid=Mission.defaults();invalid.a=26;invalid.a_mm=1815;assert(not Mission.complete(invalid))
  invalid=Mission.defaults();invalid.a=5;assert(not Mission.complete(invalid) and not Mission.fit_message(invalid).is_empty())
- print("LEVEL10_ROOM_ENTRY_PASS: ",branches," source branches, five formerly blocked room entries, incompatible hoods excluded, physical and input validation retained")
+ print("LEVEL10_ROOM_ENTRY_PASS: ",branches," source branches, 20 product previews, incompatible hoods excluded, physical and input validation retained")
  get_tree().quit()

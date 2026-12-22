@@ -25,7 +25,7 @@ static func plans(values:Dictionary) -> Array:
  if layout==1 or (layout==0 and detail in [2,3,5]) or (layout==2 and detail in [7,8]) or (layout==4 and detail==8):return [[3,"Not applicable",""]]
  if layout==0:return [[1,"Essential","plan-0"],[2,"Simple","plan-1"],[0,"Basic","plan-2"]]
  if layout==3:
-  if detail==10:return [[7,"Rear-wall Hood","plan-ii-wall-0"],[8,"Side-wall Hood","plan-ii-wall-1"],[9,"Ceiling Hood","plan-ii-wall-2"]]
+  if detail==10:return [[7,"Rear-wall Hood","plan-ii-wall-0"]]
   return [[4,"Table Type","plan-ii-island-0" if detail==11 else "plan-ii-0"],[5,"All Storage Type","plan-ii-island-1" if detail==11 else "plan-ii-1"]]
  var prefix:String="plan-island-" if layout==4 else "plan-face-"
  return [[4,"Table Type",prefix+"0"],[6,"Semi-storage Type",prefix+"1"],[5,"All Storage Type",prefix+"2"]]

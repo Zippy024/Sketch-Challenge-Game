@@ -35,10 +35,6 @@ func _vertical_label(value:String,point:Vector2) -> void:
  label(value,Vector2.ZERO,18)
  draw_set_transform_matrix(base)
 func _draw() -> void:
- # Show the same initial preview hood as the 3D room without selecting an answer.
- if choices.size()>2 and choices[2].is_empty():
-  for id in ["rh001","rh003"]:
-   if preload("res://Levels/Level6/HoodCompatibility.gd").allowed(configuration,id):choices[2]=id;break
  if size.x<=0 or size.y<=0:return
  specification=Geometry.apply_product_mount(Geometry.describe(configuration),choices[2] if choices.size()>2 else "")
  var spec:=specification
@@ -222,6 +218,7 @@ func _front(index:int,area:Rect2,reversed:bool) -> void:
     draw_rect(canopy_rect,hood_profile.color);draw_rect(canopy_rect,_ink,false,_pen,true)
     var cover_half:float=float(hood_profile.cover_width)*.5
     var hood_top:float=floor_y-band.top*factor
+    if spec.hood_mount=="side":hood_x+=float(run.end_wall)*(hood_width*.5-cover_half)
     var cover_rect:=Rect2(hood_x-cover_half*factor,hood_top,cover_half*2*factor,hood_bottom-hood_top)
     draw_rect(cover_rect,hood_profile.color);draw_rect(cover_rect,_ink,false,_pen,true)
     if hood_profile.boot:
@@ -298,7 +295,7 @@ func _section(area:Rect2) -> void:
   var cover_top:float=floor_y-band.top*factor
   var canopy:=Rect2(rear,bottom,float(profile.depth)*factor,band.canopy_thickness*factor)
   draw_rect(canopy,profile.color);draw_rect(canopy,_ink,false,_pen,true)
-  var cover:=Rect2(rear,cover_top,float(profile.cover_depth)*factor,bottom-cover_top)
+  var cover:=Rect2(rear if spec.hood_mount=="back" else rear+(float(profile.depth)-float(profile.cover_depth))*.5,cover_top,float(profile.cover_depth)*factor,bottom-cover_top)
   draw_rect(cover,profile.color);draw_rect(cover,_ink,false,_pen,true)
   if profile.boot:
    var shape:=PackedVector2Array([Vector2(rear,bottom),Vector2(rear+.605*factor,bottom),Vector2(rear+.345*factor,bottom-.320*factor),Vector2(rear,bottom-.320*factor)])

@@ -35,5 +35,6 @@ static func burner_points(choices:Array,configuration:Dictionary,width:float) ->
  else:points.assign([Vector2(-width*(.19/.75),.018),Vector2(width*(.19/.75),.018)])
  return points
 static func hood(choices:Array) -> Dictionary:
+ if choices.size()>2 and preload("res://Levels/Level6/HoodProducts.gd").EXTRA.has(choices[2]):return preload("res://Levels/Level6/HoodProducts.gd").profile(choices[2])
  var i:int=index(choices,2)
  return {"index":i,"cover_width":[.86,.86,.30,.86,.75,.42][i],"depth":.65 if i==5 else (.605 if i==4 else .60),"cover_depth":[.375,.343,.28,.343,.345,.33][i],"color":Color("252b2e") if i in [1,4] else Color("aebbc0"),"boot":i==4}

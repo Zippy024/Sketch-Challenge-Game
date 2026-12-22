@@ -37,7 +37,7 @@ func _build_kitchen() -> void:
   _place_fixture(grill,spec.stove,COOKTOP_CENTER_X,1.0,true)
  if preload("res://Levels/Level6/HoodCompatibility.gd").allowed(configuration,choices[2]):
   _build_hood(_variant(2));_place_fixture(_groups[2],spec.stove,HOOD_CENTER_X)
-  _build_hood_support()
+  if not preload("res://Levels/Level6/HoodProducts.gd").EXTRA.has(choices[2]):_build_hood_support()
  if not spec.floor_visible:
   for group in [_groups[0],_groups[1],_groups[4],_groups[5],_groups[6]]:group.hide()
   for run_node in run_nodes:run_node.hide()
@@ -383,7 +383,10 @@ func _place_fixture(group:Node3D,placement:Dictionary,source_x:float,width_scale
  if fascia:group.position.z=run.depth*.5-.292
  if group==_groups[2]:
   group.position.y=upper_band.bottom+upper_band.canopy_thickness-HOOD_BOTTOM
-  if specification.hood_mount=="ceiling":
+  if specification.hood_mount=="side":
+   group.position.x+=run.end_wall*(run.length-upper_band.hood_width)*.5-placement.offset
+   group.position.z=.026
+  elif specification.hood_mount=="ceiling":
    group.position.z=.026
    # Remove only the wall cover: the canopy, filters, lights and controls remain the selected product profile.
    for child in group.get_children():
@@ -392,6 +395,8 @@ func _place_fixture(group:Node3D,placement:Dictionary,source_x:float,width_scale
  group.set_meta("configuration_mount",point)
  if group==_groups[2]:group.set_meta("mount_family",specification.hood_mount_family)
 func _build_hood(v:int) -> void:
+ if preload("res://Levels/Level6/HoodProducts.gd").EXTRA.has(choices[2]):
+  _build_catalog_hood(Profiles.hood(choices));return
  super._build_hood(v)
  if v in [0,1,2,3,4,5]:
   var canopy:MeshInstance3D=_groups[2].get_node("MountedHoodCanopy")
@@ -619,3 +624,43 @@ class ConfigurationDimensions extends Control:
    dimension(Vector3(a.x,-.13,a.y),Vector3(b.x,-.13,b.y),str(roundi(run.length*1000))+" mm")
   dimension(Vector3(spec.maximum.x+.18,0,0),Vector3(spec.maximum.x+.18,spec.height,0),str(roundi(spec.height*1000)))
   dimension(Vector3(spec.maximum.x+.38,0,0),Vector3(spec.maximum.x+.38,spec.wall,0),str(roundi(spec.wall*1000)))
+
+# Additional Stage 10 products use the same canopy datum as the six original meshes.
+func _build_catalog_hood(p:Dictionary) -> void:
+ var group:Node3D=_groups[2]
+ var run:Dictionary=specification.runs[specification.stove.run]
+ var side:int=run.end_wall if specification.hood_mount=="side" else 0
+ var x:float=HOOD_CENTER_X
+ var z:float=MOUNT_WALL_FRONT+p.depth*.5
+ var y:float=HOOD_BOTTOM
+ var metal:Color=p.color
+ var dark:=Color("212b31")
+ var trim:Color=dark if p.style in ["ring","thin","direct","upper"] else metal.darkened(.22)
+ group.set_meta("product",choices[2])
+ _hood_piece(group,"MountedHoodCanopy",Vector3(.9,p.lip,p.depth),Vector3(x,y-p.lip*.5,z),metal)
+ _hood_piece(group,"HoodRim",Vector3(.894,.009,.598),Vector3(x,y-p.lip+.004,z),trim)
+ _hood_piece(group,"Intake",Vector3(.81,.006,.51),Vector3(x,y-p.lip-.003,z),dark)
+ _hood_piece(group,"Rectifier",Vector3(.735,.008,.448),Vector3(x,y-p.lip-.008,z),trim)
+ var dx:float=x+side*(.9-p.cover_width)*.5
+ var dz:float=MOUNT_WALL_FRONT+p.cover_depth*.5 if specification.hood_mount=="back" else z
+ var height:float=upper_band.height-p.lip
+ var w:float=p.cover_width
+ var d:float=p.cover_depth
+ var ceiling:bool=specification.hood_mount=="ceiling"
+ _hood_piece(group,"CeilingHoodDuct" if ceiling else "HoodCover",Vector3(w,height,d),Vector3(dx,y+height*.5,dz),metal)
+ if p.style in ["ring","square","hvr","federica"]:
+  var sleeve:float=height*(.54 if p.style=="hvr" else .26)
+  _hood_piece(group,"Sleeve",Vector3(w+(.004 if side!=0 else .006),sleeve,d+(.004 if specification.hood_mount=="back" else .006)),Vector3(dx-side*.003,y+height-sleeve*.5,dz+(.003 if specification.hood_mount=="back" else 0.0)),metal.lightened(.16))
+ if p.style=="square":
+  _hood_piece(group,"SquareCollar",Vector3(w+(.058 if side!=0 else .06),.064,d+.06),Vector3(dx-side*.03,y+.032,dz),metal)
+ if p.style=="upper":
+  _hood_piece(group,"UpperOutlet",Vector3(.21,.16,.10),Vector3(x,y+height-.08,dz+d*.5+.05),metal.darkened(.12))
+ var cx:float=x+(.24 if p.style=="hvr" else 0.0)
+ var cy:float=y-p.lip*.5
+ _hood_piece(group,"HoodControlPanel",Vector3(.18,minf(.024,p.lip*.65),.004),Vector3(cx,cy,z+.302),dark)
+ for i in 5:
+  _hood_piece(group,"Button",Vector3(.014,.006,.002),Vector3(cx+(i-2)*.027,cy,z+.305),Color("53dbfc") if i==4 else Color.WHITE)
+ for sign_x in [-1,1]:
+  _hood_piece(group,"TaskLight",Vector3(.11,.003,.018),Vector3(x+sign_x*.26,y-p.lip-.002,z+.27),Color("fff6d6"))
+  if p.style=="release":
+   _hood_piece(group,"ReleaseTab",Vector3(.045,.015,.014),Vector3(x+sign_x*.33,cy,z+.30),trim)
